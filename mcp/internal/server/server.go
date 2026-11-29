@@ -19,6 +19,7 @@ import (
 	"github.com/berquerant/agent-skills/mcp/internal/snippet"
 	"github.com/berquerant/agent-skills/mcp/internal/snippetmgr"
 	"github.com/berquerant/agent-skills/mcp/internal/taskdag"
+	"github.com/berquerant/agent-skills/mcp/internal/worktree"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -167,6 +168,7 @@ func ensureRegistry(reg *feature.Registry) (*feature.Registry, error) {
 		"checkpoint":       checkpoint.NewFeature(),
 		"pace-guard":       pace.NewFeature(),
 		"pr-triage":        prtriage.NewFeature(),
+		"worktree":         worktree.NewFeature(),
 	}
 	for _, name := range feature.FeatureNames {
 		if f, ok := byName[name]; ok {

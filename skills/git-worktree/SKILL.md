@@ -21,6 +21,7 @@ for the complete command and URL parsing reference.
 - `git` is installed and the current directory is inside a git repository.
 - The user has provided (or can confirm) the **WORKTREE_ROOT** — the base
   directory where all worktrees are created.
+- Prefer `worktree_resolve_path`, `worktree_plan_commands`, and `worktree_parse_list` from `agent-skills-mcp` when available; fall back to the shell commands below when the MCP server is unavailable.
 
 ---
 
@@ -57,7 +58,7 @@ Verify: WORKTREE_ROOT exists and is writable.
 
 3. Get the branch name from the user or the current context.
 
-4. Compose the worktree path using either the shared-root or project-local convention:
+4. Compose the worktree path via `worktree_resolve_path` (`mode: "shared"` or `"local"`), or manually:
 
    ```text
    <WORKTREE_ROOT>/<owner>/<repo>/<branch-name>   # Shared root (e.g. ~/worktrees/owner/repo/feat-my-feature)

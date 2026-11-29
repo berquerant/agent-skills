@@ -17,7 +17,7 @@ flowchart TD
     end
 
     subgraph Planning ["2. Planning & Isolation"]
-        PLAN["Planning & Scheduling<br/>(explore-plan-execute, scrutinize-plan-execute, task-dependency-pipeline, git-worktree)"]
+        PLAN["Planning & Scheduling<br/>(explore-plan-execute, scrutinize-plan-execute, task-dependency-pipeline, git-worktree, cross-repo-worktree)"]
     end
 
     subgraph Execution ["3. Execution, Pacing & Presentation"]
@@ -60,6 +60,7 @@ flowchart TD
         EPE["explore-plan-execute<br/>(Standard exploration & plan)"]
         SPE["scrutinize-plan-execute<br/>(High-risk or ambiguous tasks)"]
         GW["git-worktree<br/>(Branch isolation under .git-worktree/)"]
+        CRW["cross-repo-worktree<br/>(Stage external repos under .git-worktree/_external/)"]
         TDP["task-dependency-pipeline<br/>(DAG modeling & idle-wait scheduling)"]
     end
 

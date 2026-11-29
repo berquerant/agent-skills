@@ -22,6 +22,7 @@ All skills are maintained under `skills/`.
 | [`structured-writing`](skills/structured-writing/SKILL.md) | Drafts new technical documents, proposals, ADRs, and reports from scratch. | Diataxis genre classification, 7 prose/design frameworks (Pyramid, PREP/BLUF, New PASONA, B-C-A/BAB, ADR, STAR), outline self-checks. |
 | [`diff-continue`](skills/diff-continue/SKILL.md) | Continues work-in-progress git diffs across other files. | Pattern extraction, style preservation, scope detection. |
 | [`git-worktree`](skills/git-worktree/SKILL.md) | Manages git worktrees for parallel branch work. | WORKTREE_ROOT organization, subagent parallelism, cleanup on request. |
+| [`cross-repo-worktree`](skills/cross-repo-worktree/SKILL.md) | Stages temporary external repo worktrees inside an anchor workspace. | Single setup approval, `.git/info/exclude` isolation, read-only/modify modes, clean teardown. |
 | [`project-status`](skills/project-status/SKILL.md) | Audits the current state of a project. | Git state inspection, file change analysis, test/lint result reporting, pass/fail judgments. |
 | [`project-audit`](skills/project-audit/SKILL.md) | Comprehensive health check, security, public release readiness, and maintainability audit. | Read-only whole-project diagnostics, exposure risk ratings, dynamic commit window, maintainability metrics, hand-off to refactor/step-gate. |
 | [`doctor`](skills/doctor/SKILL.md) | One-shot project checkup across docs/comments, maintainability, latent bugs, and security, ending in a prioritized improvement plan. | Mode selection (project/recent × quick/thorough), evidence-backed findings, reuses code-review/project-audit/evidentiary-inquiry criteria, approval gate, hand-off to refactor/doc-refactor/step-gate. |
@@ -69,6 +70,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 | Drafting new docs, RFCs, ADRs, or structured proposals | [`structured-writing`](skills/structured-writing/SKILL.md) | `doc-review` / `doc-refactor` / `change-message` |
 | Apply in-progress diff pattern to other files | [`diff-continue`](skills/diff-continue/SKILL.md) | `refactor` → `change-message` |
 | Parallel branch work in isolated worktree | [`git-worktree`](skills/git-worktree/SKILL.md) | `explore-plan-execute` / `multi-repo-change` |
+| Cross-repo investigation/edits in anchor workspace | [`cross-repo-worktree`](skills/cross-repo-worktree/SKILL.md) | `explore-plan-execute` / `evidentiary-inquiry` / `multi-repo-change` |
 | Multi-repository synchronized changes | [`multi-repo-change`](skills/multi-repo-change/SKILL.md) | `git-worktree` → `change-message` |
 | Dependency / security PR triage & merge | [`resolve-dependency-prs`](skills/resolve-dependency-prs/SKILL.md) | `project-status` → `change-message` |
 | Cross-repo dependency PR discovery | [`resolve-recent-dependency-prs`](skills/resolve-recent-dependency-prs/SKILL.md) | `resolve-dependency-prs` |
@@ -123,6 +125,8 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 │   │   └── references/          # Security checklists & OWASP secure coding guide
 │   ├── command-snippet/
 │   │   └── references/          # Approvable patterns & cataloged snippet examples
+│   ├── cross-repo-worktree/
+│   │   └── references/          # Staging mode trade-offs & sandbox behavior
 │   ├── diff-continue/
 │   │   └── references/          # Pattern-inference & scope heuristics
 │   ├── doc-refactor/

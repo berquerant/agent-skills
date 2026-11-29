@@ -16,7 +16,7 @@ import (
 // EnvPrefix is the prefix for all structconfig-managed environment variables.
 const EnvPrefix = "AGENT_SKILLS_MCP_"
 
-// FeatureNames lists all 8 features in canonical order.
+// FeatureNames lists all 9 features in canonical order.
 var FeatureNames = []string{
 	"cache",
 	"task-dag",
@@ -26,6 +26,7 @@ var FeatureNames = []string{
 	"checkpoint",
 	"pace-guard",
 	"pr-triage",
+	"worktree",
 }
 
 // Config holds the runtime configuration for agent-skills-mcp.
@@ -40,6 +41,7 @@ type Config struct {
 	Checkpoint      bool `name:"checkpoint" default:"true" usage:"enable checkpoint feature"`
 	PaceGuard       bool `name:"pace-guard" default:"true" usage:"enable pace-guard feature"`
 	PRTriage        bool `name:"pr-triage" default:"true" usage:"enable pr-triage feature"`
+	Worktree        bool `name:"worktree" default:"true" usage:"enable worktree feature"`
 
 	StateDir       string `name:"state-dir" default:"" usage:"state directory (default: $XDG_STATE_HOME/agent-skills-mcp)"`
 	CacheDir       string `name:"cache-dir" default:"" usage:"cache directory (default: $XDG_CACHE_HOME/agent-skills-mcp/cache)"`
@@ -178,6 +180,7 @@ func (c *Config) SyncEnabledMap() {
 	c.Enabled["checkpoint"] = c.Checkpoint
 	c.Enabled["pace-guard"] = c.PaceGuard
 	c.Enabled["pr-triage"] = c.PRTriage
+	c.Enabled["worktree"] = c.Worktree
 }
 
 func (c *Config) validateLimits() error {
