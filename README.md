@@ -97,9 +97,8 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 ├── .github/
 │   └── workflows/
 │       ├── actions.lock         # Pinned GitHub Actions lockfile
-│       ├── lint.yml             # CI lint workflow
-│       ├── release.yml          # GoReleaser tag release workflow
-│       └── test.yml             # CI build & test workflow
+│       ├── ci.yml               # CI lint, build, and test workflow
+│       └── release.yml          # GoReleaser tag release workflow
 ├── bin/
 │   ├── check-file-lines.sh      # Verifies Go source files stay within per-file line limits
 │   ├── check-skills.sh          # Automated quality and consistency checker across skills
