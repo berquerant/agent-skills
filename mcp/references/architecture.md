@@ -23,6 +23,7 @@ flowchart TD
         SK_CPL["checkpoint-log"]
         SK_PACE["edit-paced-execution"]
         SK_RDP["resolve-dependency-prs"]
+        SK_WT["git-worktree & cross-repo-worktree"]
     end
 
     subgraph MCPServer ["Companion MCP Server (agent-skills-mcp)"]
@@ -42,6 +43,7 @@ flowchart TD
         FB_CP["path-conventions.md & log-format.md"]
         FB_PACE["pace-monitoring-guide.md"]
         FB_TRIAGE["filter-criteria.md & failure-archetypes.md"]
+        FB_WT["git-worktree-commands.md & staging-modes.md"]
     end
 
     %% Interactions
@@ -59,6 +61,7 @@ flowchart TD
     SK_CPL --- FB_CP
     SK_PACE --- FB_PACE
     SK_RDP --- FB_TRIAGE
+    SK_WT --- FB_WT
 ```
 
 ### Tripartite Operational Principles
@@ -95,6 +98,7 @@ flowchart TD
         F_Checkpoint["checkpoint<br/>(checkpoint_*)"]
         F_Pace["pace-guard<br/>(pace_*)"]
         F_PRTriage["pr-triage<br/>(pr_*)"]
+        F_Worktree["worktree<br/>(worktree_*)"]
     end
 
     subgraph L4 ["4. Shared Infrastructure & Guardrails (internal/guard, internal/store, internal/pathutil)"]
@@ -129,7 +133,7 @@ flowchart TD
 |---|---|---|
 | **1. Transport & CLI** | `cmd/agent-skills-mcp` | Parses CLI flags/subcommands, isolates `stdout` for JSON-RPC, routes logs to `stderr`, and coordinates graceful process shutdown. |
 | **2. Server Core** | `internal/server`, `internal/feature` | Instantiates MCP server instance, validates storage directories, registers enabled capabilities, and wraps tool handlers in safety guards. |
-| **3. Feature Domain** | `internal/cache`, `internal/taskdag`, `internal/skilllint`, `internal/snippet`, `internal/snippetmgr`, `internal/checkpoint`, `internal/pace`, `internal/prtriage` | Implements discrete domain logic without network calls. Each module exposes zero or more tools conforming to the `feature.Feature` interface. |
+| **3. Feature Domain** | `internal/cache`, `internal/taskdag`, `internal/skilllint`, `internal/snippet`, `internal/snippetmgr`, `internal/checkpoint`, `internal/pace`, `internal/prtriage`, `internal/worktree` | Implements discrete domain logic without network calls. Each module exposes zero or more tools conforming to the `feature.Feature` interface. |
 | **4. Guardrails & Store** | `internal/guard`, `internal/store`, `internal/pathutil` | Blocks access to forbidden system paths, prevents credential leaks, formats output paths per output-presentation, manages atomic file swaps, cross-process and in-process file locks, and directory root containment (`os.OpenRoot`). |
 | **5. Storage** | Standard Library (`os`, `io`) | Local non-volatile state and caches adhering to XDG base directory specifications. |
 

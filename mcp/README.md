@@ -50,6 +50,7 @@ e.g. `--snippet-analyzer` -> `AGENT_SKILLS_MCP_SNIPPET_ANALYZER`
       --snippet-root string             snippet root directory (default: $XDG_STATE_HOME/agent-skills-mcp/snippets)
       --state-dir string                state directory (default: $XDG_STATE_HOME/agent-skills-mcp)
       --task-dag[=true|false]           enable task-dag feature (default true)
+      --worktree[=true|false]           enable worktree feature (default true)
 ```
 
 ## Requirements
@@ -81,4 +82,4 @@ go install github.com/berquerant/agent-skills/mcp/cmd/agent-skills-mcp@mcp/v0.1.
 
 ## Architecture & Tools Reference
 
-For internal system architecture, security guardrails, and the complete catalog of tools registered across all 8 features, see [references/architecture.md](references/architecture.md).
+For internal system architecture, security guardrails, and the complete catalog of tools registered across all 9 features, see [references/architecture.md](references/architecture.md).

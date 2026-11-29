@@ -20,6 +20,7 @@ For staging mode trade-offs (`worktree --detach`, `worktree -b`, and `git clone 
 
 - `git` is installed and the anchor directory `R` is a git repository.
 - Target external repositories are accessible locally (or via reachable remotes).
+- Prefer `worktree_resolve_path`, `worktree_plan_commands`, and `worktree_parse_list` from `agent-skills-mcp` when available; fall back to the shell commands below when the MCP server is unavailable.
 
 ---
 
@@ -44,10 +45,11 @@ Identify the anchor repository, target repositories, and staging mode before mak
    git -C <target-path> show-ref --verify --quiet refs/heads/<branch-name>
    ```
 3. **Compute Mount Paths**:
-   Place each staged repository under `R`'s git-excluded external worktree namespace:
+   Use `worktree_resolve_path` (`mode: "external"`) or compose each path under `R`'s git-excluded external worktree namespace:
    ```text
    <R>/.git-worktree/_external/<repo-name>/<branch-or-ref>
    ```
+   Use `worktree_plan_commands` (`action: "setup"`) to synthesize shell-safe staging commands and the `R/.git/info/exclude` snippet for the approval gate.
 
 Verify: Anchor `R`, target paths, staging mode, base refs, and collision-free mount paths are determined.
 
@@ -73,6 +75,7 @@ Present the setup plan (target repositories, mode, base refs, mount paths under 
    ```
    (For local-clone read-only isolation, see [staging-modes.md](references/staging-modes.md) (references/staging-modes.md).)
 3. **Verify Staging**:
+   Run `git -C <target-path> worktree list --porcelain` (parsing with `worktree_parse_list` when available) and check `R` status:
    ```sh
    git -C <target-path> worktree list
    git -C <R> status --short
