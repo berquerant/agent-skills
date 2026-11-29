@@ -22,6 +22,7 @@ This reference provides the intent classification criteria, recommended entry sk
 | **Structured Document & Proposal Drafting** | "Write an RFC/ADR/design doc", "Draft a proposal or report", "Structure this explanation" | `structured-writing` | `doc-review` / `doc-refactor` / `change-message` |
 | **Continuing Partial Diffs** | "Apply this WIP pattern to the rest of the codebase" | `diff-continue` | `refactor` → `change-message` |
 | **Parallel Branch / Isolated Work** | "Work in a separate branch/worktree", "Isolate changes" | `git-worktree` | `explore-plan-execute` / `multi-repo-change` |
+| **Cross-Repo Staging in Anchor Workspace** | "Investigate/edit related repos from this workspace", "Mount external repo worktrees here" | `cross-repo-worktree` | `explore-plan-execute` / `evidentiary-inquiry` / `multi-repo-change` |
 | **Multi-Repository Coordination** | "Update across multiple repos", "Coordinate linked PRs" | `multi-repo-change` | `git-worktree` → `change-message` |
 | **Dependency & Security PR Resolution** | "Merge dependabot PRs", "Update vulnerable dependencies" | `resolve-dependency-prs` | `project-status` → `change-message` |
 | **Cross-Repo Dependency Discovery** | "Check open dependency PRs across all repositories" | `resolve-recent-dependency-prs` | `resolve-dependency-prs` |
