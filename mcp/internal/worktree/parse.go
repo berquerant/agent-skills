@@ -66,7 +66,7 @@ func ParseWorktreeList(in ParseListInput) (ParseListOutput, error) {
 		current = nil
 	}
 
-	for _, line := range strings.Split(raw, "\n") {
+	for line := range strings.SplitSeq(raw, "\n") {
 		if strings.TrimSpace(line) == "" {
 			flush()
 			continue

@@ -148,7 +148,7 @@ func validatePathInput(field, val string) error {
 	if strings.ContainsRune(val, '\x00') {
 		return fmt.Errorf("%s contains null byte", field)
 	}
-	for _, part := range strings.Split(filepath.ToSlash(val), "/") {
+	for part := range strings.SplitSeq(filepath.ToSlash(val), "/") {
 		if part == ".." {
 			return fmt.Errorf("%s must not contain '..' traversal", field)
 		}
