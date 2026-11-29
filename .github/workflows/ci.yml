@@ -1,4 +1,4 @@
-name: Lint
+name: CI
 
 on:
   push:
@@ -15,6 +15,18 @@ concurrency:
 permissions: {}
 
 jobs:
+  go-ci:
+    name: Go CI
+    permissions:
+      contents: read
+    uses: berquerant/reusable-workflows/.github/workflows/go-mise-ci.yml@v0.10.1
+    with:
+      working-directory: mcp
+      go-version-file: mcp/go.mod
+      cache-dependency-path: mcp/go.sum
+      test-command: mise run mcp:test
+      build-command: mise run mcp:build
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -43,19 +55,6 @@ jobs:
 
       - name: Run MCP lint
         run: mise run mcp:lint
-
-  govulncheck:
-    name: Govulncheck
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    steps:
-      - uses: berquerant/govulncheck-action@v1.0.4
-        with:
-          go-version-file: mcp/go.mod
-          cache-dependency-path: mcp/go.sum
-          chdir: mcp
 
   actions-lock:
     name: Verify actions.lock
