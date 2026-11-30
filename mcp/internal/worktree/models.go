@@ -63,6 +63,7 @@ type TargetSpec struct {
 	MountPath  string `json:"mount_path,omitempty" jsonschema:"Target worktree or clone mount path (required for setup/teardown)"`
 	BaseRef    string `json:"base_ref,omitempty" jsonschema:"Base ref (e.g. origin/main) for setup"`
 	BranchName string `json:"branch_name,omitempty" jsonschema:"New branch name (for worktree_branch or git-worktree setup)"`
+	CloneDepth int    `json:"clone_depth,omitempty" jsonschema:"History depth for local_clone setup: 0 (default) fetches full history for git log/blame, N>0 fetches a shallow clone of N commits"`
 }
 
 // PlanCommandsInput specifies parameters for worktree_plan_commands.

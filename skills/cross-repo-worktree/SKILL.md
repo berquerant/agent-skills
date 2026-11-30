@@ -12,7 +12,7 @@ license: MIT
 
 Stage temporary worktrees (or local clones) of related git repositories inside an anchor workspace repository `R` so cross-repository file reads, searches, and edits stay within `R`'s workspace boundary after a single setup approval.
 
-For staging mode trade-offs (`worktree --detach`, `worktree -b`, and `git clone --local`) and `.git` pointer sandbox behavior, see [staging-modes.md](references/staging-modes.md) (references/staging-modes.md).
+For staging mode trade-offs (`worktree --detach`, `worktree -b`, and local clone) and `.git` pointer sandbox behavior, see [staging-modes.md](references/staging-modes.md) (references/staging-modes.md).
 
 ---
 
@@ -32,7 +32,7 @@ Identify the anchor repository, target repositories, and staging mode before mak
    - **Anchor repository (`R`)**: The active primary workspace repository.
    - **Target repositories (`T_1, T_2, ...`)**: Local paths to related repositories (from user input or project discovery).
    - **Mode**:
-     - **Read-only investigation**: `worktree --detach` (default) or `git clone --local` if git history commands (`git log`, `git blame`) must also stay inside `R`.
+     - **Read-only investigation**: `worktree --detach` (default, because it creates no branches in the target repository) or a local clone (full history by default; shallow only via `clone_depth`) if git history commands (`git log`, `git blame`) must also stay inside `R`.
      - **Modification**: `worktree -b <branch-name>` when edits and commits are planned.
 2. **Inspect Target Repositories**:
    For each target repository `<target-path>`, fetch remote refs and resolve the default branch:
@@ -40,15 +40,17 @@ Identify the anchor repository, target repositories, and staging mode before mak
    git -C <target-path> fetch --prune origin
    git -C <target-path> symbolic-ref --short refs/remotes/origin/HEAD
    ```
-   In modification mode, verify `<branch-name>` does not already exist locally or on `origin`:
+   In modification mode, verify `<branch-name>` does not already exist locally or on `origin` (exit code 0 means it exists; run after the fetch above):
    ```sh
    git -C <target-path> show-ref --verify --quiet refs/heads/<branch-name>
+   git -C <target-path> show-ref --verify --quiet refs/remotes/origin/<branch-name>
    ```
 3. **Compute Mount Paths**:
    Use `worktree_resolve_path` (`mode: "external"`) or compose each path under `R`'s git-excluded external worktree namespace:
    ```text
-   <R>/.git-worktree/_external/<repo-name>/<branch-or-ref>
+   <R>/.git-worktree/_external/<repo-name>/<sanitized-branch-or-ref>
    ```
+   When composing manually, replace `/` and other unsafe characters with `-` (e.g. `feat/x` → `feat-x`) to match `worktree_resolve_path`.
    Use `worktree_plan_commands` (`action: "setup"`) to synthesize shell-safe staging commands and the `R/.git/info/exclude` snippet for the approval gate.
 
 Verify: Anchor `R`, target paths, staging mode, base refs, and collision-free mount paths are determined.
@@ -87,7 +89,7 @@ Verify: All staged worktrees appear in their target `git worktree list`, and `gi
 
 ## Step 3: Operate Within Mounted Worktrees
 
-Perform cross-repository investigation or edits directly under `<R>/.git-worktree/_external/<repo-name>/<branch-or-ref>`:
+Perform cross-repository investigation or edits directly under `<R>/.git-worktree/_external/<repo-name>/<sanitized-branch-or-ref>`:
 
 - **In-workspace file access**: File reads, searches, and edits inside the mounted directory stay within `R`'s workspace boundary.
 - **Git metadata boundary**: A `git worktree`'s `.git` file points to `<target-path>/.git/worktrees/...` outside `R`. Git write operations (`git commit`, `git push`) still touch `<target-path>/.git` and may require approval in strict sandboxes.
@@ -109,9 +111,12 @@ Once the user confirms that cross-repository work is complete (or asks to clean 
    git -C <target-path> worktree remove <mount-path>
    git -C <target-path> worktree prune
    ```
-   If uncommitted changes exist, confirm with the user before passing `--force`. For `--local` clones, confirm before removing `<mount-path>`.
+   If uncommitted changes exist, confirm with the user before passing `--force`. For local clones, confirm before removing `<mount-path>`.
 2. **Clean Up Empty Directories**:
-   Remove empty `<R>/.git-worktree/_external/` directories if no external worktrees remain.
+   Remove empty `<R>/.git-worktree/_external/` directories if no external worktrees remain (depth-limited so empty directories inside remaining worktrees are untouched):
+   ```sh
+   find <R>/.git-worktree/_external -mindepth 1 -maxdepth 2 -type d -empty -delete
+   ```
 
 Verify: Temporary worktrees no longer appear in `git -C <target-path> worktree list`, and `<R>/.git-worktree/_external/` is clean.
 
@@ -121,6 +126,6 @@ Verify: Temporary worktrees no longer appear in `git -C <target-path> worktree l
 
 - **Require one-time setup approval before staging**: Present the full target list, mode, and mount paths before running setup commands so workspace boundaries are expanded only with explicit user consent.
 - **Exclude via `.git/info/exclude`, not `.gitignore`**: Register `/.git-worktree/` in `<R>/.git/info/exclude` so the anchor repository's tracked files and diffs stay clean.
-- **Keep external checkouts isolated from primary working trees**: Stage from remote default branches or explicit refs via `worktree` or `--local` clone so in-progress work in target repositories is never overwritten.
+- **Keep external checkouts isolated from primary working trees**: Stage from remote default branches or explicit refs via `worktree` or local clone so in-progress work in target repositories is never overwritten.
 - **Respect the `.git` pointer boundary**: Treat file operations under `<R>/.git-worktree/_external/` as in-workspace, and handle `git commit`/`push`/`worktree remove` with appropriate approval when sandboxes restrict external `.git` writes.
 - **Confirm before force-removing or discarding changes**: Never pass `--force` to `git worktree remove` or delete dirty clones without explicit user confirmation.
