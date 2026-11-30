@@ -264,6 +264,12 @@ classDiagram
         +pr_match_failure
     }
 
+    class WorktreeFeature {
+        +worktree_resolve_path
+        +worktree_plan_commands
+        +worktree_parse_list
+    }
+
     Feature <|.. CacheFeature
     Feature <|.. TaskDAGFeature
     Feature <|.. SkillLintFeature
@@ -272,6 +278,7 @@ classDiagram
     Feature <|.. CheckpointFeature
     Feature <|.. PaceGuardFeature
     Feature <|.. PRTriageFeature
+    Feature <|.. WorktreeFeature
 ```
 
 ### Module Summary
@@ -286,6 +293,7 @@ classDiagram
 | `checkpoint` | `checkpoint_init`, `checkpoint_append`, `checkpoint_resume`, `checkpoint_set_status`, `checkpoint_list` | Structured task milestone logging, state resumption, and step verification. | [`checkpoint-log`](../../skills/checkpoint-log/SKILL.md) |
 | `pace-guard` | `pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness` | Pacing threshold tracker to prevent non-edit tool loops and silent agent stalls. | [`edit-paced-execution`](../../skills/edit-paced-execution/SKILL.md) |
 | `pr-triage` | `pr_classify_files`, `pr_filter_candidates`, `pr_detect_tasks`, `pr_match_failure` | Dependency PR classification, task detection, and CI failure archetype matching. | [`resolve-dependency-prs`](../../skills/resolve-dependency-prs/SKILL.md) |
+| `worktree` | `worktree_resolve_path`, `worktree_plan_commands`, `worktree_parse_list` | Pure path resolution and shell-safe command planning for worktree staging (never executes git). | [`git-worktree`](../../skills/git-worktree/SKILL.md), [`cross-repo-worktree`](../../skills/cross-repo-worktree/SKILL.md) |
 
 ---
 

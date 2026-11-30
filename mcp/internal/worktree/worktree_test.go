@@ -172,11 +172,89 @@ func TestPlanCommandsLifecycleAndGuards(t *testing.T) {
 		if err != nil {
 			t.Fatalf("PlanCommands() error = %v", err)
 		}
-		if len(out.Commands) != 3 {
-			t.Fatalf("got %d commands, want 3", len(out.Commands))
+		if len(out.Commands) != 4 {
+			t.Fatalf("got %d commands, want 4", len(out.Commands))
+		}
+		if !strings.Contains(out.Commands[3].Command, "'refs/remotes/origin/feat/test'") {
+			t.Fatalf("unexpected remote collision check: %s", out.Commands[3].Command)
+		}
+	})
+}
+
+func TestPlanCommandsLocalClone(t *testing.T) {
+	t.Run("setup local_clone fetches pinned ref via file URL", func(t *testing.T) {
+		tests := []struct {
+			name, baseRef string
+			depth         int
+			wantFetch     string
+		}{
+			{"origin ref uses remote-tracking ref", "origin/main", 0, "git -C '/tmp/anchor/m' fetch -q 'file:///tmp/ext' 'refs/remotes/origin/main'"},
+			{"other remote kept as-is", "upstream/main", 0, "git -C '/tmp/anchor/m' fetch -q 'file:///tmp/ext' 'upstream/main'"},
+			{"tag kept with shallow depth", "v1.0.0", 1, "git -C '/tmp/anchor/m' fetch -q --depth 1 'file:///tmp/ext' 'v1.0.0'"},
+			{"default HEAD with depth", "", 50, "git -C '/tmp/anchor/m' fetch -q --depth 50 'file:///tmp/ext' 'HEAD'"},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				out, err := worktree.PlanCommands(worktree.PlanCommandsInput{
+					Skill:       worktree.SkillCrossRepoWorktree,
+					Action:      worktree.ActionSetup,
+					StagingMode: worktree.StagingLocalClone,
+					AnchorRoot:  "/tmp/anchor",
+					Targets: []worktree.TargetSpec{
+						{TargetPath: "/tmp/ext", MountPath: "/tmp/anchor/m", BaseRef: tt.baseRef, CloneDepth: tt.depth},
+					},
+				})
+				if err != nil {
+					t.Fatalf("PlanCommands() error = %v", err)
+				}
+				if len(out.Commands) != 4 {
+					t.Fatalf("got %d commands, want 4: %+v", len(out.Commands), out.Commands)
+				}
+				if got := out.Commands[2].Command; got != tt.wantFetch {
+					t.Fatalf("got %q, want %q", got, tt.wantFetch)
+				}
+				if !out.Commands[2].TouchesExternalGit || out.Commands[1].TouchesExternalGit || out.Commands[3].TouchesExternalGit {
+					t.Fatalf("unexpected TouchesExternalGit flags: %+v", out.Commands)
+				}
+				if got := out.Commands[3].Command; got != "git -C '/tmp/anchor/m' checkout -q --detach FETCH_HEAD" {
+					t.Fatalf("unexpected checkout: %q", got)
+				}
+			})
 		}
 	})
 
+	t.Run("setup local_clone rejects relative target", func(t *testing.T) {
+		_, err := worktree.PlanCommands(worktree.PlanCommandsInput{
+			Skill:       worktree.SkillCrossRepoWorktree,
+			Action:      worktree.ActionSetup,
+			StagingMode: worktree.StagingLocalClone,
+			AnchorRoot:  "/tmp/anchor",
+			Targets: []worktree.TargetSpec{
+				{TargetPath: "ext", MountPath: "/tmp/anchor/m", BaseRef: "origin/main"},
+			},
+		})
+		if err == nil || !strings.Contains(err.Error(), "absolute target_path") {
+			t.Fatalf("expected absolute path error, got %v", err)
+		}
+	})
+
+	t.Run("setup local_clone rejects negative depth", func(t *testing.T) {
+		_, err := worktree.PlanCommands(worktree.PlanCommandsInput{
+			Skill:       worktree.SkillCrossRepoWorktree,
+			Action:      worktree.ActionSetup,
+			StagingMode: worktree.StagingLocalClone,
+			AnchorRoot:  "/tmp/anchor",
+			Targets: []worktree.TargetSpec{
+				{TargetPath: "/tmp/ext", MountPath: "/tmp/anchor/m", CloneDepth: -1},
+			},
+		})
+		if err == nil || !strings.Contains(err.Error(), "clone_depth") {
+			t.Fatalf("expected clone_depth error, got %v", err)
+		}
+	})
+}
+
+func TestPlanCommandsTeardownAndGuards(t *testing.T) {
 	t.Run("teardown worktree and local_clone", func(t *testing.T) {
 		wtOut, err := worktree.PlanCommands(worktree.PlanCommandsInput{
 			Skill:       worktree.SkillGitWorktree,
