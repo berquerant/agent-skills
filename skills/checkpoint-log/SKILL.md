@@ -58,21 +58,7 @@ Verify: The exact file path is confirmed by the user, and the parent directory i
 
 Initialize the log file using the `checkpoint_init` MCP tool, specifying `context`, `title`, `objective`, and optional `project`, `branch`, `doc_type`, `work_dir`. The server resolves the generation path, verifies that the path and contents contain no sensitive keys or paths, and atomically writes the header.
 
-If the MCP server is unavailable in the environment, refer to [log-format.md](references/log-format.md) (references/log-format.md) and write the header block manually:
-
-```markdown
-# Task Checkpoint Log: <Short Task Title>
-
-- **Created**: <YYYY-MM-DD HH:MM:SS>
-- **Log Path**: <resolved_file_path>
-- **Project**: `<project_name>`
-- **Branch**: `<branch_name>`
-- **Context**: `<task_context_slug>`
-- **Objective**: <One-sentence summary of the task objective>
-- **Status**: IN_PROGRESS
-
----
-```
+If the MCP server is unavailable, write the initial header block manually following [log-format.md](references/log-format.md) (references/log-format.md).
 
 If resuming an existing log, review existing entries (Step 4) rather than reinitializing.
 
