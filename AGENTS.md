@@ -84,7 +84,7 @@ flowchart TD
     end
 
     subgraph Execution ["3. Execution, Pacing & Presentation"]
-        EXEC["agent-skills-setup<br/>step-gate<br/>edit-paced-execution<br/>checkpoint-log<br/>command-snippet<br/>output-presentation<br/>user-notification"]
+        EXEC["agent-skills-setup<br/>step-gate<br/>edit-paced-execution<br/>checkpoint-log<br/>command-snippet<br/>cli-command-splitter<br/>output-presentation<br/>user-notification"]
     end
 
     subgraph Audit ["4. Audit & Verification (Read-Only)"]

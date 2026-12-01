@@ -1,6 +1,7 @@
 ---
 name: cli-command-splitter
 description: Use this skill when decomposing multi-purpose CLI tools into focused, single-subcommand snippets classified by operation type and side-effect nature (readonly, write, destructive). Delegates snippet storage and lifecycle to command-snippet with structured discovery metadata.
+license: MIT
 ---
 
 # CLI Command Splitter
@@ -50,7 +51,7 @@ Verify: Every candidate subcommand has an explicit `access_mode`, `categories`, 
 For each classified operation, design a dedicated snippet and delegate creation to [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md):
 
 1. **Prefix-Friendly Naming**:
-   - Prefix the snippet `name` with its nature (e.g., `ro_gh_pr_view`, `rw_gh_pr_create`) so path-based or prefix-based approval rules can distinguish `readonly` from `write`/`destructive` snippets at a glance.
+   - Prefix the snippet `name` with its nature (e.g., `ro_gh_pr_view` for `readonly`, `rw_gh_pr_create` for `write`, `rm_gh_repo_delete` for `destructive`) so path-based or prefix-based approval rules can distinguish operation types at a glance.
 2. **Strict Argument Constraints**:
    - Do **not** pass arbitrary flags through `"$@"`.
    - Accept only explicit positional arguments (or an explicit allowlisted flag parser), validate each input format (e.g., numeric IDs with `^[0-9]+$`), and place `--` before positional arguments to prevent flag injection.
@@ -63,12 +64,16 @@ Verify: Each snippet is saved as an immutable `reusable` snippet with strict arg
 
 ---
 
-## Step 4: Verify Discoverability via `snippet_list`
+## Step 4: Verify Discoverability
 
-1. **Query by Metadata**: Run `snippet_list` with an `expr-lang` `filter` combining `tools`, `access_mode`, `categories`, or `tags` (e.g., `access_mode == "readonly" && "gh" in tools`).
-2. **Confirm Summary Completeness**: Verify that the returned `SnippetSummary` entries expose `purpose`, `tools`, `access_mode`, `categories`, `args`, `output`, and `tags` clearly enough for agents to invoke the snippet without reading its source file.
+- **With `agent-skills-mcp` (Preferred)**:
+  1. **Query by Metadata**: Run `snippet_list` with an `expr-lang` `filter` combining `tools`, `access_mode`, `categories`, or `tags` (e.g., `access_mode == "readonly" && "gh" in tools`).
+  2. **Confirm Summary Completeness**: Verify that the returned `SnippetSummary` entries expose `purpose`, `tools`, `access_mode`, `categories`, `args`, `output`, and `tags` clearly enough for agents to invoke the snippet without reading its source file.
+- **Manual fallback**:
+  1. **Inspect by Prefix and Header**: List saved snippets under the reusable snippet directory (e.g., via `find` or `ls`) and verify that filenames follow the nature prefix convention (`ro_*`, `rw_*`, `rm_*`).
+  2. **Check Header Metadata**: Search snippet headers with `grep` (e.g., `Description` and `Usage`) to confirm each subcommand snippet is self-describing without reading its full body.
 
-Verify: All newly created snippets are discoverable via `snippet_list` using structured filters.
+Verify: All newly created snippets are discoverable via `snippet_list` filters or naming/header conventions.
 
 ---
 
