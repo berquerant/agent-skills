@@ -74,7 +74,7 @@ Verify: Every checklist item in dimensions 1–3 has an explicit Pass, Warn, or 
 
 Evaluate dimensions **4. Loose Coupling**, **5. DRY & Interoperability**, and **6. Self-Consistency** in [skill-review-checklist.md](references/skill-review-checklist.md) (references/skill-review-checklist.md):
 
-- Compare overlapping sibling skills and `references/` directly to verify shared references, consistent terminology, and complete registration across repository docs and routing tables.
+- Compare overlapping sibling skills and `references/` directly to verify self-contained references (zero cross-skill `references/` or auxiliary file links), consistent terminology, and complete registration across repository docs and routing tables.
 - Inspect all files inside the target skill (`SKILL.md`, `references/`, `examples/`, `scripts/`) to confirm that SDK imports, CLI flags, version assumptions, and workflow terms are mutually consistent and every auxiliary file is directly referenced from `SKILL.md`.
 
 Verify: Every checklist item in dimensions 4–6 has an explicit Pass, Warn, or Fail, and any cross-skill or internal version inconsistencies are logged.

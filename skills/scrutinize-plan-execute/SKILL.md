@@ -125,7 +125,7 @@ Select the execution mode and companion guardrails (following the same companion
 - **Execution Mode (`step-gate` vs. `standard`)**: Use [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md) mode for destructive/low-reversibility operations, high blast-radius refactors, multi-step dependencies, or explicit user preference; use `standard` mode when actions are easily reversible and safe to execute as a continuous batch with internal verification. State the mode explicitly (`Execution mode: step-gate / standard`).
 - **Pacing Guard (`edit-paced-execution`)**: Recommend [edit-paced-execution](../edit-paced-execution/SKILL.md) (../edit-paced-execution/SKILL.md) when unexpected investigation delays or trial-and-error loops risk stalling between file edits.
 - **Milestone Logging (`checkpoint-log`)**: Propose [checkpoint-log](../checkpoint-log/SKILL.md) (../checkpoint-log/SKILL.md) for complex multi-phase work, asking the user for their desired log file path (never assume a default path).
-- **Execution Safeguards**: Pre-confirm commit identity/SSH/assignee, isolate work in a worktree per [git-worktree](../git-worktree/SKILL.md) (../git-worktree/SKILL.md), and route complex commands through [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) per [execution-safeguards.md](../explore-plan-execute/references/execution-safeguards.md) (../explore-plan-execute/references/execution-safeguards.md).
+- **Execution Safeguards**: Pre-confirm commit identity/SSH/assignee, isolate work in a worktree per [git-worktree](../git-worktree/SKILL.md) (../git-worktree/SKILL.md), and route complex commands through [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) (see `explore-plan-execute` for environment safeguard details).
 
 ### 3. Explicit Execution Permission
 Ask the user: `"Are you ready to proceed with executing this plan in <standard/step-gate> mode?"` and wait for explicit approval before modifying any files.
@@ -137,7 +137,7 @@ execute, and if requested, the plan has been saved to the user-specified file pa
 
 ## Step 6: Execute the Plan
 
-Execute the approved plan according to the mode selected in Step 5, strictly enforcing the environment safeguards in [execution-safeguards.md](../explore-plan-execute/references/execution-safeguards.md) (../explore-plan-execute/references/execution-safeguards.md) (worktree isolation, snippet execution, and confirmed commit identities):
+Execute the approved plan according to the mode selected in Step 5, strictly enforcing environment safeguards (worktree isolation, snippet execution, and confirmed commit identities):
 
 ### Mode: `step-gate`
 Follow the [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md) skill protocol:
@@ -199,4 +199,4 @@ report is saved to the user-specified file path.
 - **Ask the user for archiving file paths**: Request the exact target path from the user when saving extensive plans or reports rather than assuming a default location.
 - **Align iteratively in Step 4**: Resolve every open question with the user before locking the plan for execution.
 - **Report deviations transparently**: Document any unexpected findings or adjustments encountered during execution.
-- **Cache high-cost investigation queries**: Fetch expensive API or remote query outputs once into a dedicated cache tool or local file per [command-cache-protocol.md](../explore-plan-execute/references/command-cache-protocol.md) (../explore-plan-execute/references/command-cache-protocol.md) to minimize time and resource cost.
+- **Cache high-cost investigation queries**: Fetch expensive API or remote query outputs once into a dedicated cache tool or local file with TTL hygiene to minimize time and resource cost.

@@ -142,7 +142,7 @@ Present this review after remote branches have been pushed successfully.
 - **Labels**: `<labels or none>`
 - **Description Preview**:
   ```markdown
-  <description per ../../change-message/references/pr-description.md (Summary, Background, Changes, Impact & Risks, Verification) plus a Related PRs/MRs placeholder>
+  <description structured with Summary, Background, Changes, Impact & Risks, Verification (per change-message conventions), plus a Related PRs/MRs placeholder>
   ```
 
 ### `<repo-2>`

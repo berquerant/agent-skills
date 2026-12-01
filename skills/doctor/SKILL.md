@@ -58,7 +58,7 @@ Verify: Every axis has either findings or an explicit "no issue found" with the 
 
 ## Step 3: Verify Evidence
 
-Apply the fact-verification checklist and the fact/interpretation separation from [source-scoping-and-verification.md](../evidentiary-inquiry/references/source-scoping-and-verification.md) (../evidentiary-inquiry/references/source-scoping-and-verification.md) to every finding:
+Apply fact-verification and strict fact/interpretation separation (as in `evidentiary-inquiry`) to every finding:
 
 - Keep only findings backed by something you directly observed (a `file#Lxx-Lyy` location, a tool output).
 - Write the observed evidence and your reasoning separately.

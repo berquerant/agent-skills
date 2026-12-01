@@ -15,7 +15,7 @@ project hygiene and build health, identifies security vulnerabilities and public
 exposure risks (in both current state and recent commit history), evaluates code
 maintainability and technical debt, and provides prioritized, actionable remedies.
 
-This skill is strictly read-only and never modifies files directly. Activate it when auditing repository health, preparing a project for public release or open-sourcing, or grading maintainability and technical debt across the codebase (beyond the working-tree check provided by [project-status](../project-status/SKILL.md) (../project-status/SKILL.md)). For security criteria, refer to [security-checklist.md](../code-review/references/security-checklist.md) (../code-review/references/security-checklist.md). For maintainability heuristics, refer to [maintainability-metrics.md](references/maintainability-metrics.md) (references/maintainability-metrics.md).
+This skill is strictly read-only and never modifies files directly. Activate it when auditing repository health, preparing a project for public release or open-sourcing, or grading maintainability and technical debt across the codebase (beyond the working-tree check provided by [project-status](../project-status/SKILL.md) (../project-status/SKILL.md)). For maintainability heuristics, refer to [maintainability-metrics.md](references/maintainability-metrics.md) (references/maintainability-metrics.md).
 
 ---
 
@@ -76,8 +76,7 @@ Verify: Hygiene status, build/test execution results, and metadata presence are 
 
 *(Execute if mode is `full` or `release`)*
 
-Inspect current files and the commit window established in Step 1 against
-[security-checklist.md](../code-review/references/security-checklist.md) (../code-review/references/security-checklist.md):
+Inspect current files and the commit window established in Step 1 for security and public exposure risks:
 
 1. **Credentials & Secrets**:
    - Search working tree and recent commits for API keys, bearer tokens, private keys (`BEGIN PRIVATE KEY`), and passwords.
@@ -182,5 +181,5 @@ Verify: The user is presented with clear options to proceed with remediation wit
 - **Maintain strict read-only discipline**: Inspect, run tests, and report without modifying or deleting files so baseline audits never alter repository state.
 - **Enforce zero tolerance on public exposure**: Mark the overall verdict as `❌ Blocked` and highlight findings prominently whenever any credential, private key, or internal infrastructure identifier is detected.
 - **Evaluate the larger dynamic commit window**: Compare the last 20 commits against the last 1 hour of commits and scan the larger span so burst commit activity does not hide leaked secrets.
-- **Share canonical security references**: Use [security-checklist.md](../code-review/references/security-checklist.md) (../code-review/references/security-checklist.md) as the shared security standard to prevent rule drift across audit skills.
+- **Hand off deep security reviews sequentially**: Recommend [code-review](../code-review/SKILL.md) (../code-review/SKILL.md) when findings require deep vulnerability or OWASP-level remediation analysis.
 - **Provide actionable file-and-line citations**: Cite concrete file paths, line ranges, and specific remediation steps rather than generic advice.
