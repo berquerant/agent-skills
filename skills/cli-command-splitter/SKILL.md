@@ -37,10 +37,9 @@ For each target subcommand, classify:
    - `write`: Creates or mutates state in a controlled, reversible, or additive way (e.g., `gh pr create`).
    - `destructive`: Deletes, force-overwrites, or performs irreversible state changes (e.g., `gh repo delete`).
 2. **Domain Categories (`categories`)**:
-   - Assign one or more applicable categories: `vcs`, `ci`, `container`, `cloud`, `fs`, `build`, `pkg`, `net`, `sys`, `text`, `other`.
+   - Assign one or more applicable domain categories defined in the `snippet_create` schema (e.g., `vcs`, `ci`, `build`, `text`).
 3. **Flexible Tags (`tags`)**:
-   - Record subcommand-level or domain-specific attributes as `{key, value}` pairs (e.g., `{key: "subcommand", value: "pr-view"}`).
-   - Ensure all identifier values (`tools`, `tags`, `args.name`) use only `[a-zA-Z0-9_:/-]+` without regex metacharacters.
+   - Record subcommand-level or domain-specific attributes as `{key, value}` pairs (e.g., `{key: "subcommand", value: "pr-view"}`), following the identifier constraints in the tool schema.
 
 Verify: Every candidate subcommand has an explicit `access_mode`, `categories`, `tools`, and `tags` mapping.
 
