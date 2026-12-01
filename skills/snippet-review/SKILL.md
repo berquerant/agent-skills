@@ -29,21 +29,7 @@ This skill is a specialized branch of code review, specifically tailored for cod
 
 Audit the candidate snippet by invoking the `snippet_audit` MCP tool, passing the raw `code` or file `path` (and optional `language`). The tool automatically analyzes the five structural dimensions (SLOC, interface, control flow, concurrency, and hazards) and evaluates the complexity tier.
 
-If the MCP server is unavailable in the environment, refer to [intelligibility-rubric.md](references/intelligibility-rubric.md) (references/intelligibility-rubric.md) and inventory the five evaluation dimensions manually:
-
-1. **Code Scale & Function Count**:
-   - Count the non-empty, non-comment lines of code (SLOC).
-   - Count the number of functions/subroutines defined and check if any function exceeds 15 lines.
-2. **Interface & Arguments**:
-   - Inspect positional arguments (`$1`, `$2`), flags, or environment variable reads.
-   - Verify all inputs are explicitly parameterized.
-3. **Control Flow & Branching**:
-   - Count decision points (`if`, `elif`, `case`, loops, `&&`, `||`).
-   - Measure maximum nesting depth (flag if ≥ 3 levels).
-4. **Asynchrony & Concurrency**:
-   - Detect background processes (`&`), subshell parallelism, async constructs, or custom signal traps.
-5. **Language & Shell Idiosyncrasies**:
-   - Check for deep pipelines (≥3 pipes), `eval`, process substitution (`<()`), dense/uncommented regex patterns (`sed`, `awk`, `perl`), or inline interpreter scripts (`python -c`, `node -e`, `bash -c`, etc. with ≥50 chars, imports, or multi-statement payloads) that should be saved as dedicated files.
+If `agent-skills-mcp` is unavailable, inspect the five structural dimensions (SLOC/functions, interface/arguments, control flow/nesting, asynchrony, shell hazards) manually per [intelligibility-rubric.md](references/intelligibility-rubric.md) (references/intelligibility-rubric.md).
 
 Verify: All five structural metrics are measured and recorded for the candidate snippet.
 
@@ -53,12 +39,7 @@ Verify: All five structural metrics are measured and recorded for the candidate 
 
 Record the complexity tier and driver reasons directly from `snippet_audit` (`level` and `drivers[]`).
 
-If the MCP server is unavailable, score the snippet manually using the Four-Tier Rubric in [intelligibility-rubric.md](references/intelligibility-rubric.md) (references/intelligibility-rubric.md):
-
-- **Level 1 (Transparent)**: Simple, linear command flow (≤ 10 SLOC, no custom functions, ≤ 1 pipe, trivial branching).
-- **Level 2 (Moderate)**: Clear logic with minor branching or a simple loop (11–20 SLOC, explicit comments, cleanly documented inputs).
-- **Level 3 (Complex)**: Multiple functions, nested branches, dense regex, subshells, unextracted inline interpreter scripts, or ≥ 21 SLOC. Hard to verify at a glance.
-- **Level 4 (Opaque / Critical)**: Deep pipelines, `eval`, concurrency/async background tasks, nesting depth ≥ 3, or high-risk destructive commands.
+If `agent-skills-mcp` is unavailable, assign Level 1 (Transparent) through Level 4 (Opaque) using the Four-Tier Rubric in [intelligibility-rubric.md](references/intelligibility-rubric.md) (references/intelligibility-rubric.md).
 
 Verify: The snippet is assigned an explicit rating (Level 1, Level 2, Level 3, or Level 4) with documented evidence.
 

@@ -16,28 +16,15 @@ This workflow coordinates [snippet-review](../snippet-review/SKILL.md) (../snipp
 ## Prerequisites
 
 - An intended shell or interpreter command ready for evaluation and execution.
-- Optional: Access to the companion MCP server (`agent-skills-mcp`) providing the `snippet-manager` tools (`snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_verify`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup`). When available, prefer these MCP tools for structural naming validation, write-once immutable `0500` storage, automatic versioning, SHA-256 and `inode` verification, and invocation tracking; otherwise follow the manual fallback procedures in each step.
+- Optional: Access to the companion MCP server (`agent-skills-mcp`) providing the `snippet-manager` tools (`snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_verify`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup`). When available, prefer these MCP tools for structural naming validation, write-once immutable `0500` storage, automatic versioning, SHA-256 and `inode` verification, and invocation tracking; otherwise follow [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
 
 ---
 
 ## Step 1: Detect Long, Complex, or Inline Interpreter Commands
 
-When `agent-skills-mcp` is available, invoke `snippet_check_inline` with the intended `command` (and optional `language`) to evaluate structural thresholds (character length, line count, chained command count) and AST complexity deterministically, and also check the command against the approval-friction patterns below (infix variable arguments, trailing target files, broad CLI scope). If `should_extract` is `true` or an approval-friction pattern applies, halt inline execution and proceed to Step 2.
+When `agent-skills-mcp` is available, invoke `snippet_check_inline` with the intended `command` (and optional `language`) to evaluate structural thresholds and AST complexity deterministically, and also check for approval-friction patterns (infix variable arguments, trailing target files, broad CLI scope). If `should_extract` is `true` or an approval-friction pattern applies, halt inline execution and proceed to Step 2.
 
-If the MCP server is unavailable, inspect the intended command manually against all avoidance thresholds:
-
-- **Chained commands**: 4 or more commands chained with operators such as `;`, `&&`, `||`, or `|`.
-- **Character length**: 120 characters or longer, counting the entire command line including flags, options, and quoted payload strings.
-- **Line count**: 3 or more lines (multi-line commands).
-- **Inline interpreter scripts (`-c`, `-e`, inline code payloads)**: Any command invoking a language interpreter or shell (`python`, `python3`, `node`, `ruby`, `perl`, `bash -c`, `sh -c`, `awk`, `sed`, etc.) whose inline script string matches ANY of:
-  - **Payload length**: 50 characters or longer.
-  - **Multiple statements**: Contains multiple statements (separated by `;` or newlines).
-  - **Module imports**: Contains `import ...`, `from ... import`, or `require(...)`.
-  - **Control flow**: Uses loops (`for`, `while`), comprehensions, or conditionals (`if`, `elif`, `else`).
-  - **Escaped quotes / string nesting**: Requires escaped quotes (`\"`, `\'`) or complex string nesting.
-- **Infix variable arguments & approval friction**: Commands that embed dynamic context variables in the middle of command lines (e.g., `git -C <dir> status`), disrupting prefix-based approval rules or obscuring the action verb.
-- **Trailing target arguments & persistent read approval friction**: Commands where the target resource sits at the end preceded by variable flags and patterns (e.g., `grep [options...] <pattern> <file>`). Approving `grep` globally grants blanket filesystem read access while flag changes break prefix rules; currying the target file into a dedicated snippet establishes a stable prefix for persistent read approval confined to that file.
-- **Overly broad command scope & persistent approval friction**: Commands invoking omnipotent CLI tools (`gh`, `aws`, `gcloud`, `kubectl`) where raw approval imposes high review friction and continuous approval requires restricting the tool to narrow subcommands or exact targets.
+If `agent-skills-mcp` is unavailable, check the command against the core thresholds (≥4 chained operators, ≥120 chars, ≥3 lines, inline `-c`/`-e` scripts, or infix/broad-scope friction) per [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
 
 If the command meets any of these criteria, **do not execute it inline**. Halt inline execution and proceed to create a snippet file with the appropriate extension (e.g., `.sh`, `.py`, `.js`).
 
@@ -170,7 +157,7 @@ Verify: The snippet's intelligibility is audited, any high complexity is simplif
    - **With `agent-skills-mcp` (Preferred)**: Invoke `snippet_create` with a self-descriptive `name` (chosen per Step 3), `code`, `language`, `scope`, and `purpose`. Optionally attach structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, and `tags` per the tool schema). It validates structural naming (`[a-z0-9_-]`, no manual `_vN` suffix), shebang/header/hardening, secret hygiene, payload size limits, and `snippet_audit` atomically, writes the file as write-protected executable (`0500`) with automatic `_vN` versioning, deprecates prior active versions (`0400`), and returns the formatted `pre_execution_notice` skeleton and `direct_invocation_hint`.
      - If `saved: false` (`action_required: "simplify_or_consult"`), simplify the code and retry `snippet_create`, or open the User Consultation Gate from Step 5 before passing `allow_complex: true`.
      - Before re-executing an existing snippet, optionally run `snippet_verify` to confirm active status, `0500` permissions, and SHA-256 / `inode` integrity.
-   - **Manual fallback**: Write the script to the determined path with execute permissions (`+x`) set upon saving. Once saved, treat the file as **strictly immutable**. Never apply in-place edits. If a fix is needed during verification, create a new file (e.g., `_v2`).
+   - **Manual fallback**: Save with `+x` permissions and treat as strictly immutable (write fixes to `_v2`) per [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
 2. **Execute via Direct Script Binary (No Interpreter Prefix or Chmod Compound)**:
    - **Direct Script-Binary Invocation**:
      Execute the snippet directly through the host shell using its script path (e.g., `<script-path> [args...]` or `./<script-name> [args...]`). Even when managed by `agent-skills-mcp`, execution always happens via the host shell so approval engines bind permissions to the immutable script path (`argv[0]`).
@@ -194,9 +181,7 @@ Based on the reusability decision from Step 2:
 - **With `agent-skills-mcp` (Preferred)**:
   - Use `snippet_list` (with optional `filter` expr-lang expressions and `limit`) / `snippet_get` to inspect active or superseded versions.
   - Use `snippet_deprecate` to strip execute permissions (`0400`) from versions no longer needed, and `snippet_cleanup` (previewing with `dry_run: true` when appropriate) to remove deprecated files and completed `one-off` snippets (`include_active_one_off: true`) while preserving metadata and invocation history.
-- **Manual fallback**:
-  - **One-off Snippets**: Clean up temporary files if they are no longer needed, or leave them in the scratch directory if the user needs them for inspection. When multiple versions were created (`_v1`, `_v2`), remove or deprecate superseded versions (`.deprecated`) to prevent accidental execution.
-  - **Reusable Snippets**: Confirm that the final snippet version is cleanly formatted, documented, and ready for future invocations.
+- **Manual fallback**: Clean up completed `one-off` or superseded `_v1` files and retain documented `reusable` scripts per [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
 
 Verify: Unneeded temporary files and superseded snippet versions are disposed of, and reusable scripts are preserved in their designated locations.
 

@@ -58,7 +58,10 @@ Skills and agent operations in this repository are strictly self-contained and o
 
 ### 7. Companion Go MCP Server (`mcp/`)
 - The companion single-binary MCP server (`agent-skills-mcp`) resides in the standalone Go module under `mcp/` (`github.com/berquerant/agent-skills/mcp`, Go `1.27.4`). See [`mcp/references/architecture.md`](mcp/references/architecture.md) for architectural design and component diagrams.
-- **Optional Dependency Principle**: Skills under `skills/` must remain portable and usable without the MCP server; when MCP tools are available in the host environment, skills prioritize calling them and retain concise fallback procedures otherwise.
+- **Optional Dependency Principle**: Skills under `skills/` must remain portable and usable without the MCP server; when MCP tools are available in the host environment, skills prioritize calling them. Non-MCP fallbacks must follow the 3-pattern classification enforced by [`skill-review`](skills/skill-review/references/skill-review-checklist.md):
+  - **Pattern A (Multi-step manual fallback)**: Offload procedures, state tracking, and templates to `references/`, leaving only a 1–2 line pointer in `SKILL.md`.
+  - **Pattern B (Trivial standard-CLI fallback)**: Keep inline in `SKILL.md` only when portable standard CLI commands (`git`, `find`, etc.) substitute in ≤ 3 lines per step.
+  - **Pattern C (Deterministic analysis / strict verification)**: Do not maintain parallel full manual re-implementations of AST, cryptographic, or lint checks; require or recommend the MCP/CLI tool and limit fallbacks to a minimal manual checklist (≤ 5 bullets) or a `references/` pointer.
 - **Domain & Adapter Separation**: Keep feature logic under `mcp/internal/<feature>` decoupled from MCP transport concerns, manage flags and environment variables via `github.com/berquerant/structconfig`, regenerate `mcp/README.md` via `mise run mcp:readme-gen`, and verify changes with `mise run mcp:test` (`go test -cover -race ./...`) and `mise run mcp:lint` (`mcp:fix`, `mcp:vet`, `mcp:golangci-lint`, `mcp:readme-diff`, `mcp:file-lines`, `lizard`, `scc`).
 
 ### 8. Approvable Snippet Catalog Operation via `agent-retrospective`

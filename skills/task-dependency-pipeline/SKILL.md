@@ -105,11 +105,7 @@ Execute tasks using the cooperative scheduler loop:
 3. **Handle Idle Waits**: When an external delay starts, transition the task to `WAITING` with `poll_after_sec`. Immediately invoke `dag_next` to switch context to an independent `READY` task. The server enforces anti-polling cooldowns deterministically.
 4. **Inspect and Render**: Call `dag_status` or `dag_render` to verify progress, critical paths, and unblocked tasks.
 
-If the MCP server is unavailable, follow the manual scheduler loop in [dag-scheduling-guide.md](references/dag-scheduling-guide.md) (references/dag-scheduling-guide.md):
-- **Evaluate Tasks**: Promote `BLOCKED` tasks to `READY` as dependencies reach `COMPLETED`; pick the next unblocker.
-- **Execute Active Task**: Mark `RUNNING`, perform work, and mark `COMPLETED`, `WAITING`, or `HALTED`.
-- **Handle Context Switches**: When waiting, switch immediately to another `READY` task without tight polling loops.
-- **Log Progress**: Record task transitions and milestones (e.g. via [checkpoint-log](../checkpoint-log/SKILL.md) (../checkpoint-log/SKILL.md)).
+If the MCP server is unavailable, run the manual state-machine scheduler loop and progress logging per [dag-scheduling-guide.md](references/dag-scheduling-guide.md) (references/dag-scheduling-guide.md) (and optionally [checkpoint-log](../checkpoint-log/SKILL.md) (../checkpoint-log/SKILL.md)).
 
 Verify:
 - All tasks in the DAG reach `COMPLETED` or explicitly `HALTED` with user consultation.

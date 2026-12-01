@@ -30,9 +30,7 @@ Before beginning task execution, analyze the task requirements and propose pacin
 1. **Initialize Session**: Call the `pace_start` MCP tool with the desired `profile` (`quick`, `standard`, `deep`), `time_limit_sec`, `call_limit`, and `mode` (`standard`, `heavy`, `critical`, `unmonitored`). The tool returns the structured proposal block.
 2. **Present Proposal**: Present the proposed limits and rationale to the user for acknowledgment.
 
-If the MCP server is unavailable, refer to [pace-monitoring-guide.md](references/pace-monitoring-guide.md) (references/pace-monitoring-guide.md) to establish thresholds manually:
-- Baseline: **3 minutes** or **20 non-edit tool calls / 6–8 reasoning turns** (batch parallel calls as 1 turn).
-- Command modes: `standard` (3m check), `heavy` (5m check), `critical` (1m check), `unmonitored` (60m).
+If the MCP server is unavailable, establish thresholds and command modes manually per [pace-monitoring-guide.md](references/pace-monitoring-guide.md) (references/pace-monitoring-guide.md).
 
 Verify: Pacing thresholds and command execution modes are proposed with clear rationale and acknowledged or adjusted by the user.
 
@@ -46,10 +44,7 @@ Track pace and command liveness using the MCP tools:
 - **Status Checks**: Call `pace_status` to query elapsed seconds and remaining call allowances without modifying counters.
 - **Process and Log Liveness**: Register long-running commands or background tasks via `pace_watch` (passing `pid`, `log_path`, or `artifact_path`) and sample execution health with `pace_liveness`.
 
-If the MCP server is unavailable, follow the manual tracking procedure in [pace-monitoring-guide.md](references/pace-monitoring-guide.md) (references/pace-monitoring-guide.md):
-- Reset non-edit counters and time baselines upon file modifications.
-- Track non-edit queries and elapsed wall-clock time manually.
-- Sample command liveness (CPU, memory, log activity) at the mode's interval.
+If the MCP server is unavailable, track elapsed time, non-edit calls, and command liveness manually per [pace-monitoring-guide.md](references/pace-monitoring-guide.md) (references/pace-monitoring-guide.md).
 
 Verify: Tool execution count, time elapsed since the last file modification, and command execution liveness are tracked accurately.
 
