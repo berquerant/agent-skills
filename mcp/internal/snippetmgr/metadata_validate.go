@@ -7,19 +7,32 @@ import (
 	"strings"
 )
 
+// Payload and query size limits protect memory, I/O, and evaluation latency.
 const (
-	MaxCodeBytes         = 8 * 1024
-	MaxNameBytes         = 128
-	MaxToolBytes         = 64
-	MaxTagKeyBytes       = 64
-	MaxTagValueBytes     = 256
-	MaxTextFieldBytes    = 1024
-	MaxArrayItems        = 32
-	MaxMetadataBytes     = 8 * 1024
+	// MaxCodeBytes caps snippet source code at 8 KiB, assuming small, focused CLI wrappers.
+	MaxCodeBytes = 8 * 1024
+	// MaxNameBytes caps snippet and argument identifiers.
+	MaxNameBytes = 128
+	// MaxToolBytes caps each binary/tool name in Tools.
+	MaxToolBytes = 64
+	// MaxTagKeyBytes caps each Tag.Key length.
+	MaxTagKeyBytes = 64
+	// MaxTagValueBytes caps each Tag.Value length.
+	MaxTagValueBytes = 256
+	// MaxTextFieldBytes caps free-text metadata fields (Purpose, Output, ArgSpec.Description).
+	MaxTextFieldBytes = 1024
+	// MaxArrayItems caps slice lengths (Tools, Args, Tags, Categories) to prevent metadata bloat.
+	MaxArrayItems = 32
+	// MaxMetadataBytes caps the serialized discovery metadata JSON size.
+	MaxMetadataBytes = 8 * 1024
+	// MaxTotalPayloadBytes caps the combined size of discovery metadata and snippet source code.
 	MaxTotalPayloadBytes = 16 * 1024
-	MaxFilterBytes       = 1024
-	DefaultListLimit     = 10
-	MaxListLimit         = 50
+	// MaxFilterBytes caps the length of expr-lang filter expressions in snippet_list.
+	MaxFilterBytes = 1024
+	// DefaultListLimit is applied when ListInput.Limit is zero or negative.
+	DefaultListLimit = 10
+	// MaxListLimit is the upper bound enforced on ListInput.Limit.
+	MaxListLimit = 50
 )
 
 // safeIdentPattern forbids regex metacharacters (including '.') so stored identifiers

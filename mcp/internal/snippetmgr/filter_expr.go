@@ -63,6 +63,8 @@ func (v *bodyRefVisitor) Visit(node *ast.Node) {
 	}
 }
 
+// compileExprFilter compiles an expr-lang boolean filter and detects whether
+// the expression references `body` so file I/O can be skipped when unused.
 func compileExprFilter(raw string) (*exprFilter, error) {
 	if raw == "" {
 		return nil, nil
@@ -83,6 +85,8 @@ func compileExprFilter(raw string) (*exprFilter, error) {
 	}, nil
 }
 
+// eval evaluates the compiled filter against snippet metadata, lazily loading
+// the snippet body only when the expression references `body`.
 func (f *exprFilter) eval(meta SnippetMeta, bodyLoader func() string) (bool, error) {
 	if f == nil {
 		return true, nil

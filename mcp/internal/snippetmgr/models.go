@@ -78,8 +78,11 @@ type InvocationRecord struct {
 type AccessMode string
 
 const (
-	AccessModeReadOnly    AccessMode = "readonly"
-	AccessModeWrite       AccessMode = "write"
+	// AccessModeReadOnly indicates the snippet only queries state without modifying local or remote resources.
+	AccessModeReadOnly AccessMode = "readonly"
+	// AccessModeWrite indicates the snippet creates or mutates state in a controlled, non-destructive manner.
+	AccessModeWrite AccessMode = "write"
+	// AccessModeDestructive indicates the snippet deletes data, force-overwrites, or performs irreversible changes.
 	AccessModeDestructive AccessMode = "destructive"
 )
 
@@ -87,29 +90,45 @@ const (
 type Category string
 
 const (
-	CategoryVCS       Category = "vcs"
-	CategoryCI        Category = "ci"
+	// CategoryVCS covers version control and code hosting operations (e.g., git, gh).
+	CategoryVCS Category = "vcs"
+	// CategoryCI covers continuous integration pipelines, checks, and workflow logs.
+	CategoryCI Category = "ci"
+	// CategoryContainer covers container runtimes and orchestration (e.g., docker, kubectl).
 	CategoryContainer Category = "container"
-	CategoryCloud     Category = "cloud"
-	CategoryFS        Category = "fs"
-	CategoryBuild     Category = "build"
-	CategoryPkg       Category = "pkg"
-	CategoryNet       Category = "net"
-	CategorySys       Category = "sys"
-	CategoryText      Category = "text"
-	CategoryOther     Category = "other"
+	// CategoryCloud covers cloud provider CLIs and infrastructure (e.g., aws, gcloud).
+	CategoryCloud Category = "cloud"
+	// CategoryFS covers local filesystem inspection and file manipulation.
+	CategoryFS Category = "fs"
+	// CategoryBuild covers build tools, test runners, and task runners (e.g., make, mise, cargo).
+	CategoryBuild Category = "build"
+	// CategoryPkg covers package and dependency management (e.g., uv, npm, go).
+	CategoryPkg Category = "pkg"
+	// CategoryNet covers network diagnostics and HTTP requests (e.g., curl).
+	CategoryNet Category = "net"
+	// CategorySys covers OS, environment, and process inspection (e.g., printenv, which, chmod).
+	CategorySys Category = "sys"
+	// CategoryText covers text search, filtering, and structured data transformation (e.g., grep, rg, jq).
+	CategoryText Category = "text"
+	// CategoryOther covers snippets that do not fit any specific domain category.
+	CategoryOther Category = "other"
 )
 
 // ArgSpec describes a single positional argument accepted by a snippet.
 type ArgSpec struct {
-	Name        string `json:"name"`
+	// Name is the identifier of the positional argument (e.g., "pr_number").
+	Name string `json:"name"`
+	// Description explains the expected format or semantics of the argument.
 	Description string `json:"description,omitempty"`
-	Required    bool   `json:"required,omitempty"`
+	// Required indicates whether the snippet fails if this argument is omitted.
+	Required bool `json:"required,omitempty"`
 }
 
-// Tag is a key-value metadata pair for flexible snippet classification.
+// Tag is a key-value metadata pair for flexible snippet classification beyond fixed enums.
 type Tag struct {
-	Key   string `json:"key"`
+	// Key is the attribute name (e.g., "subcommand"); must not contain regex metacharacters.
+	Key string `json:"key"`
+	// Value is the attribute value (e.g., "pr-view"); must not contain regex metacharacters.
 	Value string `json:"value"`
 }
 
