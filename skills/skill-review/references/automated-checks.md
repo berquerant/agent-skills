@@ -59,15 +59,15 @@ The script runs read-only inspection commands and prints a structured report cov
 
 ### G. Sibling References & Coupling (Dimensions 4 & 5)
 - **Check**: Counts mentions of sibling skills and lists relative cross-skill links (`../<sibling>/`).
-- **Criteria**: Uses loosely coupled sequential hand-offs and shared references `[W]`; zero mandatory nested subroutine calls `[F]`.
+- **Criteria**: Uses loosely coupled sequential hand-offs `[W]`; zero mandatory nested subroutine calls `[F]`; zero cross-skill `references/` or auxiliary file links `[F]`.
 
 ### H. Repository Registration (Dimension 5)
-- **Check**: Locates the repository root and checks registration counts across `README.md`, `AGENTS.md`, and [intent-matrix.md](../../skill-router/references/intent-matrix.md) (../../skill-router/references/intent-matrix.md) when present.
+- **Check**: Locates the repository root and checks registration counts across `README.md`, `AGENTS.md`, and `skills/skill-router/references/intent-matrix.md` when present.
 - **Criteria**: Registered across repository skill tables, architecture diagrams, and routing matrices `[W]`.
 
 ### I. Cross-Skill Duplicate Reference Headings (Dimension 5)
 - **Check**: Scans `references/*.md` across sibling skills in the same skills root to identify duplicate markdown headings that appear in the target skill's `references/` and at least one sibling skill.
-- **Criteria**: Shared checklists and specifications are linked via relative cross-skill paths rather than duplicated `[W]`.
+- **Criteria**: Overlapping criteria are kept concise and self-contained within each skill's own `references/` without cross-skill relative file links `[F]`.
 
 ### J. External Hyperlinks & Self-Containment (Dimensions 2 & 5)
 - **Check**: Scans markdown files in the target skill for `https?://` URLs.

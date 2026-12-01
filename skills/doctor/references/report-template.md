@@ -12,8 +12,8 @@ Each finding has these fields:
 2. **Severity**: 🔴 / 🟡 / 🟢 / 💡.
 3. **Where**: `[file.ext#Lxx-Lyy](<accessible-target>) (path/to/file.ext:xx-yy)`.
 4. **Evidence (fact)**: what was directly observed, such as a snippet or tool output. No interpretation.
-5. **Reasoning (interpretation)**: why the evidence is a problem, and the failure mode or threat. See the separation rule in [evidentiary-inquiry](../../evidentiary-inquiry/references/source-scoping-and-verification.md) (../../evidentiary-inquiry/references/source-scoping-and-verification.md).
-6. **Rule**: the criterion from the sibling reference that applies.
+5. **Reasoning (interpretation)**: why the evidence is a problem, and the failure mode or threat (keep observed facts and interpretations strictly separated).
+6. **Rule**: the criterion from the diagnostic axis that applies.
 7. **Fix**: a concrete recommendation.
 8. **Confidence**: High (directly observed and reproducible), Medium (observed, impact inferred), Low (indirect).
 
@@ -29,7 +29,7 @@ Use this single mapping in the improvement plan:
 | 🟡 Warning | P1 | Fix soon. |
 | 🟢 Suggestion | P2 | Improve when convenient. |
 
-For axis B, use the impact-versus-effort matrix in [`project-audit`'s maintainability metrics](../../project-audit/references/maintainability-metrics.md) to decide the severity of each finding. A finding the matrix marks P3 ("accept debt") is recorded in the report but not added to the plan.
+For axis B, apply an impact-versus-effort matrix (`P0`–`P3`); findings marked `P3` ("accept debt") are recorded in the report but not added to the plan.
 
 ---
 

@@ -159,7 +159,7 @@ Verify: Generated `SKILL.md` strictly adheres to the frontmatter specification, 
    - `examples/` — Reference implementation stubs
    - `resources/` — Directory for templates and assets
 4. **Update repository indexes** (only if they exist): add the new skill to skill listings
-   such as `README.md` tables, architecture diagrams in `AGENTS.md`, and routing matrices like [intent-matrix.md](../skill-router/references/intent-matrix.md) (../skill-router/references/intent-matrix.md).
+   such as `README.md` tables, architecture diagrams in `AGENTS.md`, and routing matrices like `skill-router`'s `intent-matrix.md`.
    If existing skills should hand off to or reference the new skill, propose those edits.
    **Always obtain explicit user confirmation before modifying any files outside the new skill directory.**
 

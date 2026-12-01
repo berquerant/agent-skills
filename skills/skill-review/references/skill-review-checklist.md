@@ -6,8 +6,8 @@ This file is the single source of truth for skill review criteria. Each item is 
 - **[W]**: violating it makes the dimension at worst **Warn**. These are conventions, model-alignment best practices, and maintainability rules.
 
 Authoritative sources:
-- Agent Skills Specification: [agent-skills-spec.md](../../skill-creator/references/agent-skills-spec.md) (../../skill-creator/references/agent-skills-spec.md)
-- Authoring conventions: [skill-spec.md](../../skill-creator/references/skill-spec.md) (../../skill-creator/references/skill-spec.md)
+- Agent Skills Specification (`skill-creator` skill's `references/agent-skills-spec.md`).
+- Authoring conventions (`skill-creator` skill's `references/skill-spec.md`).
 - The repository's own agent guidelines, such as `AGENTS.md`, if present.
 
 When a criterion requires interpretation for a specific skill, record that interpretation in the report's **Review Basis** line.
@@ -52,7 +52,7 @@ When a criterion requires interpretation for a specific skill, record that inter
   - **Pattern C — Deterministic analysis / strict verification (no full manual re-implementation)**: When the MCP tool or companion CLI performs deterministic verification, AST/static analysis, cryptographic integrity checks, or OS-level enforcement that cannot be faithfully reproduced manually, `SKILL.md` must **not** maintain a parallel full manual re-implementation; require or recommend the MCP/CLI tool and limit any fallback to a minimal manual checklist (≤ 5 bullets) or a pointer to `references/`.
   - **Fail conditions (`[F]`)**: Inline multi-step manual fallbacks duplicated across `SKILL.md` steps, full manual re-implementations of deterministic MCP checks, or complete omission of fallback handling when an optional MCP tool is referenced.
 - [ ] **[W] Shallow references**: Auxiliary files in `references/`, `scripts/`, `examples/`, and `resources/` sit one level deep and are linked directly from `SKILL.md`, avoiding multi-hop reference chains that fragment attention and inflate tool turns.
-- [ ] **[F] Valid relative links**: Internal links use relative paths that resolve to existing files, with zero broken links and zero absolute or machine-specific paths.
+- [ ] **[F] Valid relative links & self-contained files**: Internal links use relative paths that resolve to existing files within the same skill directory, with zero broken links, zero absolute or machine-specific paths, and zero cross-skill file/reference links (`../<sibling>/references/...`, `../<sibling>/scripts/...`, etc.).
 - [ ] **[F] No committed real names, paths, or configs (Sanitization & Placeholders)**: Never commit real user/machine/organization names, host-specific machine paths (e.g. user home directories, machine-specific root paths), internal network hostnames/IPs, or actual environment configurations/credentials—even as illustrative examples, code snippets, or test fixtures. Always use generic placeholders (`<placeholder>`, `/path/to/...`), standard dummy domains (`example.com`), and synthetic mock data.
 - [ ] **[F] Offline & self-contained**: Skills rely on local files in `references/` rather than runtime network fetches for instructions, guidelines, or schemas.
 - [ ] **[W] Version-anchored snapshots & no autonomous external URL access**: Local snapshots of external specifications, SDKs, or standards record a target version or verification note so staleness is detectable. Any external hyperlinks are strictly human-only citations accompanied by an explicit note forbidding autonomous agent access.
@@ -96,10 +96,10 @@ When a criterion requires interpretation for a specific skill, record that inter
 
 ## 5. DRY & Interoperability
 
-- [ ] **[W] Minimal repetition**: The skill links to its `references/` and sibling references rather than restating checklists, specifications, or generic coding knowledge the model already possesses.
-- [ ] **[W] Shared references**: Where criteria overlap with a sibling skill, the skill links to the shared material with a relative cross-skill path, such as [security-checklist.md](../../code-review/references/security-checklist.md) (../../code-review/references/security-checklist.md).
+- [ ] **[W] Minimal repetition**: The skill links to its own `references/` rather than restating long checklists, specifications, or generic coding knowledge the model already possesses.
+- [ ] **[F] Self-contained references (no cross-skill reference links)**: The skill never links to another skill's `references/`, `scripts/`, `examples/`, or `resources/` via relative paths (`../<sibling>/references/...`). Overlapping criteria are summarized concisely or maintained in the skill's own `references/` so each skill remains independently distributable; sibling hand-offs reference the sibling skill by name.
 - [ ] **[W] Consistent terminology**: Terms, step names, and status labels match their usage in sibling skills that cover the same concepts.
-- [ ] **[W] Repository registration**: The skill is listed across repository-level docs—such as the `README.md` skill tables, the architecture diagram in `AGENTS.md`, and routing matrices like [intent-matrix.md](../../skill-router/references/intent-matrix.md) (../../skill-router/references/intent-matrix.md) where present—and hand-off relationships match across all listings.
+- [ ] **[W] Repository registration**: The skill is listed across repository-level docs—such as the `README.md` skill tables, the architecture diagram in `AGENTS.md`, and the `skill-router` routing matrix (`intent-matrix.md`) where present—and hand-off relationships match across all listings.
 
 ---
 

@@ -60,7 +60,7 @@ Check the draft against every item below and fix any failures:
 - [ ] Every claim matches the actual diff; nothing is speculative or invented.
 - [ ] Breaking changes, migrations, and risks are explicitly called out.
 - [ ] Verification steps reflect commands actually run (or are marked as not run).
-- [ ] No secrets, credentials, internal hostnames, or personal data are included (consult [security-checklist.md](../code-review/references/security-checklist.md) (../code-review/references/security-checklist.md)).
+- [ ] No secrets, credentials, internal hostnames, or personal data are included.
 - [ ] Language and format match the decisions in Step 2.
 
 Verify: All checklist items pass.

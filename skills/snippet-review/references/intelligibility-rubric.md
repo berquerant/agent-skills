@@ -10,7 +10,7 @@ Execution snippets are created dynamically during agent workflows to perform ope
 - **Zero Hidden Surprises**: A reviewer should be able to look at the snippet and predict exactly what it will touch, create, or modify.
 - **Cognitive Economy**: Simple tasks must not be wrapped in convoluted control flow, unnecessary abstractions, or obscure syntax.
 - **Self-Documenting Intent**: If non-trivial logic is unavoidable, it must be accompanied by explicit "Why" comments explaining each block.
-- **Boundary & Persistence Safety**: Verify the snippet does not write to protected persistence points (`.git/config`, hooks, shell rc, IDE/agent configs) or secret files (`.env*`, `*.pem`, `*.key`), invoke external app launchers/IPC, or transmit raw credentials over plaintext channels per [persistence-and-escape-vectors.md](../../sandbox-review/references/persistence-and-escape-vectors.md) (../../sandbox-review/references/persistence-and-escape-vectors.md). Any such pattern escalates to Level 4 (Opaque / Critical) until justified or removed.
+- **Boundary & Persistence Safety**: Verify the snippet does not write to protected persistence points (`.git/config`, hooks, shell rc, IDE/agent configs) or secret files (`.env*`, `*.pem`, `*.key`), invoke external app launchers/IPC, or transmit raw credentials over plaintext channels. Any such pattern escalates to Level 4 (Opaque / Critical) until justified or removed.
 
 ---
 

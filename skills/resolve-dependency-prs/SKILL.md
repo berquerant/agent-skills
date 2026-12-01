@@ -24,9 +24,9 @@ This skill supports two execution modes:
 ## Prerequisites
 
 - `git` is installed and the current directory is inside a git repository (or target repositories are available locally).
-- A supported platform tool is authenticated (`gh` CLI for GitHub or `glab` CLI for GitLab; refer to [platform-tools.md](../multi-repo-change/references/platform-tools.md) (../multi-repo-change/references/platform-tools.md)).
+- A supported platform tool is authenticated (`gh` CLI for GitHub or `glab` CLI for GitLab; see `multi-repo-change` for platform-tool authentication patterns).
 - Access to the companion MCP server (`agent-skills-mcp`) providing the `pr-triage` toolset (`pr_classify_files`, `pr_filter_candidates`, `pr_detect_tasks`, `pr_match_failure`). If the MCP server is unavailable, refer to [filter-criteria.md](references/filter-criteria.md) (references/filter-criteria.md), [ci-detection.md](references/ci-detection.md) (references/ci-detection.md), and [failure-archetypes.md](references/failure-archetypes.md) (references/failure-archetypes.md) as the manual triage fallback.
-- **Cost & Rate Limits**: Follow cost-aware principles (`AGENTS.md` Rule 5 and [command-cache-protocol.md](../explore-plan-execute/references/command-cache-protocol.md) (../explore-plan-execute/references/command-cache-protocol.md)). Confirm API rate limit (default: 10s/call) and execution mode (`standard` or `thorough`).
+- **Cost & Rate Limits**: Follow cost-aware caching principles (`AGENTS.md` Rule 5; see [multi-repo-scheduling.md](references/multi-repo-scheduling.md) (references/multi-repo-scheduling.md)). Confirm API rate limit (default: 10s/call) and execution mode (`standard` or `thorough`).
 - **Explore & Plan First**: Follow [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md) to triage candidates and present a concrete resolution plan before modifying branches.
 
 ---
@@ -34,7 +34,7 @@ This skill supports two execution modes:
 ## Step 1: Collect, Filter, and Audit Candidate PRs/MRs
 
 ### 1.1 Cost-Aware Batch Collection
-Retrieve open PRs/MRs along with files and body in a single query to avoid repetitive platform API calls. Encapsulate batch retrieval and local filtering into a self-contained data pipeline snippet (per [approvable-patterns.md](../command-snippet/references/approvable-patterns.md) (../command-snippet/references/approvable-patterns.md) Example E) or query locally per [filter-criteria.md](references/filter-criteria.md) (references/filter-criteria.md):
+Retrieve open PRs/MRs along with files and body in a single query to avoid repetitive platform API calls. Encapsulate batch retrieval and local filtering into a self-contained data pipeline snippet (via [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md)) or query locally per [filter-criteria.md](references/filter-criteria.md) (references/filter-criteria.md):
 - **GitHub**: Fetch open PRs to `candidate_prs.json` via dedicated retrieval snippet.
 - **GitLab**: `glab mr list --state opened > candidate_mrs.txt` or `glab api "projects/:id/merge_requests?state=opened" > candidate_mrs.json`
 

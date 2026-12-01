@@ -70,7 +70,7 @@ Moments of inefficiency, tool execution errors, syntax mismatches, or multi-turn
 2. Propose documentation additions:
    - For recurring command gotchas: Add to `skills/<name>/references/troubleshooting.md`.
    - For platform differences: Add working examples to `skills/<name>/references/examples.md`.
-   - For recurring sandbox denials: Classify via the violation triage rubric in [persistence-and-escape-vectors.md](../../sandbox-review/references/persistence-and-escape-vectors.md) (../../sandbox-review/references/persistence-and-escape-vectors.md) to propose narrow `(command, path)` noise suppression, safe alternative snippets, or a [sandbox-review](../../sandbox-review/SKILL.md) (../../sandbox-review/SKILL.md) follow-up.
+   - For recurring sandbox denials: Classify the denial against persistence points, network allowlists, and secret boundaries to propose narrow `(command, path)` noise suppression, safe alternative snippets, or a `sandbox-review` follow-up.
 
 ---
 
