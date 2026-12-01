@@ -35,6 +35,7 @@ This reference provides the intent classification criteria, recommended entry sk
 | **Task Dependency & Idle Wait Scheduling** | "Schedule dependent tasks as DAG", "Parallel tasks with CI wait", "Interleave tasks when waiting" | `task-dependency-pipeline` | `step-gate` → `change-message` |
 | **Creating MCP Servers** | "Build an MCP server", "Scaffold MCP tools" | `mcp-creator` | `explore-plan-execute` |
 | **Command Scripting & Snippet Parameterization** | "Save command as script", "Format complex command into snippet", "Parameterize command" | `command-snippet` | `snippet-review` → `step-gate` / `explore-plan-execute` |
+| **CLI Subcommand Splitting** | "Split CLI into safe snippets", "Separate readonly and write subcommands", "Reduce approval friction for gh/docker" | `cli-command-splitter` | `command-snippet` → `snippet-review` |
 | **Snippet Intelligibility & Complexity Review** | "Audit this snippet", "Is this script too complex?", "Check snippet readability" | `snippet-review` | `command-snippet` |
 | **Agent Log Retrospective & Workflow Mining** | "Reflect on this session", "Mine patterns from logs", "Suggest snippets/skills from history", "Turn repeated actions into snippets" | `agent-retrospective` | `command-snippet` / `skill-creator` / `doc-refactor` |
 | **Output Co-Presentation & Copy-Paste** | "Format output with clickable link and raw string", "Make paths/URLs copy-pasteable and clickable" | `output-presentation` | — |

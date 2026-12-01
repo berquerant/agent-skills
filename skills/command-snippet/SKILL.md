@@ -166,7 +166,7 @@ Verify: The snippet's intelligibility is audited, any high complexity is simplif
 ## Step 6: Save, Execute, and Verify
 
 1. **Save Snippet File as Immutable**:
-   - **With `agent-skills-mcp` (Preferred)**: Invoke `snippet_create` with a self-descriptive `name` (chosen per Step 3), `code`, `language`, `scope`, and `purpose`. It validates structural naming (`[a-z0-9_-]`, no manual `_vN` suffix), shebang/header/hardening, secret hygiene, and `snippet_audit` atomically, writes the file as write-protected executable (`0500`) with automatic `_vN` versioning, deprecates prior active versions (`0400`), and returns the formatted `pre_execution_notice` skeleton and `direct_invocation_hint`.
+   - **With `agent-skills-mcp` (Preferred)**: Invoke `snippet_create` with a self-descriptive `name` (chosen per Step 3), `code`, `language`, `scope`, and `purpose`. Optionally attach structured discovery metadata (`tools`, `access_mode` [`readonly`/`write`/`destructive`], `categories` [`vcs`/`ci`/`container`/`cloud`/`fs`/`other`], `args`, `output`, and `tags` `[{key, value}]`; identifiers in `tools`/`tags`/`args.name` must match `[a-zA-Z0-9_:/-]+` without regex metacharacters). It validates structural naming (`[a-z0-9_-]`, no manual `_vN` suffix), shebang/header/hardening, secret hygiene, payload size limits, and `snippet_audit` atomically, writes the file as write-protected executable (`0500`) with automatic `_vN` versioning, deprecates prior active versions (`0400`), and returns the formatted `pre_execution_notice` skeleton and `direct_invocation_hint`.
      - If `saved: false` (`action_required: "simplify_or_consult"`), simplify the code and retry `snippet_create`, or open the User Consultation Gate from Step 5 before passing `allow_complex: true`.
      - Before re-executing an existing snippet, optionally run `snippet_verify` to confirm active status, `0500` permissions, and SHA-256 / `inode` integrity.
    - **Manual fallback**: Write the script to the determined path with execute permissions (`+x`) set upon saving. Once saved, treat the file as **strictly immutable**. Never apply in-place edits. If a fix is needed during verification, create a new file (e.g., `_v2`).
@@ -191,7 +191,7 @@ Verify: The snippet executed cleanly and satisfied the intended operation withou
 Based on the reusability decision from Step 2:
 
 - **With `agent-skills-mcp` (Preferred)**:
-  - Use `snippet_list` / `snippet_get` to inspect active or superseded versions.
+  - Use `snippet_list` (with optional `filter` expr-lang expressions over metadata and `body`, plus `limit` defaulting to 10, max 50) / `snippet_get` to inspect active or superseded versions.
   - Use `snippet_deprecate` to strip execute permissions (`0400`) from versions no longer needed, and `snippet_cleanup` (previewing with `dry_run: true` when appropriate) to remove deprecated files and completed `one-off` snippets (`include_active_one_off: true`) while preserving metadata and invocation history.
 - **Manual fallback**:
   - **One-off Snippets**: Clean up temporary files if they are no longer needed, or leave them in the scratch directory if the user needs them for inspection. When multiple versions were created (`_v1`, `_v2`), remove or deprecate superseded versions (`.deprecated`) to prevent accidental execution.
