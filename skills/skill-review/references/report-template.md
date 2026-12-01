@@ -40,7 +40,7 @@ Per [output-presentation](../../output-presentation/SKILL.md) (../../output-pres
 | Dimension | Status | Key Observations |
 |---|:---:|---|
 | **1. Scope & Granularity** | Pass / Warn / Fail | `<Single responsibility, step count, trigger boundary, risk-proportional gates>` |
-| **2. Modularity & File Split** | Pass / Warn / Fail | `<Size, top-loaded Step 1, 3-level progressive disclosure, offline snapshot anchoring>` |
+| **2. Modularity & File Split** | Pass / Warn / Fail | `<Size, top-loaded Step 1, 3-level progressive disclosure, MCP fallback classification, offline snapshot anchoring>` |
 | **3. Maintainability & Conventions** | Pass / Warn / Fail | `<Layer 1 description budget, Verify contracts, positive Why guidance, output/snippet rules>` |
 | **4. Loose Coupling** | Pass / Warn / Fail | `<Independent execution, sequential hand-off, read-only vs mutation separation>` |
 | **5. DRY & Interoperability** | Pass / Warn / Fail | `<Minimal repetition, shared references, consistent terms, repo & router registration>` |
