@@ -7,7 +7,7 @@ description: Use this skill when decomposing multi-purpose CLI tools into focuse
 
 Decompose broad, multi-purpose CLI binaries (e.g., `gh`, `git`, `docker`, `kubectl`) into small, single-purpose snippets classified by **operation type** (subcommand/domain) and **side-effect nature** (`readonly`, `write`, `destructive`).
 
-Instead of granting blanket approval to an entire CLI binary or maintaining static `README.md` catalogs, this skill creates argument-constrained snippets via [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) and attaches structured metadata so snippets remain safely discoverable through `snippet_list` filters.
+Instead of granting blanket approval to an entire CLI binary, this skill creates argument-constrained snippets via [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) and attaches structured metadata so snippets remain safely discoverable through `snippet_list` filters.
 
 ---
 
@@ -76,5 +76,4 @@ Verify: All newly created snippets are discoverable via `snippet_list` using str
 ## Guidelines
 
 - **One Subcommand, One Responsibility**: Never build a generalized wrapper that accepts an arbitrary subcommand or action verb as an argument.
-- **No Static README Catalogs**: Rely on `snippet_list` and structured metadata as the single source of truth rather than generating separate `README.md` index files.
 - **Least Privilege by Default**: Separate `readonly` operations from `write` and `destructive` operations so users can approve read-only snippets with minimal friction while reviewing mutating operations carefully.
