@@ -141,12 +141,12 @@ type CreateInput struct {
 	Language     string     `json:"language,omitempty" jsonschema:"Snippet language ('bash', 'sh', 'zsh', 'mksh', 'python'; default 'bash')"`
 	Scope        Scope      `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
 	Purpose      string     `json:"purpose,omitempty" jsonschema:"Concise human-readable purpose used in metadata and the Pre-Execution Notice"`
-	Tools        []string   `json:"tools,omitempty" jsonschema:"CLI binaries or tools invoked by this snippet (e.g. ['gh', 'jq'])"`
-	AccessMode   AccessMode `json:"access_mode,omitempty" jsonschema:"Execution side-effect mode ('readonly', 'write', or 'destructive')"`
-	Categories   []Category `json:"categories,omitempty" jsonschema:"Domain categories ('vcs', 'ci', 'container', 'cloud', 'fs', 'build', 'pkg', 'net', 'sys', 'text', or 'other')"`
-	Args         []ArgSpec  `json:"args,omitempty" jsonschema:"Positional argument specifications accepted by the snippet"`
-	Output       string     `json:"output,omitempty" jsonschema:"Description of the snippet output format or content"`
-	Tags         []Tag      `json:"tags,omitempty" jsonschema:"Key-value tag pairs for flexible classification"`
+	Tools        []string   `json:"tools,omitempty" jsonschema:"CLI binaries or tools invoked by this snippet (e.g. ['gh', 'jq']; allowed chars: [a-zA-Z0-9_:/-])"`
+	AccessMode   AccessMode `json:"access_mode,omitempty" jsonschema:"Side-effect nature: 'readonly' (queries state only), 'write' (creates or mutates state), or 'destructive' (deletes or irreversible changes)"`
+	Categories   []Category `json:"categories,omitempty" jsonschema:"Domain categories: 'vcs' (git/gh), 'ci', 'container', 'cloud', 'fs', 'build' (make/mise/test), 'pkg', 'net', 'sys', 'text' (grep/jq), or 'other'"`
+	Args         []ArgSpec  `json:"args,omitempty" jsonschema:"Positional argument specifications accepted by the snippet (name must match [a-zA-Z0-9_:/-])"`
+	Output       string     `json:"output,omitempty" jsonschema:"Description of the snippet output format or content (max 1024 bytes)"`
+	Tags         []Tag      `json:"tags,omitempty" jsonschema:"Key-value tag pairs for flexible classification (e.g. {key:'subcommand', value:'pr-view'}; allowed chars: [a-zA-Z0-9_:/-])"`
 	Project      string     `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git top-level directory if omitted)"`
 	Branch       string     `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git branch or HEAD SHA if omitted)"`
 	WorkDir      string     `json:"work_dir,omitempty" jsonschema:"Working directory used for git project/branch auto-derivation"`
@@ -195,7 +195,7 @@ type ListInput struct {
 	Branch  string        `json:"branch,omitempty" jsonschema:"Filter by branch slug (empty lists all branches)"`
 	Scope   Scope         `json:"scope,omitempty" jsonschema:"Filter by scope ('one-off' or 'reusable')"`
 	Status  VersionStatus `json:"status,omitempty" jsonschema:"Filter by latest version status ('active', 'deprecated', 'cleaned')"`
-	Filter  string        `json:"filter,omitempty" jsonschema:"Optional expr-lang expression evaluated against snippet metadata and body (max 1024 bytes)"`
+	Filter  string        `json:"filter,omitempty" jsonschema:"Optional expr-lang boolean expression (max 1024 bytes). Available fields: name, project, branch, scope, language, extension, purpose, tools, access_mode, categories, args (name, description, required), output, tags (key, value), latest_version, latest_status, latest_audit_level, invocation_count, created_at, updated_at, body."`
 	Limit   int           `json:"limit,omitempty" jsonschema:"Maximum number of snippets to return (default 10, max 50)"`
 }
 
