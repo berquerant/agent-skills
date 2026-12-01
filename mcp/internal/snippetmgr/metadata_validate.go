@@ -54,9 +54,10 @@ func validateCategories(cats []Category) error {
 	}
 	for i, cat := range cats {
 		switch cat {
-		case CategoryVCS, CategoryCI, CategoryContainer, CategoryCloud, CategoryFS, CategoryOther:
+		case CategoryVCS, CategoryCI, CategoryContainer, CategoryCloud, CategoryFS,
+			CategoryBuild, CategoryPkg, CategoryNet, CategorySys, CategoryText, CategoryOther:
 		default:
-			return fmt.Errorf("categories[%d] invalid category %q (allowed: vcs, ci, container, cloud, fs, other)", i, cat)
+			return fmt.Errorf("categories[%d] invalid category %q (allowed: vcs, ci, container, cloud, fs, build, pkg, net, sys, text, other)", i, cat)
 		}
 	}
 	return nil

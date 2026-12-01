@@ -92,6 +92,11 @@ const (
 	CategoryContainer Category = "container"
 	CategoryCloud     Category = "cloud"
 	CategoryFS        Category = "fs"
+	CategoryBuild     Category = "build"
+	CategoryPkg       Category = "pkg"
+	CategoryNet       Category = "net"
+	CategorySys       Category = "sys"
+	CategoryText      Category = "text"
 	CategoryOther     Category = "other"
 )
 
@@ -138,7 +143,7 @@ type CreateInput struct {
 	Purpose      string     `json:"purpose,omitempty" jsonschema:"Concise human-readable purpose used in metadata and the Pre-Execution Notice"`
 	Tools        []string   `json:"tools,omitempty" jsonschema:"CLI binaries or tools invoked by this snippet (e.g. ['gh', 'jq'])"`
 	AccessMode   AccessMode `json:"access_mode,omitempty" jsonschema:"Execution side-effect mode ('readonly', 'write', or 'destructive')"`
-	Categories   []Category `json:"categories,omitempty" jsonschema:"Domain categories ('vcs', 'ci', 'container', 'cloud', 'fs', or 'other')"`
+	Categories   []Category `json:"categories,omitempty" jsonschema:"Domain categories ('vcs', 'ci', 'container', 'cloud', 'fs', 'build', 'pkg', 'net', 'sys', 'text', or 'other')"`
 	Args         []ArgSpec  `json:"args,omitempty" jsonschema:"Positional argument specifications accepted by the snippet"`
 	Output       string     `json:"output,omitempty" jsonschema:"Description of the snippet output format or content"`
 	Tags         []Tag      `json:"tags,omitempty" jsonschema:"Key-value tag pairs for flexible classification"`
