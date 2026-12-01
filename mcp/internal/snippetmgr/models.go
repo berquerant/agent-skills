@@ -74,6 +74,40 @@ type InvocationRecord struct {
 }
 
 // SnippetMeta is the persisted JSON ledger for a named snippet across versions.
+// AccessMode classifies whether a snippet is read-only, mutating, or destructive.
+type AccessMode string
+
+const (
+	AccessModeReadOnly    AccessMode = "readonly"
+	AccessModeWrite       AccessMode = "write"
+	AccessModeDestructive AccessMode = "destructive"
+)
+
+// Category classifies the domain of a snippet.
+type Category string
+
+const (
+	CategoryVCS       Category = "vcs"
+	CategoryCI        Category = "ci"
+	CategoryContainer Category = "container"
+	CategoryCloud     Category = "cloud"
+	CategoryFS        Category = "fs"
+	CategoryOther     Category = "other"
+)
+
+// ArgSpec describes a single positional argument accepted by a snippet.
+type ArgSpec struct {
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	Required    bool   `json:"required,omitempty"`
+}
+
+// Tag is a key-value metadata pair for flexible snippet classification.
+type Tag struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+}
+
 type SnippetMeta struct {
 	Name          string             `json:"name"`
 	Project       string             `json:"project"`
@@ -82,6 +116,12 @@ type SnippetMeta struct {
 	Language      string             `json:"language"`
 	Extension     string             `json:"extension"`
 	Purpose       string             `json:"purpose,omitempty"`
+	Tools         []string           `json:"tools,omitempty"`
+	AccessMode    AccessMode         `json:"access_mode,omitempty"`
+	Categories    []Category         `json:"categories,omitempty"`
+	Args          []ArgSpec          `json:"args,omitempty"`
+	Output        string             `json:"output,omitempty"`
+	Tags          []Tag              `json:"tags,omitempty"`
 	LatestVersion int                `json:"latest_version"`
 	CreatedAt     string             `json:"created_at"`
 	UpdatedAt     string             `json:"updated_at"`
@@ -91,15 +131,21 @@ type SnippetMeta struct {
 
 // CreateInput defines parameters for snippet_create.
 type CreateInput struct {
-	Name         string `json:"name" jsonschema:"Self-descriptive snippet name (lowercase alphanumeric with _ or -, no extension or _vN suffix)"`
-	Code         string `json:"code" jsonschema:"Complete snippet source code including shebang, documentation header, and shell safety flags"`
-	Language     string `json:"language,omitempty" jsonschema:"Snippet language ('bash', 'sh', 'zsh', 'mksh', 'python'; default 'bash')"`
-	Scope        Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
-	Purpose      string `json:"purpose,omitempty" jsonschema:"Concise human-readable purpose used in metadata and the Pre-Execution Notice"`
-	Project      string `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git top-level directory if omitted)"`
-	Branch       string `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git branch or HEAD SHA if omitted)"`
-	WorkDir      string `json:"work_dir,omitempty" jsonschema:"Working directory used for git project/branch auto-derivation"`
-	AllowComplex bool   `json:"allow_complex,omitempty" jsonschema:"Set true only after explicit user consultation to allow saving Level 3/4 snippets"`
+	Name         string     `json:"name" jsonschema:"Self-descriptive snippet name (lowercase alphanumeric with _ or -, no extension or _vN suffix)"`
+	Code         string     `json:"code" jsonschema:"Complete snippet source code including shebang, documentation header, and shell safety flags"`
+	Language     string     `json:"language,omitempty" jsonschema:"Snippet language ('bash', 'sh', 'zsh', 'mksh', 'python'; default 'bash')"`
+	Scope        Scope      `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
+	Purpose      string     `json:"purpose,omitempty" jsonschema:"Concise human-readable purpose used in metadata and the Pre-Execution Notice"`
+	Tools        []string   `json:"tools,omitempty" jsonschema:"CLI binaries or tools invoked by this snippet (e.g. ['gh', 'jq'])"`
+	AccessMode   AccessMode `json:"access_mode,omitempty" jsonschema:"Execution side-effect mode ('readonly', 'write', or 'destructive')"`
+	Categories   []Category `json:"categories,omitempty" jsonschema:"Domain categories ('vcs', 'ci', 'container', 'cloud', 'fs', or 'other')"`
+	Args         []ArgSpec  `json:"args,omitempty" jsonschema:"Positional argument specifications accepted by the snippet"`
+	Output       string     `json:"output,omitempty" jsonschema:"Description of the snippet output format or content"`
+	Tags         []Tag      `json:"tags,omitempty" jsonschema:"Key-value tag pairs for flexible classification"`
+	Project      string     `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git top-level directory if omitted)"`
+	Branch       string     `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git branch or HEAD SHA if omitted)"`
+	WorkDir      string     `json:"work_dir,omitempty" jsonschema:"Working directory used for git project/branch auto-derivation"`
+	AllowComplex bool       `json:"allow_complex,omitempty" jsonschema:"Set true only after explicit user consultation to allow saving Level 3/4 snippets"`
 }
 
 // CreateOutput reports the result of snippet_create.
@@ -144,6 +190,8 @@ type ListInput struct {
 	Branch  string        `json:"branch,omitempty" jsonschema:"Filter by branch slug (empty lists all branches)"`
 	Scope   Scope         `json:"scope,omitempty" jsonschema:"Filter by scope ('one-off' or 'reusable')"`
 	Status  VersionStatus `json:"status,omitempty" jsonschema:"Filter by latest version status ('active', 'deprecated', 'cleaned')"`
+	Filter  string        `json:"filter,omitempty" jsonschema:"Optional expr-lang expression evaluated against snippet metadata and body (max 1024 bytes)"`
+	Limit   int           `json:"limit,omitempty" jsonschema:"Maximum number of snippets to return (default 10, max 50)"`
 }
 
 // SnippetSummary is a compact entry returned by snippet_list.
@@ -153,6 +201,13 @@ type SnippetSummary struct {
 	Branch          string        `json:"branch"`
 	Scope           Scope         `json:"scope"`
 	Language        string        `json:"language"`
+	Purpose         string        `json:"purpose,omitempty"`
+	Tools           []string      `json:"tools,omitempty"`
+	AccessMode      AccessMode    `json:"access_mode,omitempty"`
+	Categories      []Category    `json:"categories,omitempty"`
+	Args            []ArgSpec     `json:"args,omitempty"`
+	Output          string        `json:"output,omitempty"`
+	Tags            []Tag         `json:"tags,omitempty"`
 	LatestVersion   int           `json:"latest_version"`
 	LatestStatus    VersionStatus `json:"latest_status"`
 	LatestPath      string        `json:"latest_path"`

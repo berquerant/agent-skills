@@ -73,6 +73,9 @@ func (m *Manager) Create(in CreateInput, now time.Time) (CreateOutput, error) {
 			return CreateOutput{}, fmt.Errorf("purpose failed secret check: %w", err)
 		}
 	}
+	if err := validateCreateMetadata(in); err != nil {
+		return CreateOutput{}, err
+	}
 
 	audit := snippet.Analyze(in.Code, langSpec.Name)
 	if !audit.OK {
@@ -96,6 +99,12 @@ func (m *Manager) Create(in CreateInput, now time.Time) (CreateOutput, error) {
 		langSpec:     langSpec,
 		code:         in.Code,
 		purpose:      strings.TrimSpace(in.Purpose),
+		tools:        in.Tools,
+		accessMode:   in.AccessMode,
+		categories:   in.Categories,
+		args:         in.Args,
+		output:       strings.TrimSpace(in.Output),
+		tags:         in.Tags,
 		allowComplex: in.AllowComplex,
 		audit:        audit,
 		now:          now,
@@ -107,9 +116,39 @@ type createParams struct {
 	langSpec     LanguageSpec
 	code         string
 	purpose      string
+	tools        []string
+	accessMode   AccessMode
+	categories   []Category
+	args         []ArgSpec
+	output       string
+	tags         []Tag
 	allowComplex bool
 	audit        snippet.AuditReport
 	now          time.Time
+}
+
+func applyCreateMetadata(meta *SnippetMeta, p createParams) {
+	if p.purpose != "" {
+		meta.Purpose = p.purpose
+	}
+	if p.tools != nil {
+		meta.Tools = p.tools
+	}
+	if p.accessMode != "" {
+		meta.AccessMode = p.accessMode
+	}
+	if p.categories != nil {
+		meta.Categories = p.categories
+	}
+	if p.args != nil {
+		meta.Args = p.args
+	}
+	if p.output != "" {
+		meta.Output = p.output
+	}
+	if p.tags != nil {
+		meta.Tags = p.tags
+	}
 }
 
 func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
@@ -130,17 +169,14 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 				Scope:     p.target.Scope,
 				Language:  p.langSpec.Name,
 				Extension: p.langSpec.Extension,
-				Purpose:   p.purpose,
 				CreatedAt: ts,
 			}
 		} else {
 			meta = *loaded
-			if p.purpose != "" {
-				meta.Purpose = p.purpose
-			}
 			meta.Language = p.langSpec.Name
 			meta.Extension = p.langSpec.Extension
 		}
+		applyCreateMetadata(&meta, p)
 
 		nextVer := meta.LatestVersion + 1
 		filename := fmt.Sprintf("%s_v%d%s", p.target.Name, nextVer, p.langSpec.Extension)
@@ -241,7 +277,7 @@ func (m *Manager) Get(in GetInput) (GetOutput, error) {
 	return out, err
 }
 
-// List scans managed snippets matching optional project, branch, scope, and status filters.
+// List scans managed snippets matching optional project, branch, scope, status, and expr filters.
 func (m *Manager) List(in ListInput) (ListOutput, error) {
 	flt, err := newSnippetFilter(snippetFilterInput{
 		Project: in.Project,
@@ -251,6 +287,17 @@ func (m *Manager) List(in ListInput) (ListOutput, error) {
 	})
 	if err != nil {
 		return ListOutput{}, err
+	}
+	exprFlt, err := compileExprFilter(in.Filter)
+	if err != nil {
+		return ListOutput{}, err
+	}
+
+	limit := in.Limit
+	if limit <= 0 {
+		limit = DefaultListLimit
+	} else if limit > MaxListLimit {
+		limit = MaxListLimit
 	}
 
 	metaRelPaths, err := m.findMetaFiles()
@@ -264,6 +311,23 @@ func (m *Manager) List(in ListInput) (ListOutput, error) {
 		if readErr != nil || !flt.matches(meta) {
 			continue
 		}
+		matched, evalErr := exprFlt.eval(meta, func() string {
+			latest := selectVersion(&meta, 0)
+			if latest == nil || latest.Path == "" {
+				return ""
+			}
+			data, err := os.ReadFile(latest.Path)
+			if err != nil {
+				return ""
+			}
+			return string(data)
+		})
+		if evalErr != nil {
+			return ListOutput{}, evalErr
+		}
+		if !matched {
+			continue
+		}
 		summaries = append(summaries, buildSnippetSummary(meta))
 	}
 
@@ -273,8 +337,12 @@ func (m *Manager) List(in ListInput) (ListOutput, error) {
 		}
 		return strings.Compare(a.Name, b.Name)
 	})
+	total := len(summaries)
+	if len(summaries) > limit {
+		summaries = summaries[:limit]
+	}
 	if summaries == nil {
 		summaries = []SnippetSummary{}
 	}
-	return ListOutput{Snippets: summaries, Total: len(summaries)}, nil
+	return ListOutput{Snippets: summaries, Total: total}, nil
 }
