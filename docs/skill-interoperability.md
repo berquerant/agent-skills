@@ -21,7 +21,7 @@ flowchart TD
     end
 
     subgraph Execution ["3. Execution, Pacing & Presentation"]
-        EXEC["Setup, Gating & Presentation<br/>(agent-skills-setup, step-gate, edit-paced-execution, checkpoint-log, command-snippet, output-presentation, user-notification)"]
+        EXEC["Setup, Gating & Presentation<br/>(agent-skills-setup, step-gate, edit-paced-execution, checkpoint-log, command-snippet, cli-command-splitter, output-presentation, user-notification)"]
     end
 
     subgraph Audit ["4. Audit & Inquiry (Read-Only)"]

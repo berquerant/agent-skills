@@ -73,6 +73,64 @@ type InvocationRecord struct {
 	Note       string   `json:"note,omitempty"`
 }
 
+// AccessMode classifies whether a snippet is read-only, mutating, or destructive.
+type AccessMode string
+
+const (
+	// AccessModeReadOnly indicates the snippet only queries state without modifying local or remote resources.
+	AccessModeReadOnly AccessMode = "readonly"
+	// AccessModeWrite indicates the snippet creates or mutates state in a controlled, non-destructive manner.
+	AccessModeWrite AccessMode = "write"
+	// AccessModeDestructive indicates the snippet deletes data, force-overwrites, or performs irreversible changes.
+	AccessModeDestructive AccessMode = "destructive"
+)
+
+// Category classifies the domain of a snippet.
+type Category string
+
+const (
+	// CategoryVCS covers version control and code hosting operations (e.g., git, gh).
+	CategoryVCS Category = "vcs"
+	// CategoryCI covers continuous integration pipelines, checks, and workflow logs.
+	CategoryCI Category = "ci"
+	// CategoryContainer covers container runtimes and orchestration (e.g., docker, kubectl).
+	CategoryContainer Category = "container"
+	// CategoryCloud covers cloud provider CLIs and infrastructure (e.g., aws, gcloud).
+	CategoryCloud Category = "cloud"
+	// CategoryFS covers local filesystem inspection and file manipulation.
+	CategoryFS Category = "fs"
+	// CategoryBuild covers build tools, test runners, and task runners (e.g., make, mise, cargo).
+	CategoryBuild Category = "build"
+	// CategoryPkg covers package and dependency management (e.g., uv, npm, go).
+	CategoryPkg Category = "pkg"
+	// CategoryNet covers network diagnostics and HTTP requests (e.g., curl).
+	CategoryNet Category = "net"
+	// CategorySys covers OS, environment, and process inspection (e.g., printenv, which, chmod).
+	CategorySys Category = "sys"
+	// CategoryText covers text search, filtering, and structured data transformation (e.g., grep, rg, jq).
+	CategoryText Category = "text"
+	// CategoryOther covers snippets that do not fit any specific domain category.
+	CategoryOther Category = "other"
+)
+
+// ArgSpec describes a single positional argument accepted by a snippet.
+type ArgSpec struct {
+	// Name is the identifier of the positional argument (e.g., "pr_number").
+	Name string `json:"name"`
+	// Description explains the expected format or semantics of the argument.
+	Description string `json:"description,omitempty"`
+	// Required indicates whether the snippet fails if this argument is omitted.
+	Required bool `json:"required,omitempty"`
+}
+
+// Tag is a key-value metadata pair for flexible snippet classification beyond fixed enums.
+type Tag struct {
+	// Key is the attribute name (e.g., "subcommand"); must not contain regex metacharacters.
+	Key string `json:"key"`
+	// Value is the attribute value (e.g., "pr-view"); must not contain regex metacharacters.
+	Value string `json:"value"`
+}
+
 // SnippetMeta is the persisted JSON ledger for a named snippet across versions.
 type SnippetMeta struct {
 	Name          string             `json:"name"`
@@ -82,6 +140,12 @@ type SnippetMeta struct {
 	Language      string             `json:"language"`
 	Extension     string             `json:"extension"`
 	Purpose       string             `json:"purpose,omitempty"`
+	Tools         []string           `json:"tools,omitempty"`
+	AccessMode    AccessMode         `json:"access_mode,omitempty"`
+	Categories    []Category         `json:"categories,omitempty"`
+	Args          []ArgSpec          `json:"args,omitempty"`
+	Output        string             `json:"output,omitempty"`
+	Tags          []Tag              `json:"tags,omitempty"`
 	LatestVersion int                `json:"latest_version"`
 	CreatedAt     string             `json:"created_at"`
 	UpdatedAt     string             `json:"updated_at"`
@@ -90,16 +154,24 @@ type SnippetMeta struct {
 }
 
 // CreateInput defines parameters for snippet_create.
+// When creating a new version of an existing snippet, omitted or empty metadata fields
+// inherit values from the prior version; pass an empty slice (e.g., []) to clear list fields.
 type CreateInput struct {
-	Name         string `json:"name" jsonschema:"Self-descriptive snippet name (lowercase alphanumeric with _ or -, no extension or _vN suffix)"`
-	Code         string `json:"code" jsonschema:"Complete snippet source code including shebang, documentation header, and shell safety flags"`
-	Language     string `json:"language,omitempty" jsonschema:"Snippet language ('bash', 'sh', 'zsh', 'mksh', 'python'; default 'bash')"`
-	Scope        Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
-	Purpose      string `json:"purpose,omitempty" jsonschema:"Concise human-readable purpose used in metadata and the Pre-Execution Notice"`
-	Project      string `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git top-level directory if omitted)"`
-	Branch       string `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git branch or HEAD SHA if omitted)"`
-	WorkDir      string `json:"work_dir,omitempty" jsonschema:"Working directory used for git project/branch auto-derivation"`
-	AllowComplex bool   `json:"allow_complex,omitempty" jsonschema:"Set true only after explicit user consultation to allow saving Level 3/4 snippets"`
+	Name         string     `json:"name" jsonschema:"Self-descriptive snippet name (lowercase alphanumeric with _ or -, no extension or _vN suffix)"`
+	Code         string     `json:"code" jsonschema:"Complete snippet source code including shebang, documentation header, and shell safety flags"`
+	Language     string     `json:"language,omitempty" jsonschema:"Snippet language ('bash', 'sh', 'zsh', 'mksh', 'python'; default 'bash')"`
+	Scope        Scope      `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
+	Purpose      string     `json:"purpose,omitempty" jsonschema:"Concise human-readable purpose used in metadata and the Pre-Execution Notice"`
+	Tools        []string   `json:"tools,omitempty" jsonschema:"CLI binaries or tools invoked by this snippet (e.g. ['gh', 'jq']; allowed chars: [a-zA-Z0-9_:/-])"`
+	AccessMode   AccessMode `json:"access_mode,omitempty" jsonschema:"Side-effect nature: 'readonly' (queries state only), 'write' (creates or mutates state), or 'destructive' (deletes or irreversible changes)"`
+	Categories   []Category `json:"categories,omitempty" jsonschema:"Domain categories: 'vcs' (git/gh), 'ci', 'container', 'cloud', 'fs', 'build' (make/mise/test), 'pkg', 'net', 'sys', 'text' (grep/jq), or 'other'"`
+	Args         []ArgSpec  `json:"args,omitempty" jsonschema:"Positional argument specifications accepted by the snippet (name must match [a-zA-Z0-9_:/-])"`
+	Output       string     `json:"output,omitempty" jsonschema:"Description of the snippet output format or content (max 1024 bytes)"`
+	Tags         []Tag      `json:"tags,omitempty" jsonschema:"Key-value tag pairs for flexible classification (e.g. {key:'subcommand', value:'pr-view'}; allowed chars: [a-zA-Z0-9_:/-])"`
+	Project      string     `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git top-level directory if omitted)"`
+	Branch       string     `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git branch or HEAD SHA if omitted)"`
+	WorkDir      string     `json:"work_dir,omitempty" jsonschema:"Working directory used for git project/branch auto-derivation"`
+	AllowComplex bool       `json:"allow_complex,omitempty" jsonschema:"Set true only after explicit user consultation to allow saving Level 3/4 snippets"`
 }
 
 // CreateOutput reports the result of snippet_create.
@@ -144,6 +216,8 @@ type ListInput struct {
 	Branch  string        `json:"branch,omitempty" jsonschema:"Filter by branch slug (empty lists all branches)"`
 	Scope   Scope         `json:"scope,omitempty" jsonschema:"Filter by scope ('one-off' or 'reusable')"`
 	Status  VersionStatus `json:"status,omitempty" jsonschema:"Filter by latest version status ('active', 'deprecated', 'cleaned')"`
+	Filter  string        `json:"filter,omitempty" jsonschema:"Optional expr-lang boolean expression (max 1024 bytes). Available fields: name, project, branch, scope, language, extension, purpose, tools, access_mode, categories, args (name, description, required), output, tags (key, value), latest_version, latest_status, latest_audit_level, invocation_count, created_at, updated_at, body."`
+	Limit   int           `json:"limit,omitempty" jsonschema:"Maximum number of snippets to return (default 10, max 50)"`
 }
 
 // SnippetSummary is a compact entry returned by snippet_list.
@@ -153,6 +227,13 @@ type SnippetSummary struct {
 	Branch          string        `json:"branch"`
 	Scope           Scope         `json:"scope"`
 	Language        string        `json:"language"`
+	Purpose         string        `json:"purpose,omitempty"`
+	Tools           []string      `json:"tools,omitempty"`
+	AccessMode      AccessMode    `json:"access_mode,omitempty"`
+	Categories      []Category    `json:"categories,omitempty"`
+	Args            []ArgSpec     `json:"args,omitempty"`
+	Output          string        `json:"output,omitempty"`
+	Tags            []Tag         `json:"tags,omitempty"`
 	LatestVersion   int           `json:"latest_version"`
 	LatestStatus    VersionStatus `json:"latest_status"`
 	LatestPath      string        `json:"latest_path"`
@@ -163,9 +244,12 @@ type SnippetSummary struct {
 }
 
 // ListOutput returns matching managed snippets.
+// Total is the total count of matched snippets before Limit is applied;
+// Truncated is true when Total exceeds the applied Limit.
 type ListOutput struct {
-	Snippets []SnippetSummary `json:"snippets"`
-	Total    int              `json:"total"`
+	Snippets  []SnippetSummary `json:"snippets"`
+	Total     int              `json:"total"`
+	Truncated bool             `json:"truncated,omitempty"`
 }
 
 // VerifyInput defines parameters for snippet_verify.

@@ -58,7 +58,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_create",
-		Description: "Validate, audit, and save an immutable versioned snippet (mode 0500) under the XDG snippet root, auto-deprecating prior versions and returning a Pre-Execution Notice skeleton.",
+		Description: "Validate, audit, and save an immutable versioned snippet (mode 0500) with optional structured discovery metadata (tools, access_mode, categories, args, output, tags), auto-deprecating prior versions and returning a Pre-Execution Notice skeleton.",
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in CreateInput) (CreateOutput, error) {
 		return mgr.Create(in, clock.Now())
 	})
@@ -72,7 +72,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_list",
-		Description: "List managed snippets filtered by project, branch, scope, or status.",
+		Description: "List managed snippets filtered by project, branch, scope, status, or an expr-lang expression over all metadata fields and snippet body (with configurable limit).",
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in ListInput) (ListOutput, error) {
 		return mgr.List(in)
 	})

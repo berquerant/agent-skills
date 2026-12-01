@@ -51,8 +51,9 @@ Verify: You have checked the command against all avoidance thresholds and confir
 
 Evaluate how the snippet will be used:
 
-1. **Reusability Assessment**: Determine whether the snippet will be reused for subsequent tasks in the current context (`reusable`) or is strictly a one-time execution (`one-off`).
-2. **Target File Location**:
+1. **Check Existing Snippets First**: Before writing a new snippet, search existing active snippets (via `snippet_list` with an `expr-lang` `filter` over `tools`, `categories`, `tags`, or `body`, or by inspecting the script directory as fallback). If an existing snippet already satisfies the task, reuse it (verifying integrity via `snippet_verify` when using `agent-skills-mcp`) instead of creating a duplicate.
+2. **Reusability Assessment**: Determine whether the snippet will be reused for subsequent tasks in the current context (`reusable`) or is strictly a one-time execution (`one-off`).
+3. **Target File Location**:
    - **With `agent-skills-mcp` (Preferred)**: Let `snippet_create` manage storage automatically under `$XDG_STATE_HOME/agent-skills-mcp/snippets/<project>/<branch>/<scope>/<name>_v<N>.<ext>` (pass `scope: "one-off"` or `scope: "reusable"`).
    - **Manual fallback**: Place one-off snippets in an appropriate scratch or temporary directory, and reusable snippets in a designated project script location or structured utility path.
 
@@ -166,7 +167,7 @@ Verify: The snippet's intelligibility is audited, any high complexity is simplif
 ## Step 6: Save, Execute, and Verify
 
 1. **Save Snippet File as Immutable**:
-   - **With `agent-skills-mcp` (Preferred)**: Invoke `snippet_create` with a self-descriptive `name` (chosen per Step 3), `code`, `language`, `scope`, and `purpose`. It validates structural naming (`[a-z0-9_-]`, no manual `_vN` suffix), shebang/header/hardening, secret hygiene, and `snippet_audit` atomically, writes the file as write-protected executable (`0500`) with automatic `_vN` versioning, deprecates prior active versions (`0400`), and returns the formatted `pre_execution_notice` skeleton and `direct_invocation_hint`.
+   - **With `agent-skills-mcp` (Preferred)**: Invoke `snippet_create` with a self-descriptive `name` (chosen per Step 3), `code`, `language`, `scope`, and `purpose`. Optionally attach structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, and `tags` per the tool schema). It validates structural naming (`[a-z0-9_-]`, no manual `_vN` suffix), shebang/header/hardening, secret hygiene, payload size limits, and `snippet_audit` atomically, writes the file as write-protected executable (`0500`) with automatic `_vN` versioning, deprecates prior active versions (`0400`), and returns the formatted `pre_execution_notice` skeleton and `direct_invocation_hint`.
      - If `saved: false` (`action_required: "simplify_or_consult"`), simplify the code and retry `snippet_create`, or open the User Consultation Gate from Step 5 before passing `allow_complex: true`.
      - Before re-executing an existing snippet, optionally run `snippet_verify` to confirm active status, `0500` permissions, and SHA-256 / `inode` integrity.
    - **Manual fallback**: Write the script to the determined path with execute permissions (`+x`) set upon saving. Once saved, treat the file as **strictly immutable**. Never apply in-place edits. If a fix is needed during verification, create a new file (e.g., `_v2`).
@@ -191,7 +192,7 @@ Verify: The snippet executed cleanly and satisfied the intended operation withou
 Based on the reusability decision from Step 2:
 
 - **With `agent-skills-mcp` (Preferred)**:
-  - Use `snippet_list` / `snippet_get` to inspect active or superseded versions.
+  - Use `snippet_list` (with optional `filter` expr-lang expressions and `limit`) / `snippet_get` to inspect active or superseded versions.
   - Use `snippet_deprecate` to strip execute permissions (`0400`) from versions no longer needed, and `snippet_cleanup` (previewing with `dry_run: true` when appropriate) to remove deprecated files and completed `one-off` snippets (`include_active_one_off: true`) while preserving metadata and invocation history.
 - **Manual fallback**:
   - **One-off Snippets**: Clean up temporary files if they are no longer needed, or leave them in the scratch directory if the user needs them for inspection. When multiple versions were created (`_v1`, `_v2`), remove or deprecate superseded versions (`.deprecated`) to prevent accidental execution.
