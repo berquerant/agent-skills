@@ -73,7 +73,6 @@ type InvocationRecord struct {
 	Note       string   `json:"note,omitempty"`
 }
 
-// SnippetMeta is the persisted JSON ledger for a named snippet across versions.
 // AccessMode classifies whether a snippet is read-only, mutating, or destructive.
 type AccessMode string
 
@@ -132,6 +131,7 @@ type Tag struct {
 	Value string `json:"value"`
 }
 
+// SnippetMeta is the persisted JSON ledger for a named snippet across versions.
 type SnippetMeta struct {
 	Name          string             `json:"name"`
 	Project       string             `json:"project"`
@@ -154,6 +154,8 @@ type SnippetMeta struct {
 }
 
 // CreateInput defines parameters for snippet_create.
+// When creating a new version of an existing snippet, omitted or empty metadata fields
+// inherit values from the prior version; pass an empty slice (e.g., []) to clear list fields.
 type CreateInput struct {
 	Name         string     `json:"name" jsonschema:"Self-descriptive snippet name (lowercase alphanumeric with _ or -, no extension or _vN suffix)"`
 	Code         string     `json:"code" jsonschema:"Complete snippet source code including shebang, documentation header, and shell safety flags"`
@@ -242,9 +244,12 @@ type SnippetSummary struct {
 }
 
 // ListOutput returns matching managed snippets.
+// Total is the total count of matched snippets before Limit is applied;
+// Truncated is true when Total exceeds the applied Limit.
 type ListOutput struct {
-	Snippets []SnippetSummary `json:"snippets"`
-	Total    int              `json:"total"`
+	Snippets  []SnippetSummary `json:"snippets"`
+	Total     int              `json:"total"`
+	Truncated bool             `json:"truncated,omitempty"`
 }
 
 // VerifyInput defines parameters for snippet_verify.

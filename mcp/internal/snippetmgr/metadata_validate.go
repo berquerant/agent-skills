@@ -25,8 +25,6 @@ const (
 	MaxArrayItems = 32
 	// MaxMetadataBytes caps the serialized discovery metadata JSON size.
 	MaxMetadataBytes = 8 * 1024
-	// MaxTotalPayloadBytes caps the combined size of discovery metadata and snippet source code.
-	MaxTotalPayloadBytes = 16 * 1024
 	// MaxFilterBytes caps the length of expr-lang filter expressions in snippet_list.
 	MaxFilterBytes = 1024
 	// DefaultListLimit is applied when ListInput.Limit is zero or negative.
@@ -35,8 +33,7 @@ const (
 	MaxListLimit = 50
 )
 
-// safeIdentPattern forbids regex metacharacters (including '.') so stored identifiers
-// can be matched safely without escaping surprises.
+// safeIdentPattern restricts stored identifiers to [a-zA-Z0-9_:/-] so names and filter values remain predictable.
 var safeIdentPattern = regexp.MustCompile(`^[a-zA-Z0-9_:/-]+$`)
 
 func validateSafeIdent(field, val string, maxBytes int) error {
@@ -128,9 +125,6 @@ func validateCreateMetadata(in CreateInput) error {
 	}
 	if len(metaPayload) > MaxMetadataBytes {
 		return fmt.Errorf("metadata exceeds max size %d bytes", MaxMetadataBytes)
-	}
-	if len(metaPayload)+len(in.Code) > MaxTotalPayloadBytes {
-		return fmt.Errorf("total payload (metadata + code) exceeds max size %d bytes", MaxTotalPayloadBytes)
 	}
 	return nil
 }

@@ -87,7 +87,8 @@ func TestValidateCreateMetadata(t *testing.T) {
 	}
 }
 
-func TestExprFilterAndManagerList(t *testing.T) {
+func setupExprFilterTestManager(t *testing.T) *Manager {
+	t.Helper()
 	root := t.TempDir()
 	mgr, err := NewManager(root)
 	require.NoError(t, err)
@@ -122,13 +123,19 @@ func TestExprFilterAndManagerList(t *testing.T) {
 		Code:       "#!/usr/bin/env bash\n# Description: Create PR\n# Usage: rw_gh_pr_create <title>\nset -euo pipefail\ngh pr create --title \"$1\"\n",
 	}, now.Add(time.Minute))
 	require.NoError(t, err)
+	return mgr
+}
+
+func TestExprFilterAndManagerList(t *testing.T) {
+	mgr := setupExprFilterTestManager(t)
 
 	cases := []struct {
-		name      string
-		input     ListInput
-		wantTotal int
-		wantNames []string
-		wantErr   bool
+		name          string
+		input         ListInput
+		wantTotal     int
+		wantTruncated bool
+		wantNames     []string
+		wantErr       bool
 	}{
 		{
 			name: "filter by access_mode, tools, and categories",
@@ -149,10 +156,20 @@ func TestExprFilterAndManagerList(t *testing.T) {
 			wantNames: []string{"rw_gh_pr_create"},
 		},
 		{
-			name:      "limit caps returned slice while preserving total",
-			input:     ListInput{Project: "demo", Limit: 1},
-			wantTotal: 2,
-			wantNames: []string{"rw_gh_pr_create"},
+			name: "runtime eval error on empty args skips non-matching snippet",
+			input: ListInput{
+				Project: "demo",
+				Filter:  `args[0].name == "pr_number"`,
+			},
+			wantTotal: 1,
+			wantNames: []string{"ro_gh_pr_view"},
+		},
+		{
+			name:          "limit caps returned slice while preserving total",
+			input:         ListInput{Project: "demo", Limit: 1},
+			wantTotal:     2,
+			wantTruncated: true,
+			wantNames:     []string{"rw_gh_pr_create"},
 		},
 		{
 			name:    "invalid expr syntax returns error",
@@ -175,11 +192,56 @@ func TestExprFilterAndManagerList(t *testing.T) {
 			}
 			require.NoError(t, err)
 			assert.Equal(t, tc.wantTotal, out.Total)
+			assert.Equal(t, tc.wantTruncated, out.Truncated)
 			gotNames := make([]string, len(out.Snippets))
 			for i, s := range out.Snippets {
 				gotNames[i] = s.Name
 			}
 			assert.Equal(t, tc.wantNames, gotNames)
+		})
+	}
+}
+
+func TestCreateMetadataSecretCheck(t *testing.T) {
+	root := t.TempDir()
+	mgr, err := NewManager(root)
+	require.NoError(t, err)
+	now := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+
+	base := CreateInput{
+		Name:    "ro_gh_pr_view",
+		Project: "demo",
+		Branch:  "main",
+		Scope:   ScopeReusable,
+		Code:    "#!/usr/bin/env bash\n# Description: View PR\n# Usage: ro_gh_pr_view\nset -euo pipefail\ngh pr view\n",
+	}
+
+	const fakeSecret = "ghp_123456789012345678901234567890123456"
+	cases := []struct {
+		name   string
+		mutate func(*CreateInput)
+	}{
+		{
+			name:   "secret in purpose",
+			mutate: func(in *CreateInput) { in.Purpose = "uses " + fakeSecret },
+		},
+		{
+			name:   "secret in output",
+			mutate: func(in *CreateInput) { in.Output = "token=" + fakeSecret },
+		},
+		{
+			name:   "secret in arg description",
+			mutate: func(in *CreateInput) { in.Args = []ArgSpec{{Name: "token", Description: fakeSecret}} },
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			in := base
+			tc.mutate(&in)
+			_, createErr := mgr.Create(in, now)
+			assert.Error(t, createErr)
+			assert.Contains(t, createErr.Error(), "secret")
 		})
 	}
 }

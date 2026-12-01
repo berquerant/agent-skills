@@ -68,10 +68,8 @@ func (m *Manager) Create(in CreateInput, now time.Time) (CreateOutput, error) {
 	if err := ValidateContent(in.Code, langSpec.Name); err != nil {
 		return CreateOutput{}, err
 	}
-	if in.Purpose != "" {
-		if err := guard.CheckNoSecrets(in.Purpose); err != nil {
-			return CreateOutput{}, fmt.Errorf("purpose failed secret check: %w", err)
-		}
+	if err := checkMetadataSecrets(in); err != nil {
+		return CreateOutput{}, err
 	}
 	if err := validateCreateMetadata(in); err != nil {
 		return CreateOutput{}, err
@@ -109,6 +107,32 @@ func (m *Manager) Create(in CreateInput, now time.Time) (CreateOutput, error) {
 		audit:        audit,
 		now:          now,
 	})
+}
+
+func checkMetadataSecrets(in CreateInput) error {
+	for _, field := range []struct {
+		name  string
+		value string
+	}{
+		{name: "purpose", value: in.Purpose},
+		{name: "output", value: in.Output},
+	} {
+		if field.value == "" {
+			continue
+		}
+		if err := guard.CheckNoSecrets(field.value); err != nil {
+			return fmt.Errorf("%s failed secret check: %w", field.name, err)
+		}
+	}
+	for i, a := range in.Args {
+		if a.Description == "" {
+			continue
+		}
+		if err := guard.CheckNoSecrets(a.Description); err != nil {
+			return fmt.Errorf("args[%d].description failed secret check: %w", i, err)
+		}
+	}
+	return nil
 }
 
 type createParams struct {
@@ -322,10 +346,7 @@ func (m *Manager) List(in ListInput) (ListOutput, error) {
 			}
 			return string(data)
 		})
-		if evalErr != nil {
-			return ListOutput{}, evalErr
-		}
-		if !matched {
+		if evalErr != nil || !matched {
 			continue
 		}
 		summaries = append(summaries, buildSnippetSummary(meta))
@@ -338,11 +359,12 @@ func (m *Manager) List(in ListInput) (ListOutput, error) {
 		return strings.Compare(a.Name, b.Name)
 	})
 	total := len(summaries)
-	if len(summaries) > limit {
+	truncated := total > limit
+	if truncated {
 		summaries = summaries[:limit]
 	}
 	if summaries == nil {
 		summaries = []SnippetSummary{}
 	}
-	return ListOutput{Snippets: summaries, Total: total}, nil
+	return ListOutput{Snippets: summaries, Total: total, Truncated: truncated}, nil
 }
