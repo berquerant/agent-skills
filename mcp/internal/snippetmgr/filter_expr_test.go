@@ -4,6 +4,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestValidateCreateMetadata(t *testing.T) {
@@ -17,33 +20,41 @@ func TestValidateCreateMetadata(t *testing.T) {
 		Output:     "PR details",
 		Tags:       []Tag{{Key: "subcommand", Value: "pr-view"}},
 	}
-	if err := validateCreateMetadata(valid); err != nil {
-		t.Fatalf("expected valid input, got: %v", err)
-	}
 
 	cases := []struct {
-		name   string
-		mutate func(*CreateInput)
+		name    string
+		mutate  func(*CreateInput)
+		wantErr bool
 	}{
 		{
-			name:   "code too large",
-			mutate: func(in *CreateInput) { in.Code = strings.Repeat("a", MaxCodeBytes+1) },
+			name:    "valid metadata",
+			mutate:  func(*CreateInput) {},
+			wantErr: false,
 		},
 		{
-			name:   "invalid access_mode",
-			mutate: func(in *CreateInput) { in.AccessMode = "admin" },
+			name:    "code too large",
+			mutate:  func(in *CreateInput) { in.Code = strings.Repeat("a", MaxCodeBytes+1) },
+			wantErr: true,
 		},
 		{
-			name:   "invalid category",
-			mutate: func(in *CreateInput) { in.Categories = []Category{"unknown"} },
+			name:    "invalid access_mode",
+			mutate:  func(in *CreateInput) { in.AccessMode = "admin" },
+			wantErr: true,
 		},
 		{
-			name:   "tool contains regex metachar dot",
-			mutate: func(in *CreateInput) { in.Tools = []string{"gh.cli"} },
+			name:    "invalid category",
+			mutate:  func(in *CreateInput) { in.Categories = []Category{"unknown"} },
+			wantErr: true,
 		},
 		{
-			name:   "tag value contains regex metachar",
-			mutate: func(in *CreateInput) { in.Tags = []Tag{{Key: "sub", Value: "pr.*"}} },
+			name:    "tool contains regex metachar dot",
+			mutate:  func(in *CreateInput) { in.Tools = []string{"gh.cli"} },
+			wantErr: true,
+		},
+		{
+			name:    "tag value contains regex metachar",
+			mutate:  func(in *CreateInput) { in.Tags = []Tag{{Key: "sub", Value: "pr.*"}} },
+			wantErr: true,
 		},
 		{
 			name: "too many tags",
@@ -53,10 +64,12 @@ func TestValidateCreateMetadata(t *testing.T) {
 					in.Tags[i] = Tag{Key: "k", Value: "v"}
 				}
 			},
+			wantErr: true,
 		},
 		{
-			name:   "purpose too long",
-			mutate: func(in *CreateInput) { in.Purpose = strings.Repeat("x", MaxTextFieldBytes+1) },
+			name:    "purpose too long",
+			mutate:  func(in *CreateInput) { in.Purpose = strings.Repeat("x", MaxTextFieldBytes+1) },
+			wantErr: true,
 		},
 	}
 
@@ -64,9 +77,12 @@ func TestValidateCreateMetadata(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			in := valid
 			tc.mutate(&in)
-			if err := validateCreateMetadata(in); err == nil {
-				t.Fatalf("expected error for %s, got nil", tc.name)
+			err := validateCreateMetadata(in)
+			if tc.wantErr {
+				assert.Error(t, err)
+				return
 			}
+			assert.NoError(t, err)
 		})
 	}
 }
@@ -74,9 +90,7 @@ func TestValidateCreateMetadata(t *testing.T) {
 func TestExprFilterAndManagerList(t *testing.T) {
 	root := t.TempDir()
 	mgr, err := NewManager(root)
-	if err != nil {
-		t.Fatalf("NewManager: %v", err)
-	}
+	require.NoError(t, err)
 	now := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
 
 	_, err = mgr.Create(CreateInput{
@@ -93,9 +107,7 @@ func TestExprFilterAndManagerList(t *testing.T) {
 		Tags:       []Tag{{Key: "subcommand", Value: "pr-view"}},
 		Code:       "#!/usr/bin/env bash\n# Description: View PR\n# Usage: ro_gh_pr_view <pr>\nset -euo pipefail\ngh pr view -- \"$1\"\n",
 	}, now)
-	if err != nil {
-		t.Fatalf("create ro_gh_pr_view: %v", err)
-	}
+	require.NoError(t, err)
 
 	_, err = mgr.Create(CreateInput{
 		Name:       "rw_gh_pr_create",
@@ -109,50 +121,65 @@ func TestExprFilterAndManagerList(t *testing.T) {
 		Tags:       []Tag{{Key: "subcommand", Value: "pr-create"}},
 		Code:       "#!/usr/bin/env bash\n# Description: Create PR\n# Usage: rw_gh_pr_create <title>\nset -euo pipefail\ngh pr create --title \"$1\"\n",
 	}, now.Add(time.Minute))
-	if err != nil {
-		t.Fatalf("create rw_gh_pr_create: %v", err)
+	require.NoError(t, err)
+
+	cases := []struct {
+		name      string
+		input     ListInput
+		wantTotal int
+		wantNames []string
+		wantErr   bool
+	}{
+		{
+			name: "filter by access_mode, tools, and categories",
+			input: ListInput{
+				Project: "demo",
+				Filter:  `access_mode == "readonly" && "gh" in tools && "ci" in categories`,
+			},
+			wantTotal: 1,
+			wantNames: []string{"ro_gh_pr_view"},
+		},
+		{
+			name: "filter by tags regex and body",
+			input: ListInput{
+				Project: "demo",
+				Filter:  `any(tags, .key == "subcommand" && .value matches "^pr-c") && body contains "pr create"`,
+			},
+			wantTotal: 1,
+			wantNames: []string{"rw_gh_pr_create"},
+		},
+		{
+			name:      "limit caps returned slice while preserving total",
+			input:     ListInput{Project: "demo", Limit: 1},
+			wantTotal: 2,
+			wantNames: []string{"rw_gh_pr_create"},
+		},
+		{
+			name:    "invalid expr syntax returns error",
+			input:   ListInput{Filter: `access_mode ==`},
+			wantErr: true,
+		},
+		{
+			name:    "oversized filter returns error",
+			input:   ListInput{Filter: strings.Repeat("a", MaxFilterBytes+1)},
+			wantErr: true,
+		},
 	}
 
-	// Filter by access_mode, tools, and categories
-	out, err := mgr.List(ListInput{
-		Project: "demo",
-		Filter:  `access_mode == "readonly" && "gh" in tools && "ci" in categories`,
-	})
-	if err != nil {
-		t.Fatalf("list with expr filter: %v", err)
-	}
-	if out.Total != 1 || out.Snippets[0].Name != "ro_gh_pr_view" {
-		t.Fatalf("unexpected filter result: %+v", out)
-	}
-
-	// Filter by tags regex and body
-	out, err = mgr.List(ListInput{
-		Project: "demo",
-		Filter:  `any(tags, .key == "subcommand" && .value matches "^pr-c") && body contains "pr create"`,
-	})
-	if err != nil {
-		t.Fatalf("list with tag+body filter: %v", err)
-	}
-	if out.Total != 1 || out.Snippets[0].Name != "rw_gh_pr_create" {
-		t.Fatalf("unexpected tag+body result: %+v", out)
-	}
-
-	// Limit test
-	out, err = mgr.List(ListInput{Project: "demo", Limit: 1})
-	if err != nil {
-		t.Fatalf("list with limit: %v", err)
-	}
-	if out.Total != 2 || len(out.Snippets) != 1 {
-		t.Fatalf("expected Total=2 and len=1, got Total=%d len=%d", out.Total, len(out.Snippets))
-	}
-
-	// Invalid expr syntax
-	if _, err := mgr.List(ListInput{Filter: `access_mode ==`}); err == nil {
-		t.Fatalf("expected error for invalid expr syntax")
-	}
-
-	// Filter too long
-	if _, err := mgr.List(ListInput{Filter: strings.Repeat("a", MaxFilterBytes+1)}); err == nil {
-		t.Fatalf("expected error for oversized filter")
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			out, err := mgr.List(tc.input)
+			if tc.wantErr {
+				assert.Error(t, err)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tc.wantTotal, out.Total)
+			gotNames := make([]string, len(out.Snippets))
+			for i, s := range out.Snippets {
+				gotNames[i] = s.Name
+			}
+			assert.Equal(t, tc.wantNames, gotNames)
+		})
 	}
 }
