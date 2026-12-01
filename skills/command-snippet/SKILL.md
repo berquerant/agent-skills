@@ -51,8 +51,9 @@ Verify: You have checked the command against all avoidance thresholds and confir
 
 Evaluate how the snippet will be used:
 
-1. **Reusability Assessment**: Determine whether the snippet will be reused for subsequent tasks in the current context (`reusable`) or is strictly a one-time execution (`one-off`).
-2. **Target File Location**:
+1. **Check Existing Snippets First**: Before writing a new snippet, search existing active snippets (via `snippet_list` with an `expr-lang` `filter` over `tools`, `categories`, `tags`, or `body`, or by inspecting the script directory as fallback). If an existing snippet already satisfies the task, reuse it (verifying integrity via `snippet_verify` when using `agent-skills-mcp`) instead of creating a duplicate.
+2. **Reusability Assessment**: Determine whether the snippet will be reused for subsequent tasks in the current context (`reusable`) or is strictly a one-time execution (`one-off`).
+3. **Target File Location**:
    - **With `agent-skills-mcp` (Preferred)**: Let `snippet_create` manage storage automatically under `$XDG_STATE_HOME/agent-skills-mcp/snippets/<project>/<branch>/<scope>/<name>_v<N>.<ext>` (pass `scope: "one-off"` or `scope: "reusable"`).
    - **Manual fallback**: Place one-off snippets in an appropriate scratch or temporary directory, and reusable snippets in a designated project script location or structured utility path.
 

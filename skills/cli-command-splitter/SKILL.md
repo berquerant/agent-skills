@@ -24,8 +24,9 @@ Instead of granting blanket approval to an entire CLI binary, this skill creates
 
 1. **Identify Target Binary**: Confirm which multi-purpose CLI tool(s) to split (e.g., `gh`, `kubectl`, `docker`).
 2. **Optional History Lookup**: If the user wants to prioritize high-frequency or high-friction subcommands, consult [agent-retrospective](../agent-retrospective/SKILL.md) (../agent-retrospective/SKILL.md) to extract recurring subcommands; otherwise, proceed directly with the subcommands needed for the current workflow.
+3. **Check Existing Split Snippets**: Before designing new snippets, search existing active snippets (via `snippet_list` with `filter` over `tools` and `tags`, or by inspecting the script directory as fallback) so subcommands already covered by reusable snippets are reused rather than duplicated.
 
-Verify: The target CLI binary and the list of subcommands to split are clearly identified.
+Verify: The target CLI binary and the remaining subcommands to split are clearly identified.
 
 ---
 
