@@ -190,14 +190,19 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 
 ## Agent Startup & Session Setup (`agent-skills-setup`)
 
-Instead of repeatedly copying and pasting static operational rules (e.g. legacy `AGENTS.md`) into your agent's system prompt or startup preambles—which consumes substantial context window tokens and easily diverges across environments—you can instruct the agent with a single-line pointer to run [`agent-skills-setup`](skills/agent-skills-setup/SKILL.md).
+Instead of repeatedly copying and pasting static operational rules (e.g. legacy `AGENTS.md`) into your agent's system prompt or startup preambles—which consumes substantial context window tokens and easily diverges across environments—you can instruct the agent with a lightweight directive pointing to [`agent-skills-setup`](skills/agent-skills-setup/SKILL.md) and its key runtime gates.
 
 ### Recommended Startup Prompt Pointer
 
-Add the following directive to your AI agent's startup configuration, system prompt, or custom instructions:
+Add the following directive to your AI agent's startup configuration, system prompt, or custom instructions. Including explicit runtime gate triggers alongside the `agent-skills-setup` pointer keeps the prompt lightweight while preventing protocol drift during long sessions:
 
 ```markdown
 At the start of a session or when engaging in tasks, load and follow the `agent-skills-setup` skill to initialize operational protocols and environment awareness.
+Treat the following as mandatory runtime gates throughout the session (not one-time startup reading):
+- Before running non-trivial shell commands (≥120 chars, ≥3 lines, ≥4 operators, or inline `-c`/`-e` scripts): load and follow `command-snippet` instead of running inline.
+- Before approval-gated/elevated actions (in a standalone preceding step), on blocking questions, and before concluding on task completion: load and follow `user-notification`.
+- Before modifying files on non-trivial tasks: follow `explore-plan-execute` (or `scrutinize-plan-execute`).
+- When referencing paths or URLs: follow `output-presentation` dual formatting (`[label](target) (raw_target)`).
 ```
 
 This bootstraps cross-cutting operational practices on demand:
