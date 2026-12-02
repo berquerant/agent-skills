@@ -324,33 +324,18 @@ func (m *Manager) List(in ListInput) (ListOutput, error) {
 		limit = MaxListLimit
 	}
 
-	metaRelPaths, err := m.findMetaFiles()
+	idx, err := m.loadOrRebuildIndex()
 	if err != nil {
 		return ListOutput{}, err
 	}
 
-	var summaries []SnippetSummary
-	for _, relPath := range metaRelPaths {
-		meta, readErr := store.ReadJSONRoot[SnippetMeta](m.rootDir, relPath)
-		if readErr != nil || !flt.matches(meta) {
-			continue
+	candidates := make([]indexEntry, 0, len(idx.Entries))
+	for _, entry := range idx.Entries {
+		if flt.matchesSummary(entry.Summary) {
+			candidates = append(candidates, entry)
 		}
-		matched, evalErr := exprFlt.eval(meta, func() string {
-			latest := selectVersion(&meta, 0)
-			if latest == nil || latest.Path == "" {
-				return ""
-			}
-			data, err := os.ReadFile(latest.Path)
-			if err != nil {
-				return ""
-			}
-			return string(data)
-		})
-		if evalErr != nil || !matched {
-			continue
-		}
-		summaries = append(summaries, buildSnippetSummary(meta))
 	}
+	summaries := m.filterEntriesParallel(candidates, exprFlt)
 
 	slices.SortFunc(summaries, func(a, b SnippetSummary) int {
 		if c := strings.Compare(b.UpdatedAt, a.UpdatedAt); c != 0 {

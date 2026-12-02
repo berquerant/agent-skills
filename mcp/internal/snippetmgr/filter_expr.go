@@ -85,28 +85,28 @@ func compileExprFilter(raw string) (*exprFilter, error) {
 	}, nil
 }
 
-// eval evaluates the compiled filter against snippet metadata, lazily loading
+// evalEntry evaluates the compiled filter against an index entry, lazily loading
 // the snippet body only when the expression references `body`.
-func (f *exprFilter) eval(meta SnippetMeta, bodyLoader func() string) (bool, error) {
+func (f *exprFilter) evalEntry(entry indexEntry, bodyLoader func() string) (bool, error) {
 	if f == nil {
 		return true, nil
 	}
-	summary := buildSnippetSummary(meta)
+	s := entry.Summary
 
-	args := make([]EvalArgSpec, len(meta.Args))
-	for i, a := range meta.Args {
+	args := make([]EvalArgSpec, len(s.Args))
+	for i, a := range s.Args {
 		args[i] = EvalArgSpec(a)
 	}
-	tags := make([]EvalTag, len(meta.Tags))
-	for i, t := range meta.Tags {
+	tags := make([]EvalTag, len(s.Tags))
+	for i, t := range s.Tags {
 		tags[i] = EvalTag(t)
 	}
-	tools := meta.Tools
+	tools := s.Tools
 	if tools == nil {
 		tools = []string{}
 	}
-	categories := make([]string, len(meta.Categories))
-	for i, c := range meta.Categories {
+	categories := make([]string, len(s.Categories))
+	for i, c := range s.Categories {
 		categories[i] = string(c)
 	}
 
@@ -116,25 +116,25 @@ func (f *exprFilter) eval(meta SnippetMeta, bodyLoader func() string) (bool, err
 	}
 
 	env := EvalEnv{
-		Name:            meta.Name,
-		Project:         meta.Project,
-		Branch:          meta.Branch,
-		Scope:           string(meta.Scope),
-		Language:        meta.Language,
-		Extension:       meta.Extension,
-		Purpose:         meta.Purpose,
+		Name:            s.Name,
+		Project:         s.Project,
+		Branch:          s.Branch,
+		Scope:           string(s.Scope),
+		Language:        s.Language,
+		Extension:       entry.Extension,
+		Purpose:         s.Purpose,
 		Tools:           tools,
-		AccessMode:      string(meta.AccessMode),
+		AccessMode:      string(s.AccessMode),
 		Categories:      categories,
 		Args:            args,
-		Output:          meta.Output,
+		Output:          s.Output,
 		Tags:            tags,
-		LatestVersion:   meta.LatestVersion,
-		LatestStatus:    string(summary.LatestStatus),
-		LatestAuditLvl:  summary.LatestAuditLvl,
-		InvocationCount: summary.InvocationCount,
-		CreatedAt:       meta.CreatedAt,
-		UpdatedAt:       meta.UpdatedAt,
+		LatestVersion:   s.LatestVersion,
+		LatestStatus:    string(s.LatestStatus),
+		LatestAuditLvl:  s.LatestAuditLvl,
+		InvocationCount: s.InvocationCount,
+		CreatedAt:       entry.CreatedAt,
+		UpdatedAt:       s.UpdatedAt,
 		Body:            body,
 	}
 
