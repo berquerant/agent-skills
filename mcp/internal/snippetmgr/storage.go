@@ -209,7 +209,11 @@ func (m *Manager) saveMeta(meta SnippetMeta) error {
 		Project: meta.Project,
 		Branch:  meta.Branch,
 	})
-	return store.WriteJSONAtomic(target, meta, metaFilePerm)
+	if err := store.WriteJSONAtomic(target, meta, metaFilePerm); err != nil {
+		return err
+	}
+	m.upsertIndexEntry(meta)
+	return nil
 }
 
 func (m *Manager) metaAbsPath(t snippetTarget) string {
@@ -303,23 +307,24 @@ func newSnippetFilter(in snippetFilterInput) (snippetFilter, error) {
 }
 
 func (f snippetFilter) matches(meta SnippetMeta) bool {
-	if f.project != "" && meta.Project != f.project {
+	return f.matchesSummary(buildSnippetSummary(meta))
+}
+
+func (f snippetFilter) matchesSummary(s SnippetSummary) bool {
+	if f.project != "" && s.Project != f.project {
 		return false
 	}
-	if f.branch != "" && meta.Branch != f.branch {
+	if f.branch != "" && s.Branch != f.branch {
 		return false
 	}
-	if f.scope != "" && meta.Scope != f.scope {
+	if f.scope != "" && s.Scope != f.scope {
 		return false
 	}
-	if f.name != "" && meta.Name != f.name {
+	if f.name != "" && s.Name != f.name {
 		return false
 	}
-	if f.status != "" {
-		latest := selectVersion(&meta, 0)
-		if latest == nil || latest.Status != f.status {
-			return false
-		}
+	if f.status != "" && s.LatestStatus != f.status {
+		return false
 	}
 	return true
 }
