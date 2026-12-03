@@ -47,7 +47,7 @@ Resolve the candidate path following [path-conventions.md](references/path-conve
 > Would you like to proceed with this path or specify an alternative?"
 
 Once the path is confirmed:
-1. Ensure the parent directory exists (`mkdir -p "<parent_dir>"`).
+1. If using the manual fallback (MCP server unavailable), ensure the parent directory exists (`mkdir -p "<parent_dir>"`); when using `agent-skills-mcp`, `checkpoint_init` manages directory creation and file storage automatically. Do not read or modify MCP-managed checkpoint files directly when the MCP server is available—use `checkpoint_resume`, `checkpoint_list`, `checkpoint_append`, and `checkpoint_set_status` instead.
 2. If resuming, proceed to Step 4; otherwise, proceed to Step 2.
 
 Verify: The exact file path is confirmed by the user, and the parent directory is established.
@@ -82,7 +82,7 @@ Verify: The new milestone entry is cleanly appended to the log file and reflects
 
 When recovering an interrupted task, starting a new session on an ongoing task, or recovering from lost context:
 
-1. **Parse via MCP**: Call `checkpoint_resume` with the log `path` to obtain structured header metadata, current status, latest milestone details, and recorded next steps.
+1. **Parse via MCP**: Call `checkpoint_resume` with the log `path` (or `context`) to obtain structured header metadata, current status, latest milestone details, and recorded next steps. Pass `include_entries: true` when you need all prior milestone entries, or `include_body: true` when you need the raw Markdown log—do not read MCP-managed checkpoint files directly via file-read tools or shell commands.
 2. **Fallback Manual Inspection**: If the MCP server is unavailable, refer to [path-conventions.md](references/path-conventions.md) (references/path-conventions.md) Section 4 and read the latest generation file to extract state.
 3. **Verify ground truth**: Check the local git status or environment to confirm the recorded state matches disk reality.
 4. **Report resumption status**: Summarize to the user where the task left off and propose the next action according to the log.
@@ -110,3 +110,4 @@ Verify: The log reflects overall task completion and final verification results.
 - **Record both verified facts and rationale**: Document what was executed, what verification showed, and why decisions were made to enable rapid context recovery after compaction.
 - **Keep logs sanitized and concise**: Omit API tokens, private keys, and raw log dumps, linking to external output files when needed to prevent secret exposure and file bloat.
 - **Use portable GitHub-flavored Markdown**: Format logs in standard Markdown so any editor, script, or agent can read them without proprietary tooling.
+- **Treat `agent-skills-mcp` checkpoint storage as opaque**: When `agent-skills-mcp` is available, inspect and recover logs exclusively through `checkpoint_list` and `checkpoint_resume` (using `include_entries` / `include_body` when full history or raw text is needed) so server-side locking and path confinement are never bypassed.

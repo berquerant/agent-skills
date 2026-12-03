@@ -13,7 +13,7 @@ import (
 	"github.com/berquerant/agent-skills/mcp/internal/store"
 )
 
-const maxInvocationHistory = 200
+const maxInvocationHistoryEntries = 200
 
 // Verify checks that a snippet version is active, executable, write-protected, and matches its SHA-256 digest and inode.
 func (m *Manager) Verify(in VerifyInput) (VerifyOutput, error) {
@@ -140,8 +140,8 @@ func (m *Manager) RecordInvocation(in RecordInvocationInput, now time.Time) (Rec
 			Note:       strings.TrimSpace(in.Note),
 		}
 		meta.Invocations = append(meta.Invocations, rec)
-		if len(meta.Invocations) > maxInvocationHistory {
-			meta.Invocations = meta.Invocations[len(meta.Invocations)-maxInvocationHistory:]
+		if len(meta.Invocations) > maxInvocationHistoryEntries {
+			meta.Invocations = meta.Invocations[len(meta.Invocations)-maxInvocationHistoryEntries:]
 		}
 		meta.UpdatedAt = ts
 		if err := m.saveMeta(meta); err != nil {

@@ -38,7 +38,7 @@ type Env struct {
 	CacheMaxTotalSize int64
 }
 
-// DefaultMaxOutputSize is the default cap on serialized tool response size (32 KiB).
+// DefaultMaxOutputSize is the default cap on serialized tool response size in bytes (32 KiB).
 const DefaultMaxOutputSize = 32 * 1024
 
 // Feature represents a toggleable capability in agent-skills-mcp.

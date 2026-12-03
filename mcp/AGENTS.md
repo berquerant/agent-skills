@@ -109,6 +109,8 @@ flowchart TD
 - **Function Complexity Limits**:
   - Cyclomatic Complexity (CCN) must be **<= 15** per function.
   - Function length must be **<= 100 lines** (including test functions).
+- **Unit-Explicit Constants**:
+  Any constant representing a physical or logical quantity (e.g., byte sizes, character/line limits, counts, or numeric durations) MUST encode its unit in the identifier name (e.g., `...Bytes`, `...Chars`, `...Lines`, `...Entries`, `...Sec`) or use `time.Duration`; if an exported name cannot include the unit, document the unit explicitly in its doc comment.
 - **Prohibited Tool Mentions**:
   Never mention the names of external complexity or line-counting analysis commands (or their flags) in commit messages or code comments.
 - **Verification Gate**:

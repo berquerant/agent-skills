@@ -272,7 +272,7 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 	return out, err
 }
 
-// Get retrieves metadata and the requested (or latest) version record for a snippet.
+// Get retrieves metadata, the requested (or latest) version record, and by default the snippet body.
 func (m *Manager) Get(in GetInput) (GetOutput, error) {
 	target, err := resolveSnippetTarget(targetRefInput{
 		Name:    in.Name,
@@ -295,6 +295,20 @@ func (m *Manager) Get(in GetInput) (GetOutput, error) {
 		out = GetOutput{
 			Meta:            res.Meta,
 			SelectedVersion: &verCopy,
+		}
+		if !in.ExcludeBody && verCopy.Status != StatusCleaned {
+			relPath := filepath.Join(res.Meta.Project, res.Meta.Branch, string(res.Meta.Scope), verCopy.Filename)
+			if readErr := m.withRoot(func(root *os.Root) error {
+				raw, err := root.ReadFile(relPath)
+				if err != nil {
+					return err
+				}
+				out.Body = string(raw)
+				out.BodyAvailable = true
+				return nil
+			}); readErr != nil && !os.IsNotExist(readErr) {
+				return fmt.Errorf("read snippet body: %w", readErr)
+			}
 		}
 		return nil
 	})

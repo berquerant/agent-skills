@@ -38,10 +38,10 @@ Verify: You have checked the command against all avoidance thresholds and confir
 
 Evaluate how the snippet will be used:
 
-1. **Check Existing Snippets First**: Before writing a new snippet, search existing active snippets (via `snippet_list` with an `expr-lang` `filter` over `tools`, `categories`, `tags`, or `body`, or by inspecting the script directory as fallback). If an existing snippet already satisfies the task, reuse it (verifying integrity via `snippet_verify` when using `agent-skills-mcp`) instead of creating a duplicate.
+1. **Check Existing Snippets First**: Before writing a new snippet, search existing active snippets (via `snippet_list` with an `expr-lang` `filter` over `tools`, `categories`, `tags`, or `body`, or by inspecting the script directory as fallback). To inspect the source code, header, or version history of an existing MCP-managed snippet, always call `snippet_get` (which returns `body` by default)—never read the underlying snippet or metadata files directly via file-read tools or shell commands. If an existing snippet already satisfies the task, reuse it (verifying integrity via `snippet_verify` when using `agent-skills-mcp`) instead of creating a duplicate.
 2. **Reusability Assessment**: Determine whether the snippet will be reused for subsequent tasks in the current context (`reusable`) or is strictly a one-time execution (`one-off`).
 3. **Target File Location**:
-   - **With `agent-skills-mcp` (Preferred)**: Let `snippet_create` manage storage automatically under `$XDG_STATE_HOME/agent-skills-mcp/snippets/<project>/<branch>/<scope>/<name>_v<N>.<ext>` (pass `scope: "one-off"` or `scope: "reusable"`).
+   - **With `agent-skills-mcp` (Preferred)**: Let `snippet_create` manage storage automatically inside its opaque server-managed store (pass `scope: "one-off"` or `scope: "reusable"`). Do not inspect, list, or read/write files under the MCP server's internal storage directory directly; interact with managed snippets exclusively through `snippet_*` MCP tools (except when executing the returned script path via the host shell).
    - **Manual fallback**: Place one-off snippets in an appropriate scratch or temporary directory, and reusable snippets in a designated project script location or structured utility path.
 
 Verify: The reusability status is determined and an appropriate file path is selected.
@@ -160,7 +160,7 @@ Verify: The snippet's intelligibility is audited, any high complexity is simplif
    - **Manual fallback**: Save with `+x` permissions and treat as strictly immutable (write fixes to `_v2`) per [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
 2. **Execute via Direct Script Binary (No Interpreter Prefix or Chmod Compound)**:
    - **Direct Script-Binary Invocation**:
-     Execute the snippet directly through the host shell using its script path (e.g., `<script-path> [args...]` or `./<script-name> [args...]`). Even when managed by `agent-skills-mcp`, execution always happens via the host shell so approval engines bind permissions to the immutable script path (`argv[0]`).
+     Execute the snippet directly through the host shell using its script path (e.g., `<script-path> [args...]` or `./<script-name> [args...]`). Even when managed by `agent-skills-mcp`, execution always happens via the host shell so approval engines bind permissions to the immutable script path (`argv[0]`). Use the returned `path` strictly for host-shell execution (and Pre-Execution Notice presentation)—never pass it to file-read tools or `cat`/`head`/`tail` to inspect its contents (use `snippet_get` instead).
    - **Prohibit Generic Interpreter Prefixes**:
      Do **not** prepend generic runtime interpreters (`bash` or `python3`) to the command line. Doing so places the interpreter as `argv[0]`, prompting users to grant execution permissions to `bash` or `python3` itself (a dangerous blanket permission hazard) rather than authorizing the specific immutable script file.
    - **Prohibit Compound Chmod Lines**:
@@ -179,7 +179,7 @@ Verify: The snippet executed cleanly and satisfied the intended operation withou
 Based on the reusability decision from Step 2:
 
 - **With `agent-skills-mcp` (Preferred)**:
-  - Use `snippet_list` (with optional `filter` expr-lang expressions and `limit`) / `snippet_get` to inspect active or superseded versions.
+  - Use `snippet_list` (with optional `filter` expr-lang expressions and `limit`) / `snippet_get` (returns `body` by default; pass `exclude_body: true` for metadata only) to inspect active or superseded versions without reading managed files directly.
   - Use `snippet_deprecate` to strip execute permissions (`0400`) from versions no longer needed, and `snippet_cleanup` (previewing with `dry_run: true` when appropriate) to remove deprecated files and completed `one-off` snippets (`include_active_one_off: true`) while preserving metadata and invocation history.
 - **Manual fallback**: Clean up completed `one-off` or superseded `_v1` files and retain documented `reusable` scripts per [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
 
@@ -204,3 +204,4 @@ Verify: Unneeded temporary files and superseded snippet versions are disposed of
 - **Universal directory context encapsulation**: Validate target paths and enter the target directory via `cd "${target_dir:?}"` inside the script per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md) instead of relying on tool-specific options (`git -C` vs `gh`).
 - **Curry target files for persistent read approval**: When repeatedly searching or inspecting a specific target file (e.g., `grep [options] <pattern> <file>`), curry the target file path inside a dedicated snippet per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md) so users can grant persistent read approval for that file via prefix matching without granting blanket read access to the rest of the filesystem.
 - **Constrain operational scope**: Restrict broad CLI tools (`gh`, `aws`, `kubectl`) to specific subcommands or exact targets per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md) to reduce review friction.
+- **Treat `agent-skills-mcp` snippet storage as opaque**: When `agent-skills-mcp` is available, always use `snippet_get` (which returns `body` by default) and `snippet_list` to inspect snippet contents and metadata. Never directly read, list, or modify files inside the MCP server's managed storage directory using file-read tools or shell commands; use the returned `path` only for host-shell execution (`argv[0]`).
