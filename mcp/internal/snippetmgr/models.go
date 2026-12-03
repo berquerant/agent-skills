@@ -196,18 +196,21 @@ type CreateOutput struct {
 
 // GetInput defines parameters for snippet_get.
 type GetInput struct {
-	Name    string `json:"name" jsonschema:"Snippet name"`
-	Scope   Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
-	Version int    `json:"version,omitempty" jsonschema:"Optional version number to inspect (defaults to latest version)"`
-	Project string `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git if omitted)"`
-	Branch  string `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git if omitted)"`
-	WorkDir string `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
+	Name        string `json:"name" jsonschema:"Snippet name"`
+	Scope       Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
+	Version     int    `json:"version,omitempty" jsonschema:"Optional version number to inspect (defaults to latest version)"`
+	Project     string `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git if omitted)"`
+	Branch      string `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git if omitted)"`
+	WorkDir     string `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
+	ExcludeBody bool   `json:"exclude_body,omitempty" jsonschema:"Omit snippet source code body from the response (default false)"`
 }
 
-// GetOutput returns metadata and the selected version record for a snippet.
+// GetOutput returns metadata, the selected version record, and the snippet source code body.
 type GetOutput struct {
 	Meta            SnippetMeta    `json:"meta"`
 	SelectedVersion *VersionRecord `json:"selected_version,omitempty"`
+	Body            string         `json:"body,omitempty"`
+	BodyAvailable   bool           `json:"body_available"`
 }
 
 // ListInput defines parameters for snippet_list.

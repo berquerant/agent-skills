@@ -7,7 +7,10 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const featureName = "snippet-manager"
+const (
+	featureName                = "snippet-manager"
+	getOutputEnvelopeAllowance = 64 * 1024
+)
 
 var toolNames = []string{
 	"snippet_check_inline",
@@ -63,9 +66,10 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 		return mgr.Create(in, clock.Now())
 	})
 
-	feature.AddSafeTool(s, env, &mcp.Tool{
+	getMaxBytes := max(maxSnippetCodeBytes+getOutputEnvelopeAllowance, env.MaxOutputSize)
+	feature.AddSafeToolWithMax(s, env, getMaxBytes, &mcp.Tool{
 		Name:        "snippet_get",
-		Description: "Retrieve metadata, version history, audit details, and invocation records for a managed snippet.",
+		Description: "Retrieve snippet source code body, metadata, version history, audit details, and invocation records for a managed snippet.",
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in GetInput) (GetOutput, error) {
 		return mgr.Get(in)
 	})

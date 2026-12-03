@@ -3,7 +3,7 @@
 Operational protocol for caching high-cost or external communication commands to minimize latency, API limits, and resource consumption across repetitive agent executions.
 
 > [!NOTE] Caching Mechanism & Fallback
-> By default, caching of command and tool execution results is managed via the companion MCP server (`agent-skills-mcp`) tools (`cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, and `cache_version`). Use this file-based protocol as the manual fallback when the MCP server is unavailable in the environment.
+> By default, caching of command and tool execution results is managed via the companion MCP server (`agent-skills-mcp`) tools (`cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, and `cache_version`). When `agent-skills-mcp` is available, treat its cache storage as opaque—never inspect, list, or read files inside the MCP server's cache directory directly via file-read tools or shell commands. Use the file-based protocol below strictly as the manual fallback when the MCP server is unavailable in the environment.
 
 ---
 

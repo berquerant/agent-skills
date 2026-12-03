@@ -47,7 +47,7 @@ Resolve the candidate path following [path-conventions.md](references/path-conve
 > Would you like to proceed with this path or specify an alternative?"
 
 Once the path is confirmed:
-1. Ensure the parent directory exists (`mkdir -p "<parent_dir>"`).
+1. If using the manual fallback (MCP server unavailable), ensure the parent directory exists (`mkdir -p "<parent_dir>"`); when using `agent-skills-mcp`, `checkpoint_init` manages directory creation and file storage automatically. Do not read or modify MCP-managed checkpoint files directly when the MCP server is available—use `checkpoint_resume`, `checkpoint_list`, `checkpoint_append`, and `checkpoint_set_status` instead.
 2. If resuming, proceed to Step 4; otherwise, proceed to Step 2.
 
 Verify: The exact file path is confirmed by the user, and the parent directory is established.
