@@ -78,9 +78,9 @@ Audit the draft against the framework-specific checklist in [frameworks.md](refe
    - Verify that horizontal groupings in Pyramid structures are **MECE** (mutually exclusive, collectively exhaustive) and that `Reason` is not confused with `Example` in PREP.
    - Confirm that persuasive frameworks (New PASONA, BAB) rely on technical rationale rather than artificial urgency.
 2. **Sequential Hand-Off**:
-   - **When integrating into existing documentation with zero code mutation**: Recommend [doc-refactor](../doc-refactor/SKILL.md) (../doc-refactor/SKILL.md).
-   - **When auditing technical accuracy against code reality and exposure safety**: Recommend [doc-review](../doc-review/SKILL.md) (../doc-review/SKILL.md).
-   - **When turning the summary into a commit message or PR description**: Recommend [change-message](../change-message/SKILL.md) (../change-message/SKILL.md).
+   - **When integrating into existing documentation with zero code mutation**: Recommend `doc-refactor`.
+   - **When auditing technical accuracy against code reality and exposure safety**: Recommend `doc-review`.
+   - **When turning the summary into a commit message or PR description**: Recommend `change-message`.
 
 Verify: All framework-specific checks pass, any missing data placeholders are flagged to the user, and appropriate follow-up skills are recommended.
 
@@ -91,4 +91,4 @@ Verify: All framework-specific checks pass, any missing data placeholders are fl
 - **Do not fabricate evidence or metrics to complete a template**: Mark missing measurements or unverified claims as explicit placeholders (e.g., `<latency-p99-after>`) instead of inventing plausible numbers, because fabricated data undermines trust.
 - **Keep Diataxis genres separated**: Avoid embedding deep architectural explanations inside step-by-step tutorials or mixing reference tables into persuasive proposals; link across documents instead so each piece stays focused.
 - **Adapt persuasive tone to engineering norms**: Use New PASONA's Affinity and Narrowing steps to highlight shared operational pain and concrete cost-of-delay rather than marketing hype, keeping technical proposals credible.
-- **Defer existing-doc maintenance to `doc-refactor`**: Use this skill for structuring new drafts or major structural outlines; hand off to [doc-refactor](../doc-refactor/SKILL.md) (../doc-refactor/SKILL.md) when refining existing documentation where 100% context conservation is required.
+- **Defer existing-doc maintenance to `doc-refactor`**: Use this skill for structuring new drafts or major structural outlines; hand off to `doc-refactor` when refining existing documentation where 100% context conservation is required.

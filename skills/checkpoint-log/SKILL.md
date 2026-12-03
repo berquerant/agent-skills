@@ -72,7 +72,7 @@ At each milestone (e.g. at the completion of each step in `explore-plan-execute`
 
 1. **Append via MCP**: Call the `checkpoint_append` MCP tool with `path`, `title`, `status` (`COMPLETED`, `FAILED`, `BLOCKED`, or `ADJUSTED`), `actions`, `findings`, `decisions`, and `next_steps` (and optional `step`). The server verifies inputs and atomically appends the entry.
 2. **Fallback Manual Append**: If the MCP server is unavailable, format the entry per [log-format.md](references/log-format.md) (references/log-format.md) and append to `<log_path>`.
-3. **Notify the user**: In the chat update, briefly note that the checkpoint has been recorded to `<log_path>` (formatted per [output-presentation](../output-presentation/SKILL.md) (../output-presentation/SKILL.md)).
+3. **Notify the user**: In the chat update, briefly note that the checkpoint has been recorded to `<log_path>` (formatted per `output-presentation`).
 
 Verify: The new milestone entry is cleanly appended to the log file and reflects verified outcomes and rationale.
 

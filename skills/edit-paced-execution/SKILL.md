@@ -89,9 +89,9 @@ Verify: The agent acts strictly on the approved option, tracking counters are re
 
 ## Guidelines
 
-- **Pause proactively when thresholds are reached**: Halt and consult the user (alerting via [user-notification](../user-notification/SKILL.md) (../user-notification/SKILL.md)) when an investigation does not yield progress toward a file edit within the agreed time or turn threshold, preventing silent runaway loops.
+- **Pause proactively when thresholds are reached**: Halt and consult the user (alerting via `user-notification`) when an investigation does not yield progress toward a file edit within the agreed time or turn threshold, preventing silent runaway loops.
 - **Propose task-adapted thresholds**: Suggest time and non-edit turn limits tailored to the task's complexity rather than applying rigid static numbers without rationale.
 - **Treat file edits as concrete milestones**: Reset pacing counters only when project code or documentation files are modified so intermediate reads and logs do not mask stalls.
 - **Surface blockers transparently**: State what was tried and why progress slowed when halting so the user has full context to choose the next path.
 - **Monitor command liveness actively**: Inspect CPU/memory usage, log activity, and artifact changes at the mode's interval rather than waiting indefinitely, and seek user judgment on aborting vs. waiting when a command stalls.
-- **Hand off plan restructuring sequentially**: Recommend [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md) or [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md) (and log checkpoints via [checkpoint-log](../checkpoint-log/SKILL.md) (../checkpoint-log/SKILL.md)) when a stall reveals the need for a revised plan.
+- **Hand off plan restructuring sequentially**: Recommend `step-gate` or `explore-plan-execute` (and log checkpoints via `checkpoint-log`) when a stall reveals the need for a revised plan.

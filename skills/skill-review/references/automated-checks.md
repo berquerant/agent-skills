@@ -50,8 +50,8 @@ The script runs read-only inspection commands and prints a structured report cov
 - **Criteria**: Every step ends with an observable `Verify:` checkpoint `[F]`/`[W]`. `## Step 1` begins within the first 100 lines `[W]`. Standard section ordering ending with `## Guidelines` followed `[W]`.
 
 ### E. Links, Path Portability & Credential Sanitization (Dimension 2)
-- **Check**: Validates internal relative markdown links outside code blocks, scans for hardcoded absolute or machine-specific paths, and scans for high-entropy secret/credential patterns.
-- **Criteria**: Zero broken relative links, zero machine-specific paths, and zero committed secret/credential patterns `[F]`. Never commit real names, host-specific paths, internal hostnames, or actual environment configs/credentials even as examples; always use synthetic placeholders or relative paths.
+- **Check**: Validates internal relative markdown links outside code blocks (verifying both target existence and that resolved paths stay within the skill directory boundary), scans for hardcoded absolute or machine-specific paths, and scans for high-entropy secret/credential patterns.
+- **Criteria**: Zero broken relative links, zero out-of-scope relative links escaping the skill directory, zero machine-specific paths, and zero committed secret/credential patterns `[F]`. Never commit real names, host-specific paths, internal hostnames, or actual environment configs/credentials even as examples; always use synthetic placeholders or relative paths.
 
 ### F. Script Permissions (Dimension 2)
 - **Check**: Verifies executable permission (`u+x`) on all files under `scripts/`.

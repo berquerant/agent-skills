@@ -1,6 +1,6 @@
 # Doctor Report Template
 
-The finding format extends the one in [code-review](../../code-review/SKILL.md) (../../code-review/SKILL.md) Step 3 (Where, Rule, Why, How). The severity labels (🔴 Critical, 🟡 Warning, 🟢 Suggestion, 💡 Positive) are the same.
+The finding format extends the one in `code-review` Step 3 (Where, Rule, Why, How). The severity labels (🔴 Critical, 🟡 Warning, 🟢 Suggestion, 💡 Positive) are the same.
 
 ---
 

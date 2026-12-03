@@ -1,7 +1,7 @@
 # Skill Review Report Templates
 
 Report formats for skill review findings. Assign statuses and verdicts using the **Verdict Rules** defined in the skill review checklist.
-Per [output-presentation](../../output-presentation/SKILL.md) (../../output-presentation/SKILL.md), output all file paths, line ranges, and URLs by co-presenting accessible Markdown links and unadorned raw strings in parentheses.
+Per `output-presentation`, output all file paths, line ranges, and URLs by co-presenting accessible Markdown links and unadorned raw strings in parentheses.
 
 ---
 

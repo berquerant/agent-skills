@@ -13,7 +13,7 @@ license: MIT
 
 Coordinate discovery, prioritization, and resolution of open dependency update and security advisory Pull Requests / Merge Requests (PRs/MRs) across specified or recently active repositories.
 
-This skill orchestrates repository discovery (via explicit user input or recent platform activity search), multi-repository triage modes (`batch` vs `interactive`), and delegates repository-level triage, worktree isolation, CI validation, and safe merging to [resolve-dependency-prs](../resolve-dependency-prs/SKILL.md) (../resolve-dependency-prs/SKILL.md) upon user confirmation without idle waiting.
+This skill orchestrates repository discovery (via explicit user input or recent platform activity search), multi-repository triage modes (`batch` vs `interactive`), and delegates repository-level triage, worktree isolation, CI validation, and safe merging to `resolve-dependency-prs` upon user confirmation without idle waiting.
 
 ---
 
@@ -23,7 +23,7 @@ This skill orchestrates repository discovery (via explicit user input or recent 
 - A supported remote platform CLI tool is authenticated:
   - GitHub: `gh` CLI (`gh auth status`).
   - GitLab: `glab` CLI (`glab auth status`).
-- Sibling skill [resolve-dependency-prs](../resolve-dependency-prs/SKILL.md) (../resolve-dependency-prs/SKILL.md) is available in the environment to perform per-repository PR/MR audits and merges.
+- Sibling skill `resolve-dependency-prs` is available in the environment to perform per-repository PR/MR audits and merges.
 
 ---
 
@@ -129,21 +129,21 @@ For each repository to be processed:
 1. **Obtain Explicit User Approval**:
    Following the Sequential Hand-off principle, present the repository's triage plan and request explicit user confirmation before initiating file modifications or branch checkouts.
 2. **Execute via `resolve-dependency-prs`**:
-   Upon user approval, switch working directory to the repository and carry out the [resolve-dependency-prs](../resolve-dependency-prs/SKILL.md) (../resolve-dependency-prs/SKILL.md) workflow:
+   Upon user approval, switch working directory to the repository and carry out the `resolve-dependency-prs` workflow:
    - Respect the user-confirmed API rate limit (recommended default: 10s per call) and account for API call costs.
    - Filter changes to package manifests and lockfiles.
    - Run context, legitimacy, and security audits.
-   - Create isolated worktrees via [git-worktree](../git-worktree/SKILL.md) (../git-worktree/SKILL.md).
+   - Create isolated worktrees via `git-worktree`.
    - Rebase onto default branch and run local tests/linters.
    - Validate remote CI checks and merge safely.
    - Ensure the default branch CI triggered by the merge passes before advancing to subsequent candidate PRs in the same repository.
 3. **Idle-Wait Switching (Non-Blocking Progress)**:
    - When remote CI pipelines are running (either PR branch CI `WAITING_PR_CI` or post-merge default branch CI `WAITING_DEFAULT_CI`), do NOT block in active sleep or polling loops.
-   - Follow the multi-repository scheduling protocol in [resolve-dependency-prs](../resolve-dependency-prs/SKILL.md) (../resolve-dependency-prs/SKILL.md) and [task-dependency-pipeline](../task-dependency-pipeline/SKILL.md) (../task-dependency-pipeline/SKILL.md) to manage repository state transitions and cooperative context switching.
+   - Follow the multi-repository scheduling protocol in `resolve-dependency-prs` and `task-dependency-pipeline` to manage repository state transitions and cooperative context switching.
    - **Immediately switch focus** to the next pending repository (or a previously held repository) to perform discovery, local audit, or testing.
    - Re-check pending CI status only when transitioning between repository checkpoints and after the agreed rate limit cooldown has elapsed.
 
-Verify: Each repository is processed through [resolve-dependency-prs](../resolve-dependency-prs/SKILL.md) (../resolve-dependency-prs/SKILL.md) under user approval, and idle CI waits are interleaved productively.
+Verify: Each repository is processed through `resolve-dependency-prs` under user approval, and idle CI waits are interleaved productively.
 
 ---
 
@@ -173,7 +173,7 @@ Verify: All held repositories have been addressed or explicitly acknowledged, an
 
 ## Guidelines
 
-- **Delegate sequentially with user approval**: Present discovered repositories and triage plans for explicit user sign-off before handing off per-repository execution to [resolve-dependency-prs](../resolve-dependency-prs/SKILL.md) (../resolve-dependency-prs/SKILL.md).
+- **Delegate sequentially with user approval**: Present discovered repositories and triage plans for explicit user sign-off before handing off per-repository execution to `resolve-dependency-prs`.
 - **Honor explicit repository lists directly**: Bypass recent-activity time-window prompts whenever the user specifies exact repository paths, URLs, or `owner/repo` names.
 - **Pre-confirm scan windows and API rate limits**: Confirm the discovery time window (default: 7 days) and API rate limit (default: 10s/call) up front to keep remote API usage predictable.
 - **Keep discovery workflows platform-agnostic**: Present `gh` and `glab` commands as non-exclusive examples while preserving portable multi-repository state transitions.

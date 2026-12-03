@@ -51,7 +51,7 @@ Inspect the plan across the following dimensions (refer to
 [scrutiny-checklist.md](references/scrutiny-checklist.md) (references/scrutiny-checklist.md) for detailed checklists and remedy patterns):
 
 1. **Ambiguous Conditions & Premises**: Are any assumptions unverified? What
-   happens if environment states or inputs differ from expectations? (When core premises lack verifiable evidence, consult [evidentiary-inquiry](../evidentiary-inquiry/SKILL.md) (../evidentiary-inquiry/SKILL.md) to validate them before finalizing the plan.)
+   happens if environment states or inputs differ from expectations? (When core premises lack verifiable evidence, consult `evidentiary-inquiry` to validate them before finalizing the plan.)
 2. **Vague Verification Criteria**: Is any success criterion subjective or hard
    to measure? How exactly will success or failure be confirmed?
 3. **Execution Obstacles & Side Effects**: What could fail during execution?
@@ -120,12 +120,12 @@ architecture, or multi-phase steps):
   - If the user provides a path, write the plan to that exact file.
 
 ### 2. Companion Workflow & Execution Mode Selection
-Select the execution mode and companion guardrails (following the same companion patterns as [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md)):
+Select the execution mode and companion guardrails (following the same companion patterns as `explore-plan-execute`):
 
-- **Execution Mode (`step-gate` vs. `standard`)**: Use [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md) mode for destructive/low-reversibility operations, high blast-radius refactors, multi-step dependencies, or explicit user preference; use `standard` mode when actions are easily reversible and safe to execute as a continuous batch with internal verification. State the mode explicitly (`Execution mode: step-gate / standard`).
-- **Pacing Guard (`edit-paced-execution`)**: Recommend [edit-paced-execution](../edit-paced-execution/SKILL.md) (../edit-paced-execution/SKILL.md) when unexpected investigation delays or trial-and-error loops risk stalling between file edits.
-- **Milestone Logging (`checkpoint-log`)**: Propose [checkpoint-log](../checkpoint-log/SKILL.md) (../checkpoint-log/SKILL.md) for complex multi-phase work, asking the user for their desired log file path (never assume a default path).
-- **Execution Safeguards**: Pre-confirm commit identity/SSH/assignee, isolate work in a worktree per [git-worktree](../git-worktree/SKILL.md) (../git-worktree/SKILL.md), and route complex commands through [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) (see `explore-plan-execute` for environment safeguard details).
+- **Execution Mode (`step-gate` vs. `standard`)**: Use `step-gate` mode for destructive/low-reversibility operations, high blast-radius refactors, multi-step dependencies, or explicit user preference; use `standard` mode when actions are easily reversible and safe to execute as a continuous batch with internal verification. State the mode explicitly (`Execution mode: step-gate / standard`).
+- **Pacing Guard (`edit-paced-execution`)**: Recommend `edit-paced-execution` when unexpected investigation delays or trial-and-error loops risk stalling between file edits.
+- **Milestone Logging (`checkpoint-log`)**: Propose `checkpoint-log` for complex multi-phase work, asking the user for their desired log file path (never assume a default path).
+- **Execution Safeguards**: Pre-confirm commit identity/SSH/assignee, isolate work in a worktree per `git-worktree`, and route complex commands through `command-snippet` (see `explore-plan-execute` for environment safeguard details).
 
 ### 3. Explicit Execution Permission
 Ask the user: `"Are you ready to proceed with executing this plan in <standard/step-gate> mode?"` and wait for explicit approval before modifying any files.
@@ -140,7 +140,7 @@ execute, and if requested, the plan has been saved to the user-specified file pa
 Execute the approved plan according to the mode selected in Step 5, strictly enforcing environment safeguards (worktree isolation, snippet execution, and confirmed commit identities):
 
 ### Mode: `step-gate`
-Follow the [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md) skill protocol:
+Follow the `step-gate` skill protocol:
 1. Execute **one step at a time**.
 2. Run the defined verification check for that step.
 3. Report the result to the user and **request explicit approval** before
@@ -151,7 +151,7 @@ Follow the [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md) skill prot
 Execute the plan step by step with internal verification checks:
 1. Follow the sequenced steps agreed upon in Step 4.
 2. Apply verification checks after each step to ensure expected behavior.
-3. If [checkpoint-log](../checkpoint-log/SKILL.md) (../checkpoint-log/SKILL.md) is enabled, append a checkpoint entry to the user-confirmed log file after each step.
+3. If `checkpoint-log` is enabled, append a checkpoint entry to the user-confirmed log file after each step.
 4. If an unforeseen error or roadblock arises, stop execution, diagnose the
    cause, and consult the user rather than making unilateral assumptions.
 
@@ -163,7 +163,7 @@ passes under the selected execution mode.
 
 ## Step 7: Post-Execution Report and Archiving
 
-Present the results to the user (notifying via [user-notification](../user-notification/SKILL.md) (../user-notification/SKILL.md) when appropriate):
+Present the results to the user (notifying via `user-notification` when appropriate):
 
 1. **Execution Summary**: What was accomplished versus the agreed success
    criteria.
@@ -182,9 +182,9 @@ Evaluate whether the post-execution report is extensive:
 
 ### Sequential Hand-off
 Propose appropriate follow-up skills based on the outcome:
-- **For commit messages and PR/MR descriptions**: Recommend [change-message](../change-message/SKILL.md) (../change-message/SKILL.md).
-- **For post-execution state and diff verification**: Recommend [project-status](../project-status/SKILL.md) (../project-status/SKILL.md).
-- **For full quality and security audit of changes**: Recommend [code-review](../code-review/SKILL.md) (../code-review/SKILL.md).
+- **For commit messages and PR/MR descriptions**: Recommend `change-message`.
+- **For post-execution state and diff verification**: Recommend `project-status`.
+- **For full quality and security audit of changes**: Recommend `code-review`.
 
 Verify: The user receives the full completion report, and if requested, the
 report is saved to the user-specified file path.
@@ -195,7 +195,7 @@ report is saved to the user-specified file path.
 
 - **Scrutinize plans proactively for obstacles**: Audit every draft plan for ambiguous assumptions, untestable conditions, and hidden edge cases in Step 2 so failure modes are resolved before execution.
 - **Obtain explicit approval in Step 5 before mutating state**: Present scrutinized findings and remedies first so the user controls high-risk trade-offs.
-- **Prefer `step-gate` mode for high-risk work**: Recommend and apply [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md) whenever the plan involves low reversibility, critical dependencies, or destructive operations.
+- **Prefer `step-gate` mode for high-risk work**: Recommend and apply `step-gate` whenever the plan involves low reversibility, critical dependencies, or destructive operations.
 - **Ask the user for archiving file paths**: Request the exact target path from the user when saving extensive plans or reports rather than assuming a default location.
 - **Align iteratively in Step 4**: Resolve every open question with the user before locking the plan for execution.
 - **Report deviations transparently**: Document any unexpected findings or adjustments encountered during execution.

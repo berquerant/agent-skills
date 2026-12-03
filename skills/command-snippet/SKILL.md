@@ -9,7 +9,7 @@ license: MIT
 
 Use this skill to convert long, chained, or complex shell commands—or commands requiring approval-friendly argument normalization—into dedicated, documented, and parameterized snippet files before execution. Directly running long inline commands reduces readability and makes inspecting, debugging, and verifying execution difficult for users.
 
-This workflow coordinates [snippet-review](../snippet-review/SKILL.md) (../snippet-review/SKILL.md) to audit the cognitive intelligibility of every generated snippet and mandate explaining its intent and side-effects to the user before execution, formatting all script, argument, and affected file paths per [output-presentation](../output-presentation/SKILL.md) (../output-presentation/SKILL.md).
+This workflow coordinates `snippet-review` to audit the cognitive intelligibility of every generated snippet and mandate explaining its intent and side-effects to the user before execution, formatting all script, argument, and affected file paths per `output-presentation`.
 
 ---
 
@@ -116,11 +116,11 @@ purpose, arguments, usage, and prerequisites.
 Before executing any snippet, evaluate its cognitive intelligibility and ensure the user understands its operation (when `agent-skills-mcp` is available, `snippet_create` in Step 6 performs `snippet_audit` and generates the Pre-Execution Notice skeleton atomically, so skip calling `snippet_audit` separately unless auditing an existing file):
 
 1. **Intelligibility Audit & Immutability**:
-   - Audit the snippet using [snippet-review](../snippet-review/SKILL.md) (../snippet-review/SKILL.md) against its four-tier rubric (Transparent, Moderate, Complex, Opaque).
+   - Audit the snippet using `snippet-review` against its four-tier rubric (Transparent, Moderate, Complex, Opaque).
    - If the snippet is rated **Level 3 (Complex)** or **Level 4 (Opaque)**:
      - Attempt to simplify the logic (inline single-use functions, remove dense regex, linearize control flow, add Why comments).
      - **Snippet Immutability Rule**: When simplifying or modifying a snippet, **never edit an existing snippet file in place**. Modifying an existing snippet risks Time-of-Check to Time-of-Use (TOCTOU) discrepancies where code is executed that the user never saw or approved. Always write the simplified code to a **new versioned file** (e.g. `script_v2.sh`).
-     - If simplification is not feasible, open the **User Consultation Gate** per [snippet-review](../snippet-review/SKILL.md) (../snippet-review/SKILL.md) and present the three options:
+     - If simplification is not feasible, open the **User Consultation Gate** per `snippet-review` and present the three options:
        1. Split into smaller, sequential steps
        2. Proceed as-is under explicit user acknowledgment
        3. Abandon the snippet and switch to an alternative method
@@ -141,7 +141,7 @@ Before executing any snippet, evaluate its cognitive intelligibility and ensure 
      - **Reversibility**: <Reversible / Non-destructive / Irreversible>
    ```
 
-   - **Output Presentation Compliance**: Format all file and directory paths (including the script path itself, argument target files, and affected filesystem paths) by co-presenting an accessible Markdown link and an unadorned raw string in parentheses per [output-presentation](../output-presentation/SKILL.md) (../output-presentation/SKILL.md) (e.g., `[script.sh](<file:///path/to/script.sh>) (path/to/script.sh)`).
+   - **Output Presentation Compliance**: Format all file and directory paths (including the script path itself, argument target files, and affected filesystem paths) by co-presenting an accessible Markdown link and an unadorned raw string in parentheses per `output-presentation` (e.g., `[script.sh](<file:///path/to/script.sh>) (path/to/script.sh)`).
    - **Atomic Notice-and-Execute (Strict Prohibition of Yielding Turns)**:
      You **MUST** invoke the execution tool in the exact same response turn where you output the notice. Never end your turn with plain text or ask the user to chat "ok" or "proceed" before running the tool. The host environment provides native execution approval dialogs at the tool-call boundary; yielding the chat turn beforehand forces the user into redundant chat replies and wastes interaction cycles.
    - Informal, single-sentence mentions (e.g., "Running script now to check files.") are strictly prohibited. The structured notice must be presented clearly.
@@ -197,7 +197,7 @@ Verify: Unneeded temporary files and superseded snippet versions are disposed of
 - **Use array parameterization instead of `eval`**: Construct dynamic command lists with positional arrays (`"${cmd[@]}"`) rather than `eval` to prevent quoting bugs and injection hazards.
 - **Include a complete documentation header**: Document purpose, arguments, usage, and prerequisites at the top of every snippet file.
 - **Treat saved snippets as write-once (immutable)**: Write any revision, bug fix, or simplification to a new versioned file (e.g., `_v2`) rather than editing in place to prevent TOCTOU approval discrepancies.
-- **Audit intelligibility before execution**: Evaluate every snippet with [snippet-review](../snippet-review/SKILL.md) (../snippet-review/SKILL.md) prior to execution.
+- **Audit intelligibility before execution**: Evaluate every snippet with `snippet-review` prior to execution.
 - **Output Pre-Execution Notice atomically with tool invocation**: Present the `### 📋 Snippet Pre-Execution Notice` block and invoke the execution tool within the exact same response turn; strictly prohibit yielding the chat turn to the user between notice output and tool execution.
 - **Encapsulate atomic task stages rather than single command wrapping**: Group deterministic sequences of commands forming a single logical milestone (e.g., resolve -> commit -> verify) into an atomic snippet per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md) to prevent script proliferation and approval fatigue, while keeping dynamic subcommands strictly forbidden.
 - **Curry multi-target batches into zero-argument monitor snippets**: For repetitive polling across a fixed batch of items (e.g. active PR CI checks), curry the target list into a zero-argument snippet (e.g. `./check_active_prs_status.sh`) to enable invariant, friction-free re-execution under approval rules without argument drift.

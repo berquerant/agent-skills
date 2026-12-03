@@ -79,8 +79,8 @@ When a criterion requires interpretation for a specific skill, record that inter
   5. `## Guidelines` (final top-level section)
 - [ ] **[W] Boundary & contract over manual CoT (`Verify:` checkpoints)**: Every `## Step N` section ends with an observable, testable `Verify:` contract rather than scripting manual chain-of-thought prompts ("think step by step") that interfere with native reasoning models.
 - [ ] **[W] Positive guidance with rationale ("Why")**: Instructions and `## Guidelines` pair directives with brief rationale ("why" the rule matters) and prefer affirmative guidance so models generalize accurately across edge cases, rather than listing unexplained negative prohibitions.
-- [ ] **[W] Output presentation compliance**: Instructions, report templates, and procedural steps communicate file paths, line ranges, and web URLs by co-presenting accessible Markdown links and unadorned raw strings in parentheses without inline backticks on raw targets, following [output-presentation](../../output-presentation/SKILL.md) (../../output-presentation/SKILL.md).
-- [ ] **[W] Command snippet modularity**: Inline shell examples stay concise (under 4 chained operators, under 120 characters, and under 3 lines) and delegate multi-line or complex logic to `scripts/`, following [command-snippet](../../command-snippet/SKILL.md) (../../command-snippet/SKILL.md).
+- [ ] **[W] Output presentation compliance**: Instructions, report templates, and procedural steps communicate file paths, line ranges, and web URLs by co-presenting accessible Markdown links and unadorned raw strings in parentheses without inline backticks on raw targets, following `output-presentation`.
+- [ ] **[W] Command snippet modularity**: Inline shell examples stay concise (under 4 chained operators, under 120 characters, and under 3 lines) and delegate multi-line or complex logic to `scripts/`, following `command-snippet`.
 - [ ] **[W] Platform and project agnostic**: The skill uses portable terminology and standard tools, presenting vendor-specific CLIs, model parameters, or tech stacks only as non-exclusive examples with generic fallbacks.
 
 ---

@@ -19,7 +19,7 @@ This skill is a specialized branch of code review, specifically tailored for cod
 
 ## Prerequisites
 
-- An execution snippet has been drafted or saved to a file (e.g. via [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md)).
+- An execution snippet has been drafted or saved to a file (e.g. via `command-snippet`).
 - The snippet code is accessible for read-only inspection.
 - Access to the companion MCP server (`agent-skills-mcp`) providing the `snippet_audit` tool. If the MCP server is unavailable, refer to [intelligibility-rubric.md](references/intelligibility-rubric.md) (references/intelligibility-rubric.md) as the manual evaluation fallback.
 
@@ -52,7 +52,7 @@ Determine the workflow path based on the tier assigned in Step 2:
 ### Path A: Low Complexity (Level 1 or Level 2)
 The snippet is sufficiently intelligible for execution.
 1. Ensure all non-obvious blocks contain concise "Why" comments.
-2. Formulate the mandatory **Pre-Execution Notice** block (`### 📋 Snippet Pre-Execution Notice`) detailing Script Path, Invocation, Purpose, Parameters & Arguments, and Expected Side-Effects & Safety per [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md), formatting all paths per [output-presentation](../output-presentation/SKILL.md) (../output-presentation/SKILL.md).
+2. Formulate the mandatory **Pre-Execution Notice** block (`### 📋 Snippet Pre-Execution Notice`) detailing Script Path, Invocation, Purpose, Parameters & Arguments, and Expected Side-Effects & Safety per `command-snippet`, formatting all paths per `output-presentation`.
 3. Proceed directly to presenting the notice block to the user before running.
 
 ### Path B: High Complexity (Level 3 or Level 4)
@@ -86,7 +86,7 @@ Verify: The snippet is either confirmed intelligible (Level 1/2) with pre-execut
    - **Intelligibility Status**: Approved for execution / Simplified / Awaiting consultation
    ```
 2. If user consultation was required, present the consultation options and wait for direction.
-3. If approved for execution, proceed back to [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) to explain the intent to the user and execute.
+3. If approved for execution, proceed back to `command-snippet` to explain the intent to the user and execute.
 
 Verify: The intelligibility evaluation report is communicated clearly to the user with no unverified assumptions.
 
@@ -97,4 +97,4 @@ Verify: The intelligibility evaluation report is communicated clearly to the use
 - **Audit intelligibility before execution**: Evaluate every generated execution snippet against the 4-tier rubric so human reviewers can verify its intent and side-effects without black-box friction.
 - **Preserve snippet immutability**: Write any simplification or revision to a new versioned file (`_v2`) and re-audit it rather than editing in place, preventing TOCTOU approval discrepancies.
 - **Simplify before escalating to consultation**: Refactor Level 3/4 snippets toward Level 1/2 first, and open the 3-choice consultation gate only when complexity cannot be reduced further.
-- **Require the Pre-Execution Notice block**: Ensure every snippet execution is preceded by `### 📋 Snippet Pre-Execution Notice` with all paths formatted per [output-presentation](../output-presentation/SKILL.md) (../output-presentation/SKILL.md).
+- **Require the Pre-Execution Notice block**: Ensure every snippet execution is preceded by `### 📋 Snippet Pre-Execution Notice` with all paths formatted per `output-presentation`.

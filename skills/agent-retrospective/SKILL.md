@@ -24,9 +24,9 @@ For reference details, see:
 - Read access to the target agent logs, conversation transcripts, or active session context.
 - Target scope identified: current session, a specified timeframe (`recent [Nd]`), or custom log directory/files.
 - Familiarity with the companion skills for mutation hand-offs:
-  - [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) for parameterizing repeated shell pipelines.
-  - [skill-creator](../skill-creator/SKILL.md) (../skill-creator/SKILL.md) for authoring new multi-step workflow skills.
-  - [doc-refactor](../doc-refactor/SKILL.md) (../doc-refactor/SKILL.md) / [refactor](../refactor/SKILL.md) (../refactor/SKILL.md) for modifying documentation, rules, or references.
+  - `command-snippet` for parameterizing repeated shell pipelines.
+  - `skill-creator` for authoring new multi-step workflow skills.
+  - `doc-refactor` / `refactor` for modifying documentation, rules, or references.
 
 ---
 
@@ -88,8 +88,8 @@ Verify: Every detected signal is recorded with concrete evidence (turn index, lo
 Organize the findings into actionable improvement proposals according to the active Focus mode, using the structure in [report-template.md](references/report-template.md) (references/report-template.md):
 
 1. **Category A: Automation Candidates (from S4 & S2)**
-   - **Command Snippets**: Propose parameterized snippet definitions (with required flags, avoid inline raw execution) for [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md).
-   - **New Skills**: For recurring multi-step procedures (exploration + execution + verification), draft the `SKILL.md` outline for [skill-creator](../skill-creator/SKILL.md) (../skill-creator/SKILL.md).
+   - **Command Snippets**: Propose parameterized snippet definitions (with required flags, avoid inline raw execution) for `command-snippet`.
+   - **New Skills**: For recurring multi-step procedures (exploration + execution + verification), draft the `SKILL.md` outline for `skill-creator`.
    - **Routine Prompts**: Draft standardized prompt templates for repetitive user requests.
 2. **Category B: Existing Asset Refinements (from S2 & S3)**
    - **Skill Step Clarifications**: Propose exact diffs or bullet additions to existing `skills/<name>/SKILL.md` to prevent step skips or clarify preconditions.
@@ -107,9 +107,9 @@ Verify: Each proposal is categorized, provides a concrete draft (code, rule snip
 2. Explicitly ask the user which recommendations they wish to adopt:
    - "Which of these proposed improvements would you like to implement?"
 3. Upon receiving explicit user approval, recommend or hand off to the appropriate mutation skill:
-   - For command snippets → Hand off to [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md).
-   - For new skills → Hand off to [skill-creator](../skill-creator/SKILL.md) (../skill-creator/SKILL.md).
-   - For documentation / rule / reference updates → Hand off to [doc-refactor](../doc-refactor/SKILL.md) (../doc-refactor/SKILL.md).
+   - For command snippets → Hand off to `command-snippet`.
+   - For new skills → Hand off to `skill-creator`.
+   - For documentation / rule / reference updates → Hand off to `doc-refactor`.
 
 Verify: No files or configurations are mutated without explicit user approval of specific proposals.
 

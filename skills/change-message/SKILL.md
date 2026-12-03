@@ -72,7 +72,7 @@ applied (language, format, template source).
 
 - **Standalone use**: ask the user to approve or edit the message. After approval,
   recommend a workflow skill for committing, pushing, or opening the PR/MR
-  (e.g. [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md), or [multi-repo-change](../multi-repo-change/SKILL.md) (../multi-repo-change/SKILL.md) for multi-repository work).
+  (e.g. `explore-plan-execute`, or `multi-repo-change` for multi-repository work).
 - **Used within another workflow** (e.g. `multi-repo-change`, `explore-plan-execute`):
   return the draft to that workflow and present it at its own approval gate.
   Do not request a separate approval here.

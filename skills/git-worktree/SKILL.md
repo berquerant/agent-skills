@@ -37,7 +37,7 @@ Once you have a value, verify read/write access:
 ls <WORKTREE_ROOT>
 ```
 
-If access is denied, inform the user and request permission before continuing (following [user-notification](../user-notification/SKILL.md) (../user-notification/SKILL.md) for elevated permission prompts).
+If access is denied, inform the user and request permission before continuing (following `user-notification` for elevated permission prompts).
 Access to paths outside the sandbox or restricted directories may require elevated user permissions or running outside sandbox isolation.
 
 Verify: WORKTREE_ROOT exists and is writable.
@@ -105,7 +105,7 @@ Perform all file edits and commands within the worktree directory:
 <WORKTREE_ROOT>/<owner>/<repo>/<branch-name>/
 ```
 
-Treat this directory as the project root for the duration of the task, and proceed with the primary task workflow (such as [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md), [scrutinize-plan-execute](../scrutinize-plan-execute/SKILL.md) (../scrutinize-plan-execute/SKILL.md), or [multi-repo-change](../multi-repo-change/SKILL.md) (../multi-repo-change/SKILL.md)).
+Treat this directory as the project root for the duration of the task, and proceed with the primary task workflow (such as `explore-plan-execute`, `scrutinize-plan-execute`, or `multi-repo-change`).
 
 ### Parallel Work with Subagents (optional)
 
@@ -156,5 +156,5 @@ Verify: The removed worktree no longer appears in `git worktree list`.
 - **Confirm `WORKTREE_ROOT` explicitly with the user**: Ask for the base directory whenever it is not specified so worktrees are created in a predictable, user-approved location.
 - **Verify before resetting or force-removing**: Request explicit user confirmation before passing `-B` or `--force` so existing branches and uncommitted changes are protected.
 - **Retain worktrees until user-confirmed completion**: Remove a worktree only after the user confirms that branch work is complete.
-- **Follow the preceding notification protocol for outside-sandbox paths**: When `WORKTREE_ROOT` lies outside the sandbox, notify the user per [user-notification](../user-notification/SKILL.md) (../user-notification/SKILL.md) and request permission before accessing it.
+- **Follow the preceding notification protocol for outside-sandbox paths**: When `WORKTREE_ROOT` lies outside the sandbox, notify the user per `user-notification` and request permission before accessing it.
 - **Use parallel worktrees only when subagents are supported**: Propose multi-worktree parallel execution only in environments with confirmed subagent capabilities.

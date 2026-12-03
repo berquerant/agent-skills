@@ -8,22 +8,22 @@ license: MIT
 
 Decompose broad, multi-purpose CLI binaries (e.g., `gh`, `git`, `docker`, `kubectl`) into small, single-purpose snippets classified by **operation type** (subcommand/domain) and **side-effect nature** (`readonly`, `write`, `destructive`).
 
-Instead of granting blanket approval to an entire CLI binary, this skill creates argument-constrained snippets via [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) and attaches structured metadata so snippets remain safely discoverable through `snippet_list` filters.
+Instead of granting blanket approval to an entire CLI binary, this skill creates argument-constrained snippets via `command-snippet` and attaches structured metadata so snippets remain safely discoverable through `snippet_list` filters.
 
 ---
 
 ## Prerequisites
 
 - Target CLI tool(s) to decompose (or a user request to reduce approval friction for a broad CLI).
-- Access to [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) (and optionally `agent-skills-mcp` tools `snippet_create` / `snippet_list`).
-- Optional: [agent-retrospective](../agent-retrospective/SKILL.md) (../agent-retrospective/SKILL.md) when prioritizing frequently used subcommands from past interaction logs.
+- Access to `command-snippet` (and optionally `agent-skills-mcp` tools `snippet_create` / `snippet_list`).
+- Optional: `agent-retrospective` when prioritizing frequently used subcommands from past interaction logs.
 
 ---
 
 ## Step 1: Select Target CLI and Scope
 
 1. **Identify Target Binary**: Confirm which multi-purpose CLI tool(s) to split (e.g., `gh`, `kubectl`, `docker`).
-2. **Optional History Lookup**: If the user wants to prioritize high-frequency or high-friction subcommands, consult [agent-retrospective](../agent-retrospective/SKILL.md) (../agent-retrospective/SKILL.md) to extract recurring subcommands; otherwise, proceed directly with the subcommands needed for the current workflow.
+2. **Optional History Lookup**: If the user wants to prioritize high-frequency or high-friction subcommands, consult `agent-retrospective` to extract recurring subcommands; otherwise, proceed directly with the subcommands needed for the current workflow.
 3. **Check Existing Split Snippets**: Before designing new snippets, search existing active snippets (via `snippet_list` with `filter` over `tools` and `tags`, or by inspecting the script directory as fallback) so subcommands already covered by reusable snippets are reused rather than duplicated.
 
 Verify: The target CLI binary and the remaining subcommands to split are clearly identified.
@@ -49,7 +49,7 @@ Verify: Every candidate subcommand has an explicit `access_mode`, `categories`, 
 
 ## Step 3: Design Constrained Snippets and Delegate to `command-snippet`
 
-For each classified operation, design a dedicated snippet and delegate creation to [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md):
+For each classified operation, design a dedicated snippet and delegate creation to `command-snippet`:
 
 1. **Prefix-Friendly Naming**:
    - Prefix the snippet `name` with its nature (e.g., `ro_gh_pr_view` for `readonly`, `rw_gh_pr_create` for `write`, `rm_gh_repo_delete` for `destructive`) so path-based or prefix-based approval rules can distinguish operation types at a glance.
@@ -58,7 +58,7 @@ For each classified operation, design a dedicated snippet and delegate creation 
    - Accept only explicit positional arguments (or an explicit allowlisted flag parser), validate each input format (e.g., numeric IDs with `^[0-9]+$`), and place `--` before positional arguments to prevent flag injection.
    - Include `set -euo pipefail` and a documentation header (`Description`, `Usage`).
 3. **Delegate Storage with Structured Metadata**:
-   - Hand off to [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) (`scope: "reusable"`).
+   - Hand off to `command-snippet` (`scope: "reusable"`).
    - When `snippet_create` is available, pass `tools`, `access_mode`, `categories`, `args`, `output`, and `tags`.
 
 Verify: Each snippet is saved as an immutable `reusable` snippet with strict argument validation and structured metadata.

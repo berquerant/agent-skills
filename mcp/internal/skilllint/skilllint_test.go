@@ -179,3 +179,40 @@ func TestLintTargets(t *testing.T) {
 		assert.Equal(t, 1, batch.TotalSkills)
 	})
 }
+
+func TestCheckELinkBoundary(t *testing.T) {
+	t.Run("rejects relative links escaping skill directory", func(t *testing.T) {
+		repoRoot, skillDir := setupTestRepo(t, "boundary-fail", validSkillMarkdown("boundary-fail"))
+		sibDir := filepath.Join(repoRoot, "skills", "sibling")
+		require.NoError(t, os.MkdirAll(sibDir, 0o750))
+		require.NoError(t, os.WriteFile(filepath.Join(sibDir, "SKILL.md"), []byte("# Sibling\n"), 0o600))
+
+		md := validSkillMarkdown("boundary-fail")
+		md += "\nSee [sibling](../sibling/SKILL.md) and [root](../../README.md).\n"
+		require.NoError(t, os.WriteFile(filepath.Join(skillDir, "SKILL.md"), []byte(md), 0o600))
+
+		rep, err := skilllint.LintSkill(skillDir, true)
+		require.NoError(t, err)
+		assert.False(t, rep.Passed)
+		assert.GreaterOrEqual(t, rep.Errors, 2)
+
+		var outOfScopeCount int
+		for _, f := range rep.Findings {
+			if f.Check == skilllint.CheckE && f.Severity == skilllint.SeverityError && strings.Contains(f.Message, "OUT-OF-SCOPE link target") {
+				outOfScopeCount++
+			}
+		}
+		assert.Equal(t, 2, outOfScopeCount)
+	})
+
+	t.Run("allows internal parent links and fenced code block examples", func(t *testing.T) {
+		_, skillDir := setupTestRepo(t, "boundary-ok", validSkillMarkdown("boundary-ok"))
+		ref := "# Ref\n\nSee [skill](../SKILL.md) and [script](../scripts/run.sh).\n\n```markdown\n[forbidden](../sibling/SKILL.md)\n```\n"
+		require.NoError(t, os.WriteFile(filepath.Join(skillDir, "references", "ref.md"), []byte(ref), 0o600))
+
+		rep, err := skilllint.LintSkill(skillDir, true)
+		require.NoError(t, err)
+		assert.True(t, rep.Passed)
+		assert.Empty(t, rep.Findings)
+	})
+}
