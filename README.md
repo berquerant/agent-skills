@@ -47,7 +47,7 @@ All skills are maintained under `skills/`.
 | [`output-presentation`](skills/output-presentation/SKILL.md) | Co-presents clickable Markdown links and unadorned raw strings for paths, targets, and URLs. | Dual format (`[label](url) (raw_url)`), link viability guarantee, copy-pasting without enclosing backticks. |
 | [`user-notification`](skills/user-notification/SKILL.md) | Dispatches notifications on completion, approval gates, or before elevated tool execution. | Multi-channel delivery, preceding step protocol for elevated commands, anti-fatigue filtering. |
 | [`agent-retrospective`](skills/agent-retrospective/SKILL.md) | Analyzes agent transcripts to mine recurring patterns, proposing snippets, rules, and skill refinements. | Focus × Scope mode matrix (all/auto/refine/rules × session/recent/custom), 4 diagnostic signals (corrections, friction, deviations, repetitions), read-only proposal report, hand-off to command-snippet/skill-creator/doc-refactor. |
-| [`agent-skills-setup`](skills/agent-skills-setup/SKILL.md) | Bootstraps environment awareness and core operational protocols at the start of a session or task. | Replaces static rule pasting, active capability discovery, cross-cutting guidelines adoption, verification check. |
+| [`agent-skills-setup`](skills/agent-skills-setup/SKILL.md) | Bootstraps workspace awareness and a minimal runtime trigger table for core protocols. | On-demand skill loading, concise trigger table, zero rule duplication, opaque MCP storage rule. |
 
 ## Skill Selection Matrix
 
@@ -190,28 +190,20 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 
 ## Agent Startup & Session Setup (`agent-skills-setup`)
 
-Instead of repeatedly copying and pasting static operational rules (e.g. legacy `AGENTS.md`) into your agent's system prompt or startup preambles—which consumes substantial context window tokens and easily diverges across environments—you can instruct the agent with a lightweight directive pointing to [`agent-skills-setup`](skills/agent-skills-setup/SKILL.md) and its key runtime gates.
-
-### Recommended Startup Prompt Pointer
-
-Add the following directive to your AI agent's startup configuration, system prompt, or custom instructions. Including explicit runtime gate triggers alongside the `agent-skills-setup` pointer keeps the prompt lightweight while preventing protocol drift during long sessions:
+Instead of pasting verbose static rules into your system prompt, add this 2-line directive pointing to [`agent-skills-setup`](skills/agent-skills-setup/SKILL.md). Naming the action categories in the prompt keeps startup overhead minimal while ensuring high trigger adherence throughout long sessions:
 
 ```markdown
-At the start of a session or when engaging in tasks, load and follow the `agent-skills-setup` skill to initialize operational protocols and environment awareness.
-Treat the following as mandatory runtime gates throughout the session (not one-time startup reading):
-- Before running non-trivial shell commands (≥120 chars, ≥3 lines, ≥4 operators, or inline `-c`/`-e` scripts): load and follow `command-snippet` instead of running inline.
-- Before approval-gated/elevated actions (in a standalone preceding step), on blocking questions, and before concluding on task completion: load and follow `user-notification`.
-- Before modifying files on non-trivial tasks: follow `explore-plan-execute` (or `scrutinize-plan-execute`).
-- When referencing paths or URLs: follow `output-presentation` dual formatting (`[label](target) (raw_target)`).
+At session start, load `agent-skills-setup` once and enforce its trigger table as mandatory pre-action gates:
+Before **shell commands**, **file edits**, **investigations**, **commits/PRs**, **path/URL outputs**, or **approvals/completion**, load and follow the matching skill first.
 ```
 
-This bootstraps cross-cutting operational practices on demand:
-- **Output Presentation**: Co-presenting clickable Markdown links and unadorned raw strings for copy-pasting (`output-presentation`).
-- **Command Execution & Scripting**: Parameterizing, auditing, and explaining immutable snippet files (`command-snippet`, `snippet-review`).
-- **Investigation & Fact Verification**: Evidence-backed inquiry without speculation (`evidentiary-inquiry`).
-- **Task Planning & User Approval**: Plan-first workflow with explicit verification criteria and gates before mutations (`explore-plan-execute`, `scrutinize-plan-execute`).
-- **Commits, PRs, & Discussions**: Conventional commits and constructive review threads (`change-message`, `review-discussion`).
-- **User Notifications**: Timely alerts before privileged actions and upon completion (`user-notification`).
+This routes on demand to six core operational protocols:
+- **Output Presentation**: `output-presentation`
+- **Command Execution & Scripting**: `command-snippet`, `snippet-review`
+- **Investigation & Fact Verification**: `evidentiary-inquiry`
+- **Task Planning & Approval**: `explore-plan-execute`, `scrutinize-plan-execute`
+- **Commits, PRs, & Discussions**: `change-message`, `review-discussion`
+- **User Notifications**: `user-notification`
 
 ## Setup & Usage
 
