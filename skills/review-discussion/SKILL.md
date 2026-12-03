@@ -76,7 +76,7 @@ Verify: Resolution criteria are verified before marking any thread as resolved.
 Present the drafted comments or replies to the user in a formatted block.
 - For new comments: show file, line reference, label, and full markdown preview.
 - For thread replies: show thread context, proposed response, and resolution status change (e.g. "Mark as Resolved: Yes/No").
-- When follow-up code changes or commit messages are needed, recommend [refactor](../refactor/SKILL.md) (../refactor/SKILL.md) or [change-message](../change-message/SKILL.md) (../change-message/SKILL.md).
+- When follow-up code changes or commit messages are needed, recommend `refactor` or `change-message`.
 
 Do not post comments or resolve threads via API/CLI tools without explicit user approval.
 

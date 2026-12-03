@@ -84,4 +84,4 @@ When reviewing AI agent configurations, DevContainers, CI runners, MCP servers, 
 
 - [ ] **Default-Deny & Four Control Domains**: Verify network allowlists with post-DNS IP checks, workspace-scoped filesystem read/write rules, zero-trust secret handling, and process/OS isolation.
 - [ ] **Persistence Points & Escape Vectors**: Confirm unconditional write protection for `.git/config`, hooks, shell rc, IDE/agent definitions, and secret files (`.env*`, `*.pem`, `*.key`), plus mitigation of symlink/SSRF/IPC/PTY escape vectors.
-- For dedicated sandbox or harness policy audits, hand off to [sandbox-review](../../sandbox-review/SKILL.md) (../../sandbox-review/SKILL.md).
+- For dedicated sandbox or harness policy audits, hand off to `sandbox-review`.

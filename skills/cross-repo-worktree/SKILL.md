@@ -94,8 +94,8 @@ Perform cross-repository investigation or edits directly under `<R>/.git-worktre
 - **In-workspace file access**: File reads, searches, and edits inside the mounted directory stay within `R`'s workspace boundary.
 - **Git metadata boundary**: A `git worktree`'s `.git` file points to `<target-path>/.git/worktrees/...` outside `R`. Git write operations (`git commit`, `git push`) still touch `<target-path>/.git` and may require approval in strict sandboxes.
 - **Hand-off**:
-  - For structured investigation or planning, follow [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md) or [evidentiary-inquiry](../evidentiary-inquiry/SKILL.md) (../evidentiary-inquiry/SKILL.md).
-  - For committing, pushing, or opening linked PRs/MRs across repositories, hand off to [change-message](../change-message/SKILL.md) (../change-message/SKILL.md) or [multi-repo-change](../multi-repo-change/SKILL.md) (../multi-repo-change/SKILL.md).
+  - For structured investigation or planning, follow `explore-plan-execute` or `evidentiary-inquiry`.
+  - For committing, pushing, or opening linked PRs/MRs across repositories, hand off to `change-message` or `multi-repo-change`.
 
 Verify: Planned investigation or cross-repository edits and local checks are complete.
 

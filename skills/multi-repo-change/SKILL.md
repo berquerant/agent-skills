@@ -69,7 +69,7 @@ Verify: Explicit user approval of the plan is received before proceeding.
 
 ## Step 3: Set Up Isolated Worktrees and Apply Changes
 
-1. For each target repository, create an isolated worktree under a designated base directory (e.g. `${XDG_CACHE_HOME:-$HOME/.cache}/multi-repo-change/worktrees/<host>/<repo>/<branch-slug>`). For general worktree lifecycle practices and options, consult the sibling [git-worktree](../git-worktree/SKILL.md) (../git-worktree/SKILL.md) skill:
+1. For each target repository, create an isolated worktree under a designated base directory (e.g. `${XDG_CACHE_HOME:-$HOME/.cache}/multi-repo-change/worktrees/<host>/<repo>/<branch-slug>`). For general worktree lifecycle practices and options, consult the sibling `git-worktree` skill:
    ```bash
    git -C <repo-path> worktree add <worktree-path> -b <branch-name> origin/<default-branch>
    ```
@@ -88,7 +88,7 @@ Verify: All planned changes are applied and local verification commands pass in 
    git -C <worktree-path> status --short
    git -C <worktree-path> diff HEAD
    ```
-2. Prepare commit messages matching repository conventions, following [change-message](../change-message/SKILL.md) (../change-message/SKILL.md) (Conventional Commits and English by default).
+2. Prepare commit messages matching repository conventions, following `change-message` (Conventional Commits and English by default).
 3. Present the **Gate 2: Commit Review** report as defined in [approval-gates.md](references/approval-gates.md) (references/approval-gates.md).
 
 > [!IMPORTANT]
@@ -128,7 +128,7 @@ Verify: Remote branches pushed successfully and tracking upstream is established
 
 1. Determine the hosting platform (GitHub or GitLab) and available integration tools (MCP server or official CLI) as described in [platform-tools.md](references/platform-tools.md) (references/platform-tools.md).
 2. Check for existing Change Requests on the branch to avoid duplicates.
-3. Prepare titles, descriptions, and labels according to repository templates, following [change-message](../change-message/SKILL.md) (../change-message/SKILL.md) for title and description content.
+3. Prepare titles, descriptions, and labels according to repository templates, following `change-message` for title and description content.
 4. Present the **Gate 4: Change Request Approval** report as defined in [approval-gates.md](references/approval-gates.md) (references/approval-gates.md).
 
 > [!IMPORTANT]
@@ -159,6 +159,6 @@ Verify: The user receives the full summary table with PR/MR URLs and worktree re
 
 - **Honor all four approval gates**: Pause at Plan, Commit, Push, and PR/MR creation so the user retains full control over cross-repository state mutations.
 - **Exclude dirty working trees automatically**: Skip any candidate repository with uncommitted local changes so in-progress user work is never overwritten.
-- **Isolate changes in dedicated worktrees**: Create separate worktrees from `origin/<default-branch>` per [git-worktree](../git-worktree/SKILL.md) (../git-worktree/SKILL.md) to keep primary checkouts untouched.
+- **Isolate changes in dedicated worktrees**: Create separate worktrees from `origin/<default-branch>` per `git-worktree` to keep primary checkouts untouched.
 - **Open Change Requests in Draft mode**: Create PRs/MRs as Draft / WIP by default so cross-repository dependencies can be verified before merge.
 - **Cross-link related PRs/MRs**: Add bidirectional links across all counterpart PR/MR descriptions to give reviewers end-to-end context.

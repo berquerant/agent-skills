@@ -18,7 +18,7 @@ This skill is strictly read-only and directly references three reference documen
 - [least-privilege-profiles.md](references/least-privilege-profiles.md) (references/least-privilege-profiles.md): Declarative baseline policy profiles starting from an offline local default.
 - [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md) (references/persistence-and-escape-vectors.md): Catalog of persistence targets, sandbox escape vectors, and violation triage rules.
 
-For general application code or repository public-release audits, use [code-review](../code-review/SKILL.md) (../code-review/SKILL.md) instead.
+For general application code or repository public-release audits, use `code-review` instead.
 
 ---
 
@@ -74,7 +74,7 @@ Assign each finding a severity level and concrete remediation guidance:
 - **Low**: Minor policy documentation gaps, overly broad noise suppression rules, or unclear profile deviation rationale.
 
 Format every finding with:
-1. **Where**: Exact file path and line range (or log identifier) formatted per [output-presentation](../output-presentation/SKILL.md) (../output-presentation/SKILL.md).
+1. **Where**: Exact file path and line range (or log identifier) formatted per `output-presentation`.
 2. **Requirement**: Specific control or vector from [harness-security-spec.md](references/harness-security-spec.md) (references/harness-security-spec.md) or [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md) (references/persistence-and-escape-vectors.md).
 3. **Why**: Concrete threat scenario, escape path, or operational failure mode.
 4. **How**: Platform-agnostic policy fix (declarative rule or minimal profile alignment from [least-privilege-profiles.md](references/least-privilege-profiles.md) (references/least-privilege-profiles.md)), plus an example mapping when a specific runtime is under review.
@@ -89,10 +89,10 @@ Verify: All findings carry explicit severity, Where/Requirement/Why/How fields, 
 2. **Deliver Structured Summary**: Present an executive summary (target, mode, baseline profile, and the Domain Compliance Matrix from [harness-security-spec.md](references/harness-security-spec.md) (references/harness-security-spec.md)), prioritized findings, and positive controls worth preserving.
 3. **Confirm Read-Only Integrity**: Re-run `git status --short` (when in a repository) to confirm the workspace matches the Step 1 baseline.
 4. **Recommend Sequential Hand-Off**:
-   - **To plan and apply policy or harness configuration fixes**: Recommend [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md) or [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md).
-   - **For high-risk architecture or boundary redesign**: Recommend [scrutinize-plan-execute](../scrutinize-plan-execute/SKILL.md) (../scrutinize-plan-execute/SKILL.md).
-   - **To refine declarative policy documents without changing runtime configs**: Recommend [doc-refactor](../doc-refactor/SKILL.md) (../doc-refactor/SKILL.md).
-   - **To audit application code or repository public-release safety**: Recommend [code-review](../code-review/SKILL.md) (../code-review/SKILL.md).
+   - **To plan and apply policy or harness configuration fixes**: Recommend `explore-plan-execute` or `step-gate`.
+   - **For high-risk architecture or boundary redesign**: Recommend `scrutinize-plan-execute`.
+   - **To refine declarative policy documents without changing runtime configs**: Recommend `doc-refactor`.
+   - **To audit application code or repository public-release safety**: Recommend `code-review`.
 
 Verify: Report is delivered with dual-formatted paths, unchanged `git status --short` is confirmed, and follow-up hand-off options are presented.
 

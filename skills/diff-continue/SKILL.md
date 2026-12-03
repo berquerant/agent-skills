@@ -13,14 +13,14 @@ Use this skill to extend a work-in-progress change set.
 Read the existing `git diff`, extract the intent and patterns, then
 apply those patterns to the files or sections that haven't been touched yet.
 
-This workflow coordinates [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md) to explore the diff, extract patterns, identify targets, and establish an agreed continuation plan before applying edits to remaining files.
+This workflow coordinates `explore-plan-execute` to explore the diff, extract patterns, identify targets, and establish an agreed continuation plan before applying edits to remaining files.
 
 ---
 
 ## Prerequisites
 
 - Working directory is inside a git repository with an active uncommitted diff or specified base diff.
-- **Explore & Plan First**: Do not immediately edit files upon invocation. Adhere to [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md) by analyzing the existing diff, cataloging remaining target locations, and presenting a concrete continuation plan for user approval before modifying files.
+- **Explore & Plan First**: Do not immediately edit files upon invocation. Adhere to `explore-plan-execute` by analyzing the existing diff, cataloging remaining target locations, and presenting a concrete continuation plan for user approval before modifying files.
 
 ---
 
@@ -89,7 +89,7 @@ Verify: The remaining-targets list is complete and correct.
 
 ## Step 4: Formulate and Present Continuation Plan (Explore-Plan-Execute Gate)
 
-Following [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md), synthesize the findings into a structured continuation plan before modifying any files:
+Following `explore-plan-execute`, synthesize the findings into a structured continuation plan before modifying any files:
 
 1. **Construct the Continuation Plan**:
    - **Inferred Transformation Rule**: Concise description of the rule extracted from existing diff hunks.
@@ -147,7 +147,7 @@ After all targets are done:
    git diff HEAD
    ```
 3. Confirm that every intended target has been covered and no unintended
-   files were modified (or recommend [project-status](../project-status/SKILL.md) (../project-status/SKILL.md) and [change-message](../change-message/SKILL.md) (../change-message/SKILL.md) to finalize).
+   files were modified (or recommend `project-status` and `change-message` to finalize).
 
 Verify: Build/tests pass. Diff is consistent end-to-end. No regressions.
 

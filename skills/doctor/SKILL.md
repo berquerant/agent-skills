@@ -96,10 +96,10 @@ Verify: The report is shown, the unchanged git state is confirmed, and the user'
 
 Do not edit files in this skill. For the approved items, recommend the owner skills from the plan so that the user can start them:
 
-- [doc-refactor](../doc-refactor/SKILL.md) (../doc-refactor/SKILL.md) for axis A.
-- [refactor](../refactor/SKILL.md) (../refactor/SKILL.md) for axis B, and for behavior-preserving cleanup after a fix. It never changes external behavior.
-- [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md) for axis C and D fixes that need a design or change behavior.
-- [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md) for multi-step or high-risk fixes, or when several items must run in order.
+- `doc-refactor` for axis A.
+- `refactor` for axis B, and for behavior-preserving cleanup after a fix. It never changes external behavior.
+- `explore-plan-execute` for axis C and D fixes that need a design or change behavior.
+- `step-gate` for multi-step or high-risk fixes, or when several items must run in order.
 
 Verify: Each approved item has a named next skill, and the order is stated when more than one skill is involved.
 
@@ -109,7 +109,7 @@ Verify: Each approved item has a named next skill, and the order is stated when 
 
 - **Maintain a strictly read-only diagnostic role**: Diagnose and plan without modifying, formatting, or creating files in the target project so checkups are completely safe to run at any time.
 - **Require explicit approval before execution**: Build the improvement plan automatically, and wait for user sign-off before handing off to mutation skills.
-- **Ground findings in observed evidence**: Report only directly observed locations and tool outputs, keeping facts separate from interpretations per [evidentiary-inquiry](../evidentiary-inquiry/SKILL.md) (../evidentiary-inquiry/SKILL.md).
-- **Reuse sibling checklists by reference**: Link to [code-review](../code-review/SKILL.md) (../code-review/SKILL.md) and [project-audit](../project-audit/SKILL.md) (../project-audit/SKILL.md) criteria rather than duplicating them.
-- **Hand off remediation sequentially**: Recommend owner skills ([doc-refactor](../doc-refactor/SKILL.md) (../doc-refactor/SKILL.md), [refactor](../refactor/SKILL.md) (../refactor/SKILL.md), [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md), [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md)) for user approval rather than invoking them as hidden subroutines.
+- **Ground findings in observed evidence**: Report only directly observed locations and tool outputs, keeping facts separate from interpretations per `evidentiary-inquiry`.
+- **Reuse sibling checklists by reference**: Link to `code-review` and `project-audit` criteria rather than duplicating them.
+- **Hand off remediation sequentially**: Recommend owner skills (`doc-refactor`, `refactor`, `explore-plan-execute`, `step-gate`) for user approval rather than invoking them as hidden subroutines.
 - **State scope limits transparently**: Document what `quick` mode or missing tools did not cover so a clean quick checkup is not mistaken for an exhaustive audit.

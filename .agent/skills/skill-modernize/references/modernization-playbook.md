@@ -62,6 +62,6 @@ After updating `skill-review` and locking the baseline via self-review, group ba
 
 When applying `skill-modernize` to itself (`.agent/skills/skill-modernize/`):
 
-1. **Delta Check**: Confirm that `modernization-playbook.md` covers all active axes in [skill-review-checklist.md](../../../../skills/skill-review/references/skill-review-checklist.md) (../../../../skills/skill-review/references/skill-review-checklist.md) and all automated checks A–K in [automated-checks.md](../../../../skills/skill-review/references/automated-checks.md) (../../../../skills/skill-review/references/automated-checks.md).
+1. **Delta Check**: Confirm that `modernization-playbook.md` covers all active axes in `skill-review` (`references/skill-review-checklist.md`) and all automated checks A–K in `skill-review` (`references/automated-checks.md`).
 2. **Mechanical Check**: Run `agent-skills-mcp skill-lint --strict .agent/skills/skill-modernize` (or `lint_skill`) and verify `PASSED (0 errors, 0 warnings)`.
 3. **Six-Dimension Check**: Evaluate `skill-modernize` across all 6 dimensions in `skill-review` (`1. Scope`, `2. Modularity`, `3. Conventions`, `4. Coupling`, `5. DRY`, `6. Self-Consistency`) and confirm `🟢 PASS (0 [F], 0 [W])`.

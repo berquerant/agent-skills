@@ -140,7 +140,7 @@ Verify: <How to confirm this step succeeded>
 - Keep the `description` between 100 and 350 characters for Layer 1 context efficiency
 - Include a measurable `Verify:` checkpoint for each step (beginning `## Step 1:` within the first 100 lines)
 - Move heavy documentation to `references/` and link every file under `references/`, `scripts/`, `examples/`, and `resources/` directly (1-hop) from `SKILL.md`
-- Format all file, directory, and reference links per [output-presentation](../output-presentation/SKILL.md) (../output-presentation/SKILL.md): `[label](relative/path.md) (relative/path.md)`
+- Format all file, directory, and reference links per `output-presentation`: `[label](relative/path.md) (relative/path.md)`
 - Pair negative constraints in `## Guidelines` with affirmative guidance and brief rationale ("Why")
 - Keep the skill platform-agnostic: present platform-specific tools or commands only as non-exclusive examples
 - If the target repository defines its own skill conventions (e.g. `AGENTS.md`, `CONTRIBUTING.md`), follow them over this template
@@ -175,7 +175,7 @@ Verify: Target directory layout is created with correct permissions, all relativ
    - Whether the skill will be auto-discovered or requires manual registration (depends on the agent platform)
    - That the skill can be invoked via a slash command `/<name>` (if supported)
 3. Encourage the user to review and edit the content as needed.
-4. Recommend reviewing the new skill with [skill-review](../skill-review/SKILL.md) (../skill-review/SKILL.md) (if available).
+4. Recommend reviewing the new skill with `skill-review` (if available).
 
 Verify: File manifest and invocation instructions are presented to the user, and user confirmation is received.
 

@@ -185,7 +185,7 @@ Verify: The host discovers the server, lists its capabilities (tools/resources/p
 3. Suggest next steps:
    - Add error handling and logging
    - Write tests using `mcp.test_client()`
-   - Run a quality and security audit using [code-review](../code-review/SKILL.md) (../code-review/SKILL.md), audit execution/boundary policies with [sandbox-review](../sandbox-review/SKILL.md) (../sandbox-review/SKILL.md), or plan larger feature expansions with [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md)
+   - Run a quality and security audit using `code-review`, audit execution/boundary policies with `sandbox-review`, or plan larger feature expansions with `explore-plan-execute`
    - Publish to the MCP Registry if intended for public distribution
 
 > [!TIP]

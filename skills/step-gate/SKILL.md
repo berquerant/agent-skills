@@ -27,7 +27,7 @@ Read the task carefully and decompose it into subtasks.
   confirmed without completing later steps.
 - Each subtask should be **easy to roll back** if it fails.
 - Prefer smaller steps over larger ones when in doubt.
-- Order steps by dependency (prerequisite steps come first). If the task structure contains multiple independent branches or asynchronous idle wait states (e.g. CI or remote builds) that can be interleaved, consider structuring the execution via [task-dependency-pipeline](../task-dependency-pipeline/SKILL.md) (../task-dependency-pipeline/SKILL.md).
+- Order steps by dependency (prerequisite steps come first). If the task structure contains multiple independent branches or asynchronous idle wait states (e.g. CI or remote builds) that can be interleaved, consider structuring the execution via `task-dependency-pipeline`.
 
 **Avoid these pitfalls:**
 
@@ -63,7 +63,7 @@ Present the plan in this format:
 ...
 ```
 
-If persistent milestone tracking is desired, propose using [checkpoint-log](../checkpoint-log/SKILL.md) (../checkpoint-log/SKILL.md) to log each step's progress and decisions to a user-confirmed file path. If investigation stalls between file edits are a risk, consider pairing with [edit-paced-execution](../edit-paced-execution/SKILL.md) (../edit-paced-execution/SKILL.md).
+If persistent milestone tracking is desired, propose using `checkpoint-log` to log each step's progress and decisions to a user-confirmed file path. If investigation stalls between file edits are a risk, consider pairing with `edit-paced-execution`.
 
 Verify: Every step has all three elements defined and each completion criterion
 is measurable.
@@ -92,7 +92,7 @@ For each step in the approved plan, repeat this loop:
    - Extract and display the relevant portion of the approved plan/procedure (the `Execute`, `Verify`, and `Done when` criteria for this step) before taking action.
    - Check whether the current workspace or environment state aligns with the assumptions in the procedure.
    - If discrepancies or drift (Plan Drift) are detected, stop and adjust the plan or procedure to match reality, confirming revisions with the user before proceeding.
-2. **Execute** the step as defined in the plan. When running complex, chained, or long commands (≥4 operators, ≥120 characters, or ≥3 lines), adhere to [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) by saving and running from a documented snippet file with explicit CLI arguments.
+2. **Execute** the step as defined in the plan. When running complex, chained, or long commands (≥4 operators, ≥120 characters, or ≥3 lines), adhere to `command-snippet` by saving and running from a documented snippet file with explicit CLI arguments.
 3. **Verify** using the defined verification method.
 4. **Evaluate** against the completion criterion:
    - ✅ **Pass**: proceed to logging and reporting.
@@ -100,8 +100,8 @@ For each step in the approved plan, repeat this loop:
      to proceed. Do **not** continue to the next step.
 5. **Log & Report**:
    - Maintain execution history by recording what was done, what verification showed, whether completion criteria were met, and key decisions.
-   - If [checkpoint-log](../checkpoint-log/SKILL.md) (../checkpoint-log/SKILL.md) is enabled, append the completed step entry to the user-confirmed log file.
-   - Present the concise report to the user (notifying via [user-notification](../user-notification/SKILL.md) (../user-notification/SKILL.md) when appropriate).
+   - If `checkpoint-log` is enabled, append the completed step entry to the user-confirmed log file.
+   - Present the concise report to the user (notifying via `user-notification` when appropriate).
 6. **Ask for approval** to continue:
    > "Step N complete. Shall I proceed to Step N+1: `<title>`?"
 
@@ -120,9 +120,9 @@ After all steps are complete, report:
 - Any deviations from the original plan and the reasons.
 - The overall outcome.
 - Propose appropriate follow-up skills (Sequential Hand-off):
-  - **For crafting commit messages and PR/MR descriptions**: Recommend [change-message](../change-message/SKILL.md) (../change-message/SKILL.md).
-  - **For inspecting post-execution working tree state and diff drift**: Recommend [project-status](../project-status/SKILL.md) (../project-status/SKILL.md).
-  - **For comprehensive quality and security audit of the final diff**: Recommend [code-review](../code-review/SKILL.md) (../code-review/SKILL.md).
+  - **For crafting commit messages and PR/MR descriptions**: Recommend `change-message`.
+  - **For inspecting post-execution working tree state and diff drift**: Recommend `project-status`.
+  - **For comprehensive quality and security audit of the final diff**: Recommend `code-review`.
 
 Verify: All completion criteria from the plan are satisfied.
 
@@ -136,4 +136,4 @@ Verify: All completion criteria from the plan are satisfied.
 - **Halt immediately on verification failure**: Diagnose failures and consult the user rather than working around broken preconditions.
 - **Define measurable completion criteria**: Express every `Done when` condition as an observable exit code, file state, or test outcome rather than subjective impressions.
 - **Prefer reversible actions**: Choose the approach that is easiest to roll back when multiple valid options exist.
-- **Keep shell commands concise**: Follow [command-snippet](../command-snippet/SKILL.md) (../command-snippet/SKILL.md) to convert long (≥120 chars), chained (≥4 operators), or multi-line (≥3 lines) commands into documented snippet files with explicit CLI arguments.
+- **Keep shell commands concise**: Follow `command-snippet` to convert long (≥120 chars), chained (≥4 operators), or multi-line (≥3 lines) commands into documented snippet files with explicit CLI arguments.

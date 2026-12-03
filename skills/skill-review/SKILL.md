@@ -12,7 +12,7 @@ license: MIT
 
 Use this skill to audit existing or newly created agent skills. It combines reproducible automated checks with a structured evaluation across six dimensions—including progressive disclosure, Layer 1 trigger economy, risk-proportional guardrails, and internal version consistency—to produce an actionable per-skill report and a cross-skill summary in batch mode.
 
-This skill evaluates skills as skills: their structure, triggers, context efficiency, and interoperability. For general application code or security review, use [code-review](../code-review/SKILL.md) (../code-review/SKILL.md) instead.
+This skill evaluates skills as skills: their structure, triggers, context efficiency, and interoperability. For general application code or security review, use `code-review` instead.
 
 This skill is strictly read-only and directly references three reference documents and one helper script:
 - [skill-review-checklist.md](references/skill-review-checklist.md) (references/skill-review-checklist.md): evaluation criteria and verdict rules (single source of truth).
@@ -64,7 +64,7 @@ Verify: Automated check results (both `[F]` errors and `[W]` warnings) are recor
 Using the automated results and direct file inspection, evaluate each target against dimensions **1. Scope & Granularity**, **2. Modularity & File Split**, and **3. Maintainability & Conventions** in [skill-review-checklist.md](references/skill-review-checklist.md) (references/skill-review-checklist.md):
 
 - Check that triggers define clear activation boundaries, guardrails scale proportionally with operational risk (low friction for read-only exploration, strict gates for state mutation), deep content is offloaded to one-level-deep `references/` with version/date anchors on external snapshots, optional MCP/CLI fallbacks strictly adhere to the three-pattern classification (Pattern A offloaded to `references/` with a 1–2 line pointer, Pattern B ≤ 3-line standard-CLI inline fallback, Pattern C minimal checklist without full manual re-implementation of deterministic checks), no real names, paths, or configs are committed even as examples, and guidelines pair affirmative rules with brief "Why" rationale.
-- Record every finding with its severity (`[F]` / `[W]`) and exact location formatted per [output-presentation](../output-presentation/SKILL.md) (../output-presentation/SKILL.md).
+- Record every finding with its severity (`[F]` / `[W]`) and exact location formatted per `output-presentation`.
 
 Verify: Every checklist item in dimensions 1–3 has an explicit Pass, Warn, or Fail backed by line-level evidence.
 
@@ -84,9 +84,9 @@ Verify: Every checklist item in dimensions 4–6 has an explicit Pass, Warn, or 
 ## Step 5: Generate Report & Recommend Hand-Off
 
 1. Compute each dimension status and the overall verdict using the **Verdict Rules** in [skill-review-checklist.md](references/skill-review-checklist.md) (references/skill-review-checklist.md).
-2. Format the report using [report-template.md](references/report-template.md) (references/report-template.md) (including the cross-skill summary in batch mode), co-presenting all paths and locations per [output-presentation](../output-presentation/SKILL.md) (../output-presentation/SKILL.md) and providing a concrete remedy for every `[F]` or `[W]`.
+2. Format the report using [report-template.md](references/report-template.md) (references/report-template.md) (including the cross-skill summary in batch mode), co-presenting all paths and locations per `output-presentation` and providing a concrete remedy for every `[F]` or `[W]`.
 3. Re-run `git status --short` to confirm the workspace matches the Step 1 baseline.
-4. Recommend the appropriate follow-up mutation skill for user approval: [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md) for phased fixes, [refactor](../refactor/SKILL.md) (../refactor/SKILL.md) for structural changes, or [doc-refactor](../doc-refactor/SKILL.md) (../doc-refactor/SKILL.md) for documentation refinements.
+4. Recommend the appropriate follow-up mutation skill for user approval: `step-gate` for phased fixes, `refactor` for structural changes, or `doc-refactor` for documentation refinements.
 
 Verify: The report is complete with concrete remedies, `git status --short` matches the Step 1 baseline, and next-step hand-off options are presented.
 
@@ -98,4 +98,4 @@ Verify: The report is complete with concrete remedies, `git status --short` matc
 - **Anchor every finding in verifiable evidence**: Cite exact check outputs or dual-formatted locations (`[file#Lxx-Lyy](target) (path:xx-yy)`) so every judgment is reproducible.
 - **Apply a uniform, self-referential standard**: Evaluate every skill—including `skill-review` itself—against the exact criteria in [skill-review-checklist.md](references/skill-review-checklist.md) (references/skill-review-checklist.md), documenting any context-specific interpretations in **Review Basis**.
 - **Pair every warning or failure with an actionable remedy**: Provide concrete replacement text, structural splits, or command fixes so downstream remediation skills can execute immediately.
-- **Hand off remediation sequentially**: Recommend [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md), [refactor](../refactor/SKILL.md) (../refactor/SKILL.md), or [doc-refactor](../doc-refactor/SKILL.md) (../doc-refactor/SKILL.md) for user approval so audit and mutation remain cleanly decoupled.
+- **Hand off remediation sequentially**: Recommend `step-gate`, `refactor`, or `doc-refactor` for user approval so audit and mutation remain cleanly decoupled.

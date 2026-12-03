@@ -36,6 +36,16 @@ func checkELinksAndPortability(skillDirAbs string, mdContents map[string]string)
 				})
 				continue
 			}
+			relToSkill, relErr := filepath.Rel(skillDirAbs, resolved)
+			if relErr != nil || relToSkill == ".." || strings.HasPrefix(relToSkill, ".."+string(filepath.Separator)) {
+				findings = append(findings, Finding{
+					Check:    CheckE,
+					Severity: SeverityError,
+					File:     rel,
+					Message:  fmt.Sprintf("OUT-OF-SCOPE link target: %s -> %s (escapes skill directory)", rel, target),
+				})
+				continue
+			}
 			if _, err := os.Stat(resolved); err != nil {
 				findings = append(findings, Finding{
 					Check:    CheckE,

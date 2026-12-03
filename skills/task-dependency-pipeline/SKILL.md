@@ -12,7 +12,7 @@ Decomposes complex goals into a Directed Acyclic Graph (DAG) of interdependent t
 
 ## Prerequisites
 
-- Clearly understood goal, requirements, or multi-step plan (e.g., from [explore-plan-execute](../explore-plan-execute/SKILL.md) (../explore-plan-execute/SKILL.md) or [scrutinize-plan-execute](../scrutinize-plan-execute/SKILL.md) (../scrutinize-plan-execute/SKILL.md)).
+- Clearly understood goal, requirements, or multi-step plan (e.g., from `explore-plan-execute` or `scrutinize-plan-execute`).
 - Execution scope spans multiple tasks, repositories, branches, or steps where some operations involve waiting (remote CI, long builds, cooldowns, approval checkpoints).
 - Access to the companion MCP server (`agent-skills-mcp`) providing the `task-dag` toolset (`dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete`). If the MCP server is unavailable, refer to [dag-scheduling-guide.md](references/dag-scheduling-guide.md) (references/dag-scheduling-guide.md) for manual state machine tracking, topological ordering, and scheduler loop details.
 
@@ -105,7 +105,7 @@ Execute tasks using the cooperative scheduler loop:
 3. **Handle Idle Waits**: When an external delay starts, transition the task to `WAITING` with `poll_after_sec`. Immediately invoke `dag_next` to switch context to an independent `READY` task. The server enforces anti-polling cooldowns deterministically.
 4. **Inspect and Render**: Call `dag_status` or `dag_render` to verify progress, critical paths, and unblocked tasks.
 
-If the MCP server is unavailable, run the manual state-machine scheduler loop and progress logging per [dag-scheduling-guide.md](references/dag-scheduling-guide.md) (references/dag-scheduling-guide.md) (and optionally [checkpoint-log](../checkpoint-log/SKILL.md) (../checkpoint-log/SKILL.md)).
+If the MCP server is unavailable, run the manual state-machine scheduler loop and progress logging per [dag-scheduling-guide.md](references/dag-scheduling-guide.md) (references/dag-scheduling-guide.md) (and optionally `checkpoint-log`).
 
 Verify:
 - All tasks in the DAG reach `COMPLETED` or explicitly `HALTED` with user consultation.
@@ -120,4 +120,4 @@ Verify:
 - **Enforce physical workspace isolation**: Run concurrent or interleaved tasks that modify files in separate worktrees or directories to prevent working-tree collisions.
 - **Use single-shot status checks over polling**: Switch immediately to another `READY` task when an active task enters `WAITING`, and re-check external processes only at scheduled intervals to avoid API rate-limit exhaustion.
 - **Halt only dependent subtrees on failure**: Pause downstream dependents when an upstream task fails while allowing independent branches to continue unless shared global state is affected.
-- **Coordinate with companion execution skills**: Hand off step-by-step execution to [step-gate](../step-gate/SKILL.md) (../step-gate/SKILL.md), worktree setup to [git-worktree](../git-worktree/SKILL.md) (../git-worktree/SKILL.md), and commit messages to [change-message](../change-message/SKILL.md) (../change-message/SKILL.md).
+- **Coordinate with companion execution skills**: Hand off step-by-step execution to `step-gate`, worktree setup to `git-worktree`, and commit messages to `change-message`.
