@@ -7,7 +7,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const getOutputEnvelopeAllowance = 16384
+// getOutputEnvelopeAllowanceBytes reserves headroom for JSON envelope metadata around cached payloads.
+const getOutputEnvelopeAllowanceBytes = 16 * 1024
 
 // Feature implements feature.Feature for the cache module.
 type Feature struct {
@@ -66,7 +67,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	}
 	f.svc = svc
 
-	getMaxBytes := max(int(cfg.MaxCacheSize)+getOutputEnvelopeAllowance, env.MaxOutputSize)
+	getMaxBytes := max(int(cfg.MaxCacheSize)+getOutputEnvelopeAllowanceBytes, env.MaxOutputSize)
 
 	feature.AddSafeToolWithMax(s, env, getMaxBytes, &mcp.Tool{
 		Name:        "cache_get",

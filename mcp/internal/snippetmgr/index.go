@@ -17,10 +17,10 @@ import (
 // may acquire indexLockKey, never the reverse. List and rebuild paths only acquire
 // indexLockKey, preventing lock-order deadlocks.
 const (
-	indexFileName      = "index.json.zst"
-	indexLockKey       = "__index__"
-	indexSchemaVersion = 1
-	maxIndexDecodeMem  = 64 * 1024 * 1024
+	indexFileName          = "index.json.zst"
+	indexLockKey           = "__index__"
+	indexSchemaVersion     = 1
+	maxIndexDecodeMemBytes = 64 * 1024 * 1024
 )
 
 type indexEntry struct {
@@ -60,7 +60,7 @@ func encodeIndex(idx snippetIndex) ([]byte, error) {
 }
 
 func decodeIndex(compressed []byte) (snippetIndex, error) {
-	dec, err := zstd.NewReader(nil, zstd.WithDecoderMaxMemory(maxIndexDecodeMem))
+	dec, err := zstd.NewReader(nil, zstd.WithDecoderMaxMemory(maxIndexDecodeMemBytes))
 	if err != nil {
 		return snippetIndex{}, fmt.Errorf("create zstd decoder: %w", err)
 	}

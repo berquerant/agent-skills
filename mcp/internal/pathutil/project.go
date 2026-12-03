@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	maxSlugLength = 128
+	maxSlugBytes  = 128
 	gitCmdTimeout = 3 * time.Second
 )
 
@@ -27,8 +27,8 @@ func SanitizeSlug(raw string) (string, error) {
 	if cleaned == "" {
 		return "", fmt.Errorf("invalid empty identifier after sanitization from %q", raw)
 	}
-	if len(cleaned) > maxSlugLength {
-		cleaned = cleaned[:maxSlugLength]
+	if len(cleaned) > maxSlugBytes {
+		cleaned = cleaned[:maxSlugBytes]
 	}
 	return cleaned, nil
 }
