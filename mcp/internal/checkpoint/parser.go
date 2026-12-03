@@ -40,8 +40,15 @@ func (m *Manager) Resume(in ResumeInput) (ResumeOutput, error) {
 		if err != nil {
 			return fmt.Errorf("read checkpoint log %s: %w", resolved.Abs, err)
 		}
-		parsed := ParseLogMarkdown(string(raw))
+		rawStr := string(raw)
+		parsed := ParseLogMarkdown(rawStr)
 		out = buildResumeOutput(resolved.Abs, parsed)
+		if in.IncludeEntries {
+			out.Entries = slices.Clone(parsed.Entries)
+		}
+		if in.IncludeBody {
+			out.Body = rawStr
+		}
 		return nil
 	})
 	return out, err

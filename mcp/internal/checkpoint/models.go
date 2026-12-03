@@ -102,12 +102,14 @@ type AppendOutput struct {
 
 // ResumeInput defines parameters for checkpoint_resume.
 type ResumeInput struct {
-	Path    string  `json:"path,omitempty" jsonschema:"Explicit path to a checkpoint log file (if omitted, resolves latest generation by context)"`
-	Project string  `json:"project,omitempty" jsonschema:"Project name (auto-derived from git if omitted)"`
-	Branch  string  `json:"branch,omitempty" jsonschema:"Branch name (auto-derived from git if omitted)"`
-	Context string  `json:"context,omitempty" jsonschema:"Task context slug used when path is omitted"`
-	DocType DocType `json:"doc_type,omitempty" jsonschema:"Document type ('checkpoint', 'runbook', 'report'; default 'checkpoint')"`
-	WorkDir string  `json:"work_dir,omitempty" jsonschema:"Working directory used to auto-derive git project and branch"`
+	Path           string  `json:"path,omitempty" jsonschema:"Explicit path to a checkpoint log file (if omitted, resolves latest generation by context)"`
+	Project        string  `json:"project,omitempty" jsonschema:"Project name (auto-derived from git if omitted)"`
+	Branch         string  `json:"branch,omitempty" jsonschema:"Branch name (auto-derived from git if omitted)"`
+	Context        string  `json:"context,omitempty" jsonschema:"Task context slug used when path is omitted"`
+	DocType        DocType `json:"doc_type,omitempty" jsonschema:"Document type ('checkpoint', 'runbook', 'report'; default 'checkpoint')"`
+	WorkDir        string  `json:"work_dir,omitempty" jsonschema:"Working directory used to auto-derive git project and branch"`
+	IncludeEntries bool    `json:"include_entries,omitempty" jsonschema:"Include all parsed milestone step entries in the response (default false)"`
+	IncludeBody    bool    `json:"include_body,omitempty" jsonschema:"Include raw Markdown log body in the response (default false)"`
 }
 
 // ResumeOutput holds the structured context recovery summary from checkpoint_resume.
@@ -123,6 +125,8 @@ type ResumeOutput struct {
 	LatestEntry      *StepEntry  `json:"latest_entry,omitempty"`
 	CurrentNextSteps []string    `json:"current_next_steps"`
 	ParseWarnings    []string    `json:"parse_warnings"`
+	Entries          []StepEntry `json:"entries,omitempty"`
+	Body             string      `json:"body,omitempty"`
 }
 
 // SetStatusInput defines parameters for checkpoint_set_status.

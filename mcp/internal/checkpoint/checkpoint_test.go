@@ -173,3 +173,84 @@ func TestCheckpointSecurityGuards(t *testing.T) {
 	assert.Equal(t, 1, res.TotalSteps)
 	assert.Empty(t, res.UnresolvedSteps)
 }
+
+func TestManagerResumeOptions(t *testing.T) {
+	mgr, err := checkpoint.NewManager(t.TempDir())
+	require.NoError(t, err)
+	now := time.Date(2026, 12, 3, 2, 0, 0, 0, time.UTC)
+
+	initOut, err := mgr.Init(checkpoint.InitInput{
+		Project:   "agent-skills",
+		Branch:    "feat/checkpoint-resume",
+		Context:   "resume-options",
+		Title:     "Resume Options Test",
+		Objective: "Verify include_entries and include_body flags.",
+	}, now)
+	require.NoError(t, err)
+
+	_, err = mgr.Append(checkpoint.AppendInput{
+		Path:     initOut.Path,
+		Title:    "Step one",
+		Status:   checkpoint.StepStatusCompleted,
+		Actions:  []string{"Did step 1"},
+		Findings: []string{"Finding 1"},
+	}, now.Add(time.Minute))
+	require.NoError(t, err)
+
+	_, err = mgr.Append(checkpoint.AppendInput{
+		Path:      initOut.Path,
+		Title:     "Step two",
+		Status:    checkpoint.StepStatusCompleted,
+		Actions:   []string{"Did step 2"},
+		NextSteps: []string{"Finish up"},
+	}, now.Add(2*time.Minute))
+	require.NoError(t, err)
+
+	tests := []struct {
+		name           string
+		in             checkpoint.ResumeInput
+		wantEntriesLen int
+		wantBody       bool
+	}{
+		{
+			name:           "default omits entries and body",
+			in:             checkpoint.ResumeInput{Path: initOut.Path},
+			wantEntriesLen: 0,
+			wantBody:       false,
+		},
+		{
+			name:           "include_entries returns all steps",
+			in:             checkpoint.ResumeInput{Path: initOut.Path, IncludeEntries: true},
+			wantEntriesLen: 2,
+			wantBody:       false,
+		},
+		{
+			name:           "include_body returns raw markdown",
+			in:             checkpoint.ResumeInput{Path: initOut.Path, IncludeBody: true},
+			wantEntriesLen: 0,
+			wantBody:       true,
+		},
+		{
+			name:           "both include_entries and include_body",
+			in:             checkpoint.ResumeInput{Path: initOut.Path, IncludeEntries: true, IncludeBody: true},
+			wantEntriesLen: 2,
+			wantBody:       true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := mgr.Resume(tt.in)
+			require.NoError(t, err)
+			assert.Equal(t, 2, got.TotalSteps)
+			assert.Len(t, got.Entries, tt.wantEntriesLen)
+			if tt.wantBody {
+				assert.Contains(t, got.Body, "Resume Options Test")
+				assert.Contains(t, got.Body, "Step one")
+				assert.Contains(t, got.Body, "Step two")
+			} else {
+				assert.Empty(t, got.Body)
+			}
+		})
+	}
+}
