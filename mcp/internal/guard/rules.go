@@ -16,12 +16,39 @@ type namedPatternConfig struct {
 	Pattern string `json:"pattern"`
 }
 
+type multiSubcommandCLIConfig struct {
+	ValueFlags     []string `json:"value_flags"`
+	TwoLevelGroups []string `json:"two_level_groups"`
+	AnyTwoLevel    bool     `json:"any_two_level"`
+}
+
+type dynamicCommandRulesConfig struct {
+	TransparentWrappers map[string][]string                 `json:"transparent_wrappers"`
+	MultiSubcommandCLIs map[string]multiSubcommandCLIConfig `json:"multi_subcommand_clis"`
+	InlineInterpreters  []string                            `json:"inline_interpreters"`
+}
+
+// MultiSubcommandCLISpec describes value-taking flags and two-level subcommand groups for a CLI.
+type MultiSubcommandCLISpec struct {
+	ValueFlags     map[string]bool
+	TwoLevelGroups map[string]bool
+	AnyTwoLevel    bool
+}
+
+// DynamicCommandRuleSet holds compiled rules loaded from rules.json for dynamic_command detection.
+type DynamicCommandRuleSet struct {
+	TransparentWrappers map[string]map[string]bool
+	MultiSubcommandCLIs map[string]MultiSubcommandCLISpec
+	InlineInterpreters  []string
+}
+
 type rulesConfig struct {
-	SensitiveFilenames     []string             `json:"sensitive_filenames"`
-	SensitiveExtensions    []string             `json:"sensitive_extensions"`
-	SensitivePathPatterns  []namedPatternConfig `json:"sensitive_path_patterns"`
-	SensitiveKeySubstrings []string             `json:"sensitive_key_substrings"`
-	SecretValuePatterns    []namedPatternConfig `json:"secret_value_patterns"`
+	SensitiveFilenames     []string                  `json:"sensitive_filenames"`
+	SensitiveExtensions    []string                  `json:"sensitive_extensions"`
+	SensitivePathPatterns  []namedPatternConfig      `json:"sensitive_path_patterns"`
+	SensitiveKeySubstrings []string                  `json:"sensitive_key_substrings"`
+	SecretValuePatterns    []namedPatternConfig      `json:"secret_value_patterns"`
+	DynamicCommandRules    dynamicCommandRulesConfig `json:"dynamic_command_rules"`
 }
 
 type compiledRule struct {
@@ -37,6 +64,8 @@ var (
 	SensitiveExtensions map[string]struct{}
 	// SensitiveKeySubstrings lists key/variable name substrings treated as sensitive during log scrubbing.
 	SensitiveKeySubstrings []string
+	// DynamicCommandRules holds wrapper, multi-subcommand CLI, and interpreter rules from rules.json.
+	DynamicCommandRules DynamicCommandRuleSet
 
 	sensitivePathPatterns []compiledRule
 	secretValuePatterns   []compiledRule
@@ -70,7 +99,67 @@ func loadEmbeddedRules() error {
 		return fmt.Errorf("sensitive_key_substrings must not be empty")
 	}
 	sensitiveKeyRegex = compileSensitiveKeyRegex(SensitiveKeySubstrings)
+	if DynamicCommandRules, err = compileDynamicCommandRules(cfg.DynamicCommandRules); err != nil {
+		return err
+	}
 	return nil
+}
+
+func compileDynamicCommandRules(cfg dynamicCommandRulesConfig) (DynamicCommandRuleSet, error) {
+	if len(cfg.TransparentWrappers) == 0 {
+		return DynamicCommandRuleSet{}, fmt.Errorf("dynamic_command_rules.transparent_wrappers must not be empty")
+	}
+	if len(cfg.MultiSubcommandCLIs) == 0 {
+		return DynamicCommandRuleSet{}, fmt.Errorf("dynamic_command_rules.multi_subcommand_clis must not be empty")
+	}
+
+	wrappers := make(map[string]map[string]bool, len(cfg.TransparentWrappers))
+	for name, opts := range cfg.TransparentWrappers {
+		trimmed := strings.TrimSpace(name)
+		if trimmed == "" {
+			return DynamicCommandRuleSet{}, fmt.Errorf("dynamic_command_rules.transparent_wrappers: key must not be empty")
+		}
+		wrappers[trimmed] = toBoolMap(opts)
+	}
+
+	clis := make(map[string]MultiSubcommandCLISpec, len(cfg.MultiSubcommandCLIs))
+	for name, spec := range cfg.MultiSubcommandCLIs {
+		trimmed := strings.TrimSpace(name)
+		if trimmed == "" {
+			return DynamicCommandRuleSet{}, fmt.Errorf("dynamic_command_rules.multi_subcommand_clis: key must not be empty")
+		}
+		clis[trimmed] = MultiSubcommandCLISpec{
+			ValueFlags:     toBoolMap(spec.ValueFlags),
+			TwoLevelGroups: toBoolMap(spec.TwoLevelGroups),
+			AnyTwoLevel:    spec.AnyTwoLevel,
+		}
+	}
+
+	var interpreters []string
+	for _, item := range cfg.InlineInterpreters {
+		if trimmed := strings.TrimSpace(item); trimmed != "" {
+			interpreters = append(interpreters, trimmed)
+		}
+	}
+	if len(interpreters) == 0 {
+		return DynamicCommandRuleSet{}, fmt.Errorf("dynamic_command_rules.inline_interpreters must not be empty")
+	}
+
+	return DynamicCommandRuleSet{
+		TransparentWrappers: wrappers,
+		MultiSubcommandCLIs: clis,
+		InlineInterpreters:  interpreters,
+	}, nil
+}
+
+func toBoolMap(items []string) map[string]bool {
+	m := make(map[string]bool, len(items))
+	for _, item := range items {
+		if trimmed := strings.TrimSpace(item); trimmed != "" {
+			m[trimmed] = true
+		}
+	}
+	return m
 }
 
 func toStringSet(items []string) map[string]struct{} {

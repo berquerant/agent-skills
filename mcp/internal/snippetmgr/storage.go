@@ -220,6 +220,13 @@ func (m *Manager) metaAbsPath(t snippetTarget) string {
 	return filepath.Join(m.rootDir, t.metaRelPath())
 }
 
+const (
+	// GlobalProject is the reserved project slug for cross-repository shared snippets.
+	GlobalProject = "global"
+	// GlobalBranch is the canonical branch slug enforced whenever Project is GlobalProject.
+	GlobalBranch = "main"
+)
+
 func resolveSnippetTarget(in targetRefInput) (snippetTarget, error) {
 	name, err := ValidateName(in.Name)
 	if err != nil {
@@ -229,13 +236,23 @@ func resolveSnippetTarget(in targetRefInput) (snippetTarget, error) {
 	if err != nil {
 		return snippetTarget{}, err
 	}
+	project := in.Project
+	branch := in.Branch
+	if strings.EqualFold(strings.TrimSpace(project), GlobalProject) {
+		project = GlobalProject
+		branch = GlobalBranch
+	}
 	pb, err := pathutil.ResolveProjectBranch(pathutil.ProjectBranchInput{
-		Project: in.Project,
-		Branch:  in.Branch,
+		Project: project,
+		Branch:  branch,
 		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return snippetTarget{}, err
+	}
+	if strings.EqualFold(pb.Project, GlobalProject) {
+		pb.Project = GlobalProject
+		pb.Branch = GlobalBranch
 	}
 	return snippetTarget{
 		Name:    name,
@@ -284,10 +301,16 @@ func newSnippetFilter(in snippetFilterInput) (snippetFilter, error) {
 		if f.project, err = pathutil.SanitizeSlug(in.Project); err != nil {
 			return snippetFilter{}, fmt.Errorf("invalid project filter: %w", err)
 		}
+		if strings.EqualFold(f.project, GlobalProject) {
+			f.project = GlobalProject
+		}
 	}
 	if strings.TrimSpace(in.Branch) != "" {
 		if f.branch, err = pathutil.SanitizeSlug(in.Branch); err != nil {
 			return snippetFilter{}, fmt.Errorf("invalid branch filter: %w", err)
+		}
+		if f.project == GlobalProject {
+			f.branch = GlobalBranch
 		}
 	}
 	if strings.TrimSpace(string(in.Scope)) != "" {

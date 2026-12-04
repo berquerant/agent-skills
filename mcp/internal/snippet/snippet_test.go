@@ -231,3 +231,145 @@ func TestAnalyzePythonSyntaxErrorAndUnsupportedLang(t *testing.T) {
 	assert.Equal(t, "analysis_failed", unsupportedRep.Status)
 	assert.Contains(t, unsupportedRep.ParseError, "unsupported language")
 }
+
+func TestAnalyzeDynamicCommandHazardDetected(t *testing.T) {
+	cases := []struct {
+		name string
+		code string
+		lang string
+	}{
+		{
+			name: "direct positional command execution",
+			code: "set -euo pipefail\n\"$1\" status\n",
+		},
+		{
+			name: "array command execution via exec",
+			code: "set -euo pipefail\ncmd=(\"$@\")\nexec \"${cmd[@]}\"\n",
+		},
+		{
+			name: "git dynamic subcommand after -C",
+			code: "set -euo pipefail\ngit -C \"$1\" \"$2\"\n",
+		},
+		{
+			name: "gh dynamic subcommand",
+			code: "set -euo pipefail\ngh \"$1\" view 42\n",
+		},
+		{
+			name: "gh two-level dynamic subcommand",
+			code: "set -euo pipefail\ngh pr \"$1\" 42\n",
+		},
+		{
+			name: "docker two-level dynamic subcommand",
+			code: "set -euo pipefail\ndocker container \"$1\" web\n",
+		},
+		{
+			name: "aws two-level dynamic subcommand",
+			code: "set -euo pipefail\naws s3 \"$1\" s3://bucket\n",
+		},
+		{
+			name: "cargo +toolchain dynamic subcommand",
+			code: "set -euo pipefail\ncargo +nightly \"$1\"\n",
+		},
+		{
+			name: "env -S dynamic command",
+			code: "set -euo pipefail\nenv -S \"$1\"\n",
+		},
+		{
+			name: "env --split-string= dynamic command",
+			code: "set -euo pipefail\nenv --split-string=\"$1\"\n",
+		},
+		{
+			name: "bash -c dynamic script",
+			code: "set -euo pipefail\nbash -c \"$1\"\n",
+		},
+		{
+			name: "bash -lc dynamic script",
+			code: "set -euo pipefail\nbash -lc \"$1\"\n",
+		},
+		{
+			name: "sudo bash -c wrapped dynamic script",
+			code: "set -euo pipefail\nsudo bash -c \"$1\"\n",
+		},
+		{
+			name: "kubectl dynamic subcommand after -n",
+			code: "set -euo pipefail\nkubectl -n \"$1\" \"$2\" pods\n",
+		},
+		{
+			name: "heuristic fallback detects dynamic command",
+			code: "exec \"$1\" status\n(( unclosed\n",
+			lang: "zsh",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rep := snippet.Analyze(tc.code, tc.lang)
+			require.True(t, rep.OK)
+			assert.Equal(t, snippet.LevelOpaque, rep.Level)
+			assert.Equal(t, "Opaque", rep.Rating)
+			assert.Equal(t, "halt_and_decompose", rep.Status)
+			assertHasHazard(t, rep, snippet.HazardDynamicCommand)
+		})
+	}
+}
+
+func TestAnalyzeDynamicCommandHazardAllowed(t *testing.T) {
+	cases := []struct {
+		name string
+		code string
+	}{
+		{
+			name: "git -C with fixed status subcommand",
+			code: "set -euo pipefail\ngit -C \"$1\" status --short\n",
+		},
+		{
+			name: "git --git-dir= with fixed status subcommand",
+			code: "set -euo pipefail\ngit --git-dir=\"$1\" status\n",
+		},
+		{
+			name: "gh with fixed pr view subcommand and dynamic PR number",
+			code: "set -euo pipefail\ngh pr view \"$1\"\n",
+		},
+		{
+			name: "gh two-level subcommand with post-subcommand -R value flag",
+			code: "set -euo pipefail\ngh pr -R \"$1\" view 42\n",
+		},
+		{
+			name: "kubectl -n with fixed get subcommand",
+			code: "set -euo pipefail\nkubectl -n \"$1\" get pods\n",
+		},
+		{
+			name: "command -v binary existence check",
+			code: "set -euo pipefail\ncommand -v \"$1\" >/dev/null\n",
+		},
+		{
+			name: "command -pv binary existence check",
+			code: "set -euo pipefail\ncommand -pv \"$1\" >/dev/null\n",
+		},
+		{
+			name: "sudo --user with fixed git status",
+			code: "set -euo pipefail\nsudo --user \"$1\" git status\n",
+		},
+		{
+			name: "docker -c context with fixed ps",
+			code: "set -euo pipefail\ndocker -c \"$1\" ps\n",
+		},
+		{
+			name: "single-quoted literal dollar is not dynamic command",
+			code: "set -euo pipefail\necho '$1'\n",
+		},
+		{
+			name: "cd encapsulation and fixed git log",
+			code: "set -euo pipefail\ntarget=\"${1:?target required}\"\ncd \"${target}\"\ngit log -1 --oneline\n",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rep := snippet.Analyze(tc.code, "bash")
+			require.True(t, rep.OK)
+			assert.Less(t, rep.Level, snippet.LevelComplex)
+			for _, h := range rep.Hazards {
+				assert.NotEqual(t, snippet.HazardDynamicCommand, h.Kind)
+			}
+		})
+	}
+}

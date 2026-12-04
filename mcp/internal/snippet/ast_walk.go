@@ -3,7 +3,6 @@ package snippet
 import (
 	"fmt"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -251,6 +250,7 @@ func (c *astCollector) inspectCallExpr(call *syntax.CallExpr) {
 		args: words[1:],
 		line: int(call.Pos().Line()),
 	}
+	c.checkDynamicCommand(call)
 
 	switch ctx.cmd {
 	case "eval":
@@ -267,8 +267,6 @@ func (c *astCollector) inspectCallExpr(call *syntax.CallExpr) {
 		}
 	case "awk", "sed", "perl", "jq":
 		c.checkDenseTextEngine(ctx)
-	default:
-		c.checkInlineInterpreter(ctx)
 	}
 }
 
@@ -297,45 +295,6 @@ func (c *astCollector) checkDenseTextEngine(ctx callContext) {
 			return
 		}
 	}
-}
-
-func (c *astCollector) checkInlineInterpreter(ctx callContext) {
-	interpreters := []string{"python", "python3", "node", "ruby", "bash", "sh", "zsh"}
-	if !slices.Contains(interpreters, ctx.cmd) {
-		return
-	}
-	for i := 0; i < len(ctx.args)-1; i++ {
-		if ctx.args[i] == "-c" || ctx.args[i] == "-e" {
-			payload := ctx.args[i+1]
-			if isComplexInlinePayload(payload) {
-				c.addHazard(Hazard{
-					Kind:   HazardInlineInterpreter,
-					Line:   ctx.line,
-					Detail: fmt.Sprintf("inline %s %s script (%d chars)", ctx.cmd, ctx.args[i], len(payload)),
-				})
-				return
-			}
-		}
-	}
-}
-
-func isComplexInlinePayload(payload string) bool {
-	if len(payload) >= inlinePayloadMinChars ||
-		strings.Contains(payload, ";") ||
-		strings.Contains(payload, "\n") ||
-		strings.Contains(payload, "import ") ||
-		strings.Contains(payload, "require(") ||
-		strings.Contains(payload, `\"`) ||
-		strings.Contains(payload, `\'`) {
-		return true
-	}
-	padded := " " + payload + " "
-	for _, kw := range []string{" for ", " while ", " if ", " elif ", " else "} {
-		if strings.Contains(padded, kw) {
-			return true
-		}
-	}
-	return false
 }
 
 func (c *astCollector) inspectParamExp(pe *syntax.ParamExp) {

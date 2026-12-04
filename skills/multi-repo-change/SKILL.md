@@ -23,6 +23,7 @@ To prevent unintended modifications, destructive git actions, or unauthorized pu
   - GitHub: `github` MCP server or `gh` CLI (see [platform-tools.md](references/platform-tools.md) (references/platform-tools.md)).
   - GitLab: `gitlab` MCP server or `glab` CLI (see [platform-tools.md](references/platform-tools.md) (references/platform-tools.md)).
 - Operational safeguards and forbidden actions defined in [safeguards.md](references/safeguards.md) (references/safeguards.md) must be strictly observed.
+- Optional: When `command-snippet` (and `agent-skills-mcp`) is active, prefer searching and reusing shared cross-repository snippets (`project: "global"`, canonical `branch: "main"`) for homogeneous VCS/platform steps (`status`, `fetch`, `worktree`, CLI PR operations) while keeping repo-specific test/lint/build snippets scoped per repository.
 
 ---
 
@@ -158,6 +159,7 @@ Verify: The user receives the full summary table with PR/MR URLs and worktree re
 ## Guidelines
 
 - **Honor all four approval gates**: Pause at Plan, Commit, Push, and PR/MR creation so the user retains full control over cross-repository state mutations.
+- **Reuse shared cross-repo snippets for homogeneous steps**: Search `project: "global"` snippets first for uniform `git`/`gh`/`glab` operations across repositories, and reserve per-repository snippets for repo-specific build/test/lint verification. Keep persistent approval limited to `readonly` shared snippets and review `write`/`destructive` invocations explicitly.
 - **Exclude dirty working trees automatically**: Skip any candidate repository with uncommitted local changes so in-progress user work is never overwritten.
 - **Isolate changes in dedicated worktrees**: Create separate worktrees from `origin/<default-branch>` per `git-worktree` to keep primary checkouts untouched.
 - **Open Change Requests in Draft mode**: Create PRs/MRs as Draft / WIP by default so cross-repository dependencies can be verified before merge.

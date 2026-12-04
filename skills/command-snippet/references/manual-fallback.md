@@ -25,7 +25,7 @@ Inspect the intended command manually against all avoidance thresholds before ru
 
 ## 2. Manual Storage, Immutability & Lifecycle (Steps 2, 6, 7)
 
-- **Target File Location (Step 2)**: Place `one-off` snippets in an appropriate scratch or temporary directory, and `reusable` snippets in a designated project script location or structured utility path. Search the directory before creating a new snippet to avoid duplicates.
+- **Target File Location (Step 2)**: Place `one-off` snippets in an appropriate scratch or temporary directory, and `reusable` snippets in a designated project script location or shared cross-repository utility directory. Search both directories before creating a new snippet to avoid duplicates.
 - **Immutable Save (Step 6)**: Write the script to the determined path with execute permissions (`chmod +x`) set upon saving. Once saved, treat the file as **strictly immutable**—never apply in-place edits. If a fix is needed during verification, create a new versioned file (e.g., `<name>_v2.sh`) and re-run Step 5.
 - **Post-Execution Lifecycle (Step 7)**:
   - **One-off Snippets**: Clean up temporary files if no longer needed, or leave them in the scratch directory for inspection. Remove or rename superseded versions (`_v1`, `.deprecated`) to prevent accidental execution.

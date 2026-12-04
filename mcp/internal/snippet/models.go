@@ -36,6 +36,7 @@ const (
 	HazardPipeToShell           HazardKind = "pipe_to_shell"
 	HazardDenseTextEngine       HazardKind = "dense_text_engine"
 	HazardObscureParamExpansion HazardKind = "obscure_param_expansion"
+	HazardDynamicCommand        HazardKind = "dynamic_command"
 )
 
 // Hazard represents a specific construct detected in the snippet with its 1-based line number.

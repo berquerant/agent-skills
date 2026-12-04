@@ -132,5 +132,70 @@
       "name": "URI with Credentials",
       "pattern": "\\b[a-zA-Z][a-zA-Z0-9+.-]*://[^/\\s:@]+:[^/\\s:@]+@[^/\\s]+\\b"
     }
-  ]
+  ],
+  "dynamic_command_rules": {
+    "transparent_wrappers": {
+      "exec": ["-a"],
+      "command": [],
+      "builtin": [],
+      "nohup": [],
+      "time": [],
+      "sudo": ["-u", "--user", "-g", "--group", "-C", "-h", "--host", "-p", "--prompt"],
+      "env": ["-u", "--unset", "-C", "--chdir"]
+    },
+    "multi_subcommand_clis": {
+      "git": {
+        "value_flags": ["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env"]
+      },
+      "gh": {
+        "value_flags": ["-R", "--repo"],
+        "two_level_groups": ["pr", "issue", "run", "repo", "release", "workflow", "secret", "variable", "gist", "auth", "extension", "label", "project", "cache"]
+      },
+      "glab": {
+        "value_flags": ["-R", "--repo"],
+        "two_level_groups": ["mr", "issue", "ci", "repo", "release", "variable", "label", "auth"]
+      },
+      "docker": {
+        "value_flags": ["-H", "--host", "-c", "--context", "--config", "-l", "--log-level", "--tlscacert", "--tlscert", "--tlskey"],
+        "two_level_groups": ["container", "compose", "image", "volume", "network", "builder", "buildx", "context", "plugin", "system", "agent", "sandbox", "mcp"]
+      },
+      "kubectl": {
+        "value_flags": ["-n", "--namespace", "--context", "--kubeconfig", "--cluster", "--user", "-s", "--server", "--token", "--as"]
+      },
+      "aws": {
+        "value_flags": ["--profile", "--region", "--endpoint-url", "--output"],
+        "any_two_level": true
+      },
+      "gcloud": {
+        "value_flags": ["--project", "--account", "--configuration", "--impersonate-service-account"],
+        "any_two_level": true
+      },
+      "az": {
+        "value_flags": ["--subscription"],
+        "any_two_level": true
+      },
+      "terraform": {
+        "value_flags": []
+      },
+      "helm": {
+        "value_flags": ["-n", "--namespace", "--kube-context", "--kubeconfig"]
+      },
+      "systemctl": {
+        "value_flags": ["-H", "--host", "-M", "--machine"]
+      },
+      "mise": {
+        "value_flags": ["-C", "--cd", "-E", "--env", "-j", "-f", "--profile"]
+      },
+      "npm": {
+        "value_flags": ["--prefix", "-w", "--workspace", "-C"]
+      },
+      "cargo": {
+        "value_flags": ["--manifest-path"]
+      },
+      "go": {
+        "value_flags": []
+      }
+    },
+    "inline_interpreters": ["python", "python3", "node", "ruby", "bash", "sh", "zsh"]
+  }
 }
