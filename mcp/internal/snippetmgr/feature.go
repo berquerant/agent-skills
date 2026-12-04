@@ -56,6 +56,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_check_inline",
 		Description: "Evaluate whether an inline shell command exceeds command-snippet avoidance thresholds and should be extracted into a snippet file.",
+		Annotations: feature.ReadOnlyAnnotations(),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in CheckInlineInput) (CheckInlineOutput, error) {
 		return CheckInline(in)
 	})
@@ -63,6 +64,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_create",
 		Description: "Validate, audit, and save an immutable versioned snippet (mode 0500) with optional structured discovery metadata (tools, access_mode, categories, args, output, tags), auto-deprecating prior versions and returning a Pre-Execution Notice skeleton.",
+		Annotations: feature.WriteAnnotations(false),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in CreateInput) (CreateOutput, error) {
 		return mgr.Create(in, clock.Now())
 	})
@@ -71,6 +73,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeToolWithMax(s, env, getMaxBytes, &mcp.Tool{
 		Name:        "snippet_get",
 		Description: "Retrieve snippet source code body, metadata, version history, audit details, and invocation records for a managed snippet.",
+		Annotations: feature.ReadOnlyAnnotations(),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in GetInput) (GetOutput, error) {
 		return mgr.Get(in)
 	})
@@ -78,6 +81,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_list",
 		Description: "List managed snippets filtered by project, branch, scope, status, or an expr-lang expression over all metadata fields and snippet body (with configurable limit).",
+		Annotations: feature.ReadOnlyAnnotations(),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in ListInput) (ListOutput, error) {
 		return mgr.List(in)
 	})
@@ -85,6 +89,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_verify",
 		Description: "Verify a snippet version is active, executable, write-protected, and matches its recorded SHA-256 digest before host execution.",
+		Annotations: feature.ReadOnlyAnnotations(),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in VerifyInput) (VerifyOutput, error) {
 		return mgr.Verify(in)
 	})
@@ -92,6 +97,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_record_invocation",
 		Description: "Record a host-side snippet execution (version, arguments, exit code, duration, note) in the snippet metadata ledger.",
+		Annotations: feature.WriteAnnotations(false),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in RecordInvocationInput) (RecordInvocationOutput, error) {
 		return mgr.RecordInvocation(in, clock.Now())
 	})
@@ -99,6 +105,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_deprecate",
 		Description: "Mark one or all active versions of a snippet as deprecated and strip execute permissions (mode 0400).",
+		Annotations: feature.WriteAnnotations(true),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in DeprecateInput) (DeprecateOutput, error) {
 		return mgr.Deprecate(in, clock.Now())
 	})
@@ -106,6 +113,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_cleanup",
 		Description: "Remove deprecated (and optionally active one-off) snippet files while preserving metadata history.",
+		Annotations: feature.DestructiveAnnotations(true),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in CleanupInput) (CleanupOutput, error) {
 		return mgr.Cleanup(in, clock.Now())
 	})

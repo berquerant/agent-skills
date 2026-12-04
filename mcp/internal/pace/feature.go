@@ -75,6 +75,7 @@ func (f *Feature) registerSessionTools(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "pace_start",
 			Description: "Start an edit-pacing session with complexity presets (quick, standard, deep), command execution modes, and a user proposal statement.",
+			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in StartInput) (StartOutput, error) {
 			return f.tracker.Start(in, f.clock.Now())
@@ -87,6 +88,7 @@ func (f *Feature) registerSessionTools(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "pace_tick",
 			Description: "Record an execution step (edit, non_edit, or parallel_batch), resetting pacing baselines on file edits or returning EXCEEDED with a checkpoint report when limits are reached.",
+			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in TickInput) (PaceEvaluation, error) {
 			return f.tracker.Tick(in, f.clock.Now())
@@ -99,6 +101,7 @@ func (f *Feature) registerSessionTools(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "pace_status",
 			Description: "Query real wall-clock elapsed time and remaining non-edit tool calls for an edit-pacing session without modifying counters.",
+			Annotations: feature.ReadOnlyAnnotations(),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in StatusInput) (PaceEvaluation, error) {
 			return f.tracker.Status(in, f.clock.Now())
@@ -111,6 +114,7 @@ func (f *Feature) registerSessionTools(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "pace_reset",
 			Description: "Reset pacing timers and non-edit counters after user direction, optionally updating thresholds or execution mode.",
+			Annotations: feature.WriteAnnotations(true),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in ResetInput) (PaceEvaluation, error) {
 			return f.tracker.Reset(in, f.clock.Now())
@@ -125,6 +129,7 @@ func (f *Feature) registerWatchTools(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "pace_watch",
 			Description: "Register a long-running or background command/process (by PID, log_path, or artifact_path) for liveness monitoring.",
+			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in WatchInput) (WatchOutput, error) {
 			return f.tracker.Watch(in, f.clock.Now())
@@ -137,6 +142,7 @@ func (f *Feature) registerWatchTools(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "pace_liveness",
 			Description: "Sample CPU/memory and log/artifact activity for a watched command, classifying state as ACTIVE, STALLED, ZOMBIE, or EXITED.",
+			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in LivenessInput) (LivenessOutput, error) {
 			return f.tracker.CheckLiveness(in, f.clock.Now())

@@ -76,6 +76,7 @@ func (f *Feature) registerInitAndAppend(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "checkpoint_init",
 			Description: "Resolve a context-scoped checkpoint log path and initialize its Markdown header block (set propose_only=true to preview path before user confirmation).",
+			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in InitInput) (InitOutput, error) {
 			return f.mgr.Init(in, f.clock.Now())
@@ -88,6 +89,7 @@ func (f *Feature) registerInitAndAppend(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "checkpoint_append",
 			Description: "Append a numbered milestone step entry to an existing checkpoint log file using append-only file operations.",
+			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in AppendInput) (AppendOutput, error) {
 			return f.mgr.Append(in, f.clock.Now())
@@ -103,6 +105,7 @@ func (f *Feature) registerResumeSetStatusList(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "checkpoint_resume",
 			Description: "Locate and parse a checkpoint log (by path or latest generation for context) to recover completed milestones, unresolved steps, and next actions (set include_entries=true or include_body=true for full history or raw Markdown).",
+			Annotations: feature.ReadOnlyAnnotations(),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in ResumeInput) (ResumeOutput, error) {
 			return f.mgr.Resume(in)
@@ -115,6 +118,7 @@ func (f *Feature) registerResumeSetStatusList(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "checkpoint_set_status",
 			Description: "Update the overall task Status field in a checkpoint log header (IN_PROGRESS, COMPLETED, or ABORTED).",
+			Annotations: feature.WriteAnnotations(true),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in SetStatusInput) (SetStatusOutput, error) {
 			return f.mgr.SetStatus(in)
@@ -127,6 +131,7 @@ func (f *Feature) registerResumeSetStatusList(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "checkpoint_list",
 			Description: "List checkpoint, runbook, and report files under the checkpoint root with optional project, branch, context, and doc_type filters.",
+			Annotations: feature.ReadOnlyAnnotations(),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in ListInput) (ListOutput, error) {
 			return f.mgr.List(in)

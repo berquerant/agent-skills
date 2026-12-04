@@ -80,6 +80,7 @@ func (f *Feature) registerCreateAndNext(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "dag_create",
 			Description: "Validate and create a Directed Acyclic Graph (DAG) of tasks with explicit dependencies, resource scopes, and wait profiles.",
+			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in CreateInput) (CreateOutput, error) {
 			return f.handleCreate(in)
@@ -92,6 +93,7 @@ func (f *Feature) registerCreateAndNext(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "dag_next",
 			Description: "Select the highest-priority READY task using cooperative idle-wait scheduling (unblockers first, local over async, shorter estimate).",
+			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in NextInput) (NextOutput, error) {
 			return f.handleNext(in)
@@ -106,6 +108,7 @@ func (f *Feature) registerTransitionAndStatus(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "dag_transition",
 			Description: "Transition a task to a new state (RUNNING, WAITING, COMPLETED, HALTED, READY) with resource collision and anti-polling guards.",
+			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in TransitionInput) (TransitionOutput, error) {
 			return f.handleTransition(in)
@@ -118,6 +121,7 @@ func (f *Feature) registerTransitionAndStatus(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "dag_status",
 			Description: "Inspect all task states, counts, critical path, and independent branches for a DAG.",
+			Annotations: feature.ReadOnlyAnnotations(),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in StatusInput) (StatusOutput, error) {
 			return f.handleStatus(in)
@@ -132,6 +136,7 @@ func (f *Feature) registerRenderListDelete(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "dag_render",
 			Description: "Render the task dependency graph and current task states as a Mermaid flowchart TD diagram.",
+			Annotations: feature.ReadOnlyAnnotations(),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in RenderInput) (RenderOutput, error) {
 			dag, err := f.storage.Load(in.DAGID)
@@ -148,6 +153,7 @@ func (f *Feature) registerRenderListDelete(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "dag_list",
 			Description: "List all stored task dependency graphs and their completion progress.",
+			Annotations: feature.ReadOnlyAnnotations(),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, _ ListInput) (ListOutput, error) {
 			dags, err := f.storage.List()
@@ -164,6 +170,7 @@ func (f *Feature) registerRenderListDelete(s *mcp.Server, env feature.Env) {
 		&mcp.Tool{
 			Name:        "dag_delete",
 			Description: "Delete a stored task dependency graph and its journal.",
+			Annotations: feature.DestructiveAnnotations(true),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in DeleteInput) (DeleteOutput, error) {
 			deleted, err := f.storage.Delete(in.DAGID)
