@@ -19,7 +19,7 @@ jobs:
     name: Go CI
     permissions:
       contents: read
-    uses: berquerant/reusable-workflows/.github/workflows/go-mise-ci.yml@v0.10.1
+    uses: berquerant/reusable-workflows/.github/workflows/go-mise-ci.yml@v0.10.2
     with:
       working-directory: mcp
       go-version-file: mcp/go.mod
@@ -60,4 +60,4 @@ jobs:
     name: Verify actions.lock
     permissions:
       contents: read
-    uses: berquerant/reusable-workflows/.github/workflows/actions-lock-verify.yml@v0.10.1
+    uses: berquerant/reusable-workflows/.github/workflows/actions-lock-verify.yml@v0.10.2
