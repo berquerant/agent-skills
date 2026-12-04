@@ -72,6 +72,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeToolWithMax(s, env, getMaxBytes, &mcp.Tool{
 		Name:        "cache_get",
 		Description: "Retrieve cached execution record by key or invocation parameters (type, name, dir, args, stdin).",
+		Annotations: feature.ReadOnlyAnnotations(),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in QueryInput) (GetOutput, error) {
 		return svc.Get(in), nil
 	})
@@ -79,6 +80,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "cache_set",
 		Description: "Store command or MCP tool execution result as a new immutable cache version.",
+		Annotations: feature.WriteAnnotations(false),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in SetInput) (SetOutput, error) {
 		return svc.Set(in), nil
 	})
@@ -86,6 +88,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "cache_exist",
 		Description: "Check whether a valid (unexpired) cache entry exists without decompressing contents.",
+		Annotations: feature.ReadOnlyAnnotations(),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in QueryInput) (ExistOutput, error) {
 		return svc.Exist(in), nil
 	})
@@ -93,6 +96,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "cache_delete",
 		Description: "Delete cache entries for a key (all versions, 'latest', or a specific version).",
+		Annotations: feature.DestructiveAnnotations(true),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in QueryInput) (DeleteOutput, error) {
 		return svc.Delete(in), nil
 	})
@@ -100,6 +104,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "cache_version",
 		Description: "List all existing, non-expired versions for a cache key without decompressing contents.",
+		Annotations: feature.ReadOnlyAnnotations(),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in VersionInput) (VersionOutput, error) {
 		return svc.Version(in), nil
 	})
@@ -107,6 +112,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "cache_purge",
 		Description: "Purge cache files across all shard subdirectories (expired only by default, or all when all=true).",
+		Annotations: feature.DestructiveAnnotations(true),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in PurgeInput) (PurgeOutput, error) {
 		return svc.Purge(in), nil
 	})

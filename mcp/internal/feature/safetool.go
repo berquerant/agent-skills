@@ -13,6 +13,7 @@ import (
 
 // AddSafeTool registers a typed MCP tool with automatic panic recovery, server-wide tool call logging,
 // and output size bounding using env.MaxOutputSize.
+// Callers should populate tool.Annotations using ReadOnlyAnnotations, WriteAnnotations, or DestructiveAnnotations.
 func AddSafeTool[In, Out any](
 	s *mcp.Server,
 	env Env,
@@ -24,6 +25,7 @@ func AddSafeTool[In, Out any](
 
 // AddSafeToolWithMax registers a typed MCP tool with automatic panic recovery, server-wide tool call
 // logging via env.Logger, and a custom maximum output size limit in bytes.
+// Callers should populate tool.Annotations using ReadOnlyAnnotations, WriteAnnotations, or DestructiveAnnotations.
 func AddSafeToolWithMax[In, Out any](
 	s *mcp.Server,
 	env Env,
