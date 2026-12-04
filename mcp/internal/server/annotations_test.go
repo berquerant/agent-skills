@@ -60,11 +60,6 @@ func TestToolAnnotations(t *testing.T) {
 		"pace_reset":    {readOnly: false, destructive: false, idempotent: true},
 		"pace_watch":    {readOnly: false, destructive: false, idempotent: false},
 		"pace_liveness": {readOnly: false, destructive: false, idempotent: false},
-		// prtriage
-		"pr_classify_files":    {readOnly: true, idempotent: true},
-		"pr_filter_candidates": {readOnly: true, idempotent: true},
-		"pr_detect_tasks":      {readOnly: true, idempotent: true},
-		"pr_match_failure":     {readOnly: true, idempotent: true},
 		// skilllint
 		"lint_skill": {readOnly: true, idempotent: true},
 		"lint_all":   {readOnly: true, idempotent: true},

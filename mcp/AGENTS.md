@@ -30,7 +30,7 @@ flowchart TD
         Stdio["Stdio Transport (stdout / stderr)"]
         Core["Server Core & Registry (internal/server, internal/feature)"]
         Safe["SafeTool (Panic Catch & Max Output Cap)"]
-        Modules["Features: cache, task-dag, skill-lint, snippet-analyzer, snippet-manager, checkpoint, pace-guard, pr-triage"]
+        Modules["Features: cache, task-dag, skill-lint, snippet-analyzer, snippet-manager, checkpoint, pace-guard, worktree"]
         Guard["Guardrails: internal/guard, internal/store, internal/pathutil, os.OpenRoot"]
 
         Stdio --> Core --> Safe --> Modules --> Guard
@@ -52,12 +52,7 @@ flowchart TD
 - **Table-Driven Everything**:
   All unit tests, integration tests, and classification rules must follow declarative, table-driven patterns (`tests := []struct{ ... }`). Tests must systematically cover boundary conditions, edge cases, error cases, and happy paths.
 - **Catalog & Rule Decoupling**:
-  Never embed ad-hoc procedural `if-else` chains or inline regexes for matching ecosystems, tools, or file types into execution logic. Isolate all patterns, file extensions, tool names, and bot identities into declarative catalog tables (e.g. `catalog.go`):
-  - Ecosystem manifests and lockfiles (`manifestRules`)
-  - Source code extensions across programming languages (`sourceCodeExtensions`)
-  - Build, task, container, and linter configurations (`buildConfigBasenames`)
-  - Test file and directory patterns (`testDirMarkers`, `isTestFile`)
-  - Automated dependency bot authors, labels, and title conventions
+  Never embed ad-hoc procedural `if-else` chains or inline regexes for matching patterns, rules, or security boundaries into execution logic. Isolate declarative rule sets into dedicated tables or embedded configuration files (e.g., `mcp/internal/guard/rules.json`).
 - **Deterministic Evaluation**:
   All directory inspections, script extractions, and rule matching must produce deterministic, sorted outputs (e.g. using `slices.Sort`) to prevent non-deterministic diffs or tool responses.
 
@@ -68,7 +63,7 @@ flowchart TD
 - **No Superficial or Illusionary Defenses**:
   Do not introduce half-baked, superficial security measures—such as naive string replacements, brittle ad-hoc substring blacklists, or simulated sandbox checks that create a false sense of security while breaking legitimate user inputs. Either enforce a strict, verifiable boundary or leave execution to explicit user confirmation.
 - **OS-Enforced Containment (`os.OpenRoot`)**:
-  When reading, writing, or inspecting files within a target directory (e.g. `CacheDir`, `StateDir`, or `repoDir` in task detection), always use Go's `os.OpenRoot` (`*os.Root`) to guarantee directory containment and prevent directory traversal or symlink escapes.
+  When reading, writing, or inspecting files within a target directory (e.g. `CacheDir`, `StateDir`, or target workspaces), always use Go's `os.OpenRoot` (`*os.Root`) to guarantee directory containment and prevent directory traversal or symlink escapes.
 - **Shared Strict Guarding (`internal/guard`)**:
   All MCP tools must consistently validate file paths and text inputs using the shared guard package:
   - `guard.CheckPathAllowed`: Rejects access to sensitive system and user directories (e.g. SSH keys, cloud credentials, shell histories, system roots, certificates).
@@ -93,13 +88,11 @@ flowchart TD
   | `task-dag` | `dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete` | [`task-dependency-pipeline`](../skills/task-dependency-pipeline/SKILL.md) | [`dag-scheduling-guide.md`](../skills/task-dependency-pipeline/references/dag-scheduling-guide.md) |
   | `checkpoint` | `checkpoint_init`, `checkpoint_append`, `checkpoint_resume`, `checkpoint_set_status`, `checkpoint_list` | [`checkpoint-log`](../skills/checkpoint-log/SKILL.md) | [`path-conventions.md`](../skills/checkpoint-log/references/path-conventions.md), [`log-format.md`](../skills/checkpoint-log/references/log-format.md) |
   | `pace-guard` | `pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness` | [`edit-paced-execution`](../skills/edit-paced-execution/SKILL.md) | [`pace-monitoring-guide.md`](../skills/edit-paced-execution/references/pace-monitoring-guide.md) |
-  | `pr-triage` | `pr_classify_files`, `pr_filter_candidates`, `pr_detect_tasks`, `pr_match_failure` | [`resolve-dependency-prs`](../skills/resolve-dependency-prs/SKILL.md) | [`filter-criteria.md`](../skills/resolve-dependency-prs/references/filter-criteria.md), [`ci-detection.md`](../skills/resolve-dependency-prs/references/ci-detection.md), [`failure-archetypes.md`](../skills/resolve-dependency-prs/references/failure-archetypes.md) |
+  | `worktree` | `worktree_resolve_path`, `worktree_plan_commands`, `worktree_parse_list` | [`git-worktree`](../skills/git-worktree/SKILL.md), [`cross-repo-worktree`](../skills/cross-repo-worktree/SKILL.md) | [`git-worktree-commands.md`](../skills/git-worktree/references/git-worktree-commands.md), [`staging-modes.md`](../skills/cross-repo-worktree/references/staging-modes.md) |
 - **Optional Dependency Principle**:
   Skills assume the MCP server is available by default for optimal performance, but must always provide explicit, functioning fallbacks to references or shell scripts when MCP is unavailable.
 - **Synchronized Evolutions**:
   Whenever a tool's API or behavior changes (e.g. adding parameters, modifying outputs, or expanding rules), update the corresponding `SKILL.md` and reference documents in the same change set. Never allow documentation and tool implementations to drift.
-- **Agent Discretion on Ambiguity (`unknown` Handling)**:
-  When automatic heuristics cannot classify an input (`CategoryUnknown` or unrecognized signatures), the tool must report `unknown` explicitly and accept agent overrides/specifications (`overrides`, `allowed_pr_numbers`, `extra_*`), empowering the agent to resolve ambiguities safely without silent failures or forced guesses.
 
 ---
 

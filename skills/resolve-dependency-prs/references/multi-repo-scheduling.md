@@ -96,7 +96,7 @@ When multiple candidate PRs exist for a single repository, determine the executi
 2. **Independent Sub-Components / Monorepo (Parallel Verification & Interleaved Pipeline)**:
    - When candidate PRs target completely disjoint, isolated sub-directories or independent package ecosystems within the same repository (e.g., UI `ui/package.json` vs Go backend `go.mod` vs infrastructure `ansible/`), they are classified as **Independent Sub-components**.
    - For independent sub-components:
-     - **Parallel Worktree Isolation**: Create separate worktrees under `.git-worktree/<branch>` to checkout, rebase, and run local test/lint checks concurrently.
+     - **Parallel Worktree Isolation**: Create separate worktrees under `WORKTREE_ROOT` per `git-worktree` to checkout, rebase, and run local test/lint checks concurrently.
      - **Intra-Repo Idle-Wait Interleaving**: When a PR in component A is waiting on remote CI (`WAITING_PR_CI`) or default branch CI (`WAITING_DEFAULT_CI`), immediately switch active focus to prepare, rebase, or locally verify the PR in component B, eliminating idle timer waits.
      - **Sequential Merge Gate**: Merge commits to the default branch must still be executed sequentially to maintain linear history and clear commit attribution.
 
