@@ -13,6 +13,7 @@ var (
 	heurProcSubstRegex  = regexp.MustCompile(`[<>]\([^)]+\)`)
 	heurPositionalRegex = regexp.MustCompile(`\$([1-9])`)
 	heurPipeToShellRe   = regexp.MustCompile(`\|\s*(sh|bash|zsh)\b`)
+	heurDynamicCmdRe    = regexp.MustCompile(`(^|[;&|]\s*)(exec\s+|sudo\s+|env\s+)?"?\$(\{?[a-zA-Z0-9_@*]+|\()`)
 	heurBgRegex         = regexp.MustCompile(`(^|[^&])&\s*$|\b(coproc|wait)\b`)
 	heurTrapRegex       = regexp.MustCompile(`(^|[;&|()\s])trap\s+`)
 )
@@ -134,6 +135,9 @@ func scanHeuristicHazards(line string, lineNum int) []Hazard {
 	}
 	if heurPipeToShellRe.MatchString(line) {
 		hazards = append(hazards, Hazard{Kind: HazardPipeToShell, Line: lineNum, Detail: "pipeline into shell", HighSev: true})
+	}
+	if heurDynamicCmdRe.MatchString(line) {
+		hazards = append(hazards, Hazard{Kind: HazardDynamicCommand, Line: lineNum, Detail: "dynamic command invocation", HighSev: true})
 	}
 	return hazards
 }

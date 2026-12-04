@@ -80,8 +80,8 @@ A snippet must perform **one logical atomic task stage**.
 
 - **Anti-Pattern 1: Generalized Multi-Action Wrapper**:
   ```bash
-  # DANGEROUS: Privilege escalation hazard
   #!/usr/bin/env bash
+  # DANGEROUS: Privilege escalation hazard
   git -C "$1" "$2"
   ```
   Passing arbitrary subcommands or actions dynamically re-introduces blanket execution hazards. Never pass action verbs as parameters.
@@ -148,6 +148,17 @@ When monitoring or polling status across multiple specific targets in parallel w
   1. **Invariant Command Line**: Because there are zero dynamic arguments, the command line is completely static. Whitelist engines and human reviewers can approve it once, allowing frictionless re-polling throughout the entire wait phase.
   2. **Zero Target-Drift / Typo Risk**: Confinement guarantees the script cannot inadvertently query or mutate unintended targets.
   3. **Batch Output Aggregation**: One single command turn collects and summarizes status for all targets simultaneously, drastically reducing latency and token churn.
+
+### Principle 8: Cross-Repository Shared vs. Per-Repository Snippet Layering
+When operating across multiple repositories, combine shared cross-repository snippets with per-repository and task-scoped snippets rather than duplicating identical scripts for every repository:
+
+| Layer | Storage Scope (`agent-skills-mcp`) | Ideal Responsibilities | Approval Posture |
+|---|---|---|---|
+| **1. Shared Cross-Repo** | `project: "global"` (`branch` enforced to `"main"`) | Homogeneous, toolchain-independent VCS/platform operations (`git`, `gh`, `glab`, worktree inspection/setup) accepting trailing `<target_dir>` (`$1`) with `cd "${target_dir:?}"`. | Persistent prefix approval recommended **only for `readonly` (`ro_*`)** snippets. `write`/`destructive` (`rw_*`/`rm_*`) snippets may still live in `global` for reuse, but should be reviewed per invocation rather than blanket-whitelisted. |
+| **2. Per-Repository** | Default `project` (auto-derived from git) | Repo-specific build, test, lint, codegen, migration, or curried single-file read snippets (`search_app_log.sh`). | Scoped naturally to one repository; avoids branching on language/toolchain inside shared scripts. |
+| **3. Task-Scoped Batch** | Current anchor project (Level 3, zero-argument) | Fixed-target monitoring or multi-repo mutations pinned to an explicit `TARGET_REPOS=(...)` array for the active task. | Zero dynamic target drift; single invariant command line. |
+
+- **Never generalize via dynamic action verbs**: Even in `project: "global"`, each snippet must bind one fixed command and subcommand. Passing action verbs as arguments (e.g., `git -C "$1" "$2"`) is flagged as a high-severity `dynamic_command` hazard (Level 4) by `snippet_audit` for syntax-level dispatch and known multi-subcommand CLIs, and blocked from saving by `snippet_create` by default. Because automated denylists cannot cover every CLI or custom binary, treat fixed-action binding as a mandatory design rule across all tools regardless of whether `snippet_audit` flags a given CLI.
 
 ---
 
@@ -504,6 +515,7 @@ Before presenting an approvable snippet for user execution:
 - [ ] Are required parameters guarded with `${1:?message}` and format-validated (when parameters are used)?
 - [ ] Is input validation in place for paths or required entities?
 - [ ] Is the final command executed cleanly via `exec` (for single commands) or protected by `set -euo pipefail` (for multi-step pipelines and batch loops)?
+- [ ] For multi-repository workflows, are homogeneous operations layered under `project: "global"` (canonical `branch: "main"`) with persistent approval reserved for `readonly` (`ro_*`) snippets, while repo-specific toolchains remain per-repository (Principle 8)?
 - [ ] Has the snippet been audited via `snippet-review` and preceded by the mandatory Pre-Execution Notice?
 
 ---

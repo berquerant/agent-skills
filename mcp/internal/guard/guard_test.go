@@ -122,3 +122,14 @@ func TestCheckPathAllowed_Symlink(t *testing.T) {
 	require.Error(t, guard.CheckPathAllowed(filepath.Join(linkToSSHDir, "nonexistent_file")))
 	require.NoError(t, guard.CheckPathAllowed(linkToSafe))
 }
+
+func TestDynamicCommandRulesLoaded(t *testing.T) {
+	rules := guard.DynamicCommandRules
+	assert.Contains(t, rules.TransparentWrappers, "sudo")
+	assert.True(t, rules.TransparentWrappers["sudo"]["--user"])
+	assert.Contains(t, rules.MultiSubcommandCLIs, "git")
+	assert.True(t, rules.MultiSubcommandCLIs["git"].ValueFlags["-C"])
+	assert.True(t, rules.MultiSubcommandCLIs["gh"].TwoLevelGroups["pr"])
+	assert.True(t, rules.MultiSubcommandCLIs["aws"].AnyTwoLevel)
+	assert.Contains(t, rules.InlineInterpreters, "bash")
+}

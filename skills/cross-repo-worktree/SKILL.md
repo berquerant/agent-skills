@@ -21,6 +21,7 @@ For staging mode trade-offs (`worktree --detach`, `worktree -b`, and local clone
 - `git` is installed and the anchor directory `R` is a git repository.
 - Target external repositories are accessible locally (or via reachable remotes).
 - Prefer `worktree_resolve_path`, `worktree_plan_commands`, and `worktree_parse_list` from `agent-skills-mcp` when available; fall back to the shell commands below when the MCP server is unavailable.
+- Optional: When executing repeated `git` inspection, staging, or cleanup steps via `command-snippet`, search and reuse shared cross-repository snippets (`project: "global"`, canonical `branch: "main"`) instead of duplicating per-repository scripts.
 
 ---
 
@@ -129,3 +130,4 @@ Verify: Temporary worktrees no longer appear in `git -C <target-path> worktree l
 - **Keep external checkouts isolated from primary working trees**: Stage from remote default branches or explicit refs via `worktree` or local clone so in-progress work in target repositories is never overwritten.
 - **Respect the `.git` pointer boundary**: Treat file operations under `<R>/.git-worktree/_external/` as in-workspace, and handle `git commit`/`push`/`worktree remove` with appropriate approval when sandboxes restrict external `.git` writes.
 - **Confirm before force-removing or discarding changes**: Never pass `--force` to `git worktree remove` or delete dirty clones without explicit user confirmation.
+- **Reuse shared cross-repo snippets for common git/worktree steps**: Prefer `project: "global"` snippets (`readonly` / `ro_*` for inspection, explicitly reviewed `write`/`destructive` / `rw_*`/`rm_*` for mutations) over duplicating identical scripts per target repository.
