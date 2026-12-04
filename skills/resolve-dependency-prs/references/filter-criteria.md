@@ -51,15 +51,13 @@ If the PR/MR diff touches **any** of the following, disqualify it and leave it f
 - CI / workflow files (e.g. `.github/workflows/*`, `.gitlab-ci.yml`, `.circleci/*`) unless the update bot exclusively bumped an action lockfile
 - Documentation or general configs (`README.md`, `Dockerfile`, `Makefile`, `compose.yaml`, `mise.toml`)
 
-### Handling Unknown Files and Agent Overrides
+### Handling Unknown Files and Manual Overrides
 
-When files in a PR diff are not recognized by the default pattern catalog:
-1. The tool reports them under `unknown_files` with category `unknown`.
-2. The agent inspects the file contents and context directly:
-   - If verified as a legitimate custom manifest or lockfile, specify it via `overrides` (`{"<path>": "manifest"}`) or `extra_manifest_patterns`.
-   - If verified as harmless metadata, specify `overrides: {"<path>": "ignored"}`.
-   - If it contains logic or source modifications, uphold the disqualification (`"source"`).
-3. If a non-automated or human PR author made a legitimate dependency bump, the agent can add its number to `allowed_pr_numbers`.
+When files in a PR diff do not match the common ecosystem patterns above, inspect the file contents and repository context directly before deciding eligibility:
+1. If verified as a legitimate custom manifest or lockfile (e.g. a language-specific pin file or custom dependency config), treat it as an eligible manifest change.
+2. If verified as harmless generated metadata strictly tied to the dependency bump, allow it after confirming the diff scope.
+3. If it contains application logic, test changes, or unrelated configuration edits, uphold the disqualification.
+4. If a human author opened a legitimate dependency bump PR, include it as an eligible candidate only after verifying manifest exclusivity and supply-chain legitimacy.
 
 ---
 

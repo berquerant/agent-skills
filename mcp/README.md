@@ -13,7 +13,7 @@ agent-skills-mcp [serve] [flags]
 agent-skills-mcp skill-lint [--strict] [--format=markdown|json] [path...]
 
 # Disable specific features
-agent-skills-mcp serve --pace-guard=false --pr-triage=false
+agent-skills-mcp serve --pace-guard=false --worktree=false
 
 # Print build version
 agent-skills-mcp version
@@ -43,7 +43,6 @@ e.g. `--snippet-analyzer` -> `AGENT_SKILLS_MCP_SNIPPET_ANALYZER`
       --log-level string                log level (debug, info, warn, error) (default "warn")
       --max-output-size int             maximum serialized tool output size in bytes (default 32768)
       --pace-guard[=true|false]         enable pace-guard feature (default true)
-      --pr-triage[=true|false]          enable pr-triage feature (default true)
       --skill-lint[=true|false]         enable skill-lint feature (default true)
       --snippet-analyzer[=true|false]   enable snippet-analyzer feature (default true)
       --snippet-manager[=true|false]    enable snippet-manager feature (default true)
@@ -82,4 +81,4 @@ go install github.com/berquerant/agent-skills/mcp/cmd/agent-skills-mcp@mcp/v0.1.
 
 ## Architecture & Tools Reference
 
-For internal system architecture, security guardrails, and the complete catalog of tools registered across all 9 features, see [references/architecture.md](references/architecture.md).
+For internal system architecture, security guardrails, and the complete catalog of tools registered across all 8 features, see [references/architecture.md](references/architecture.md).

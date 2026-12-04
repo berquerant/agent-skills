@@ -264,7 +264,7 @@ AI agents scanning `.agents/skills` will then discover and activate these skills
 
 ### Companion MCP Server (`agent-skills-mcp`)
 
-[`mcp/`](mcp/README.md) provides a single-binary Go MCP server (`agent-skills-mcp`) that exposes deterministic tools for `cache`, `task-dag`, `skill-lint`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`, and `pr-triage`, with per-feature flags to enable or disable individual capabilities.
+[`mcp/`](mcp/README.md) provides a single-binary Go MCP server (`agent-skills-mcp`) that exposes deterministic tools for `cache`, `task-dag`, `skill-lint`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`, and `worktree`, with per-feature flags to enable or disable individual capabilities.
 
 You can obtain the `agent-skills-mcp` binary in one of two ways:
 
