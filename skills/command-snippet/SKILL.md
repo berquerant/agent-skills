@@ -38,7 +38,7 @@ Verify: You have checked the command against all avoidance thresholds and confir
 
 Evaluate how the snippet will be used:
 
-1. **Check Existing Snippets First**: Before writing a new snippet, search existing active snippets—both for the current project and shared cross-repository snippets (`project: "global"`)—via `snippet_list` with an `expr-lang` `filter` over `tools`, `categories`, `tags`, or `body` (or by inspecting the script directory as fallback). To inspect the source code, header, or version history of an existing MCP-managed snippet, always call `snippet_get` (which returns `body` by default)—never read the underlying snippet or metadata files directly via file-read tools or shell commands. If an existing snippet already satisfies the task, reuse it (verifying integrity via `snippet_verify` when using `agent-skills-mcp`) instead of creating a duplicate.
+1. **Check Existing Snippets First**: Before writing a new snippet, search existing active snippets—both for the current project and shared cross-repository snippets (`project: "global"`)—via `snippet_list` with an `expr-lang` `filter` over `tools`, `categories`, `tags`, or `body` (or by inspecting the script directory as fallback). To inspect the source code, header, or version history of an existing MCP-managed snippet, always call `snippet_get` (which returns `body` by default)—never read the underlying snippet or metadata files directly via file-read tools or shell commands. If an existing snippet already satisfies the task, reuse it (verifying integrity and obtaining its `pre_execution_notice` and `next_action` via `snippet_verify` in Step 5 when using `agent-skills-mcp`) instead of creating a duplicate.
 2. **Reusability & Cross-Repository Layering Assessment**: Determine whether the snippet is strictly one-time (`one-off`) or reusable (`reusable`). When working across multiple repositories, separate snippets into three layers per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md):
    - **Shared cross-repository (`project: "global"`)**: Homogeneous, toolchain-independent operations (e.g., `git`, `gh`, `glab`, worktree inspection/management) parameterized by trailing target directory (`$1`). When `project: "global"` is passed to `agent-skills-mcp`, `branch` is automatically normalized to `"main"` so all repositories resolve the same canonical path.
    - **Per-repository (default `project` auto-derived from git)**: Toolchain-specific or repo-specific workflows (tests, linters, builds, codegen, curried log/file inspection).
@@ -114,66 +114,62 @@ purpose, arguments, usage, and prerequisites.
 
 ---
 
-## Step 5: Audit Intelligibility & Explain Intent to User
+## Step 5: Save, Audit & Consultation Gate
 
-Before executing any snippet, evaluate its cognitive intelligibility and ensure the user understands its operation (when `agent-skills-mcp` is available, `snippet_create` in Step 6 performs `snippet_audit` and generates the Pre-Execution Notice skeleton atomically, so skip calling `snippet_audit` separately unless auditing an existing file):
+Persist the snippet as an immutable executable and verify its cognitive intelligibility before proceeding to execution:
 
-1. **Intelligibility Audit & Immutability**:
-   - Audit the snippet using `snippet-review` against its four-tier rubric (Transparent, Moderate, Complex, Opaque).
-   - If the snippet is rated **Level 3 (Complex)** or **Level 4 (Opaque)**:
-     - Attempt to simplify the logic (inline single-use functions, remove dense regex, linearize control flow, add Why comments).
-     - **Snippet Immutability Rule**: When simplifying or modifying a snippet, **never edit an existing snippet file in place**. Modifying an existing snippet risks Time-of-Check to Time-of-Use (TOCTOU) discrepancies where code is executed that the user never saw or approved. Always write the simplified code to a **new versioned file** (e.g. `script_v2.sh`).
-     - If simplification is not feasible, open the **User Consultation Gate** per `snippet-review` and present the three options:
-       1. Split into smaller, sequential steps
-       2. Proceed as-is under explicit user acknowledgment
-       3. Abandon the snippet and switch to an alternative method
-2. **Mandatory Pre-Execution Notice**:
-   - Once the snippet is verified as intelligible (Level 1/2 or user-approved Level 3/4), do NOT casually run the command. Output an explicit, prominent notice block in the conversation immediately before invoking the execution tool:
+1. **Save or Verify Snippet File as Immutable**:
+   - **With `agent-skills-mcp` (Preferred)**:
+     - **New or revised snippet**: Invoke `snippet_create` with a self-descriptive `name` (chosen per Step 3), `code`, `language`, `scope`, and `purpose` (plus `project: "global"` for shared cross-repository snippets). Optionally attach structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, and `tags` per the tool schema). It validates structural naming (`^[a-z][a-z0-9_-]*$`, no manual `_vN` suffix), shebang/header/hardening, secret hygiene, payload size limits, and `snippet_audit` atomically, writes the file as write-protected executable (`0500`) with automatic `_vN` versioning, deprecates prior active versions (`0400`), and returns the compact `pre_execution_notice`, `direct_invocation_hint`, and `next_action`.
+     - **Reused existing snippet**: Invoke `snippet_verify` (passing `project: "global"` and matching `scope` for shared snippets) to confirm active status, `0500` permissions, and SHA-256 / `inode` integrity; when `valid: true`, it also returns `pre_execution_notice`, `direct_invocation_hint`, and `next_action`.
+     - If `snippet_create` returns `saved: false` (`action_required: "simplify_or_consult"`), simplify the code and retry `snippet_create`, or open the User Consultation Gate below before passing `allow_complex: true`.
+   - **Manual fallback**: Save with `+x` permissions, treat as strictly immutable (write fixes to `_v2`), and audit with `snippet-review` per [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
+2. **Immutability & Complexity Gate (Level 3/4 Only)**:
+   - **Snippet Immutability Rule**: Never edit an existing snippet file in place. Modifying an existing snippet risks Time-of-Check to Time-of-Use (TOCTOU) discrepancies where code is executed that the user never saw or approved. Always write revisions or simplifications to a **new versioned file** (e.g., `script_v2.sh`). Any change voids prior notices.
+   - **Level 1 (Transparent) / Level 2 (Moderate) — Auto-Cleared**: No chat confirmation is needed. Proceed immediately to Step 6 without yielding the turn.
+   - **Level 3 (Complex) / Level 4 (Opaque) — Consultation Gate**: Attempt to simplify first (inline single-use functions, remove dense regex, linearize control flow, add Why comments). Only if simplification is not feasible, open the **User Consultation Gate** per `snippet-review` and pause for user direction among the three choices:
+     1. Split into smaller, sequential steps
+     2. Proceed as-is under explicit user acknowledgment
+     3. Abandon the snippet and switch to an alternative method
+
+Verify: The snippet is saved or verified as immutable (`0500`), audited (Level 1/2 auto-cleared or Level 3/4 user-acknowledged), and ready for Step 6.
+
+---
+
+## Step 6: Emit Pre-Execution Notice, Execute, and Verify
+
+Output the mandatory notice and invoke the snippet atomically—never run silently and never yield a plain-text turn between notice and execution:
+
+1. **Emit Compact Pre-Execution Notice (Mandatory)**:
+   Immediately before invoking execution (or notification + execution), output the compact 5-line notice block in the conversation (using `pre_execution_notice` from `snippet_create` / `snippet_verify` when available, filling any remaining placeholders, with all paths formatted per `output-presentation`):
 
    ```markdown
    ### 📋 Snippet Pre-Execution Notice
 
-   - **Script Path**: [<script-name>](<accessible-target>) (<raw-target>)
+   - **Script**: [<script-name>](<accessible-target>) (<raw-target>) (Audit: Level <N> <Rating>)
    - **Invocation**: `<script-path> [arguments...]`
    - **Purpose**: <Clear, concrete explanation of what the script does and why a snippet was necessary>
-   - **Parameters & Arguments**:
-     - `$1` (or `<flag>`): `<value>` (if a file/directory path, co-present per `output-presentation`) — <what this parameter represents>
-   - **Expected Side-Effects & Safety**:
-     - **Filesystem**: <files created, edited, or deleted, co-presented per `output-presentation`, or "Read-only (no filesystem changes)">
-     - **Environment / Network**: <network calls, environment changes, or "None">
-     - **Reversibility**: <Reversible / Non-destructive / Irreversible>
+   - **Arguments**: <`$1` (`name`): value — meaning; or "None">
+   - **Side-Effects & Safety**: <Read-only / Write / Destructive; affected targets co-presented per `output-presentation`, and reversibility>
    ```
 
-   - **Output Presentation Compliance**: Format all file and directory paths (including the script path itself, argument target files, and affected filesystem paths) by co-presenting an accessible Markdown link and an unadorned raw string in parentheses per `output-presentation` (e.g., `[script.sh](<file:///path/to/script.sh>) (path/to/script.sh)`).
-   - **Atomic Notice-and-Execute (Strict Prohibition of Yielding Turns)**:
-     You **MUST** invoke the execution tool in the exact same response turn where you output the notice. Never end your turn with plain text or ask the user to chat "ok" or "proceed" before running the tool. The host environment provides native execution approval dialogs at the tool-call boundary; yielding the chat turn beforehand forces the user into redundant chat replies and wastes interaction cycles.
-   - Informal, single-sentence mentions (e.g., "Running script now to check files.") are strictly prohibited. The structured notice must be presented clearly.
-   - **Approval Invalidation**: If any change or correction is made to the snippet after this notice is presented, the previous approval is automatically void. A new versioned file must be created and a new notice presented.
-
-Verify: The snippet's intelligibility is audited, any high complexity is simplified into a new versioned file or consulted on, and the mandatory Pre-Execution Notice is output in the exact same turn that invokes the execution tool with all paths formatted per `output-presentation`.
-
----
-
-## Step 6: Save, Execute, and Verify
-
-1. **Save Snippet File as Immutable**:
-   - **With `agent-skills-mcp` (Preferred)**: Invoke `snippet_create` with a self-descriptive `name` (chosen per Step 3), `code`, `language`, `scope`, and `purpose` (plus `project: "global"` for shared cross-repository snippets). Optionally attach structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, and `tags` per the tool schema). It validates structural naming (`^[a-z][a-z0-9_-]*$`, no manual `_vN` suffix), shebang/header/hardening, secret hygiene, payload size limits, and `snippet_audit` atomically, writes the file as write-protected executable (`0500`) with automatic `_vN` versioning, deprecates prior active versions (`0400`), and returns the formatted `pre_execution_notice` skeleton and `direct_invocation_hint`.
-     - If `saved: false` (`action_required: "simplify_or_consult"`), simplify the code and retry `snippet_create`, or open the User Consultation Gate from Step 5 before passing `allow_complex: true`.
-     - Before re-executing an existing snippet, optionally run `snippet_verify` (passing `project: "global"` and matching `scope` for shared snippets) to confirm active status, `0500` permissions, and SHA-256 / `inode` integrity.
-   - **Manual fallback**: Save with `+x` permissions and treat as strictly immutable (write fixes to `_v2`) per [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
-2. **Execute via Direct Script Binary (No Interpreter Prefix or Chmod Compound)**:
-   - **Direct Script-Binary Invocation**:
-     Execute the snippet directly through the host shell using its script path (e.g., `<script-path> [args...]` or `./<script-name> [args...]`). Even when managed by `agent-skills-mcp`, execution always happens via the host shell so approval engines bind permissions to the immutable script path (`argv[0]`). Use the returned `path` strictly for host-shell execution (and Pre-Execution Notice presentation)—never pass it to file-read tools or `cat`/`head`/`tail` to inspect its contents (use `snippet_get` instead).
-   - **Prohibit Generic Interpreter Prefixes**:
-     Do **not** prepend generic runtime interpreters (`bash` or `python3`) to the command line. Doing so places the interpreter as `argv[0]`, prompting users to grant execution permissions to `bash` or `python3` itself (a dangerous blanket permission hazard) rather than authorizing the specific immutable script file.
-   - **Prohibit Compound Chmod Lines**:
-     Do **not** use compound commands such as `chmod +x ... && exec ...`. Ensure execute permissions are set upon saving the file so the execution turn remains a single, unchained command line that whitelists the script path directly without repetitive approval friction.
+   - Informal, single-sentence mentions (e.g., "Running script now to check files.") are strictly prohibited.
+2. **Execute Without Yielding the Turn**:
+   Choose the topology matching your environment's notification setup:
+   - **With notification tool (`user-notification`)**: In Turn N, output the Pre-Execution Notice text **and** invoke the notification tool in the same turn; in Turn N+1 (after the notification tool returns), immediately invoke the snippet via the host shell.
+   - **Without notification tool**: In the exact same turn where you output the Pre-Execution Notice text, invoke the snippet via the host shell.
+   - **Execution sequence patterns**:
+     - **Good**: `[Notice text] + [shell tool call]` (or `[Notice text] + [notification tool call]` → next turn `[shell tool call]`).
+     - **Bad A (Silent execution)**: `[shell tool call]` with no Pre-Execution Notice.
+     - **Bad B (Premature turn yield)**: `[Notice text]` followed by ending the turn with no tool call.
+   - **Direct Script-Binary Invocation**: Execute the snippet directly through the host shell using its script path (e.g., `<script-path> [args...]` or `./<script-name> [args...]`) so approval engines bind permissions to the immutable script path (`argv[0]`). Use the returned `path` strictly for host-shell execution (and Notice presentation)—never pass it to file-read tools or `cat`/`head`/`tail` (use `snippet_get` instead).
+   - **Prohibit Generic Interpreter Prefixes & Compound Chmod Lines**: Do **not** prepend `bash` or `python3` (which requests blanket interpreter permission), and do **not** use `chmod +x ... && exec ...` compound commands.
 3. **Verify Outcome & Record Invocation**:
    - Check the command exit code and output against expectations.
    - When `agent-skills-mcp` is available, call `snippet_record_invocation` with `name`, `version`, `args`, `exit_code`, and optional `duration_ms`/`note` (plus `project: "global"` and matching `scope` for shared snippets) to persist an audit trail in the snippet ledger.
    - Stop and inspect if the script fails. If failure remediation requires code changes, create a new versioned snippet (`snippet_create` auto-increments to `_v2`, or manually save `_v2`) and restart Step 5.
 
-Verify: The snippet executed cleanly and satisfied the intended operation without `chmod` compound commands or in-place file modifications.
+Verify: The compact Pre-Execution Notice was emitted, the snippet executed directly without yielding a plain-text turn or using interpreter/chmod prefixes, and the invocation outcome was verified and recorded.
 
 ---
 
@@ -202,7 +198,7 @@ Verify: Unneeded temporary files and superseded snippet versions are disposed of
 - **Include a complete documentation header**: Document purpose, arguments, usage, and prerequisites at the top of every snippet file.
 - **Treat saved snippets as write-once (immutable)**: Write any revision, bug fix, or simplification to a new versioned file (e.g., `_v2`) rather than editing in place to prevent TOCTOU approval discrepancies.
 - **Audit intelligibility before execution**: Evaluate every snippet with `snippet-review` prior to execution.
-- **Output Pre-Execution Notice atomically with tool invocation**: Present the `### 📋 Snippet Pre-Execution Notice` block and invoke the execution tool within the exact same response turn; strictly prohibit yielding the chat turn to the user between notice output and tool execution.
+- **Output Pre-Execution Notice without yielding the turn**: Present the compact 5-line `### 📋 Snippet Pre-Execution Notice` block and either invoke the execution tool in the same turn, or pair Notice + `user-notification` in Turn N and invoke the execution tool in Turn N+1; strictly prohibit ending a plain-text turn between notice output and tool execution.
 - **Encapsulate atomic task stages rather than single command wrapping**: Group deterministic sequences of commands forming a single logical milestone (e.g., resolve -> commit -> verify) into an atomic snippet per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md) to prevent script proliferation and approval fatigue, while keeping dynamic subcommands strictly forbidden.
 - **Curry multi-target batches into zero-argument monitor snippets**: For repetitive polling across a fixed batch of items (e.g. active PR CI checks), curry the target list into a zero-argument snippet (e.g. `./check_active_prs_status.sh`) to enable invariant, friction-free re-execution under approval rules without argument drift.
 - **Universal directory context encapsulation**: Validate target paths and enter the target directory via `cd "${target_dir:?}"` inside the script per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md) instead of relying on tool-specific options (`git -C` vs `gh`).

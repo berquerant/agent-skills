@@ -78,13 +78,11 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script Path**: [push_worktree.sh](path/to/scratch/push_worktree.sh) (path/to/scratch/push_worktree.sh)
+- **Script**: [push_worktree.sh](path/to/scratch/push_worktree.sh) (path/to/scratch/push_worktree.sh) (Audit: Level 1 Transparent)
 - **Invocation**: `./push_worktree.sh "/path/to/worktree" "feature/sample-update"`
 - **Purpose**: Push rebased branch `feature/sample-update` to origin with `--force-with-lease`.
-- **Parameters & Arguments**:
-  - `$1` (`worktree_dir`): `/path/to/worktree`
-  - `$2` (`branch_name`): `feature/sample-update`
-- **Expected Side-Effects & Safety**: Updates remote branch on origin. Protected by `--force-with-lease` against overwriting unobserved upstream commits.
+- **Arguments**: `$1` (`worktree_dir`): `/path/to/worktree`; `$2` (`branch_name`): `feature/sample-update`
+- **Side-Effects & Safety**: Write (updates remote branch on origin; protected by `--force-with-lease` against overwriting unobserved upstream commits).
 ```
 
 ---

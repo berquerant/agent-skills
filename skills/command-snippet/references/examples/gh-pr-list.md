@@ -74,12 +74,11 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script Path**: [fetch_repo_prs.sh](path/to/scratch/fetch_repo_prs.sh) (path/to/scratch/fetch_repo_prs.sh)
+- **Script**: [fetch_repo_prs.sh](path/to/scratch/fetch_repo_prs.sh) (path/to/scratch/fetch_repo_prs.sh) (Audit: Level 1 Transparent)
 - **Invocation**: `./fetch_repo_prs.sh "/path/to/target-repo"`
 - **Purpose**: Fetch open pull requests with detailed metadata in structured JSON format.
-- **Parameters & Arguments**:
-  - `$1` (`repo_dir`): Target local repository directory path.
-- **Expected Side-Effects & Safety**: Read-only GitHub API query via `gh`. No local or remote modifications.
+- **Arguments**: `$1` (`repo_dir`): Target local repository directory path.
+- **Side-Effects & Safety**: Read-only GitHub API query via `gh`. No local or remote modifications.
 ```
 
 ---

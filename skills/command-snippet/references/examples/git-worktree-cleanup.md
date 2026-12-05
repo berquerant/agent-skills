@@ -98,14 +98,11 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script Path**: [cleanup_pr_worktree.sh](path/to/scratch/cleanup_pr_worktree.sh) (path/to/scratch/cleanup_pr_worktree.sh)
+- **Script**: [cleanup_pr_worktree.sh](path/to/scratch/cleanup_pr_worktree.sh) (path/to/scratch/cleanup_pr_worktree.sh) (Audit: Level 1 Transparent)
 - **Invocation**: `./cleanup_pr_worktree.sh ".git-worktree/feature/sample-update" "feature/sample-update" "/path/to/repo"`
 - **Purpose**: Remove isolated worktree and delete local branch `feature/sample-update`.
-- **Parameters & Arguments**:
-  - `$1` (`worktree_dir`): `.git-worktree/feature/sample-update`
-  - `$2` (`branch_name`): `feature/sample-update`
-  - `$3` (`repo_dir`): `/path/to/repo`
-- **Expected Side-Effects & Safety**: Removes worktree directory from filesystem and deletes local tracking branch.
+- **Arguments**: `$1` (`worktree_dir`): `.git-worktree/feature/sample-update`; `$2` (`branch_name`): `feature/sample-update`; `$3` (`repo_dir`): `/path/to/repo`
+- **Side-Effects & Safety**: Destructive (removes worktree directory from filesystem and deletes local tracking branch).
 ```
 
 ---

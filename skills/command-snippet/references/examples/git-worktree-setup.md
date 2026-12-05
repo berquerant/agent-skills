@@ -99,13 +99,11 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script Path**: [setup_pr_worktree.sh](path/to/scratch/setup_pr_worktree.sh) (path/to/scratch/setup_pr_worktree.sh)
+- **Script**: [setup_pr_worktree.sh](path/to/scratch/setup_pr_worktree.sh) (path/to/scratch/setup_pr_worktree.sh) (Audit: Level 1 Transparent)
 - **Invocation**: `./setup_pr_worktree.sh "feature/sample-update" "/path/to/repo"`
 - **Purpose**: Fetch branch `feature/sample-update` and create isolated worktree under `.git-worktree/feature/sample-update`.
-- **Parameters & Arguments**:
-  - `$1` (`branch_name`): `feature/sample-update`
-  - `$2` (`repo_dir`): `/path/to/repo`
-- **Expected Side-Effects & Safety**: Fetches remote ref from origin and adds local worktree directory. No impact on main repository branch.
+- **Arguments**: `$1` (`branch_name`): `feature/sample-update`; `$2` (`repo_dir`): `/path/to/repo`
+- **Side-Effects & Safety**: Write (fetches remote ref from origin and adds local worktree directory; no impact on main repository branch).
 ```
 
 ---
