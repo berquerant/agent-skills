@@ -61,7 +61,7 @@ Maintain strict adherence across multi-turn sessions by checking these six bound
 3. **Pre-Investigation Check**: Use `evidentiary-inquiry` before diagnosing root causes or evaluating technical claims.
 4. **Pre-Edit Check**: Confirm whether the task is non-trivial before mutating files; plan and obtain approval via `explore-plan-execute` or `scrutinize-plan-execute`.
 5. **Pre-Commit / Pre-PR Check**: Draft commit messages, PR descriptions, and review replies with `change-message` and `review-discussion`.
-6. **Pre-Approval & Pre-Finish Check**: Dispatch `user-notification` in a standalone preceding step before approval prompts and before concluding.
+6. **Pre-Approval & Pre-Finish Check**: Dispatch `user-notification` in a standalone preceding step before approval prompts and before concluding (pairing any `command-snippet` Pre-Execution Notice with the notification tool call in Turn N, then executing in Turn N+1).
 
 Do not rationalize skipping a gate because a task feels small or urgent—the trigger table overrides ad-hoc shortcuts.
 
@@ -75,6 +75,6 @@ Verify: Pre-action checks are bound to every output, shell call, investigation, 
 - **No silent improvisation**: If a required skill cannot be loaded, report the gap instead of guessing its rules.
 - **Never skip gates for convenience**: Do not bypass thresholds or omit notifications under time pressure.
 - **Keep startup prompts minimal**: Reference this skill and high-level action categories rather than duplicating thresholds.
-- **Atomic execution**: Never yield a turn between a pre-execution notice and its execution tool call.
+- **Atomic execution**: Never yield a plain-text turn between a Pre-Execution Notice and its execution tool call (either pair Notice + `user-notification` in Turn N and execute in Turn N+1, or emit Notice + execute in the same turn when no notification tool is used).
 - **Platform agnostic**: Apply these triggers consistently across any agent harness.
 - **Opaque MCP storage**: When `agent-skills-mcp` is active, manage state exclusively via its MCP tools—never read or modify `$XDG_STATE_HOME/agent-skills-mcp` or `$XDG_CACHE_HOME/agent-skills-mcp` directly.
