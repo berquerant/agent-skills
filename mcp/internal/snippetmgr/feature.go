@@ -63,7 +63,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_create",
-		Description: "Validate, audit, and save an immutable versioned snippet (mode 0500) with optional structured discovery metadata (tools, access_mode, categories, args, output, tags), auto-deprecating prior versions and returning a Pre-Execution Notice skeleton.",
+		Description: "Validate, audit, and save an immutable versioned snippet (mode 0500) with optional structured discovery metadata (tools, access_mode, categories, args, output, tags), auto-deprecating prior versions and returning a compact Pre-Execution Notice skeleton and next_action instruction.",
 		Annotations: feature.WriteAnnotations(false),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in CreateInput) (CreateOutput, error) {
 		return mgr.Create(in, clock.Now())
@@ -88,7 +88,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_verify",
-		Description: "Verify a snippet version is active, executable, write-protected, and matches its recorded SHA-256 digest before host execution.",
+		Description: "Verify a snippet version is active, executable, write-protected, and matches its recorded SHA-256 digest before host execution, returning a compact Pre-Execution Notice and next_action when valid.",
 		Annotations: feature.ReadOnlyAnnotations(),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in VerifyInput) (VerifyOutput, error) {
 		return mgr.Verify(in)

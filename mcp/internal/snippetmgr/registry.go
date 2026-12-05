@@ -264,8 +264,11 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 				Purpose:     meta.Purpose,
 				AuditLevel:  p.audit.Level,
 				AuditRating: p.audit.Rating,
+				AccessMode:  meta.AccessMode,
+				Args:        meta.Args,
 			}),
 			DirectInvocationHint: absPath,
+			NextAction:           NextActionExecuteSnippet,
 		}
 		return nil
 	})

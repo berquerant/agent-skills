@@ -148,6 +148,8 @@ func TestManagerVersioningAndVerify(t *testing.T) {
 	assert.Equal(t, 1, v1.Version)
 	assert.Contains(t, v1.DualPath, "](file://")
 	assert.Contains(t, v1.PreExecutionNotice, "### 📋 Snippet Pre-Execution Notice")
+	assert.Contains(t, v1.PreExecutionNotice, "- **Script**:")
+	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, v1.NextAction)
 	assert.NotZero(t, v1.Inode)
 
 	infoV1, err := os.Stat(v1.Path)
@@ -181,6 +183,9 @@ func TestManagerVersioningAndVerify(t *testing.T) {
 	assert.True(t, ver2.Executable)
 	assert.True(t, ver2.Immutable)
 	assert.Equal(t, v2.Inode, ver2.ActualInode)
+	assert.Contains(t, ver2.PreExecutionNotice, "### 📋 Snippet Pre-Execution Notice")
+	assert.Equal(t, v2.Path, ver2.DirectInvocationHint)
+	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, ver2.NextAction)
 
 	ver1, err := mgr.Verify(snippetmgr.VerifyInput{
 		Name:    "inspect_repo_status",
@@ -191,6 +196,9 @@ func TestManagerVersioningAndVerify(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.False(t, ver1.Valid)
+	assert.Empty(t, ver1.PreExecutionNotice)
+	assert.Empty(t, ver1.DirectInvocationHint)
+	assert.Empty(t, ver1.NextAction)
 	assert.Equal(t, snippetmgr.StatusDeprecated, ver1.Status)
 
 	// Tamper detection on v2 (content + inode replacement)
