@@ -83,6 +83,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 | Evolve skills & criteria for new models, harnesses, or SDKs (repo-local) | [`skill-modernize`](.agent/skills/skill-modernize/SKILL.md) | `skill-review` → `step-gate` → `refactor` → `doc-refactor` |
 | Scaffold new Model Context Protocol server | [`mcp-creator`](skills/mcp-creator/SKILL.md) | `explore-plan-execute` |
 | Convert long or complex command to snippet | [`command-snippet`](skills/command-snippet/SKILL.md) | `snippet-review` → `step-gate` / `explore-plan-execute` |
+| Split multi-purpose CLI into single-subcommand snippets | [`cli-command-splitter`](skills/cli-command-splitter/SKILL.md) | `command-snippet` → `snippet-review` |
 | Audit execution snippet intelligibility & safety | [`snippet-review`](skills/snippet-review/SKILL.md) | `command-snippet` |
 | Co-present clickable links and raw copy-paste paths & URLs | [`output-presentation`](skills/output-presentation/SKILL.md) | — |
 | Alert user on completion, gates, or elevated tools | [`user-notification`](skills/user-notification/SKILL.md) | — |
@@ -105,7 +106,6 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 ├── bin/
 │   ├── check-file-lines.sh      # Verifies Go source files stay within per-file line limits
 │   ├── check-skills.sh          # Automated quality and consistency checker across skills
-│   ├── install.sh               # Copies skills to a target directory
 │   ├── lint.sh                  # Shellcheck and shfmt runner
 │   └── mcp-readme.sh            # Generates mcp/README.md from CLI help output
 ├── docs/
@@ -122,6 +122,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 │   │   └── references/          # Commit message & PR/MR description guides
 │   ├── checkpoint-log/
 │   │   └── references/          # Milestone log format & checkpoint templates
+│   ├── cli-command-splitter/
 │   ├── code-review/
 │   │   └── references/          # Security checklists & OWASP secure coding guide
 │   ├── command-snippet/
@@ -154,6 +155,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 │   │   └── references/          # Maintainability & debt metrics
 │   ├── project-status/
 │   ├── refactor/
+│   │   └── references/          # Refactoring patterns & catalog
 │   ├── resolve-dependency-prs/
 │   │   └── references/          # Manifest filtering, security audit, CI, scheduling & failure guides
 │   ├── resolve-recent-dependency-prs/
@@ -209,7 +211,7 @@ This routes on demand to six core operational protocols:
 
 ### Installing Skills via GitHub CLI (`gh skill`)
 
-You can install skills directly from this repository using the GitHub CLI `gh skill` command. Because skills in this repository share `references/` and workflow hand-off links across sibling skill directories via relative paths (for example, `../code-review/references/security-checklist.md`) and `gh skill install` does not resolve cross-skill dependencies, install **all skills together (`--all`) into the same scope** and update them together:
+You can install skills directly from this repository using the GitHub CLI `gh skill` command. Because skills coordinate via sequential workflow hand-offs and `agent-skills-setup` routes on demand to core protocol skills in the same scope (and `gh skill install` does not resolve cross-skill workflow dependencies), install **all skills together (`--all`) into the same scope** and update them together:
 
 ```bash
 # Recommended: install all skills from the repository into the same directory
@@ -221,7 +223,7 @@ gh skill install berquerant/agent-skills --all --agent claude-code
 # Install all skills pinned to a specific version or release tag
 gh skill install berquerant/agent-skills --all --pin <version>
 
-# Update all unpinned skills together to keep cross-skill references aligned
+# Update all unpinned skills together to keep workflow hand-offs aligned
 gh skill update --all
 
 # Update skills that were previously installed with --pin (clears the pin)
@@ -229,30 +231,10 @@ gh skill update --all --unpin
 ```
 
 > [!NOTE]
-> Installing an individual skill alone, mixing `--scope user` and `--scope project`, or updating/pinning skills to mismatched versions can break relative links between skills. If you pin all skills to a release tag with `--pin`, switch versions across all skills together using `gh skill install berquerant/agent-skills --all --pin <new-version> --force` (or clear pins with `gh skill update --all --unpin`).
+> Installing an individual skill alone, mixing `--scope user` and `--scope project`, or updating/pinning skills to mismatched versions can cause missing hand-off targets or inconsistent protocol behavior across skills. If you pin all skills to a release tag with `--pin`, switch versions across all skills together using `gh skill install berquerant/agent-skills --all --pin <new-version> --force` (or clear pins with `gh skill update --all --unpin`).
 
-### Installing Skills into a Target Directory (Script)
+### Project-Local Usage
 
-Use `mise run install` or `bin/install.sh` to copy each skill directory into your target directory:
-
-```bash
-# Interactive prompt if target directory is not specified
-mise run install
-
-# Or specify TARGET_DIR directly
-TARGET_DIR=/path/to/skills mise run install
-
-# Alternatively, invoke the script directly
-./bin/install.sh /path/to/skills
-
-# Skip confirmation prompt for unattended installation
-./bin/install.sh -y /path/to/skills
-```
-
-The installer displays all planned actions and asks for confirmation (`[Y/n]`) before copying skills (or skips the prompt when `-y` / `--yes` is specified).
-Existing skills or symlinks with the same name in `TARGET_DIR` are cleanly removed and replaced.
-
-### Project-local usage
 To enable project-local skill auto-discovery in AI agent environments expecting skills under `.agents/skills`, create a symlink:
 
 ```bash
