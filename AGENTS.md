@@ -5,9 +5,7 @@ Operational guidelines and conventions for AI agents operating within this repos
 ## Repository Purpose
 
 This repository hosts agent skills following the [Agent Skills Specification](skills/skill-creator/references/agent-skills-spec.md).
-Each skill defines clear triggers, procedures, step-by-step verification methods, and guidelines.
-
-Additionally, the [`agent-skills-setup`](skills/agent-skills-setup/SKILL.md) skill bootstraps portable, general-purpose operational guidelines for AI agents in any project or global agent environment without bloating startup prompts.
+For repository overview, skill catalog, installation, and `mise` development commands, see [README.md](README.md).
 
 ## Development & Maintenance Rules
 
@@ -62,7 +60,7 @@ Skills and agent operations in this repository are strictly self-contained and o
   - **Pattern A (Multi-step manual fallback)**: Offload procedures, state tracking, and templates to `references/`, leaving only a 1–2 line pointer in `SKILL.md`.
   - **Pattern B (Trivial standard-CLI fallback)**: Keep inline in `SKILL.md` only when portable standard CLI commands (`git`, `find`, etc.) substitute in ≤ 3 lines per step.
   - **Pattern C (Deterministic analysis / strict verification)**: Do not maintain parallel full manual re-implementations of AST, cryptographic, or lint checks; require or recommend the MCP/CLI tool and limit fallbacks to a minimal manual checklist (≤ 5 bullets) or a `references/` pointer.
-- **Domain & Adapter Separation**: Keep feature logic under `mcp/internal/<feature>` decoupled from MCP transport concerns, manage flags and environment variables via `github.com/berquerant/structconfig`, regenerate `mcp/README.md` via `mise run mcp:readme-gen`, and verify changes with `mise run mcp:test` (`go test -cover -race ./...`) and `mise run mcp:lint` (`mcp:fix`, `mcp:vet`, `mcp:golangci-lint`, `mcp:readme-diff`, `mcp:file-lines`, `lizard`, `scc`).
+- **Domain & Adapter Separation**: Keep feature logic under `mcp/internal/<feature>` decoupled from MCP transport concerns, manage flags and environment variables via `github.com/berquerant/structconfig`, and run MCP doc-generation, test, and lint tasks via `mise` (see [README.md](README.md#development)).
 
 ### 8. Approvable Snippet Catalog Operation via `agent-retrospective`
 The production-ready reference snippets under [`skills/command-snippet/references/examples/`](skills/command-snippet/references/examples/) (and recurring approvable patterns in `approvable-patterns.md`) must be operated, evolved, and maintained through [`agent-retrospective`](skills/agent-retrospective/SKILL.md):
@@ -74,45 +72,7 @@ The production-ready reference snippets under [`skills/command-snippet/reference
 
 Skills in this repository follow a **loosely coupled, sequential hand-off architecture**. Skills operate independently and do not hard-depend on or invoke each other as mandatory subroutines. Instead, they produce clear outputs and recommend the next appropriate skill upon user approval.
 
-For detailed domain-specific flowcharts and interaction patterns, see [docs/skill-interoperability.md](docs/skill-interoperability.md).
-
-```mermaid
-flowchart TD
-    subgraph Dispatch ["1. Dispatch & Routing"]
-        SR["skill-router"]
-    end
-
-    subgraph Planning ["2. Planning & Isolation"]
-        PLAN["explore-plan-execute<br/>scrutinize-plan-execute<br/>task-dependency-pipeline<br/>git-worktree<br/>cross-repo-worktree"]
-    end
-
-    subgraph Execution ["3. Execution, Pacing & Presentation"]
-        EXEC["agent-skills-setup<br/>step-gate<br/>edit-paced-execution<br/>checkpoint-log<br/>command-snippet<br/>cli-command-splitter<br/>output-presentation<br/>user-notification"]
-    end
-
-    subgraph Audit ["4. Audit & Verification (Read-Only)"]
-        AUD["doctor<br/>evidentiary-inquiry<br/>code-review<br/>doc-review<br/>sandbox-review<br/>project-audit<br/>project-status<br/>snippet-review"]
-    end
-
-    subgraph Remediation ["5. Remediation & PR Lifecycle"]
-        REM["refactor<br/>doc-refactor<br/>structured-writing<br/>diff-continue<br/>resolve-dependency-prs<br/>resolve-recent-dependency-prs<br/>multi-repo-change<br/>change-message<br/>review-discussion"]
-    end
-
-    subgraph Meta ["6. Meta & Lifecycle"]
-        META["skill-creator<br/>skill-review<br/>skill-modernize<br/>mcp-creator<br/>agent-retrospective"]
-    end
-
-    %% High-level hand-offs
-    Dispatch -->|"Routes complex intent"| Planning
-    Dispatch -->|"Routes audit/review intent"| Audit
-    Dispatch -->|"Routes PR/dep triage"| Remediation
-    Audit -->|"Diagnoses suggest planned fix"| Planning
-    Audit -->|"Targeted cleanups"| Remediation
-    Planning -->|"Approved step-by-step plan"| Execution
-    Execution -->|"Executes code mutations"| Remediation
-    Remediation -->|"Verifies post-change state"| Audit
-    Meta -->|"Evaluates and updates skills"| Execution
-```
+For domain-specific flowcharts, category diagrams, and interaction patterns, see [docs/skill-interoperability.md](docs/skill-interoperability.md):
 
 | Category | Skills | Workflow Details & Diagrams |
 |---|---|---|

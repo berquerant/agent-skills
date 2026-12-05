@@ -58,12 +58,15 @@ e.g. `--snippet-analyzer` -> `AGENT_SKILLS_MCP_SNIPPET_ANALYZER`
 
 ## Installation
 
-```bash
-# Install latest from main
-go install github.com/berquerant/agent-skills/mcp/cmd/agent-skills-mcp@latest
+Install the **same release version (`<version>`, e.g. `v0.15.0`) as your installed skills**:
 
-# Install a specific release tag (subdirectory module tag format: mcp/vX.Y.Z)
-go install github.com/berquerant/agent-skills/mcp/cmd/agent-skills-mcp@mcp/v0.1.0
+```bash
+# Download the pre-compiled binary from GitHub Releases
+gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/')" --output agent-skills-mcp
+
+# Or build from source at the matching release tag
+git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skills.git
+(cd agent-skills/mcp && go install ./cmd/agent-skills-mcp)
 ```
 
 ## Host Configuration Example
