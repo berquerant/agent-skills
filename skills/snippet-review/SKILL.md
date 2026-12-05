@@ -50,10 +50,10 @@ Verify: The snippet is assigned an explicit rating (Level 1, Level 2, Level 3, o
 Determine the workflow path based on the tier assigned in Step 2:
 
 ### Path A: Low Complexity (Level 1 or Level 2)
-The snippet is sufficiently intelligible for execution.
+The snippet is sufficiently intelligible and **auto-cleared for execution** (no chat confirmation needed):
 1. Ensure all non-obvious blocks contain concise "Why" comments.
-2. Formulate the mandatory **Pre-Execution Notice** block (`### 📋 Snippet Pre-Execution Notice`) detailing Script Path, Invocation, Purpose, Parameters & Arguments, and Expected Side-Effects & Safety per `command-snippet`, formatting all paths per `output-presentation`.
-3. Proceed directly to presenting the notice block to the user before running.
+2. Formulate the compact 5-line **Pre-Execution Notice** block (`### 📋 Snippet Pre-Execution Notice`) detailing `Script`, `Invocation`, `Purpose`, `Arguments`, and `Side-Effects & Safety` per `command-snippet`, formatting all paths per `output-presentation`.
+3. Hand off immediately to `command-snippet` Step 6 to emit the notice and execute without yielding a plain-text turn to the user.
 
 ### Path B: High Complexity (Level 3 or Level 4)
 The snippet requires intervention to prevent black-box execution:
@@ -83,10 +83,10 @@ Verify: The snippet is either confirmed intelligible (Level 1/2) with pre-execut
    ### Snippet Intelligibility Audit: [<script-name>](<accessible-target>) (<raw-target>)
    - **Complexity Tier**: Level 1 (Transparent) / Level 2 (Moderate) / Level 3 (Complex) / Level 4 (Opaque)
    - **Key Metrics**: <SLOC>, <functions count>, <max nesting depth>, <branching points>
-   - **Intelligibility Status**: Approved for execution / Simplified / Awaiting consultation
+   - **Intelligibility Status**: Auto-cleared for execution / Simplified / Awaiting consultation
    ```
-2. If user consultation was required, present the consultation options and wait for direction.
-3. If approved for execution, proceed back to `command-snippet` to explain the intent to the user and execute.
+2. If user consultation was required (Level 3/4 only), present the consultation options and wait for direction.
+3. If rated Level 1/2 (auto-cleared; no chat confirmation required), proceed immediately to `command-snippet` Step 6 to emit the Pre-Execution Notice and execute without yielding the turn to the user.
 
 Verify: The intelligibility evaluation report is communicated clearly to the user with no unverified assumptions.
 
@@ -97,4 +97,4 @@ Verify: The intelligibility evaluation report is communicated clearly to the use
 - **Audit intelligibility before execution**: Evaluate every generated execution snippet against the 4-tier rubric so human reviewers can verify its intent and side-effects without black-box friction.
 - **Preserve snippet immutability**: Write any simplification or revision to a new versioned file (`_v2`) and re-audit it rather than editing in place, preventing TOCTOU approval discrepancies.
 - **Simplify before escalating to consultation**: Refactor Level 3/4 snippets toward Level 1/2 first, and open the 3-choice consultation gate only when complexity cannot be reduced further.
-- **Require the Pre-Execution Notice block**: Ensure every snippet execution is preceded by `### 📋 Snippet Pre-Execution Notice` with all paths formatted per `output-presentation`.
+- **Require the compact Pre-Execution Notice without yielding**: Ensure every snippet execution is preceded by the 5-line `### 📋 Snippet Pre-Execution Notice` (with all paths formatted per `output-presentation`) and proceeds to execution without yielding a plain-text turn for Level 1/2 snippets.
