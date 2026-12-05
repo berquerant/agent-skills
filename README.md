@@ -96,97 +96,23 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 .
 ├── .agent/
 │   └── skills/
-│       └── skill-modernize/
-│           └── references/      # 5-axis model delta matrix & 3-phase remediation playbook (repo-local)
+│       └── skill-modernize/      # Repository-local meta-skill
 ├── .github/
-│   └── workflows/
-│       ├── actions.lock         # Pinned GitHub Actions lockfile
-│       ├── ci.yml               # CI lint, build, and test workflow
-│       └── release.yml          # GoReleaser tag release workflow
-├── bin/
-│   ├── check-file-lines.sh      # Verifies Go source files stay within per-file line limits
-│   ├── check-skills.sh          # Automated quality and consistency checker across skills
-│   ├── lint.sh                  # Shellcheck and shfmt runner
-│   └── mcp-readme.sh            # Generates mcp/README.md from CLI help output
+│   └── workflows/                # CI, release, and pinned GitHub Actions lockfile
+├── bin/                          # Helper scripts for linting, skill checks, and doc generation
 ├── docs/
 │   └── skill-interoperability.md # Skill workflow architecture & category hand-off diagrams
 ├── mcp/
-│   ├── cmd/agent-skills-mcp/    # Single-binary MCP server entrypoint
-│   ├── internal/                # Feature registry, store, and MCP server packages
-│   └── references/              # Architecture diagrams and component specifications
-├── skills/
-│   ├── agent-retrospective/
-│   │   └── references/          # Modes, diagnostic signals & proposal template
-│   ├── agent-skills-setup/
-│   ├── change-message/
-│   │   └── references/          # Commit message & PR/MR description guides
-│   ├── checkpoint-log/
-│   │   └── references/          # Milestone log format & checkpoint templates
-│   ├── cli-command-splitter/
-│   ├── code-review/
-│   │   └── references/          # Security checklists & OWASP secure coding guide
-│   ├── command-snippet/
-│   │   └── references/          # Approvable patterns & cataloged snippet examples
-│   ├── cross-repo-worktree/
-│   │   └── references/          # Staging mode trade-offs & sandbox behavior
-│   ├── diff-continue/
-│   │   └── references/          # Pattern-inference & scope heuristics
-│   ├── doc-refactor/
-│   │   └── references/          # Information inventory & zero-code-diff guide
-│   ├── doc-review/
-│   │   └── references/          # Review checklists, code-alignment guide, report template
-│   ├── doctor/
-│   │   └── references/          # Mode axes, diagnostic axes routing & report template
-│   ├── edit-paced-execution/
-│   │   └── references/          # Pacing thresholds & checkpoint report guide
-│   ├── evidentiary-inquiry/
-│   │   └── references/          # Source scoping templates & verification checklist
-│   ├── explore-plan-execute/
-│   │   └── references/          # Command cache protocol & workflow coordination guides
-│   ├── git-worktree/
-│   │   └── references/          # Git worktree workflow references
-│   ├── mcp-creator/
-│   │   ├── examples/            # Example server implementations
-│   │   └── references/          # Detailed MCP protocol specs
-│   ├── multi-repo-change/
-│   │   └── references/          # Approval gates, platform tools, safeguards
-│   ├── output-presentation/
-│   ├── project-audit/
-│   │   └── references/          # Maintainability & debt metrics
-│   ├── project-status/
-│   ├── refactor/
-│   │   └── references/          # Refactoring patterns & catalog
-│   ├── resolve-dependency-prs/
-│   │   └── references/          # Manifest filtering, security audit, CI, scheduling & failure guides
-│   ├── resolve-recent-dependency-prs/
-│   ├── review-discussion/
-│   │   └── references/          # Comment conventions & resolution rules
-│   ├── sandbox-review/
-│   │   └── references/          # Harness security spec, least-privilege profiles & escape vectors
-│   ├── scrutinize-plan-execute/
-│   │   └── references/          # Plan scrutiny & obstacle checklists
-│   ├── skill-creator/
-│   │   └── references/          # Detailed Agent Skill specs
-│   ├── skill-review/
-│   │   ├── references/          # Review checklist, automated checks, report templates
-│   │   └── scripts/             # Automated validation scripts
-│   ├── skill-router/
-│   │   └── references/          # Intent matrix & dispatch routing guides
-│   ├── snippet-review/
-│   │   └── references/          # Intelligibility rubric & complexity metrics
-│   ├── step-gate/
-│   ├── structured-writing/
-│   │   └── references/          # Diataxis, Pyramid, PREP/BLUF, New PASONA, B-C-A/BAB, ADR & STAR guides
-│   ├── task-dependency-pipeline/
-│   │   └── references/          # DAG modeling & cooperative scheduling guide
-│   └── user-notification/
-│       └── references/          # Notification templates & channel guides
-├── AGENTS.md                    # Operational guidelines & context for AI agents
+│   ├── cmd/agent-skills-mcp/     # Single-binary MCP server entrypoint
+│   ├── internal/                 # Feature registry, store, and MCP server packages
+│   └── references/               # Architecture diagrams and component specifications
+├── skills/                       # Distributable skills (each with SKILL.md and optional references/scripts)
+├── AGENTS.md                     # Operational guidelines & conventions for AI agents in this repo
 ├── .gitignore
-├── .goreleaser.yml              # GoReleaser configuration for MCP server binaries
-├── .mise.toml                   # Tool configuration and mise tasks
-├── LICENSE                      # MIT License
-├── renovate.json                # Renovate configuration
+├── .goreleaser.yml               # GoReleaser configuration for MCP server binaries
+├── .mise.toml                    # Tool configuration and mise tasks
+├── LICENSE                       # MIT License
+├── renovate.json                 # Renovate configuration
 └── README.md
 ```
 
@@ -233,47 +159,39 @@ gh skill update --all --unpin
 > [!NOTE]
 > Installing an individual skill alone, mixing `--scope user` and `--scope project`, or updating/pinning skills to mismatched versions can cause missing hand-off targets or inconsistent protocol behavior across skills. If you pin all skills to a release tag with `--pin`, switch versions across all skills together using `gh skill install berquerant/agent-skills --all --pin <new-version> --force` (or clear pins with `gh skill update --all --unpin`).
 
-### Project-Local Usage
-
-To enable project-local skill auto-discovery in AI agent environments expecting skills under `.agents/skills`, create a symlink:
-
-```bash
-mkdir -p .agents
-ln -s ../skills .agents/skills
-```
-
-AI agents scanning `.agents/skills` will then discover and activate these skills automatically.
-
 ### Companion MCP Server (`agent-skills-mcp`)
 
 [`mcp/`](mcp/README.md) provides a single-binary Go MCP server (`agent-skills-mcp`) that exposes deterministic tools for `cache`, `task-dag`, `skill-lint`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`, and `worktree`, with per-feature flags to enable or disable individual capabilities.
 
-You can obtain the `agent-skills-mcp` binary in one of two ways:
+Install the **same release version (`<version>`, e.g. `v0.15.0`) as your installed skills** so tool schemas and skill instructions stay aligned.
 
 #### Option 1: Download from GitHub Releases
 
 Pre-compiled standalone binaries for Linux and macOS (`amd64` and `arm64`) are published on [GitHub Releases](https://github.com/berquerant/agent-skills/releases).
 
-Download the binary for your platform, make it executable, and place it in your `PATH`:
+Download the binary for the matching release tag, make it executable, and place it in your `PATH`:
 
 ```bash
-# Example: Download via gh CLI
-gh release download --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/')" --output agent-skills-mcp
+# Download the release binary matching your skill version (e.g. v0.15.0)
+gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/')" --output agent-skills-mcp
 chmod +x agent-skills-mcp
 mv agent-skills-mcp /usr/local/bin/
 ```
 
-#### Option 2: Install via `go install`
+#### Option 2: Build from Source
 
-Build and install from source using Go:
+Check out the matching release tag and build from source using Go (`1.27.4` or later):
 
 ```bash
-go install github.com/berquerant/agent-skills/mcp/cmd/agent-skills-mcp@latest
+git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skills.git
+(cd agent-skills/mcp && go install ./cmd/agent-skills-mcp)
 ```
 
-Skills remain platform-agnostic and work standalone without the MCP server; see [`mcp/README.md`](mcp/README.md) for flags and host configuration, and [`mcp/references/architecture.md`](mcp/references/architecture.md) for architectural diagrams and component specifications.
+Skills remain platform-agnostic and work standalone without the MCP server; see [`mcp/README.md`](mcp/README.md) for flags, host configuration, and architecture details.
 
 ## Development
+
+For skill authoring, maintenance, and interoperability rules for AI agents operating in this repository, see [`AGENTS.md`](AGENTS.md).
 
 This repository uses [mise](https://mise.jdx.dev/) to manage development tools (`go`, `golangci-lint`, `lizard`, `python`, `scc`, `shellcheck`, `shfmt`).
 
