@@ -131,9 +131,12 @@ What constitutes a "variable argument" is determined by the **task context**:
 | Tier | Granularity Level | Invocation Form | Review Burden & Approval Predictability |
 |---|---|---|---|
 | **Level 0** | **Raw Broad CLI** | `gh pr view 123`<br/>`grep -i "err" /path/to/app.log` | **High Review Burden**: Approving raw commands grants blanket permissions (destructive actions or arbitrary filesystem read). Every single invocation must be audited end-to-end. |
-| **Level 1** | **Subcommand-Constrained** | `./run_gh_pr_view.sh "$@"`<br/>`./run_grep.sh "$@"` | **Moderate Review Ease**: Locks the action/binary, blocking destructive subcommands, but permits arbitrary flags and target files. Suitable for ad-hoc exploration. |
-| **Level 2** | **Parameter-Constrained** | `./view_pr_details.sh "$1"`<br/>`./search_logs_dir.sh "$1"` | **Low Review Friction (Continuous Approval)**: Subcommand and search scope are hardcoded. Reviewer only audits the trailing target `$1`. Optimal for repetitive inspection across items. |
+| **Level 1** | **Subcommand-Constrained** | `./run_gh_pr_view.sh "$@"`<br/>`./run_grep.sh "$@"` | **Moderate Review Ease**: Locks the action/binary, blocking destructive subcommands, but permits arbitrary flags and target files. Suitable for ad-hoc exploration. *(Warning: ineffective for runner subcommands like `uv run` or `mise run` — see below.)* |
+| **Level 2** | **Parameter-Constrained** | `./view_pr_details.sh "$1"`<br/>`./search_logs_dir.sh "$1"`<br/>`./run_uv_pytest.sh "$1" "$2"` | **Low Review Friction (Continuous Approval)**: Subcommand, inner tool/task, and search scope are hardcoded. Reviewer only audits the validated trailing target (`$1`, `$2`). Optimal for repetitive inspection and runner constraints. |
 | **Level 3** | **Fully Fixed Resource or Batch** | `./view_target_pr.sh`<br/>`./search_app_log.sh "pattern" [opts]`<br/>`./check_active_prs_status.sh` | **Zero Cognitive Friction & Invariant Approval**: Actions and targets (single resource or multi-target batch) are completely curried inside the snippet. Zero dynamic parameter drift, trivial approval. Ideal for single-resource tasks, mutating operations, persistent read access, or repetitive polling of active batches. |
+
+#### The Arbitrary-Execution Subcommand Trap (`uv run`, `mise run`, etc.)
+Pinning a subcommand alone does **not** reduce risk when the subcommand itself is an arbitrary command or task dispatcher (e.g., `uv run "$@"`, `mise run "$1"`, `npm run "$1"`, `docker run "$@"`, `kubectl exec "$@"`). Approving `uv run "$@"` is functionally identical to approving `bash -c "$@"` (`uv run python -c "..."`), and approving `mise run "$1"` exposes every destructive or deployment task in `mise.toml`. For runner CLIs, always jump directly to **Level 2 or Level 3** by hardcoding the exact inner executable or task name (e.g., `uv run --frozen -- pytest -- "${test_path}"` or `mise run test`) and prohibiting `"$@"` passthrough. See [uv-run-pytest.md](examples/uv-run-pytest.md) (examples/uv-run-pytest.md) and [mise-run-task.md](examples/mise-run-task.md) (examples/mise-run-task.md).
 
 ### Principle 7: Zero-Argument Batch Monitor Pattern (Currying Multi-Target Batches)
 When monitoring or polling status across multiple specific targets in parallel workflows (e.g., tracking remote CI progress across 3 concurrently rebased PRs, checking health of 4 local services, or verifying multiple worktree builds):
@@ -534,4 +537,7 @@ For complete, self-contained reference files with ready-to-run scripts, paramete
   - [git-worktree-rebase.md](examples/git-worktree-rebase.md) (examples/git-worktree-rebase.md): Worktree rebase onto `origin/main`.
   - [git-worktree-push.md](examples/git-worktree-push.md) (examples/git-worktree-push.md): `--force-with-lease` remote push.
   - [git-worktree-cleanup.md](examples/git-worktree-cleanup.md) (examples/git-worktree-cleanup.md): Worktree removal and local branch deletion.
+- **Arbitrary-Execution Runner Constraints**:
+  - [uv-run-pytest.md](examples/uv-run-pytest.md) (examples/uv-run-pytest.md): Constraining `uv run` beyond the subcommand to locked `pytest` execution.
+  - [mise-run-task.md](examples/mise-run-task.md) (examples/mise-run-task.md): Pinning `mise run` to a single safe verification task (`test`) without dynamic dispatch.
 

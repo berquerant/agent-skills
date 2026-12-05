@@ -41,7 +41,7 @@ if [[ ! -d "${repo_dir}" ]]; then
   exit 1
 fi
 
-cd "${repo_dir}"
+cd -- "${repo_dir}"
 exec gh pr list --state open --json number,title,headRefName,author,labels,files,body,url
 ```
 
@@ -74,7 +74,7 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [fetch_repo_prs.sh](path/to/scratch/fetch_repo_prs.sh) (path/to/scratch/fetch_repo_prs.sh) (Audit: Level 1 Transparent)
+- **Script**: [fetch_repo_prs.sh](path/to/scratch/fetch_repo_prs.sh) (path/to/scratch/fetch_repo_prs.sh) (Audit: Level 2 Moderate)
 - **Invocation**: `./fetch_repo_prs.sh "/path/to/target-repo"`
 - **Purpose**: Fetch open pull requests with detailed metadata in structured JSON format.
 - **Arguments**: `$1` (`repo_dir`): Target local repository directory path.
@@ -90,6 +90,21 @@ If storing results directly to a local JSON cache:
 
 ```bash
 #!/usr/bin/env bash
+#
+# Description:
+#   Fetches open pull requests with detailed metadata from GitHub CLI
+#   and writes structured JSON directly to a local cache file.
+#
+# Arguments:
+#   $1 - repo_dir    (path to local repository root)
+#   $2 - output_file (path to output JSON file)
+#
+# Usage:
+#   ./fetch_repo_prs_to_file.sh path/to/repo /path/to/candidate_prs.json
+#
+# Prerequisites:
+#   gh (GitHub CLI, authenticated)
+#
 set -euo pipefail
 
 repo_dir="${1:?Error: repository directory required}"
@@ -100,6 +115,6 @@ if [[ ! -d "${repo_dir}" ]]; then
   exit 1
 fi
 
-cd "${repo_dir}"
+cd -- "${repo_dir}"
 gh pr list --state open --json number,title,headRefName,author,labels,files,body,url > "${output_file}"
 ```

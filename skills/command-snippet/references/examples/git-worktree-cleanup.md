@@ -2,12 +2,12 @@
 
 ## 1. Overview & Use Cases
 
-Safely removes a completed git worktree directory and optionally deletes its corresponding local tracking branch.
+Safely removes a completed git worktree under `.git-worktree/<branch-name>` and deletes its corresponding local tracking branch.
 
 ### Triggers & Avoidance Thresholds
 - **Multi-Command Chaining**: Combines `git worktree remove` and `git branch -D` into a single atomic teardown stage.
-- **Resource Leak Prevention**: Leaving orphan worktree registrations or stale branches bloats the repository state and git metadata.
-- **Precondition & Existence Checks**: Validates that the worktree and branch exist before attempting deletion, ensuring idempotent cleanup.
+- **Directory Scope Confinement**: Pins removal strictly under `.git-worktree/<branch-name>` and rejects `..` or leading `-` in `branch_name`, preventing accidental deletion of arbitrary repository directories.
+- **Resource Leak Prevention**: Removes both the worktree registration and its local branch in one step so stale refs do not accumulate.
 
 ---
 
@@ -19,52 +19,41 @@ Save this script as `cleanup_pr_worktree.sh`:
 #!/usr/bin/env bash
 #
 # Description:
-#   Cleans up a git worktree directory and deletes the corresponding local branch.
+#   Removes an isolated git worktree under .git-worktree/<branch-name>
+#   and deletes its corresponding local branch.
 #
 # Arguments:
-#   $1 - worktree_dir (path to the worktree to remove)
-#   $2 - branch_name  (optional, local branch name to delete)
-#   $3 - repo_dir     (optional, path to main repository root; defaults to current directory)
+#   $1 - branch_name (branch name to remove; no '..' or leading '-')
+#   $2 - repo_dir    (optional, path to main repository root; defaults to '.')
 #
 # Usage:
-#   ./cleanup_pr_worktree.sh .git-worktree/feature/sample-update
-#   ./cleanup_pr_worktree.sh .git-worktree/feature/sample-update feature/sample-update
-#   ./cleanup_pr_worktree.sh .git-worktree/feature/sample-update feature/sample-update /path/to/repo
+#   ./cleanup_pr_worktree.sh feature/sample-update
+#   ./cleanup_pr_worktree.sh feature/sample-update /path/to/repo
 #
 # Prerequisites:
 #   git
 #
 set -euo pipefail
 
-worktree_dir="${1:?Error: worktree directory path is required}"
-branch_name="${2:-}"
-repo_dir="${3:-.}"
+branch_name="${1:?Error: branch name is required}"
+repo_dir="${2:-.}"
+
+if [[ ! "${branch_name}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ || "${branch_name}" == *".."* ]]; then
+  echo "Error: Invalid branch name: ${branch_name}" >&2
+  exit 1
+fi
 
 if [[ ! -d "${repo_dir}" ]]; then
   echo "Error: Main repository directory not found: ${repo_dir}" >&2
   exit 1
 fi
 
-cd "${repo_dir}"
+cd -- "${repo_dir}"
+worktree_path=".git-worktree/${branch_name}"
 
-if [[ -d "${worktree_dir}" ]]; then
-  echo "Removing worktree at '${worktree_dir}'..."
-  git worktree remove --force "${worktree_dir}"
-else
-  echo "Worktree directory '${worktree_dir}' does not exist. Pruning registrations..."
-  git worktree prune
-fi
-
-if [[ -n "${branch_name}" ]]; then
-  if git show-ref --verify --quiet "refs/heads/${branch_name}"; then
-    echo "Deleting local branch '${branch_name}'..."
-    git branch -D "${branch_name}"
-  else
-    echo "Local branch '${branch_name}' does not exist. Skipping."
-  fi
-fi
-
-echo "Worktree cleanup successfully completed."
+git worktree remove --force "${worktree_path}"
+git branch -D "${branch_name}"
+echo "Worktree cleanup completed for ${branch_name}."
 ```
 
 ---
@@ -73,21 +62,20 @@ echo "Worktree cleanup successfully completed."
 
 | Parameter | Type | Required | Description & Validation |
 |---|---|:---:|---|
-| `$1` (`worktree_dir`) | Path | Yes | Path to the worktree to remove. Handled gracefully if already deleted. |
-| `$2` (`branch_name`) | String | No | Optional local branch name to delete via `git branch -D`. |
-| `$3` (`repo_dir`) | Path | No | Optional main repository root. Defaults to `.`. |
+| `$1` (`branch_name`) | String | Yes | Target branch name. Validated against `^[A-Za-z0-9][A-Za-z0-9._/-]*$` and rejected if containing `..`, confining removal strictly inside `.git-worktree/`. |
+| `$2` (`repo_dir`) | Path | No | Optional main repository root. Defaults to `.`. Verified with `[[ -d ... ]]`. |
 
 - **Exit Codes**:
-  - `0`: Success (worktree removed and branch deleted if present).
-  - `1`: Invalid main repo directory or git command error.
+  - `0`: Success (worktree removed and local branch deleted).
+  - `1` (or git non-zero): Invalid branch name, missing repository directory, or missing worktree/branch.
 
 ---
 
 ## 4. Safety & Side-Effect Evaluation
 
-- **Mutation Scope**: Deletes the specified worktree directory on the local filesystem and the local branch ref.
-- **Isolation Guarantee**: Does not delete remote branches or affect other worktrees or the main checkout.
-- **Idempotency**: Safely handles cases where the worktree or branch was already removed, avoiding script crashes.
+- **Mutation Scope**: Destructively removes `.git-worktree/<branch-name>` on the local filesystem and deletes the local branch ref.
+- **Isolation Guarantee**: Cannot traverse outside `.git-worktree/`, does not delete remote branches, and does not affect the main checkout.
+- **Fail-Fast**: `set -euo pipefail` aborts before branch deletion if worktree removal fails.
 
 ---
 
@@ -98,11 +86,11 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [cleanup_pr_worktree.sh](path/to/scratch/cleanup_pr_worktree.sh) (path/to/scratch/cleanup_pr_worktree.sh) (Audit: Level 1 Transparent)
-- **Invocation**: `./cleanup_pr_worktree.sh ".git-worktree/feature/sample-update" "feature/sample-update" "/path/to/repo"`
-- **Purpose**: Remove isolated worktree and delete local branch `feature/sample-update`.
-- **Arguments**: `$1` (`worktree_dir`): `.git-worktree/feature/sample-update`; `$2` (`branch_name`): `feature/sample-update`; `$3` (`repo_dir`): `/path/to/repo`
-- **Side-Effects & Safety**: Destructive (removes worktree directory from filesystem and deletes local tracking branch).
+- **Script**: [cleanup_pr_worktree.sh](path/to/scratch/cleanup_pr_worktree.sh) (path/to/scratch/cleanup_pr_worktree.sh) (Audit: Level 2 Moderate)
+- **Invocation**: `./cleanup_pr_worktree.sh "feature/sample-update" "/path/to/repo"`
+- **Purpose**: Remove isolated worktree `.git-worktree/feature/sample-update` and delete local branch `feature/sample-update`.
+- **Arguments**: `$1` (`branch_name`): `feature/sample-update`; `$2` (`repo_dir`): `/path/to/repo`
+- **Side-Effects & Safety**: Destructive (removes `.git-worktree/feature/sample-update` from local filesystem and deletes local branch `feature/sample-update`; remote branches are untouched).
 ```
 
 ---
@@ -110,9 +98,32 @@ Present this notice to the user before running the snippet:
 ## 6. Variations & Adaptations
 
 ### Worktree Prune Only
-When cleaning up stale worktree metadata without deleting branches:
+When cleaning up stale worktree metadata after a directory was already deleted manually:
 
 ```bash
-cd "${repo_dir}"
+#!/usr/bin/env bash
+#
+# Description:
+#   Prunes stale git worktree administrative metadata in a target repository.
+#
+# Arguments:
+#   $1 - repo_dir (optional, path to main repository root; defaults to '.')
+#
+# Usage:
+#   ./prune_worktrees.sh /path/to/repo
+#
+# Prerequisites:
+#   git
+#
+set -euo pipefail
+
+repo_dir="${1:-.}"
+
+if [[ ! -d "${repo_dir}" ]]; then
+  echo "Error: Main repository directory not found: ${repo_dir}" >&2
+  exit 1
+fi
+
+cd -- "${repo_dir}"
 exec git worktree prune
 ```

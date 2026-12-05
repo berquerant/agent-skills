@@ -2,12 +2,12 @@
 
 ## 1. Overview & Use Cases
 
-Fetches a remote branch from origin and adds an isolated git worktree under `.git-worktree/<branch-name>` relative to the target repository root.
+Fetches a remote branch from `origin` and adds an isolated git worktree under `.git-worktree/<branch-name>` relative to the target repository root.
 
 ### Triggers & Avoidance Thresholds
-- **Multi-Command Chaining**: Combines `mkdir -p`, `git fetch`, and `git worktree add` into a single atomic stage, preventing multi-command line proliferation.
-- **Convention Enforcement**: Enforces the project convention of placing worktrees strictly under `.git-worktree/<branch-name>`.
-- **Precondition Check**: Prevents duplicate worktree creation errors by validating path existence upfront.
+- **Multi-Command Chaining**: Combines `git fetch`, `mkdir -p`, and `git worktree add` into a single atomic stage, preventing multi-command line proliferation.
+- **Convention Enforcement**: Enforces placing worktrees strictly under `.git-worktree/<branch-name>` and validates `branch_name` against path traversal (`..`) and option injection (leading `-`).
+- **Fail-Fast Guarantee**: Fails cleanly under `set -euo pipefail` if the target worktree path already exists or the remote branch cannot be fetched, preventing silent reuse of stale directories.
 
 ---
 
@@ -23,8 +23,8 @@ Save this script as `setup_pr_worktree.sh`:
 #   .git-worktree/<branch-name> relative to the target repository root.
 #
 # Arguments:
-#   $1 - branch_name (remote branch name to checkout)
-#   $2 - repo_dir    (optional, path to main repository root; defaults to current directory)
+#   $1 - branch_name (remote branch name to checkout; no '..' or leading '-')
+#   $2 - repo_dir    (optional, path to main repository root; defaults to '.')
 #
 # Usage:
 #   ./setup_pr_worktree.sh feature/sample-update
@@ -38,35 +38,23 @@ set -euo pipefail
 branch_name="${1:?Error: branch name is required}"
 repo_dir="${2:-.}"
 
+if [[ ! "${branch_name}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ || "${branch_name}" == *".."* ]]; then
+  echo "Error: Invalid branch name: ${branch_name}" >&2
+  exit 1
+fi
+
 if [[ ! -d "${repo_dir}" ]]; then
   echo "Error: Repository directory not found: ${repo_dir}" >&2
   exit 1
 fi
 
-cd "${repo_dir}"
-
+cd -- "${repo_dir}"
 worktree_path=".git-worktree/${branch_name}"
 
-if [[ -d "${worktree_path}" ]]; then
-  echo "Worktree already exists at ${worktree_path}"
-  exit 0
-fi
-
-if git show-ref --verify --quiet "refs/heads/${branch_name}"; then
-  echo "Local branch '${branch_name}' already exists. Fetching remote updates..."
-  git fetch origin "${branch_name}"
-else
-  echo "Fetching remote branch '${branch_name}' from origin..."
-  git fetch origin "${branch_name}:${branch_name}"
-fi
-
-echo "Creating parent directory..."
+git fetch origin "${branch_name}"
 mkdir -p "$(dirname "${worktree_path}")"
-
-echo "Adding worktree at ${worktree_path}..."
-git worktree add "${worktree_path}" "${branch_name}"
-
-echo "Worktree successfully created at ${worktree_path}"
+git worktree add -B "${branch_name}" "${worktree_path}" "origin/${branch_name}"
+echo "Worktree created at ${worktree_path}"
 ```
 
 ---
@@ -75,20 +63,20 @@ echo "Worktree successfully created at ${worktree_path}"
 
 | Parameter | Type | Required | Description & Validation |
 |---|---|:---:|---|
-| `$1` (`branch_name`) | String | Yes | Name of the remote branch. Guarded by `${1:?Error: ...}`. |
+| `$1` (`branch_name`) | String | Yes | Remote branch name. Validated against `^[A-Za-z0-9][A-Za-z0-9._/-]*$` and rejected if containing `..`, blocking path traversal and leading `-` option injection. |
 | `$2` (`repo_dir`) | Path | No | Path to repository root. Defaults to `.`. Verified with `[[ -d ... ]]`. |
 
 - **Exit Codes**:
-  - `0`: Success (worktree created or already exists).
-  - `1`: Invalid arguments, missing repository, or git fetch/worktree failure.
+  - `0`: Success (remote branch fetched and worktree created).
+  - `1` (or git non-zero): Invalid arguments, missing repository, existing worktree path, or git fetch/worktree failure.
 
 ---
 
 ## 4. Safety & Side-Effect Evaluation
 
-- **Mutation Scope**: Creates local worktree directory under `.git-worktree/` and local git ref. Does not mutate `main` or active workspace files.
-- **Idempotency**: Safely detects existing worktree paths and exits cleanly with message.
-- **Fail-Fast**: `set -euo pipefail` halts execution immediately if `git fetch` fails (e.g. branch deleted remotely).
+- **Mutation Scope**: Creates a local worktree directory strictly under `.git-worktree/` and creates or resets the local branch ref to `origin/<branch_name>`. Does not mutate `main` or active workspace files.
+- **Path-Traversal & Option Guard**: Rejecting `..` and leading `-` ensures `worktree_path` cannot escape `.git-worktree/` and arguments cannot be parsed as git flags.
+- **Fail-Fast**: `set -euo pipefail` halts execution immediately if `git fetch` fails or `.git-worktree/<branch_name>` already exists.
 
 ---
 
@@ -99,22 +87,23 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [setup_pr_worktree.sh](path/to/scratch/setup_pr_worktree.sh) (path/to/scratch/setup_pr_worktree.sh) (Audit: Level 1 Transparent)
+- **Script**: [setup_pr_worktree.sh](path/to/scratch/setup_pr_worktree.sh) (path/to/scratch/setup_pr_worktree.sh) (Audit: Level 2 Moderate)
 - **Invocation**: `./setup_pr_worktree.sh "feature/sample-update" "/path/to/repo"`
-- **Purpose**: Fetch branch `feature/sample-update` and create isolated worktree under `.git-worktree/feature/sample-update`.
+- **Purpose**: Fetch branch `feature/sample-update` and create an isolated worktree under `.git-worktree/feature/sample-update`.
 - **Arguments**: `$1` (`branch_name`): `feature/sample-update`; `$2` (`repo_dir`): `/path/to/repo`
-- **Side-Effects & Safety**: Write (fetches remote ref from origin and adds local worktree directory; no impact on main repository branch).
+- **Side-Effects & Safety**: Write (fetches remote ref from `origin` and adds local worktree directory under `.git-worktree/`; no impact on `main`).
 ```
 
 ---
 
 ## 6. Variations & Adaptations
 
-### Tracking Ref Setup (Alternative for Non-Local Tracking)
-When creating a worktree directly tracking `origin/<branch>`:
+### Detached HEAD Worktree (Read-Only Inspection)
+When inspecting a remote PR branch without creating or resetting a local branch ref:
 
 ```bash
+cd -- "${repo_dir}"
 git fetch origin "${branch_name}"
 mkdir -p "$(dirname "${worktree_path}")"
-git worktree add -b "${branch_name}" "${worktree_path}" "origin/${branch_name}"
+git worktree add --detach "${worktree_path}" "origin/${branch_name}"
 ```
