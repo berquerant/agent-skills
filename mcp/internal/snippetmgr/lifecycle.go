@@ -93,6 +93,19 @@ func (m *Manager) verifyVersionFile(meta SnippetMeta, ver VersionRecord) VerifyO
 	}
 
 	out.Valid = len(out.Issues) == 0
+	if out.Valid {
+		out.PreExecutionNotice = BuildPreExecutionNotice(NoticeParams{
+			DualPath:    ver.DualPath,
+			AbsPath:     ver.Path,
+			Purpose:     meta.Purpose,
+			AuditLevel:  ver.AuditLevel,
+			AuditRating: ver.AuditRating,
+			AccessMode:  meta.AccessMode,
+			Args:        meta.Args,
+		})
+		out.DirectInvocationHint = ver.Path
+		out.NextAction = NextActionExecuteSnippet
+	}
 	return out
 }
 

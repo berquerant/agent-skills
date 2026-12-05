@@ -5,16 +5,21 @@ import (
 	"strings"
 )
 
-// NoticeParams holds inputs for formatting a Snippet Pre-Execution Notice skeleton.
+// NextActionExecuteSnippet instructs the caller to emit the notice and execute without yielding the turn.
+const NextActionExecuteSnippet = "Emit pre_execution_notice in assistant text and invoke the shell execution tool (or emit pre_execution_notice together with user-notification first, then invoke the shell execution tool on the next turn) WITHOUT yielding a plain-text turn to the user."
+
+// NoticeParams holds inputs for formatting a compact Snippet Pre-Execution Notice skeleton.
 type NoticeParams struct {
 	DualPath    string
 	AbsPath     string
 	Purpose     string
 	AuditLevel  int
 	AuditRating string
+	AccessMode  AccessMode
+	Args        []ArgSpec
 }
 
-// BuildPreExecutionNotice formats the mandatory Pre-Execution Notice skeleton
+// BuildPreExecutionNotice formats the mandatory compact 5-line Pre-Execution Notice
 // conforming to command-snippet and output-presentation conventions.
 func BuildPreExecutionNotice(p NoticeParams) string {
 	purposeText := strings.TrimSpace(p.Purpose)
@@ -24,15 +29,43 @@ func BuildPreExecutionNotice(p NoticeParams) string {
 
 	var b strings.Builder
 	b.WriteString("### 📋 Snippet Pre-Execution Notice\n\n")
-	fmt.Fprintf(&b, "- **Script Path**: %s\n", p.DualPath)
+	fmt.Fprintf(&b, "- **Script**: %s (Audit: Level %d %s)\n", p.DualPath, p.AuditLevel, p.AuditRating)
 	fmt.Fprintf(&b, "- **Invocation**: `%s [arguments...]`\n", p.AbsPath)
-	fmt.Fprintf(&b, "- **Intelligibility Audit**: Level %d (%s)\n", p.AuditLevel, p.AuditRating)
 	fmt.Fprintf(&b, "- **Purpose**: %s\n", purposeText)
-	b.WriteString("- **Parameters & Arguments**:\n")
-	b.WriteString("  - <List each positional argument or flag and its value>\n")
-	b.WriteString("- **Expected Side-Effects & Safety**:\n")
-	b.WriteString("  - **Filesystem**: <Files created, edited, or deleted, or \"Read-only (no filesystem changes)\">\n")
-	b.WriteString("  - **Environment / Network**: <Network calls, environment changes, or \"None\">\n")
-	b.WriteString("  - **Reversibility**: <Reversible / Non-destructive / Irreversible>\n")
+	fmt.Fprintf(&b, "- **Arguments**: %s\n", formatNoticeArgs(p.Args))
+	fmt.Fprintf(&b, "- **Side-Effects & Safety**: %s\n", formatNoticeSafety(p.AccessMode))
 	return b.String()
+}
+
+func formatNoticeArgs(args []ArgSpec) string {
+	if len(args) == 0 {
+		return "None (or list positional arguments if any)"
+	}
+	parts := make([]string, 0, len(args))
+	for i, a := range args {
+		req := ""
+		if a.Required {
+			req = ", required"
+		}
+		desc := strings.TrimSpace(a.Description)
+		if desc != "" {
+			parts = append(parts, fmt.Sprintf("`$%d` (`%s`%s): %s", i+1, a.Name, req, desc))
+		} else {
+			parts = append(parts, fmt.Sprintf("`$%d` (`%s`%s)", i+1, a.Name, req))
+		}
+	}
+	return strings.Join(parts, "; ")
+}
+
+func formatNoticeSafety(mode AccessMode) string {
+	switch mode {
+	case AccessModeReadOnly:
+		return "Read-only (no local or remote mutations; reversible)"
+	case AccessModeWrite:
+		return "Write (creates or modifies state; specify affected targets & reversibility)"
+	case AccessModeDestructive:
+		return "Destructive (deletes or irreversibly modifies state; specify affected targets)"
+	default:
+		return "<Read-only / Write / Destructive; specify affected targets and reversibility>"
+	}
 }

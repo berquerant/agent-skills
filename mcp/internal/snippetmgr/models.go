@@ -192,6 +192,7 @@ type CreateOutput struct {
 	Audit                snippet.AuditReport `json:"audit"`
 	PreExecutionNotice   string              `json:"pre_execution_notice,omitempty"`
 	DirectInvocationHint string              `json:"direct_invocation_hint,omitempty"`
+	NextAction           string              `json:"next_action,omitempty"`
 }
 
 // GetInput defines parameters for snippet_get.
@@ -277,9 +278,12 @@ type VerifyOutput struct {
 	ActualSHA256   string        `json:"actual_sha256,omitempty"`
 	ExpectedInode  uint64        `json:"expected_inode,omitempty"`
 	ActualInode    uint64        `json:"actual_inode,omitempty"`
-	Executable     bool          `json:"executable"`
-	Immutable      bool          `json:"immutable"`
-	Issues         []string      `json:"issues"`
+	Executable           bool          `json:"executable"`
+	Immutable            bool          `json:"immutable"`
+	Issues               []string      `json:"issues"`
+	PreExecutionNotice   string        `json:"pre_execution_notice,omitempty"`
+	DirectInvocationHint string        `json:"direct_invocation_hint,omitempty"`
+	NextAction           string        `json:"next_action,omitempty"`
 }
 
 // RecordInvocationInput defines parameters for snippet_record_invocation.

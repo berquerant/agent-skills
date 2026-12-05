@@ -80,12 +80,11 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script Path**: [check_active_prs_status.sh](path/to/scratch/check_active_prs_status.sh) (path/to/scratch/check_active_prs_status.sh)
+- **Script**: [check_active_prs_status.sh](path/to/scratch/check_active_prs_status.sh) (path/to/scratch/check_active_prs_status.sh) (Audit: Level 1 Transparent)
 - **Invocation**: `./check_active_prs_status.sh 42 43 44`
 - **Purpose**: Poll and report CI checks status for PRs #42, #43, and #44.
-- **Parameters & Arguments**:
-  - `$@` (`pr_numbers`): List of target pull request numbers (`42 43 44`).
-- **Expected Side-Effects & Safety**: Read-only GitHub CLI queries. Safe for repetitive polling.
+- **Arguments**: `$@` (`pr_numbers`): List of target pull request numbers (`42 43 44`).
+- **Side-Effects & Safety**: Read-only GitHub CLI queries. Safe for repetitive polling.
 ```
 
 ---
