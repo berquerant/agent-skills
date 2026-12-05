@@ -48,7 +48,7 @@ if [[ ! -d "${repo_dir}" ]]; then
   exit 1
 fi
 
-cd "${repo_dir}"
+cd -- "${repo_dir}"
 exec gh pr merge "${pr_number}" --squash --delete-branch
 ```
 
@@ -82,7 +82,7 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [merge_pr.sh](path/to/scratch/merge_pr.sh) (path/to/scratch/merge_pr.sh) (Audit: Level 1 Transparent)
+- **Script**: [merge_pr.sh](path/to/scratch/merge_pr.sh) (path/to/scratch/merge_pr.sh) (Audit: Level 2 Moderate)
 - **Invocation**: `./merge_pr.sh "123" "/path/to/repo"`
 - **Purpose**: Squash-merge pull request #123 and delete the remote branch.
 - **Arguments**: `$1` (`pr_number`): `123` (target pull request ID); `$2` (`repo_dir`): `/path/to/repo` (repository root directory)
@@ -97,6 +97,6 @@ Present this notice to the user before running the snippet:
 When the repository convention requires standard merge commits instead of squash merging:
 
 ```bash
-cd "${repo_dir}"
+cd -- "${repo_dir}"
 exec gh pr merge "${pr_number}" --merge --delete-branch
 ```

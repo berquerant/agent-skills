@@ -20,7 +20,7 @@ Save this script as `rebase_worktree.sh`:
 #
 # Description:
 #   Rebases a target git worktree branch onto origin/main.
-#   Skips cleanly if the branch is already an ancestor of origin/main.
+#   Skips cleanly if origin/main is already an ancestor of HEAD.
 #
 # Arguments:
 #   $1 - worktree_dir (path to the target git worktree)
@@ -40,7 +40,7 @@ if [[ ! -d "${worktree_dir}" ]]; then
   exit 1
 fi
 
-cd "${worktree_dir}"
+cd -- "${worktree_dir}"
 
 echo "Fetching latest origin/main..."
 git fetch origin main
@@ -85,7 +85,7 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [rebase_worktree.sh](path/to/scratch/rebase_worktree.sh) (path/to/scratch/rebase_worktree.sh) (Audit: Level 1 Transparent)
+- **Script**: [rebase_worktree.sh](path/to/scratch/rebase_worktree.sh) (path/to/scratch/rebase_worktree.sh) (Audit: Level 2 Moderate)
 - **Invocation**: `./rebase_worktree.sh "/path/to/worktree"`
 - **Purpose**: Check and rebase local worktree branch onto `origin/main`.
 - **Arguments**: `$1` (`worktree_dir`): `/path/to/worktree` (target git worktree path)
@@ -103,7 +103,7 @@ When the default branch is named `master` or a custom branch (e.g. `develop`):
 worktree_dir="${1:?Error: worktree directory required}"
 base_branch="${2:-origin/main}"
 
-cd "${worktree_dir}"
+cd -- "${worktree_dir}"
 if git merge-base --is-ancestor "${base_branch}" HEAD; then
   echo "Already up to date with ${base_branch}."
   exit 0
