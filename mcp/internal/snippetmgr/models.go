@@ -268,16 +268,16 @@ type VerifyInput struct {
 
 // VerifyOutput reports integrity and executability status prior to host execution.
 type VerifyOutput struct {
-	Valid          bool          `json:"valid"`
-	Name           string        `json:"name"`
-	Version        int           `json:"version"`
-	Status         VersionStatus `json:"status"`
-	Path           string        `json:"path"`
-	DualPath       string        `json:"dual_path"`
-	ExpectedSHA256 string        `json:"expected_sha256"`
-	ActualSHA256   string        `json:"actual_sha256,omitempty"`
-	ExpectedInode  uint64        `json:"expected_inode,omitempty"`
-	ActualInode    uint64        `json:"actual_inode,omitempty"`
+	Valid                bool          `json:"valid"`
+	Name                 string        `json:"name"`
+	Version              int           `json:"version"`
+	Status               VersionStatus `json:"status"`
+	Path                 string        `json:"path"`
+	DualPath             string        `json:"dual_path"`
+	ExpectedSHA256       string        `json:"expected_sha256"`
+	ActualSHA256         string        `json:"actual_sha256,omitempty"`
+	ExpectedInode        uint64        `json:"expected_inode,omitempty"`
+	ActualInode          uint64        `json:"actual_inode,omitempty"`
 	Executable           bool          `json:"executable"`
 	Immutable            bool          `json:"immutable"`
 	Issues               []string      `json:"issues"`

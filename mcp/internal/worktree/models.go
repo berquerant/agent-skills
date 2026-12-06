@@ -77,12 +77,12 @@ type PlanCommandsInput struct {
 
 // PlannedCommand represents a single shell-safe command with sandbox boundary metadata.
 type PlannedCommand struct {
-	Step                       string `json:"step"`
-	Command                    string `json:"command"`
-	WorkingDir                 string `json:"working_dir,omitempty"`
-	TouchesExternalGit         bool   `json:"touches_external_git"`
-	RequiresConfirmIfDirty     bool   `json:"requires_confirmation_if_dirty,omitempty"`
-	Note                       string `json:"note,omitempty"`
+	Step                   string `json:"step"`
+	Command                string `json:"command"`
+	WorkingDir             string `json:"working_dir,omitempty"`
+	TouchesExternalGit     bool   `json:"touches_external_git"`
+	RequiresConfirmIfDirty bool   `json:"requires_confirmation_if_dirty,omitempty"`
+	Note                   string `json:"note,omitempty"`
 }
 
 // PlanCommandsOutput holds synthesized commands and an approval summary.
