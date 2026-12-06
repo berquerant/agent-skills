@@ -63,7 +63,7 @@ Present the plan in this format:
 ...
 ```
 
-If persistent milestone tracking is desired, propose using `checkpoint-log` to log each step's progress and decisions to a user-confirmed file path. If investigation stalls between file edits are a risk, consider pairing with `edit-paced-execution`.
+Include a final review verification step matching changed artifacts (`code-review` for code/config/scripts, `doc-review` for docs/comments, `skill-review` for skills) targeting zero **actionable findings** (opt-out). If persistent milestone tracking is desired, confirm the `checkpoint-log` path up front before starting work. If investigation stalls between file edits are a risk, consider pairing with `edit-paced-execution`.
 
 Verify: Every step has all three elements defined and each completion criterion
 is measurable.
@@ -122,7 +122,7 @@ After all steps are complete, report:
 - Propose appropriate follow-up skills (Sequential Hand-off):
   - **For crafting commit messages and PR/MR descriptions**: Recommend `change-message`.
   - **For inspecting post-execution working tree state and diff drift**: Recommend `project-status`.
-  - **For comprehensive quality and security audit of the final diff**: Recommend `code-review`.
+  - **For comprehensive quality and security audit of the final diff**: Recommend `code-review` / `doc-review` / `skill-review` (omit any review already satisfied with zero actionable findings during execution).
 
 Verify: All completion criteria from the plan are satisfied.
 

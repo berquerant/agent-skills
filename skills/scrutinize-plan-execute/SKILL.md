@@ -24,21 +24,21 @@ plans and post-execution reports with explicit user path confirmation.
 Investigate the user's request and inspect relevant files, environment context,
 and constraints.
 
-1. **Investigate Context**: Read relevant files, configurations, documentation,
-   and git history. Do not modify files in this step. When using high-cost
+1. **Confirm Checkpoint Path Up Front**: Before starting exploration, propose a context-scoped path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`, or manual path convention if MCP is unavailable) and obtain user confirmation so findings, scrutinized plans, and execution progress are saved without a post-report round-trip (skip only if the user explicitly opts out).
+2. **Investigate Context**: Read relevant files, configurations, documentation,
+   and git history. Do not modify files in this step. Check existing project and `project: "global"` snippets (e.g. via `snippet_list` when `agent-skills-mcp` is available, per `command-snippet`) to reuse read-only helpers, and batch repetitive inspections into atomic read-only snippets. When using high-cost
    methods (such as APIs or remote queries), minimize total cost across time,
    local compute, and server load by fetching content once to a local file/cache
    and querying it locally for subsequent analysis.
-2. **Draft Plan**: Formulate an initial plan containing:
+3. **Draft Plan**: Formulate an initial plan containing:
    - **Objective**: Clear restatement of the goal.
    - **Scope**: What will and will not be changed.
    - **Premises & Dependencies**: Assumptions, external dependencies, tools, or
      prerequisites.
    - **Proposed Steps**: Sequenced actions to accomplish the goal.
-   - **Success Criteria**: Observable conditions that define task completion.
+   - **Success Criteria**: Observable conditions that define task completion. By default (opt-out), include zero **actionable findings** (required fixes; minor/info notes may be reported without blocking) from the matching review skill(s) (`code-review` for code/config/scripts, `doc-review` for docs/READMEs/comments, `skill-review` for skills) and include a final review-and-fix verification step.
 
-Verify: The draft plan outlines the objective, scope, steps, and success
-criteria based on contextual exploration.
+Verify: The `checkpoint-log` path is confirmed (or explicitly opted out), and the draft plan outlines the objective, scope, steps, and success criteria based on contextual exploration.
 
 ---
 
@@ -112,19 +112,18 @@ Before starting execution, complete the following gates:
 ### 1. Plan Archiving Check (if plan is extensive)
 Evaluate whether the plan is extensive (e.g. substantial length, detailed
 architecture, or multi-phase steps):
-- If the plan is long or substantial:
-  - Ask the user if they would like to save the plan to a file before execution.
-  - **No default path**: Do not assume, suggest, or hardcode a default path.
-    Always ask the user directly to specify their desired file path if they wish
-    to save it.
-  - If the user provides a path, write the plan to that exact file.
+- If the plan is already being persisted to the `checkpoint-log` confirmed in Step 1, record the finalized plan there.
+- Otherwise, if the plan is long or substantial:
+  - Ask the user if they would like to save the plan to a file before execution, proposing a structured candidate path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`) or asking for their preferred path.
+  - **Explicit confirmation required**: Never write to an unconfirmed file path.
+  - Once confirmed, write the plan to that exact file.
 
 ### 2. Companion Workflow & Execution Mode Selection
 Select the execution mode and companion guardrails (following the same companion patterns as `explore-plan-execute`):
 
 - **Execution Mode (`step-gate` vs. `standard`)**: Use `step-gate` mode for destructive/low-reversibility operations, high blast-radius refactors, multi-step dependencies, or explicit user preference; use `standard` mode when actions are easily reversible and safe to execute as a continuous batch with internal verification. State the mode explicitly (`Execution mode: step-gate / standard`).
 - **Pacing Guard (`edit-paced-execution`)**: Recommend `edit-paced-execution` when unexpected investigation delays or trial-and-error loops risk stalling between file edits.
-- **Milestone Logging (`checkpoint-log`)**: Propose `checkpoint-log` for complex multi-phase work, asking the user for their desired log file path (never assume a default path).
+- **Milestone Logging (`checkpoint-log`)**: Continue recording to the `checkpoint-log` path confirmed in Step 1 (or propose and confirm a candidate path here if it was deferred).
 - **Execution Safeguards**: Pre-confirm commit identity/SSH/assignee, isolate work in a worktree per `git-worktree`, and route complex commands through `command-snippet` (see `explore-plan-execute` for environment safeguard details).
 
 ### 3. Explicit Execution Permission
@@ -174,17 +173,17 @@ Present the results to the user (notifying via `user-notification` when appropri
 
 ### Report Archiving Check (if report is extensive)
 Evaluate whether the post-execution report is extensive:
-- If the report is long or detailed:
-  - Ask the user if they would like to save the report to a file.
-  - **No default path**: Do not assume or suggest a default path. Ask the user
-    directly to specify their desired file path if they want it saved.
-  - If the user provides a path, write the report to that exact file.
+- If `checkpoint-log` is active, append the completion summary there.
+- Otherwise, if the report is long or detailed:
+  - Ask the user if they would like to save the report to a file, proposing a structured candidate path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`) or asking for their preferred path.
+  - **Explicit confirmation required**: Never write to an unconfirmed file path.
+  - Once confirmed, write the report to that exact file.
 
 ### Sequential Hand-off
 Propose appropriate follow-up skills based on the outcome:
 - **For commit messages and PR/MR descriptions**: Recommend `change-message`.
 - **For post-execution state and diff verification**: Recommend `project-status`.
-- **For full quality and security audit of changes**: Recommend `code-review`.
+- **For full quality and security audit of changes**: Recommend `code-review` / `doc-review` / `skill-review` (omit any review already satisfied with zero actionable findings during execution).
 
 Verify: The user receives the full completion report, and if requested, the
 report is saved to the user-specified file path.
@@ -196,7 +195,8 @@ report is saved to the user-specified file path.
 - **Scrutinize plans proactively for obstacles**: Audit every draft plan for ambiguous assumptions, untestable conditions, and hidden edge cases in Step 2 so failure modes are resolved before execution.
 - **Obtain explicit approval in Step 5 before mutating state**: Present scrutinized findings and remedies first so the user controls high-risk trade-offs.
 - **Prefer `step-gate` mode for high-risk work**: Recommend and apply `step-gate` whenever the plan involves low reversibility, critical dependencies, or destructive operations.
-- **Ask the user for archiving file paths**: Request the exact target path from the user when saving extensive plans or reports rather than assuming a default location.
+- **Confirm checkpoint and archiving paths explicitly**: Propose a `checkpoint-log` path in Step 1 before exploring (unless the user opts out) and never write archived plans or reports to an unconfirmed path.
+- **Include artifact-matched review criteria by default**: Add zero actionable findings from `code-review`, `doc-review`, and/or `skill-review` to the plan's success criteria based on changed artifact types (opt-out) so quality and accuracy issues are caught before completion.
 - **Align iteratively in Step 4**: Resolve every open question with the user before locking the plan for execution.
 - **Report deviations transparently**: Document any unexpected findings or adjustments encountered during execution.
 - **Cache high-cost investigation queries**: Fetch expensive API or remote query outputs once into a dedicated cache tool or local file with TTL hygiene to minimize time and resource cost.

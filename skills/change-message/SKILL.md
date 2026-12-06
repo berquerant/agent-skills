@@ -40,9 +40,9 @@ Repository conventions take precedence over the defaults in this skill. Check, i
 Decide:
 - **Language**: match the repository's existing messages; default to English.
 - **Format**: Conventional Commits by default; follow the repository's style if it clearly differs.
-- **Description layout**: use the repository template if one exists; otherwise use the default template.
+- **Description layout & verbosity**: use the repository template if one exists (keeping each section concise); otherwise select a PR/MR verbosity tier from [pr-description.md](references/pr-description.md) (references/pr-description.md) — `compact` (default, 3 sections), `minimal` (1 section: Summary only), or `detailed` (full 6-section template) — based on user instruction or change scope.
 
-Verify: Language, commit format, and description template are decided, with the source of each decision noted.
+Verify: Language, commit format, and description template/verbosity tier are decided, with the source of each decision noted.
 
 ## Step 3: Draft the Message
 
@@ -58,7 +58,7 @@ Check the draft against every item below and fix any failures:
 - [ ] The subject/title alone tells what changed (no "fix bug", "update", "WIP").
 - [ ] The *why* is stated; the *what* is summarized, not narrated file by file.
 - [ ] Every claim matches the actual diff; nothing is speculative or invented.
-- [ ] Breaking changes, migrations, and risks are explicitly called out.
+- [ ] Breaking changes, migrations, and risks are explicitly called out when applicable (omit empty risk sections in `compact`/`minimal` tiers).
 - [ ] Verification steps reflect commands actually run (or are marked as not run).
 - [ ] No secrets, credentials, internal hostnames, or personal data are included.
 - [ ] Language and format match the decisions in Step 2.
@@ -68,7 +68,7 @@ Verify: All checklist items pass.
 ## Step 5: Present for Approval
 
 Present the final message(s) in a code block, together with the conventions
-applied (language, format, template source).
+applied (language, format, template source, and verbosity tier for PR/MR descriptions).
 
 - **Standalone use**: ask the user to approve or edit the message. After approval,
   recommend a workflow skill for committing, pushing, or opening the PR/MR
@@ -86,6 +86,7 @@ Verify: The user has approved or edited the message, either directly (standalone
 - **Follow repository conventions first**: Inspect recent git history and templates first, falling back to English and Conventional Commits when the repository has no established pattern.
 - **Lead with a self-contained subject line**: Summarize the core outcome in the first line so reviewers immediately grasp the intent.
 - **Focus the body on the "Why"**: Explain the motivation, trade-offs, and context behind the change rather than narrating the diff file by file.
+- **Default to compact PR descriptions**: Use the 3-section `compact` template by default (omitting empty sections) so PR descriptions stay scannable without boilerplate, switching to `minimal` (Summary only) or `detailed` (full template) when requested or warranted by change scope.
 - **Group changes by logical meaning**: Summarize related edits into concise bullets to keep PR descriptions scannable.
 - **Ground every claim in verified diff evidence**: Cite only actual changes, issue numbers, and commands that were genuinely run.
 - **Keep commits atomic**: Recommend splitting mixed, unrelated changes into separate commits before finalizing the message.
