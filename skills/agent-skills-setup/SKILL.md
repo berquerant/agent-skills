@@ -27,7 +27,7 @@ Instead of pasting static rules into system prompts, use this lightweight router
 Inspect the minimal execution context before starting work:
 
 1. **Workspace**: Note the repository root, current branch, and dirty files (`git status`).
-2. **Tools & MCP**: Identify available snippet and notification tools/MCPs (e.g., `agent-skills-mcp`) and inspect deferred schemas if needed.
+2. **Tools & MCP**: Identify available snippet and notification tools/MCPs (e.g., `agent-skills-mcp`), inspect deferred schemas if needed, and note existing reusable or `project: "global"` snippets (e.g. via `snippet_list` when available) for efficient exploration and execution.
 3. **Boundaries**: Note sandbox limits and never modify or expose protected configs (`.git/config`, hooks, shell rc) or secrets (`.env*`, `*.pem`, `*.key`).
 
 Verify: Workspace state, available tools, and protected boundaries are identified.
@@ -42,7 +42,7 @@ Whenever a condition applies, **MUST** load and follow the target skill's `SKILL
 | Trigger (Before Acting) | Required Skill(s) |
 |---|---|
 | Outputting file paths, workspace targets, or URLs | `output-presentation` |
-| Shell command (`≥120` chars, `≥3` lines, `≥4` ops, `-c`/`-e`, or approval-friction) | `command-snippet` → `snippet-review` |
+| Shell command (`≥120` chars, `≥3` lines, `≥4` ops, `-c`/`-e`, approval-friction, or reusable/batch inspection) | `command-snippet` → `snippet-review` |
 | Diagnosing issues, auditing behavior, or evaluating technical claims | `evidentiary-inquiry` |
 | Mutating files, configs, or state on non-trivial tasks | `explore-plan-execute` (or `scrutinize-plan-execute` if high-risk) |
 | Drafting commits, PRs/MRs, or review replies | `change-message` / `review-discussion` |
@@ -57,7 +57,7 @@ Verify: All six runtime triggers are adopted as active pre-action gates.
 Maintain strict adherence across multi-turn sessions by checking these six boundaries immediately before acting:
 
 1. **Pre-Output Check**: Format every path or URL with `output-presentation` (`[label](target) (raw_target)`).
-2. **Pre-Shell Check**: Measure command length, line count, and operators before invoking any shell tool; extract via `command-snippet` when thresholds match.
+2. **Pre-Shell Check**: Check for existing reusable helpers (e.g. via `snippet_list` when available), measure command length, line count, and operators before invoking any shell tool, and extract via `command-snippet` when thresholds match or when batching repetitive inspections.
 3. **Pre-Investigation Check**: Use `evidentiary-inquiry` before diagnosing root causes or evaluating technical claims.
 4. **Pre-Edit Check**: Confirm whether the task is non-trivial before mutating files; plan and obtain approval via `explore-plan-execute` or `scrutinize-plan-execute`.
 5. **Pre-Commit / Pre-PR Check**: Draft commit messages, PR descriptions, and review replies with `change-message` and `review-discussion`.

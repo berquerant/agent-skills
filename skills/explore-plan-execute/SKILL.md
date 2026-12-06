@@ -31,7 +31,9 @@ Read the user's request carefully.
 If the intent is unclear, ask the user **one focused clarifying question** at a
 time. Do not ask multiple questions in one turn.
 
-Verify: You can articulate the goal in a single sentence without hedging.
+- **Upfront Checkpoint Path Confirmation**: Before entering Step 2 (exploration), propose a context-scoped checkpoint path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`, or manual path convention if MCP is unavailable) and obtain user confirmation so investigation findings, plans, and execution progress are saved without a follow-up round-trip. Combine this confirmation with any clarifying question in the same turn (skip only if the user explicitly opts out).
+
+Verify: You can articulate the goal in a single sentence without hedging, and the `checkpoint-log` path is confirmed (or explicitly opted out by the user).
 
 ---
 
@@ -42,6 +44,7 @@ Before writing any code or making any changes, explore the relevant context.
 - Read related source files, configs, tests, and docs.
 - Run read-only commands (e.g. `grep`, `find`, `git log`) to understand the
   current state.
+- **Proactive snippet reuse & batching**: Before running exploratory shell commands, check existing project and `project: "global"` snippets (e.g. via `snippet_list` when `agent-skills-mcp` is available, per `command-snippet`) and reuse matching read-only helpers. Encapsulate repetitive or multi-target read-only inspections into an atomic read-only snippet rather than issuing fragmented ad-hoc commands.
 - Check for existing patterns, naming conventions, and abstractions to follow.
 - Identify potential side-effects or impacted areas.
 - **Minimize investigation cost**: When using high-cost exploration methods (e.g. APIs, remote queries, heavy tool executions), minimize total cost across latency, local compute, and server-side resource consumption. Fetch potentially needed content into a local file or temporary cache up front and query the local file for subsequent exploration instead of making repetitive API calls. For caching command or tool execution results, use the companion MCP server's caching tools (`cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version`). If the MCP server is unavailable, evaluate idempotency and follow the file-based caching and TTL fallback protocol in [command-cache-protocol.md](references/command-cache-protocol.md) (references/command-cache-protocol.md).
@@ -67,6 +70,11 @@ Construct a plan that includes:
 4. **Success criteria** — specific, observable conditions that confirm the
    request is satisfied (e.g. "all existing tests pass", "the new endpoint
    returns 200 for valid input", "the output matches the expected format").
+   - **Default artifact-matched review criteria (opt-out)**: Automatically include zero **actionable findings** (required fixes; minor/info notes may be reported without blocking) from the matching read-only review skill(s) based on changed artifacts, and include a final review-and-fix verification step in the plan:
+     - Source code, configs, or scripts → `code-review`
+     - Documentation, READMEs, or comments → `doc-review`
+     - Agent skills (`SKILL.md` / `references/`) → `skill-review` (plus `doc-review` when prose/docs change)
+   - Note in the plan that these review criteria are included by default and can be excluded if the user opts out.
 5. **Risks / open questions** — any assumptions made or decisions that may need
    user input.
 
@@ -89,7 +97,7 @@ Evaluate whether the task requires specialized workflow, scheduling, gating, or 
 | Ambiguous premises, high risk, multi-approach trade-offs | `scrutinize-plan-execute` | Hand off planning, scrutiny, and execution |
 | Independent task branches, asynchronous idle waits (CI/builds) | `task-dependency-pipeline` | Declare `task-dependency-pipeline` scheduling mode |
 | Low reversibility, ≥5 steps, user asked for step-by-step caution | `step-gate` | Declare `step-gate` execution mode |
-| Extended multi-turn work, complex refactors needing audit trail | `checkpoint-log` | Propose milestone log and confirm path with user |
+| Extended multi-turn work, complex refactors, or investigation/plan persistence | `checkpoint-log` | Confirm path in Step 1 before exploring; record findings, plan, and execution milestones (skip only if user opts out) |
 | High uncertainty, slow commands, risk of silent stalls | `edit-paced-execution` | Propose pacing guard thresholds and command mode |
 
 Declare the selected execution mode, scheduling mode, milestone log proposal, and pacing guard in the plan presented to the user.
@@ -167,7 +175,7 @@ At the end:
 - Propose appropriate follow-up skills (Sequential Hand-off):
   - **For drafting commit messages and PR/MR descriptions**: Recommend `change-message`.
   - **For inspecting post-execution working tree and git drift**: Recommend `project-status`.
-  - **For conducting a comprehensive diff review**: Recommend `code-review`.
+  - **For conducting a comprehensive diff review**: Recommend `code-review` / `doc-review` / `skill-review` (omit any review already satisfied with zero actionable findings during execution).
 
 Verify: All success criteria are satisfied. No regressions introduced.
 
@@ -175,7 +183,9 @@ Verify: All success criteria are satisfied. No regressions introduced.
 
 ## Guidelines
 
+- **Confirm checkpoint paths before exploring**: Propose and confirm the `checkpoint-log` path in Step 1 (unless the user explicitly opts out) so exploration findings, plans, and execution milestones are persisted without a post-report round-trip.
 - **Explore before editing**: Complete read-only exploration (Step 2) before modifying files so plans are grounded in actual repository conventions and architecture.
+- **Include artifact-matched review criteria by default**: Add zero actionable findings from `code-review`, `doc-review`, and/or `skill-review` to the plan's success criteria based on changed artifact types (opt-out) so quality and accuracy issues are caught before completion.
 - **Secure explicit approval at Step 4**: Present the plan and wait for user sign-off before executing changes so scope and verification criteria are aligned up front.
 - **Declare execution mode with rationale**: State whether `step-gate` or `standard` mode will be used, and why, before the user approves the plan.
 - **Decompose into verifiable checkpoints**: Structure steps with observable completion criteria so regressions are caught immediately.

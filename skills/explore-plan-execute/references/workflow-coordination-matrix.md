@@ -13,7 +13,7 @@ When formulating the execution plan in Step 3, evaluate whether the task require
 | `scrutinize-plan-execute` | Upfront obstacle review, risk scrutiny, and interactive refinement | Ambiguous premises, unclear verification criteria, high architectural risk, multi-approach trade-offs | Delegates complete planning, archiving, and execution gates |
 | `task-dependency-pipeline` | DAG modeling with cooperative idle-wait context switching | Multiple independent branches, long-running CI/build wait states | Separate git worktrees or resource isolation |
 | `step-gate` | Reliable, gated step-by-step execution with explicit checkpoints | Low reversibility (DB, prod deploy), ≥5 sequential steps, high cost of mid-task failure | Independent verification & completion criterion per step |
-| `checkpoint-log` | Persistent local milestone progress and context tracking | Multi-session work, complex refactors, user requested progress log | Explicit user confirmation of log file path |
+| `checkpoint-log` | Persistent local milestone progress and context tracking | Default for all non-trivial explore-plan-execute tasks (skip only if user opts out) | Confirm candidate path in Step 1 before exploring via `checkpoint_init(propose_only: true)` |
 | `edit-paced-execution` | Liveness pacing and threshold monitoring between file edits | High debugging uncertainty, long external commands, risk of long silent loops | Configured timeout / non-edit tool call thresholds |
 
 ---
@@ -58,13 +58,13 @@ Adopt `step-gate` when the execution requires fine-grained user checkpoint gates
 
 ---
 
-### 2.4 Propose `checkpoint-log`
-Propose `checkpoint-log` when a persistent, disk-backed milestone record provides recovery or audit benefits:
-- The task spans across multiple turns or extended debugging sessions.
-- Detailed architectural decisions and verification commands should be preserved locally for context recovery.
+### 2.4 Confirm `checkpoint-log` Up Front
+Confirm the `checkpoint-log` path in Step 1 before exploration starts (unless the user explicitly opts out) so investigation findings, plans, decisions, and verification outcomes are persisted without a follow-up round-trip:
+- Resolve a structured candidate path via `checkpoint_init` with `propose_only: true` (or manual path conventions if MCP is unavailable).
+- Combine the path confirmation with any Step 1 clarifying question in a single turn.
 
-**Plan Declaration**:
-> **Milestone logging**: Recommend `checkpoint-log` to record progress. Please confirm your preferred log file path (e.g., `docs/checkpoints/task-progress.md`).
+**Step 1 Proposal / Plan Declaration**:
+> **Milestone logging**: Recording findings and execution milestones via `checkpoint-log` at `<confirmed_path>` (confirmed in Step 1).
 
 ---
 
