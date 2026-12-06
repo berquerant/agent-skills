@@ -24,6 +24,10 @@ description = "Run go fmt on mcp module"
 dir = "mcp"
 run = "go fmt ./..."
 
+[tasks."mcp:fmt-check"]
+description = "Verify Go source files in mcp are formatted with gofmt"
+run = "./bin/check-gofmt.sh mcp"
+
 [tasks.check-skills]
 description = "Run automated quality checks across all skills"
 depends = ["mcp:build"]
@@ -72,7 +76,7 @@ run = "./bin/check-file-lines.sh 400 mcp"
 
 [tasks."mcp:lint"]
 description = "Run all lint and doc checks on mcp module"
-depends = ["mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "lizard", "scc"]
+depends = ["mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "lizard", "scc"]
 
 [tasks."mcp:test"]
 description = "Run agent-skills-mcp tests with coverage and race detector"
