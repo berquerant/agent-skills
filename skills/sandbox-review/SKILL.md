@@ -74,7 +74,7 @@ Assign each finding a severity level and concrete remediation guidance:
 - **Low**: Minor policy documentation gaps, overly broad noise suppression rules, or unclear profile deviation rationale.
 
 Format every finding with:
-1. **Where**: Exact file path and line range (or log identifier) formatted per `output-presentation`.
+1. **Where**: Exact file path and line range (or log identifier) formatted as a clickable Markdown link.
 2. **Requirement**: Specific control or vector from [harness-security-spec.md](references/harness-security-spec.md) or [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md).
 3. **Why**: Concrete threat scenario, escape path, or operational failure mode.
 4. **How**: Platform-agnostic policy fix (declarative rule or minimal profile alignment from [least-privilege-profiles.md](references/least-privilege-profiles.md)), plus an example mapping when a specific runtime is under review.

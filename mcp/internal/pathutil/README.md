@@ -4,7 +4,7 @@ Shared path formatting, identifier slug sanitization, and git-backed project/bra
 
 ## Responsibilities
 
-- Format absolute paths into clickable Markdown links (`[<basename>](file://<abs_path>)`) per the [`output-presentation`](../../../skills/output-presentation/SKILL.md) convention.
+- Format absolute paths into clickable Markdown links (`[<basename>](file://<abs_path>)`) per repository link presentation conventions.
 - Sanitize arbitrary project, branch, or context strings into filesystem-safe slugs.
 - Resolve project and branch identifiers from explicit overrides or local `git` repository metadata (`rev-parse --show-toplevel`, `branch --show-current`, detached `HEAD` short SHA).
 

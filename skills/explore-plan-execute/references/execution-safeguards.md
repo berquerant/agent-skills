@@ -1,7 +1,7 @@
 # Execution Safeguards & Environment Protocols
 
 Mandatory safeguards and environment protocols to incorporate during the planning and execution phases of task workflows.
-Per `output-presentation`, communicate all navigable file paths, locations, and URLs as clean, accessible Markdown links.
+Communicate all navigable file paths, locations, and URLs as clean, accessible Markdown links.
 
 ---
 

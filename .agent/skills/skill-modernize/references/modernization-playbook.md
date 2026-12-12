@@ -51,7 +51,7 @@ After updating `skill-review` and locking the baseline via self-review, group ba
 - **Target Skills**: `<remaining skills + root AGENTS.md>`
 - **Scope**:
   - Convert negative prohibition lists in `## Guidelines` into affirmative, Why-first principles.
-  - Standardize all file, directory, and reference links to `output-presentation` format (`[label](path)`).
+  - Standardize all file, directory, and reference links to clean Markdown format (`[label](path)`).
   - Align root `AGENTS.md` and `README.md` conventions with the modernized baseline.
 - **Verification Gate**: All skills in `skills/*` and `.agent/skills/*` achieve `🟢 PASS (0 [F], 0 [W])` across both `agent-skills-mcp skill-lint --strict` and the 6 qualitative review dimensions.
 ```

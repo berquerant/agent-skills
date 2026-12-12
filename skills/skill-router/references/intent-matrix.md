@@ -38,7 +38,6 @@ This reference provides the intent classification criteria, recommended entry sk
 | **CLI Subcommand Splitting** | "Split CLI into safe snippets", "Separate readonly and write subcommands", "Reduce approval friction for gh/docker" | `cli-command-splitter` | `command-snippet` → `snippet-review` |
 | **Snippet Intelligibility & Complexity Review** | "Audit this snippet", "Is this script too complex?", "Check snippet readability" | `snippet-review` | `command-snippet` |
 | **Agent Log Retrospective & Workflow Mining** | "Reflect on this session", "Mine patterns from logs", "Suggest snippets/skills from history", "Turn repeated actions into snippets" | `agent-retrospective` | `command-snippet` / `skill-creator` / `doc-refactor` |
-| **Output Link Presentation** | "Format output with clickable links", "Make paths and URLs clickable and reliable" | `output-presentation` | — |
 | **User Alerts & Approval Gate Notifications** | "Notify me when done", "Alert before elevated permissions or approval gates" | `user-notification` | `explore-plan-execute` / `step-gate` |
 | **Session Setup & Operational Protocols** | "Initialize agent setup", "Load core protocols", "Start agent session", "Setup agent skills" | `agent-skills-setup` | `explore-plan-execute` / `doctor` |
 

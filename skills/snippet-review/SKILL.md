@@ -52,7 +52,7 @@ Determine the workflow path based on the tier assigned in Step 2:
 ### Path A: Low Complexity (Level 1 or Level 2)
 The snippet is sufficiently intelligible and **auto-cleared for execution** (no chat confirmation needed):
 1. Ensure all non-obvious blocks contain concise "Why" comments.
-2. Formulate the compact 5-line **Pre-Execution Notice** block (`### 📋 Snippet Pre-Execution Notice`) detailing `Script`, `Invocation`, `Purpose`, `Arguments`, and `Side-Effects & Safety` per `command-snippet`, formatting all paths per `output-presentation`.
+2. Formulate the compact 5-line **Pre-Execution Notice** block (`### 📋 Snippet Pre-Execution Notice`) detailing `Script`, `Invocation`, `Purpose`, `Arguments`, and `Side-Effects & Safety` per `command-snippet`, formatting all navigable paths as clickable Markdown links.
 3. Hand off immediately to `command-snippet` Step 6 to emit the notice and execute without yielding a plain-text turn to the user.
 
 ### Path B: High Complexity (Level 3 or Level 4)
@@ -97,4 +97,4 @@ Verify: The intelligibility evaluation report is communicated clearly to the use
 - **Audit intelligibility before execution**: Evaluate every generated execution snippet against the 4-tier rubric so human reviewers can verify its intent and side-effects without black-box friction.
 - **Preserve snippet immutability**: Write any simplification or revision to a new versioned file (`_v2`) and re-audit it rather than editing in place, preventing TOCTOU approval discrepancies.
 - **Simplify before escalating to consultation**: Refactor Level 3/4 snippets toward Level 1/2 first, and open the 3-choice consultation gate only when complexity cannot be reduced further.
-- **Require the compact Pre-Execution Notice without yielding**: Ensure every snippet execution is preceded by the 5-line `### 📋 Snippet Pre-Execution Notice` (with all paths formatted per `output-presentation`) and proceeds to execution without yielding a plain-text turn for Level 1/2 snippets.
+- **Require the compact Pre-Execution Notice without yielding**: Ensure every snippet execution is preceded by the 5-line `### 📋 Snippet Pre-Execution Notice` (with all navigable paths formatted as clickable Markdown links) and proceeds to execution without yielding a plain-text turn for Level 1/2 snippets.

@@ -9,7 +9,7 @@ license: MIT
 
 Use this skill to convert long, chained, or complex shell commands—or commands requiring approval-friendly argument normalization—into dedicated, documented, and parameterized snippet files before execution. Directly running long inline commands reduces readability and makes inspecting, debugging, and verifying execution difficult for users.
 
-This workflow coordinates `snippet-review` to audit the cognitive intelligibility of every generated snippet and mandate explaining its intent and side-effects to the user before execution, formatting all script, argument, and affected file paths per `output-presentation`.
+This workflow coordinates `snippet-review` to audit the cognitive intelligibility of every generated snippet and mandate explaining its intent and side-effects to the user before execution, formatting all script, argument, and affected file paths as clickable Markdown links.
 
 ---
 
@@ -142,7 +142,7 @@ Verify: The snippet is saved or verified as immutable (`0500`), audited (Level 1
 Output the mandatory notice and invoke the snippet atomically—never run silently and never yield a plain-text turn between notice and execution:
 
 1. **Emit Compact Pre-Execution Notice (Mandatory)**:
-   Immediately before invoking execution (or notification + execution), output the compact 5-line notice block in the conversation (using `pre_execution_notice` from `snippet_create` / `snippet_verify` when available, filling any remaining placeholders, with all paths formatted per `output-presentation`):
+   Immediately before invoking execution (or notification + execution), output the compact 5-line notice block in the conversation (using `pre_execution_notice` from `snippet_create` / `snippet_verify` when available, filling any remaining placeholders, with all navigable paths formatted as clickable Markdown links):
 
    ```markdown
    ### 📋 Snippet Pre-Execution Notice
@@ -151,7 +151,7 @@ Output the mandatory notice and invoke the snippet atomically—never run silent
    - **Invocation**: `<script-path> [arguments...]`
    - **Purpose**: <Clear, concrete explanation of what the script does and why a snippet was necessary>
    - **Arguments**: <`$1` (`name`): value — meaning; or "None">
-   - **Side-Effects & Safety**: <Read-only / Write / Destructive; affected targets formatted per `output-presentation`, and reversibility>
+   - **Side-Effects & Safety**: <Read-only / Write / Destructive; affected targets as clickable Markdown links, and reversibility>
    ```
 
    - Informal, single-sentence mentions (e.g., "Running script now to check files.") are strictly prohibited.

@@ -22,7 +22,7 @@ type NoticeParams struct {
 }
 
 // BuildPreExecutionNotice formats the mandatory compact 5-line Pre-Execution Notice
-// conforming to command-snippet and output-presentation conventions.
+// conforming to command-snippet conventions.
 func BuildPreExecutionNotice(p NoticeParams) string {
 	purposeText := strings.TrimSpace(p.Purpose)
 	if purposeText == "" {

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 )
 
-// FormatMarkdownLink formats an absolute file path according to the output-presentation convention:
+// FormatMarkdownLink formats an absolute file path as a clickable Markdown link:
 // [<basename>](file://<abs_path>).
 func FormatMarkdownLink(absPath string) string {
 	slashPath := filepath.ToSlash(absPath)

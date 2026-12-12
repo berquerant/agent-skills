@@ -105,7 +105,7 @@ Verify: Every judgment is supported by a documented logical bridge from version-
 Present the structured investigation report to the user with full traceability.
 
 1. **Structure the Evidentiary Report**:
-   - Format the findings using the template from [source-scoping-and-verification.md](references/source-scoping-and-verification.md), formatting all file paths, line ranges, and URLs as clickable Markdown links per `output-presentation` (e.g., `[file.ext#L10-L20](<accessible-target>)`):
+   - Format the findings using the template from [source-scoping-and-verification.md](references/source-scoping-and-verification.md), formatting all file paths, line ranges, and URLs as clickable Markdown links (e.g., `[file.ext#L10-L20](<accessible-target>)`):
      - **Confirmed Premises & Constraints**: Architecture, functional/non-functional requirements, out-of-scope items, inviolable constraints, and target versions.
      - **Agreed Sources & Scope**: Sources consulted and any sources excluded.
      - **Verified Facts (Version-Pinned)**: Concrete findings with exact citations:
@@ -122,7 +122,7 @@ Present the structured investigation report to the user with full traceability.
    - For planning large feature additions based on findings, recommend `explore-plan-execute`.
    - For further adversarial scrutiny of complex trade-offs, recommend `scrutinize-plan-execute`.
 
-Verify: The report provides complete evidentiary and version traceability for every finding, formats all paths and URLs per `output-presentation`, and proposes appropriate next-step skills for user approval.
+Verify: The report provides complete evidentiary and version traceability for every finding, formats all paths and URLs as clickable Markdown links, and proposes appropriate next-step skills for user approval.
 
 ---
 
@@ -131,7 +131,7 @@ Verify: The report provides complete evidentiary and version traceability for ev
 - **Resolve objective premises from local manifests first, then clarify ambiguities**: Inspect local manifests (`go.mod`, `package.json`, `Cargo.toml`, etc.) for objective version and toolchain facts, and prompt the user with focused questions and default hypotheses when genuine ambiguity remains.
 - **Pin facts to exact versions and inspect surrounding deltas**: Record the exact version or commit hash for every observed fact and compare feature additions, removals, and known issues across adjacent releases.
 - **Verify all claims against primary outputs before reporting**: Check exit codes, file contents, and line numbers directly so only confirmed facts are presented as truth.
-- **Format evidence targets per `output-presentation`**: Cite exact versions, commit hashes, file paths, line numbers, and permalinks using clean clickable Markdown links per `output-presentation`.
+- **Format evidence targets as clean clickable links**: Cite exact versions, commit hashes, file paths, line numbers, and permalinks using reliable clickable Markdown links.
 - **Honor source exclusions and inviolable constraints**: Restrict exploration and recommendations to user-approved sources and guardrails.
 - **Separate observed facts from logical deductions**: Keep direct observations (`Facts`) distinct from hypotheses and conclusions (`Interpretations`) so reasoning remains transparent and auditable.
 - **Maintain a strictly read-only scope**: Investigate and report without modifying repository files, handing off to `refactor`, `step-gate`, or `doc-refactor` when changes are needed.

@@ -95,7 +95,7 @@ Before including any fact in an investigation report, confirm each item on this 
 - [ ] **Version Pinning & Non-Conflation**: Is every software/tool fact explicitly tied to a specific version or commit hash, ensuring behaviors from older or newer versions are not conflated?
 - [ ] **Neighborhood Delta & Issue Coverage**: Have feature changes (added/removed/changed), unresolved issues, and recently resolved issues around the target version been checked?
 - [ ] **Exit Code & Error Silence**: Did the tool command exit successfully (`0`) without hidden errors or truncated outputs?
-- [ ] **Citation Precision & Link Formatting**: Are file paths, line ranges, commit hashes, and URLs exact and formatted as reliable clickable Markdown links per `output-presentation`?
+- [ ] **Citation Precision & Link Formatting**: Are file paths, line ranges, commit hashes, and URLs exact and formatted as reliable clickable Markdown links?
 - [ ] **Non-Contradiction**: Are there conflicting outputs or opposing data points in other parts of the codebase or release history? If yes, is the discrepancy noted?
 - [ ] **Reproducibility**: If relying on a command output, can the same output be consistently obtained under the same parameters?
 
@@ -116,7 +116,7 @@ Format the final report in Step 4 to ensure clear separation between confirmed p
 - **Target Version Baseline**: `<confirmed anchor version(s)>`
 
 #### 2. Scope & Consulted Sources
-- **Agreed Priority Sources**: `<list of files/tools inspected, formatted per output-presentation>`
+- **Agreed Priority Sources**: `<list of files/tools inspected, formatted as clickable Markdown links>`
 - **Excluded Sources**: `<sources explicitly bypassed per user direction>`
 - **Unanticipated Sources Consulted**: `<any additional source consulted with justification, or "None">`
 
