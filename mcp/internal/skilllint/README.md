@@ -1,0 +1,42 @@
+# `internal/skilllint`
+
+Implements the stateless `skill-lint` MCP feature and standalone CLI linter for automated Agent Skills Specification conformance checks (A through K) backing the `skill-review` skill and `agent-skills-mcp skill-lint`.
+
+## Responsibilities
+
+- Parse `SKILL.md` YAML frontmatter, headings, links, external URLs, and directory contents without executing any skill scripts.
+- Run deterministic static checks A through K covering inventory, frontmatter schema, description quality, `Step`/`Verify` structure, relative link portability, script permissions, security hygiene, repository index alignment, and reference self-containment.
+- Support single-skill (`LintSkill`), full-repository (`LintAll`), and multi-target (`LintTargets`) batch reporting with optional `--strict` warning-as-error mode.
+- Render structured `BatchReport` outputs as Markdown or JSON via `RenderOutput`.
+
+## File Layout
+
+| File | Role |
+|---|---|
+| `doc.go` | Package documentation comment. |
+| `feature.go` | Stateless `Feature` implementation (`NewFeature`) registering `lint_skill` (64 KiB cap) and `lint_all` (256 KiB cap). |
+| `models.go` | `Severity`, `CheckID` (`A`–`K`), `Finding`, `SkillReport`, `BatchReport`, and `BuildBatchReport`. |
+| `parser.go` | Frontmatter, heading, link, and file inventory parsing for skill directories. |
+| `linter.go` | Entry points (`LintSkill`, `LintAll`, `LintTargets`) orchestrating check execution and deterministic sorting. |
+| `checks_meta.go` | Frontmatter, naming, description, and structural section checks. |
+| `checks_links.go` | Relative link integrity, cross-skill link detection, and reference self-containment checks. |
+| `checks_repo.go` | Repository-level skill catalog synchronization and security/hygiene checks. |
+| `render.go` | `RenderOutput` for Markdown and JSON CLI report formatting. |
+| `skilllint_test.go` / `render_test.go` | Table-driven tests covering checks A–K, strict mode, and Markdown/JSON rendering. |
+
+## Registered MCP Tools
+
+| Tool | Annotation | Purpose |
+|---|---|---|
+| `lint_skill` | Read-only | Run checks A through K on a single skill directory and return a `SkillReport`. |
+| `lint_all` | Read-only | Discover and lint all skills under a repository or skills directory and return a `BatchReport`. |
+
+## Invariants & Security Boundaries
+
+- **Pure static inspection**: Never executes scripts inside target skill directories and never fetches external URLs.
+- **Path containment & guardrails**: Target paths are validated with `guard.CheckPathAllowed` and inspected inside bounded roots.
+- **Deterministic output**: Skill discovery, findings, and metadata maps are sorted deterministically so reports produce stable diffs.
+
+## Testing
+
+`skilllint_test.go` and `render_test.go` use synthetic temporary skill directories to exercise every check ID (`A`–`K`), warning-vs-error semantics in strict mode, and output rendering.

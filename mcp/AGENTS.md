@@ -117,4 +117,22 @@ flowchart TD
   - `mise run mcp:fix` (`go fix -diff ./...`)
   - `mise run mcp:golangci-lint` (`golangci-lint run --no-config`)
   - `mise run mcp:file-lines` (`./bin/check-file-lines.sh 400 mcp`)
+  - `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh mcp`)
   - `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (regenerates and checks `mcp/README.md`)
+
+---
+
+## 6. Package Documentation Convention
+
+Every Go package under `mcp/` (both `cmd/*` and `internal/*`) must maintain paired package-level documentation:
+
+- **`doc.go` (Package Doc Comment Only)**:
+  - Each package directory must contain a `doc.go` file holding **only** the Go package doc comment (`// Package <name> ...`) and the `package <name>` declaration—no `import` statements, types, constants, variables, or functions.
+  - Other production `.go` files in the same package must **not** declare a duplicate `// Package <name>` comment (external test packages such as `package <name>_test` are exempt).
+  - Keep `doc.go` concise and focused on the package's purpose, key invariants, and high-level role for `go doc` consumers.
+- **`README.md` (Detailed Package Guide)**:
+  - Each package directory must contain an English `README.md` that expands on `doc.go` with deeper technical detail: responsibilities, file layout, key exported APIs or registered MCP tools, data models/formats, security boundaries and invariants, and testing approach.
+  - Follow the sanitization invariant in Section 3 (no real user names, host-specific paths, or credentials).
+- **Synchronized Maintenance & Enforcement**:
+  - Update both `doc.go` and `README.md` whenever a package's responsibilities, exported APIs, tools, or invariants change.
+  - Compliance is enforced automatically by `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh mcp`) as part of `mise run check`.
