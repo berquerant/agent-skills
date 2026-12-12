@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.0
 
       - name: Run shell lint
         run: mise run lint
