@@ -70,10 +70,14 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	})
 
 	getMaxBytes := max(MaxCodeBytes+getOutputEnvelopeAllowanceBytes, env.MaxOutputSize)
-	feature.AddSafeToolWithMax(s, env, getMaxBytes, &mcp.Tool{
-		Name:        "snippet_get",
-		Description: "Retrieve snippet source code body, metadata, version history, audit details, and invocation records for a managed snippet.",
-		Annotations: feature.ReadOnlyAnnotations(),
+	feature.AddSafeToolWithMax(s, feature.SafeToolOptions{
+		Env:      env,
+		MaxBytes: getMaxBytes,
+		Tool: &mcp.Tool{
+			Name:        "snippet_get",
+			Description: "Retrieve snippet source code body, metadata, version history, audit details, and invocation records for a managed snippet.",
+			Annotations: feature.ReadOnlyAnnotations(),
+		},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in GetInput) (GetOutput, error) {
 		return mgr.Get(in)
 	})

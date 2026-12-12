@@ -33,11 +33,11 @@ func (t *Tracker) Watch(in WatchInput, now time.Time) (WatchOutput, error) {
 	}
 
 	nowStr := now.UTC().Format(time.RFC3339)
-	logSize, logMod, _, err := statFileMeta(in.LogPath)
+	logMeta, err := statFileMeta(in.LogPath)
 	if err != nil {
 		return WatchOutput{}, err
 	}
-	_, artMod, _, err := statFileMeta(in.ArtifactPath)
+	artMeta, err := statFileMeta(in.ArtifactPath)
 	if err != nil {
 		return WatchOutput{}, err
 	}
@@ -52,9 +52,9 @@ func (t *Tracker) Watch(in WatchInput, now time.Time) (WatchOutput, error) {
 		ArtifactPath:     strings.TrimSpace(in.ArtifactPath),
 		StartedAt:        nowStr,
 		LastActivityAt:   nowStr,
-		LastLogSize:      logSize,
-		LastLogMod:       logMod,
-		LastArtifactMod:  artMod,
+		LastLogSize:      logMeta.size,
+		LastLogMod:       logMeta.modTime,
+		LastArtifactMod:  artMeta.modTime,
 	}
 	if err := t.saveWatch(entry); err != nil {
 		return WatchOutput{}, err
@@ -76,7 +76,7 @@ func validateWatchInput(in WatchInput) error {
 		return fmt.Errorf("at least one of pid (> 0), log_path, or artifact_path is required")
 	}
 	if in.PID > 0 {
-		if _, _, _, _, err := inspectProcess(in.PID); err != nil {
+		if _, err := inspectProcess(in.PID); err != nil {
 			return err
 		}
 	}
@@ -86,11 +86,7 @@ func validateWatchInput(in WatchInput) error {
 func resolveWatchID(raw string) (string, error) {
 	watchID := strings.TrimSpace(raw)
 	if watchID == "" {
-		id, err := store.GenerateID()
-		if err != nil {
-			return "", err
-		}
-		return "watch-" + id[:12], nil
+		return "watch-" + store.GenerateID(), nil
 	}
 	if !safePaceIDRe.MatchString(watchID) {
 		return "", fmt.Errorf("invalid watch_id %q", raw)
@@ -135,20 +131,32 @@ func sampleWatchState(entry *WatchEntry, now time.Time) (LivenessOutput, error) 
 	}
 
 	idleSec := secondsBetween(entry.LastActivityAt, now)
-	procAlive, isZombie, cpuPct, rssKB, err := inspectProcess(entry.PID)
+	proc, err := inspectProcess(entry.PID)
 	if err != nil {
 		return LivenessOutput{}, err
 	}
-	if cpuPct > 0.1 {
+	if proc.cpuPct > 0.1 {
 		entry.LastActivityAt = nowStr
 		idleSec = 0
 		entry.StallChecks = 0
 	}
 
-	state, reasons := classifyLiveness(entry, procAlive, isZombie, cpuPct, logAdvanced, artChanged, idleSec)
+	state, reasons := classifyLiveness(entry, livenessObservation{
+		proc:        proc,
+		logAdvanced: logAdvanced,
+		artChanged:  artChanged,
+		idleSec:     idleSec,
+	})
 	report := ""
 	if state == LivenessStalled || state == LivenessZombie {
-		report = renderStallReport(*entry, elapsedSec, idleSec, cpuPct, rssKB, reasons)
+		report = renderStallReport(stallReportInput{
+			entry:      *entry,
+			elapsedSec: elapsedSec,
+			idleSec:    idleSec,
+			cpuPct:     proc.cpuPct,
+			rssKB:      proc.rssKB,
+			reasons:    reasons,
+		})
 	}
 
 	return LivenessOutput{
@@ -157,8 +165,8 @@ func sampleWatchState(entry *WatchEntry, now time.Time) (LivenessOutput, error) 
 		State:       state,
 		ElapsedSec:  elapsedSec,
 		IdleSec:     idleSec,
-		CPU:         cpuPct,
-		RSSKB:       rssKB,
+		CPU:         proc.cpuPct,
+		RSSKB:       proc.rssKB,
 		LogAdvanced: logAdvanced,
 		Reasons:     reasons,
 		StallReport: report,
@@ -168,56 +176,64 @@ func sampleWatchState(entry *WatchEntry, now time.Time) (LivenessOutput, error) 
 
 func refreshWatchArtifacts(entry *WatchEntry) (logAdvanced, artChanged bool, err error) {
 	if entry.LogPath != "" {
-		sz, mod, ok, statErr := statFileMeta(entry.LogPath)
+		meta, statErr := statFileMeta(entry.LogPath)
 		if statErr != nil {
 			return false, false, statErr
 		}
-		if (ok && sz != entry.LastLogSize) || (mod != "" && mod != entry.LastLogMod) {
+		if (meta.exists && meta.size != entry.LastLogSize) || (meta.modTime != "" && meta.modTime != entry.LastLogMod) {
 			logAdvanced = true
-			entry.LastLogSize = sz
-			entry.LastLogMod = mod
+			entry.LastLogSize = meta.size
+			entry.LastLogMod = meta.modTime
 		}
 	}
 	if entry.ArtifactPath != "" {
-		_, mod, _, statErr := statFileMeta(entry.ArtifactPath)
+		meta, statErr := statFileMeta(entry.ArtifactPath)
 		if statErr != nil {
 			return false, false, statErr
 		}
-		if mod != "" && mod != entry.LastArtifactMod {
+		if meta.modTime != "" && meta.modTime != entry.LastArtifactMod {
 			artChanged = true
-			entry.LastArtifactMod = mod
+			entry.LastArtifactMod = meta.modTime
 		}
 	}
 	return logAdvanced, artChanged, nil
 }
 
-func classifyLiveness(
-	entry *WatchEntry,
-	procAlive, isZombie bool,
-	cpuPct float64,
-	logAdvanced, artChanged bool,
-	idleSec int,
-) (LivenessState, []string) {
-	if entry.PID > 0 && !procAlive {
+type livenessObservation struct {
+	proc        processStatus
+	logAdvanced bool
+	artChanged  bool
+	idleSec     int
+}
+
+func classifyLiveness(entry *WatchEntry, obs livenessObservation) (LivenessState, []string) {
+	if entry.PID > 0 && !obs.proc.alive {
 		return LivenessExited, []string{fmt.Sprintf("process %d has exited", entry.PID)}
 	}
-	if isZombie {
+	if obs.proc.zombie {
 		return LivenessZombie, []string{fmt.Sprintf("process %d is in zombie (Z) state", entry.PID)}
 	}
-	if !logAdvanced && !artChanged && cpuPct <= 0.1 && idleSec >= entry.CheckIntervalSec {
+	if !obs.logAdvanced && !obs.artChanged && obs.proc.cpuPct <= 0.1 && obs.idleSec >= entry.CheckIntervalSec {
 		entry.StallChecks++
-		msg := fmt.Sprintf("no log/artifact activity for %ds (>= check interval %ds)", idleSec, entry.CheckIntervalSec)
+		msg := fmt.Sprintf("no log/artifact activity for %ds (>= check interval %ds)", obs.idleSec, entry.CheckIntervalSec)
 		if entry.PID > 0 {
-			msg = fmt.Sprintf("no log/artifact activity and CPU %.1f%% for %ds (>= check interval %ds)", cpuPct, idleSec, entry.CheckIntervalSec)
+			msg = fmt.Sprintf("no log/artifact activity and CPU %.1f%% for %ds (>= check interval %ds)", obs.proc.cpuPct, obs.idleSec, entry.CheckIntervalSec)
 		}
 		return LivenessStalled, []string{msg}
 	}
 	return LivenessActive, []string{"process/artifacts showing normal liveness"}
 }
 
-func inspectProcess(pid int) (alive, zombie bool, cpuPct float64, rssKB int64, err error) {
+type processStatus struct {
+	alive  bool
+	zombie bool
+	cpuPct float64
+	rssKB  int64
+}
+
+func inspectProcess(pid int) (processStatus, error) {
 	if pid <= 0 {
-		return true, false, 0, 0, nil
+		return processStatus{alive: true}, nil
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
@@ -227,37 +243,52 @@ func inspectProcess(pid int) (alive, zombie bool, cpuPct float64, rssKB int64, e
 		fields := strings.Fields(strings.TrimSpace(string(out)))
 		if len(fields) >= 4 {
 			if uid, uErr := strconv.Atoi(fields[0]); uErr == nil && uid != os.Getuid() {
-				return false, false, 0, 0, fmt.Errorf("process %d is owned by another user (uid %d); monitoring foreign processes is denied", pid, uid)
+				return processStatus{}, fmt.Errorf("process %d is owned by another user (uid %d); monitoring foreign processes is denied", pid, uid)
 			}
 			st := strings.ToUpper(fields[1])
 			cpu, _ := strconv.ParseFloat(fields[2], 64)
 			rss, _ := strconv.ParseInt(fields[3], 10, 64)
-			return true, strings.HasPrefix(st, "Z"), cpu, rss, nil
+			return processStatus{
+				alive:  true,
+				zombie: strings.HasPrefix(st, "Z"),
+				cpuPct: cpu,
+				rssKB:  rss,
+			}, nil
 		}
 	}
 
 	killErr := syscall.Kill(pid, 0)
 	if killErr == nil {
-		return true, false, 0, 0, nil
+		return processStatus{alive: true}, nil
 	}
 	if errors.Is(killErr, syscall.EPERM) {
-		return false, false, 0, 0, fmt.Errorf("process %d is owned by another user; monitoring foreign processes is denied", pid)
+		return processStatus{}, fmt.Errorf("process %d is owned by another user; monitoring foreign processes is denied", pid)
 	}
-	return false, false, 0, 0, nil
+	return processStatus{}, nil
 }
 
-func statFileMeta(path string) (int64, string, bool, error) {
+type fileMeta struct {
+	size    int64
+	modTime string
+	exists  bool
+}
+
+func statFileMeta(path string) (fileMeta, error) {
 	if strings.TrimSpace(path) == "" {
-		return 0, "", false, nil
+		return fileMeta{}, nil
 	}
 	if err := guard.CheckPathAllowed(path); err != nil {
-		return 0, "", false, err
+		return fileMeta{}, err
 	}
 	info, err := os.Stat(path)
 	if err != nil {
-		return 0, "", false, nil
+		return fileMeta{}, nil
 	}
-	return info.Size(), info.ModTime().UTC().Format(time.RFC3339Nano), true, nil
+	return fileMeta{
+		size:    info.Size(),
+		modTime: info.ModTime().UTC().Format(time.RFC3339Nano),
+		exists:  true,
+	}, nil
 }
 
 func secondsBetween(startRFC3339 string, now time.Time) int {

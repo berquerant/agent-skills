@@ -1,23 +1,18 @@
 package store
 
 import (
-	"crypto/rand"
-	"encoding/hex"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
+	"uuid"
 )
 
-// GenerateID returns a random 16-byte (32 hex chars) identifier.
-func GenerateID() (string, error) {
-	var b [16]byte
-	if _, err := rand.Read(b[:]); err != nil {
-		return "", fmt.Errorf("read random bytes: %w", err)
-	}
-	return hex.EncodeToString(b[:]), nil
+// GenerateID returns a unique RFC 9562 UUIDv7 identifier string.
+func GenerateID() string {
+	return uuid.NewV7().String()
 }
 
 // WriteAtomic writes data to targetPath atomically by writing to a unique .tmp_<pid>_<id>
@@ -51,10 +46,7 @@ func WriteAtomicRoot(rootDir, relPath string, data []byte, perm os.FileMode) err
 		}
 	}
 
-	tmpRel, err := makeTempRelPath(subDir, filepath.Base(cleanRel))
-	if err != nil {
-		return err
-	}
+	tmpRel := makeTempRelPath(subDir, filepath.Base(cleanRel))
 	if err := writeAndSyncTempFile(root, tmpRel, data, perm); err != nil {
 		return err
 	}
@@ -65,16 +57,12 @@ func WriteAtomicRoot(rootDir, relPath string, data []byte, perm os.FileMode) err
 	return nil
 }
 
-func makeTempRelPath(subDir, base string) (string, error) {
-	id, err := GenerateID()
-	if err != nil {
-		return "", err
-	}
-	tmpBase := fmt.Sprintf(".tmp_%d_%s%s", os.Getpid(), id, filepath.Ext(base))
+func makeTempRelPath(subDir, base string) string {
+	tmpBase := fmt.Sprintf(".tmp_%d_%s%s", os.Getpid(), GenerateID(), filepath.Ext(base))
 	if subDir != "." && subDir != "" {
-		return filepath.Join(subDir, tmpBase), nil
+		return filepath.Join(subDir, tmpBase)
 	}
-	return tmpBase, nil
+	return tmpBase
 }
 
 func writeAndSyncTempFile(root *os.Root, tmpRel string, data []byte, perm os.FileMode) error {

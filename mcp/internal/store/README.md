@@ -8,11 +8,11 @@ Foundational local persistence primitives providing OS-contained atomic file wri
 - Provide typed JSON persistence helpers (`ReadJSONRoot`, `WriteJSONAtomic`, `WriteJSONAtomicRoot`) enforcing directory containment.
 - Coordinate concurrent access across both goroutines and separate OS processes using `FileLock` and per-key `LockPool`.
 - Sweep abandoned `.tmp_*` files older than a configured age via `CleanStaleTmpFiles`.
-- Generate cryptographically random 128-bit hex identifiers (`GenerateID`).
+- Generate time-ordered unique UUIDv7 identifiers (`GenerateID`).
 
 ## Key Exported API
 
-- `func GenerateID() (string, error)` — Returns 32 lowercase hex characters from `crypto/rand`.
+- `func GenerateID() string` — Returns an RFC 9562 UUIDv7 string from the Go standard library `uuid` package.
 - `func WriteAtomic(targetPath string, data []byte, perm os.FileMode) error` / `func WriteAtomicRoot(rootDir, relPath string, data []byte, perm os.FileMode) error` — Writes `.tmp_<pid>_<id><ext>`, calls `Sync()`, closes, and renames over the target via `*os.Root` (`WriteAtomicRoot` confines intermediate directory creation via `root.MkdirAll` as well).
 - `func CleanStaleTmpFiles(rootDir string, now time.Time, maxAge time.Duration) (int, error)` — Removes `.tmp_*` files older than `maxAge` using `os.OpenRoot`.
 - `func ReadJSONRoot[T any](rootDir, relPath string) (T, error)` / `func WriteJSONAtomic[T any](targetPath string, v T, perm os.FileMode) error` / `func WriteJSONAtomicRoot[T any](rootDir, relPath string, v T, perm os.FileMode) error` — Contained JSON read and atomic indented JSON write.

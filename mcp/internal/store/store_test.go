@@ -7,6 +7,7 @@ import (
 	"sync"
 	"testing"
 	"time"
+	"uuid"
 
 	"github.com/berquerant/agent-skills/mcp/internal/store"
 	"github.com/stretchr/testify/assert"
@@ -172,10 +173,14 @@ func TestStoreEdgeCases(t *testing.T) {
 		require.Error(t, err)
 	})
 
-	t.Run("GenerateID produces valid hex string", func(t *testing.T) {
-		id, err := store.GenerateID()
+	t.Run("GenerateID produces valid unique UUIDv7 strings", func(t *testing.T) {
+		id1 := store.GenerateID()
+		id2 := store.GenerateID()
+		_, err := uuid.Parse(id1)
 		require.NoError(t, err)
-		assert.Len(t, id, 32)
+		_, err = uuid.Parse(id2)
+		require.NoError(t, err)
+		assert.NotEqual(t, id1, id2)
 	})
 
 	t.Run("NewFileLock with zero timeout sets default", func(t *testing.T) {

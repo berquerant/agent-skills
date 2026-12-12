@@ -212,7 +212,7 @@ type reportParams struct {
 
 func buildReport(p reportParams) AuditReport {
 	level, drivers := scoreMetricsAndHazards(p.res.metrics, p.res.hazards)
-	rating, status := ratingAndStatusForLevel(level)
+	summary := ratingAndStatusForLevel(level)
 	hazards := p.res.hazards
 	if hazards == nil {
 		hazards = []Hazard{}
@@ -224,8 +224,8 @@ func buildReport(p reportParams) AuditReport {
 	return AuditReport{
 		OK:         true,
 		Level:      level,
-		Rating:     rating,
-		Status:     status,
+		Rating:     summary.rating,
+		Status:     summary.status,
 		Language:   p.lang,
 		Confidence: p.conf,
 		ParseError: p.parseErr,
@@ -289,16 +289,21 @@ func scoreMetricsAndHazards(m Metrics, hazards []Hazard) (int, []string) {
 	return level, drivers
 }
 
-func ratingAndStatusForLevel(level int) (string, string) {
+type levelSummary struct {
+	rating string
+	status string
+}
+
+func ratingAndStatusForLevel(level int) levelSummary {
 	switch level {
 	case 1:
-		return "Transparent", "approved"
+		return levelSummary{rating: "Transparent", status: "approved"}
 	case 2:
-		return "Moderate", "approved"
+		return levelSummary{rating: "Moderate", status: "approved"}
 	case 3:
-		return "Complex", "simplify_or_consult"
+		return levelSummary{rating: "Complex", status: "simplify_or_consult"}
 	default:
-		return "Opaque", "halt_and_decompose"
+		return levelSummary{rating: "Opaque", status: "halt_and_decompose"}
 	}
 }
 

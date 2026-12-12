@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/berquerant/agent-skills/mcp/internal/set"
 )
 
 var safeIDRegex = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$`)
@@ -58,7 +60,7 @@ func normalizeTaskInit(t Task, id, nowRFC3339 string) Task {
 
 func validateDependencies(tasks []Task, byID map[string]int) error {
 	for _, t := range tasks {
-		seen := make(map[string]bool, len(t.DependsOn))
+		seen := set.WithCap[string](len(t.DependsOn))
 		for _, dep := range t.DependsOn {
 			if dep == t.ID {
 				return fmt.Errorf("task %q cannot depend on itself", t.ID)
@@ -66,10 +68,10 @@ func validateDependencies(tasks []Task, byID map[string]int) error {
 			if _, ok := byID[dep]; !ok {
 				return fmt.Errorf("task %q depends on unknown task %q", t.ID, dep)
 			}
-			if seen[dep] {
+			if seen.Has(dep) {
 				return fmt.Errorf("task %q has duplicate dependency %q", t.ID, dep)
 			}
-			seen[dep] = true
+			seen.Add(dep)
 		}
 	}
 	return nil
@@ -144,16 +146,16 @@ func CollectTransitiveDescendants(tasks []Task, taskID string) []string {
 		stateByID[t.ID] = t.State
 	}
 
-	visited := make(map[string]bool)
+	visited := set.New[string]()
 	queue := append([]string(nil), adj[taskID]...)
 	var result []string
 	for len(queue) > 0 {
 		curr := queue[0]
 		queue = queue[1:]
-		if visited[curr] {
+		if visited.Has(curr) {
 			continue
 		}
-		visited[curr] = true
+		visited.Add(curr)
 		if stateByID[curr] != StateCompleted {
 			result = append(result, curr)
 		}
@@ -224,28 +226,28 @@ func ComputeCriticalPath(tasks []Task) []string {
 // ComputeIndependentBranches groups incomplete tasks into weakly connected components.
 func ComputeIndependentBranches(tasks []Task) [][]string {
 	undirected := make(map[string][]string, len(tasks))
-	incomplete := make(map[string]bool, len(tasks))
+	incomplete := set.WithCap[string](len(tasks))
 	for _, t := range tasks {
 		if t.State != StateCompleted {
-			incomplete[t.ID] = true
+			incomplete.Add(t.ID)
 		}
 	}
 	for _, t := range tasks {
-		if !incomplete[t.ID] {
+		if !incomplete.Has(t.ID) {
 			continue
 		}
 		for _, dep := range t.DependsOn {
-			if incomplete[dep] {
+			if incomplete.Has(dep) {
 				undirected[t.ID] = append(undirected[t.ID], dep)
 				undirected[dep] = append(undirected[dep], t.ID)
 			}
 		}
 	}
 
-	visited := make(map[string]bool, len(incomplete))
+	visited := set.WithCap[string](incomplete.Len())
 	var branches [][]string
 	for _, t := range tasks {
-		if !incomplete[t.ID] || visited[t.ID] {
+		if !incomplete.Has(t.ID) || visited.Has(t.ID) {
 			continue
 		}
 		comp := collectComponent(t.ID, undirected, visited)
@@ -254,17 +256,17 @@ func ComputeIndependentBranches(tasks []Task) [][]string {
 	return branches
 }
 
-func collectComponent(start string, undirected map[string][]string, visited map[string]bool) []string {
+func collectComponent(start string, undirected map[string][]string, visited set.Set[string]) []string {
 	var comp []string
 	queue := []string{start}
-	visited[start] = true
+	visited.Add(start)
 	for len(queue) > 0 {
 		curr := queue[0]
 		queue = queue[1:]
 		comp = append(comp, curr)
 		for _, nb := range undirected[curr] {
-			if !visited[nb] {
-				visited[nb] = true
+			if !visited.Has(nb) {
+				visited.Add(nb)
 				queue = append(queue, nb)
 			}
 		}

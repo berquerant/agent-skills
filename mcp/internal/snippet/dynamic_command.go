@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/berquerant/agent-skills/mcp/internal/guard"
+	"github.com/berquerant/agent-skills/mcp/internal/set"
 	"mvdan.cc/sh/v3/syntax"
 )
 
@@ -60,22 +61,38 @@ func (c *astCollector) checkDynamicCommand(call *syntax.CallExpr) {
 
 	// 5. For CLIs with resource-group subcommands (e.g. `gh pr "$1"`, `aws s3 "$1"`),
 	//    also check the second-level action verb.
-	c.checkSecondLevelSubcommand(cmdName, wordToString(subWord), spec, call.Args, subIdx+1, line)
+	c.checkSecondLevelSubcommand(secondLevelCheckInput{
+		cmdName:  cmdName,
+		firstSub: wordToString(subWord),
+		spec:     spec,
+		args:     call.Args,
+		start:    subIdx + 1,
+		line:     line,
+	})
 }
 
-func (c *astCollector) checkSecondLevelSubcommand(cmdName, firstSub string, spec guard.MultiSubcommandCLISpec, args []*syntax.Word, start, line int) {
-	if !spec.AnyTwoLevel && !spec.TwoLevelGroups[firstSub] {
+type secondLevelCheckInput struct {
+	cmdName  string
+	firstSub string
+	spec     guard.MultiSubcommandCLISpec
+	args     []*syntax.Word
+	start    int
+	line     int
+}
+
+func (c *astCollector) checkSecondLevelSubcommand(in secondLevelCheckInput) {
+	if !in.spec.AnyTwoLevel && !in.spec.TwoLevelGroups.Has(in.firstSub) {
 		return
 	}
-	sub2Idx := resolveSubcommandIndex("", args, start, spec.ValueFlags)
-	if sub2Idx < 0 || sub2Idx >= len(args) {
+	sub2Idx := resolveSubcommandIndex("", in.args, in.start, in.spec.ValueFlags)
+	if sub2Idx < 0 || sub2Idx >= len(in.args) {
 		return
 	}
-	if wordHasDynamicExpansion(args[sub2Idx]) {
+	if wordHasDynamicExpansion(in.args[sub2Idx]) {
 		c.addHazard(Hazard{
 			Kind:    HazardDynamicCommand,
-			Line:    line,
-			Detail:  fmt.Sprintf("dynamic subcommand for %s %s via %s", cmdName, firstSub, wordToString(args[sub2Idx])),
+			Line:    in.line,
+			Detail:  fmt.Sprintf("dynamic subcommand for %s %s via %s", in.cmdName, in.firstSub, wordToString(in.args[sub2Idx])),
 			HighSev: true,
 		})
 	}
@@ -100,7 +117,7 @@ func resolveEffectiveCommandIndex(args []*syntax.Word) int {
 	return -1
 }
 
-func skipWrapperOptions(wrapper string, valueOpts map[string]bool, args []*syntax.Word, idx int) (int, bool) {
+func skipWrapperOptions(wrapper string, valueOpts set.Set[string], args []*syntax.Word, idx int) (int, bool) {
 	for idx+1 < len(args) {
 		next := wordToString(args[idx+1])
 		if next == "--" {
@@ -114,7 +131,7 @@ func skipWrapperOptions(wrapper string, valueOpts map[string]bool, args []*synta
 		}
 		if strings.HasPrefix(next, "-") {
 			idx++
-			if !strings.Contains(next, "=") && valueOpts[next] && idx+1 < len(args) {
+			if !strings.Contains(next, "=") && valueOpts.Has(next) && idx+1 < len(args) {
 				idx++
 			}
 			continue
@@ -142,7 +159,7 @@ func resolveEnvSplitStringTarget(opt string, optIdx, total int) int {
 	return -1
 }
 
-func resolveSubcommandIndex(cmdName string, args []*syntax.Word, start int, valueFlags map[string]bool) int {
+func resolveSubcommandIndex(cmdName string, args []*syntax.Word, start int, valueFlags set.Set[string]) int {
 	for i := start; i < len(args); i++ {
 		raw := wordToString(args[i])
 		if raw == "--" {
@@ -152,7 +169,7 @@ func resolveSubcommandIndex(cmdName string, args []*syntax.Word, start int, valu
 			continue
 		}
 		if strings.HasPrefix(raw, "-") {
-			if !strings.Contains(raw, "=") && valueFlags[raw] && i+1 < len(args) {
+			if !strings.Contains(raw, "=") && valueFlags.Has(raw) && i+1 < len(args) {
 				i++
 			}
 			continue

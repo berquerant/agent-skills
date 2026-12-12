@@ -15,11 +15,17 @@ var (
 	schemePattern = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9+.-]*://[^/]+/(.+)$`)
 )
 
+// RepoIdentity identifies a repository's owner (or group/subgroup) and repository name.
+type RepoIdentity struct {
+	Owner string
+	Repo  string
+}
+
 // ParseRemoteURL extracts owner (or group/subgroup) and repo name from an SSH or HTTPS git remote URL.
-func ParseRemoteURL(rawURL string) (string, string, error) {
+func ParseRemoteURL(rawURL string) (RepoIdentity, error) {
 	u := strings.TrimSpace(rawURL)
 	if u == "" {
-		return "", "", fmt.Errorf("remote_url is empty")
+		return RepoIdentity{}, fmt.Errorf("remote_url is empty")
 	}
 
 	var repoPath string
@@ -29,24 +35,24 @@ func ParseRemoteURL(rawURL string) (string, string, error) {
 	case sshSCPPattern.MatchString(u):
 		repoPath = sshSCPPattern.FindStringSubmatch(u)[1]
 	default:
-		return "", "", fmt.Errorf("unsupported remote_url format %q", rawURL)
+		return RepoIdentity{}, fmt.Errorf("unsupported remote_url format %q", rawURL)
 	}
 
 	repoPath = strings.TrimSuffix(strings.Trim(repoPath, "/"), ".git")
 	idx := strings.LastIndex(repoPath, "/")
 	if idx <= 0 || idx >= len(repoPath)-1 {
-		return "", "", fmt.Errorf("cannot extract owner/repo from remote_url %q", rawURL)
+		return RepoIdentity{}, fmt.Errorf("cannot extract owner/repo from remote_url %q", rawURL)
 	}
 
 	owner := repoPath[:idx]
 	repo := repoPath[idx+1:]
 	if err := validateSegment("owner", owner); err != nil {
-		return "", "", err
+		return RepoIdentity{}, err
 	}
 	if err := validateSegment("repo", repo); err != nil {
-		return "", "", err
+		return RepoIdentity{}, err
 	}
-	return owner, repo, nil
+	return RepoIdentity{Owner: owner, Repo: repo}, nil
 }
 
 // ResolvePath computes a deterministic worktree path for shared, local, or external layouts.
@@ -76,7 +82,7 @@ func ResolvePath(in ResolvePathInput) (ResolvePathOutput, error) {
 		warnings = append(warnings, fmt.Sprintf("branch_or_ref %q normalized to %q", rawBranch, sanitizedBranch))
 	}
 
-	owner, repo, err := resolveOwnerRepo(in)
+	id, err := resolveOwnerRepo(in)
 	if err != nil {
 		return ResolvePathOutput{}, err
 	}
@@ -84,13 +90,13 @@ func ResolvePath(in ResolvePathInput) (ResolvePathOutput, error) {
 	cleanRoot := filepath.Clean(root)
 	switch in.Mode {
 	case ModeShared:
-		if owner == "" || repo == "" {
+		if id.Owner == "" || id.Repo == "" {
 			return ResolvePathOutput{}, fmt.Errorf("owner and repo (or remote_url) are required for shared mode")
 		}
 		return ResolvePathOutput{
-			Path:            filepath.Join(cleanRoot, filepath.FromSlash(owner), repo, sanitizedBranch),
-			Owner:           owner,
-			Repo:            repo,
+			Path:            filepath.Join(cleanRoot, filepath.FromSlash(id.Owner), id.Repo, sanitizedBranch),
+			Owner:           id.Owner,
+			Repo:            id.Repo,
 			SanitizedBranch: sanitizedBranch,
 			Warnings:        warnings,
 		}, nil
@@ -101,13 +107,13 @@ func ResolvePath(in ResolvePathInput) (ResolvePathOutput, error) {
 			Warnings:        warnings,
 		}, nil
 	case ModeExternal:
-		if repo == "" {
-			return ResolvePathOutput{}, fmt.Errorf("repo (or remote_url) is required for external mode")
+		if id.Repo == "" {
+			return ResolvePathOutput{}, fmt.Errorf("repo (or remote_url) are required for external mode")
 		}
 		return ResolvePathOutput{
-			Path:            filepath.Join(cleanRoot, ".git-worktree", "_external", repo, sanitizedBranch),
-			Owner:           owner,
-			Repo:            repo,
+			Path:            filepath.Join(cleanRoot, ".git-worktree", "_external", id.Repo, sanitizedBranch),
+			Owner:           id.Owner,
+			Repo:            id.Repo,
 			SanitizedBranch: sanitizedBranch,
 			Warnings:        warnings,
 		}, nil
@@ -116,32 +122,34 @@ func ResolvePath(in ResolvePathInput) (ResolvePathOutput, error) {
 	}
 }
 
-func resolveOwnerRepo(in ResolvePathInput) (string, string, error) {
-	owner := strings.TrimSpace(in.Owner)
-	repo := strings.TrimSpace(in.Repo)
+func resolveOwnerRepo(in ResolvePathInput) (RepoIdentity, error) {
+	id := RepoIdentity{
+		Owner: strings.TrimSpace(in.Owner),
+		Repo:  strings.TrimSpace(in.Repo),
+	}
 	if strings.TrimSpace(in.RemoteURL) != "" {
-		parsedOwner, parsedRepo, err := ParseRemoteURL(in.RemoteURL)
+		parsed, err := ParseRemoteURL(in.RemoteURL)
 		if err != nil {
-			return "", "", err
+			return RepoIdentity{}, err
 		}
-		if owner == "" {
-			owner = parsedOwner
+		if id.Owner == "" {
+			id.Owner = parsed.Owner
 		}
-		if repo == "" {
-			repo = parsedRepo
-		}
-	}
-	if owner != "" {
-		if err := validateSegment("owner", owner); err != nil {
-			return "", "", err
+		if id.Repo == "" {
+			id.Repo = parsed.Repo
 		}
 	}
-	if repo != "" {
-		if err := validateSegment("repo", repo); err != nil {
-			return "", "", err
+	if id.Owner != "" {
+		if err := validateSegment("owner", id.Owner); err != nil {
+			return RepoIdentity{}, err
 		}
 	}
-	return owner, repo, nil
+	if id.Repo != "" {
+		if err := validateSegment("repo", id.Repo); err != nil {
+			return RepoIdentity{}, err
+		}
+	}
+	return id, nil
 }
 
 func validatePathInput(field, val string) error {

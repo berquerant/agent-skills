@@ -153,8 +153,8 @@ func (s *Storage) Get(key string, version *int) (GetResult, error) {
 	var out GetResult
 	err := s.withLockedRoot(func(root *os.Root) {
 		now := s.config.nowUnix()
-		validFiles, expiredFiles := s.findAndCleanFiles(root, baseKey, now)
-		if len(validFiles) == 0 && len(expiredFiles) == 0 {
+		scanned := s.findAndCleanFiles(root, baseKey, now)
+		if len(scanned.valid) == 0 && len(scanned.expired) == 0 {
 			out = GetResult{
 				Hit:     false,
 				Key:     FormatVersionedKey(baseKey, targetVer),
@@ -163,7 +163,7 @@ func (s *Storage) Get(key string, version *int) (GetResult, error) {
 			}
 			return
 		}
-		targetFile, reason := findTargetFile(targetVer, validFiles, expiredFiles)
+		targetFile, reason := findTargetFile(targetVer, scanned)
 		if targetFile == nil {
 			out = GetResult{
 				Hit:     false,
@@ -192,12 +192,12 @@ func (s *Storage) Exist(key string, version *int) (bool, error) {
 
 	var found bool
 	err := s.withLockedRoot(func(root *os.Root) {
-		validFiles, _ := s.findAndCleanFiles(root, baseKey, s.config.nowUnix())
+		scanned := s.findAndCleanFiles(root, baseKey, s.config.nowUnix())
 		if targetVer.Kind == VersionNone || targetVer.Kind == VersionLatest {
-			found = len(validFiles) > 0
+			found = len(scanned.valid) > 0
 			return
 		}
-		for _, f := range validFiles {
+		for _, f := range scanned.valid {
 			if f.version == targetVer.Number {
 				found = true
 				return
@@ -221,13 +221,13 @@ func (s *Storage) Version(key string) (VersionResult, error) {
 
 	var out VersionResult
 	err := s.withLockedRoot(func(root *os.Root) {
-		validFiles, _ := s.findAndCleanFiles(root, baseKey, s.config.nowUnix())
-		slices.SortFunc(validFiles, func(a, b cacheFileRecord) int {
+		scanned := s.findAndCleanFiles(root, baseKey, s.config.nowUnix())
+		slices.SortFunc(scanned.valid, func(a, b cacheFileRecord) int {
 			return cmp.Compare(a.version, b.version)
 		})
 
-		versions := make([]VersionInfo, 0, len(validFiles))
-		for _, f := range validFiles {
+		versions := make([]VersionInfo, 0, len(scanned.valid))
+		for _, f := range scanned.valid {
 			versions = append(versions, VersionInfo{
 				Version:          f.version,
 				Key:              FormatVersionedKeyNumber(baseKey, f.version),
@@ -290,30 +290,38 @@ func (s *Storage) Set(key string, entry CacheEntry) (StorageResult, error) {
 			}
 			return
 		}
-		out = s.writeEntryFile(baseKey, entry, newVersion, compressed, newSize)
+		out = s.writeEntryFile(entryWriteRequest{
+			baseKey:    baseKey,
+			entry:      entry,
+			newVersion: newVersion,
+			compressed: compressed,
+			newSize:    newSize,
+		})
 	})
 	return out, err
 }
 
-func (s *Storage) writeEntryFile(
-	baseKey string,
-	entry CacheEntry,
-	newVersion int,
-	compressed []byte,
-	newSize int64,
-) StorageResult {
-	fileName := fmt.Sprintf("%s_%d_%d_%d.zst", baseKey, entry.CreatedTimestamp, entry.TTLTimestamp, newVersion)
-	relPath := filepath.Join(baseKey[:2], fileName)
-	if err := store.WriteAtomicRoot(s.config.Dir, relPath, compressed, 0o600); err != nil {
+type entryWriteRequest struct {
+	baseKey    string
+	entry      CacheEntry
+	newVersion int
+	compressed []byte
+	newSize    int64
+}
+
+func (s *Storage) writeEntryFile(req entryWriteRequest) StorageResult {
+	fileName := fmt.Sprintf("%s_%d_%d_%d.zst", req.baseKey, req.entry.CreatedTimestamp, req.entry.TTLTimestamp, req.newVersion)
+	relPath := filepath.Join(req.baseKey[:2], fileName)
+	if err := store.WriteAtomicRoot(s.config.Dir, relPath, req.compressed, 0o600); err != nil {
 		msg := fmt.Sprintf("Failed to write file: %v", err)
-		return StorageResult{Success: false, Key: &baseKey, Version: &newVersion, Message: &msg}
+		return StorageResult{Success: false, Key: &req.baseKey, Version: &req.newVersion, Message: &msg}
 	}
 
-	s.totalCompressedSize += newSize
-	versionedKey := FormatVersionedKeyNumber(baseKey, newVersion)
+	s.totalCompressedSize += req.newSize
+	versionedKey := FormatVersionedKeyNumber(req.baseKey, req.newVersion)
 	return StorageResult{
 		Success: true,
 		Key:     &versionedKey,
-		Version: &newVersion,
+		Version: &req.newVersion,
 	}
 }

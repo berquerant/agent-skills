@@ -132,10 +132,10 @@ func TestCheckPathAllowed_Symlink(t *testing.T) {
 func TestDynamicCommandRulesLoaded(t *testing.T) {
 	rules := guard.DynamicCommandRules
 	assert.Contains(t, rules.TransparentWrappers, "sudo")
-	assert.True(t, rules.TransparentWrappers["sudo"]["--user"])
+	assert.True(t, rules.TransparentWrappers["sudo"].Has("--user"))
 	assert.Contains(t, rules.MultiSubcommandCLIs, "git")
-	assert.True(t, rules.MultiSubcommandCLIs["git"].ValueFlags["-C"])
-	assert.True(t, rules.MultiSubcommandCLIs["gh"].TwoLevelGroups["pr"])
+	assert.True(t, rules.MultiSubcommandCLIs["git"].ValueFlags.Has("-C"))
+	assert.True(t, rules.MultiSubcommandCLIs["gh"].TwoLevelGroups.Has("pr"))
 	assert.True(t, rules.MultiSubcommandCLIs["aws"].AnyTwoLevel)
 	assert.Contains(t, rules.InlineInterpreters, "bash")
 }

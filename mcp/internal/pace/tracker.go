@@ -68,8 +68,15 @@ func normalizePaceID(id string) (string, error) {
 	return trimmed, nil
 }
 
-// ResolvePreset returns (Profile, timeLimitSec, callLimit, error).
-func ResolvePreset(p Profile, customTimeSec, customCalls int) (Profile, int, int, error) {
+// ResolvedPreset holds normalized pacing profile thresholds.
+type ResolvedPreset struct {
+	Profile      Profile
+	TimeLimitSec int
+	CallLimit    int
+}
+
+// ResolvePreset normalizes a pacing profile and applies any positive custom overrides.
+func ResolvePreset(p Profile, customTimeSec, customCalls int) (ResolvedPreset, error) {
 	prof := Profile(strings.ToLower(strings.TrimSpace(string(p))))
 	if prof == "" {
 		prof = ProfileStandard
@@ -83,7 +90,7 @@ func ResolvePreset(p Profile, customTimeSec, customCalls int) (Profile, int, int
 	case ProfileDeep:
 		timeSec, calls = 300, 30
 	default:
-		return "", 0, 0, fmt.Errorf("unsupported profile %q (expected quick, standard, or deep)", p)
+		return ResolvedPreset{}, fmt.Errorf("unsupported profile %q (expected quick, standard, or deep)", p)
 	}
 	if customTimeSec > 0 {
 		timeSec = customTimeSec
@@ -91,7 +98,11 @@ func ResolvePreset(p Profile, customTimeSec, customCalls int) (Profile, int, int
 	if customCalls > 0 {
 		calls = customCalls
 	}
-	return prof, timeSec, calls, nil
+	return ResolvedPreset{
+		Profile:      prof,
+		TimeLimitSec: timeSec,
+		CallLimit:    calls,
+	}, nil
 }
 
 // ResolveExecMode returns (ExecMode, checkIntervalSec, error).
@@ -123,7 +134,7 @@ func (t *Tracker) Start(in StartInput, now time.Time) (StartOutput, error) {
 	if err != nil {
 		return StartOutput{}, err
 	}
-	prof, timeSec, calls, err := ResolvePreset(in.Profile, in.TimeLimitSec, in.CallLimit)
+	preset, err := ResolvePreset(in.Profile, in.TimeLimitSec, in.CallLimit)
 	if err != nil {
 		return StartOutput{}, err
 	}
@@ -135,10 +146,10 @@ func (t *Tracker) Start(in StartInput, now time.Time) (StartOutput, error) {
 	nowStr := now.UTC().Format(time.RFC3339)
 	sess := Session{
 		PaceID:           paceID,
-		Profile:          prof,
+		Profile:          preset.Profile,
 		Mode:             mode,
-		TimeLimitSec:     timeSec,
-		CallLimit:        calls,
+		TimeLimitSec:     preset.TimeLimitSec,
+		CallLimit:        preset.CallLimit,
 		CheckIntervalSec: intervalSec,
 		StartedAt:        nowStr,
 		LastEditAt:       nowStr,
@@ -150,7 +161,7 @@ func (t *Tracker) Start(in StartInput, now time.Time) (StartOutput, error) {
 
 	proposal := fmt.Sprintf(
 		"For this task, I propose an edit-pacing threshold of %d seconds (%.1f minutes) or %d non-edit tool calls (profile: %s). Long-running commands will run in `%s` mode (check interval: %d seconds).",
-		timeSec, float64(timeSec)/60.0, calls, prof, mode, intervalSec,
+		preset.TimeLimitSec, float64(preset.TimeLimitSec)/60.0, preset.CallLimit, preset.Profile, mode, intervalSec,
 	)
 	return StartOutput{
 		OK:               true,
@@ -275,16 +286,16 @@ func updateSessionThresholds(sess *Session, in ResetInput) error {
 		if p == "" {
 			p = sess.Profile
 		}
-		prof, timeSec, calls, err := ResolvePreset(p, in.TimeLimitSec, in.CallLimit)
+		preset, err := ResolvePreset(p, in.TimeLimitSec, in.CallLimit)
 		if err != nil {
 			return err
 		}
-		sess.Profile = prof
+		sess.Profile = preset.Profile
 		if in.Profile != "" || in.TimeLimitSec > 0 {
-			sess.TimeLimitSec = timeSec
+			sess.TimeLimitSec = preset.TimeLimitSec
 		}
 		if in.Profile != "" || in.CallLimit > 0 {
-			sess.CallLimit = calls
+			sess.CallLimit = preset.CallLimit
 		}
 	}
 	if in.Mode != "" {

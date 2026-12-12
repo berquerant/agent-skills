@@ -11,6 +11,13 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+// SafeToolOptions configures environment, metadata, and output size bounds for AddSafeToolWithMax.
+type SafeToolOptions struct {
+	Env      Env
+	MaxBytes int
+	Tool     *mcp.Tool
+}
+
 // AddSafeTool registers a typed MCP tool with automatic panic recovery, server-wide tool call logging,
 // and output size bounding using env.MaxOutputSize.
 // Callers should populate tool.Annotations using ReadOnlyAnnotations, WriteAnnotations, or DestructiveAnnotations.
@@ -20,21 +27,24 @@ func AddSafeTool[In, Out any](
 	tool *mcp.Tool,
 	handler func(ctx context.Context, req *mcp.CallToolRequest, in In) (Out, error),
 ) {
-	AddSafeToolWithMax(s, env, env.MaxOutputSize, tool, handler)
+	AddSafeToolWithMax(s, SafeToolOptions{
+		Env:      env,
+		MaxBytes: env.MaxOutputSize,
+		Tool:     tool,
+	}, handler)
 }
 
 // AddSafeToolWithMax registers a typed MCP tool with automatic panic recovery, server-wide tool call
-// logging via env.Logger, and a custom maximum output size limit in bytes.
-// Callers should populate tool.Annotations using ReadOnlyAnnotations, WriteAnnotations, or DestructiveAnnotations.
+// logging via opts.Env.Logger, and a custom maximum output size limit in bytes.
+// Callers should populate opts.Tool.Annotations using ReadOnlyAnnotations, WriteAnnotations, or DestructiveAnnotations.
 func AddSafeToolWithMax[In, Out any](
 	s *mcp.Server,
-	env Env,
-	maxBytes int,
-	tool *mcp.Tool,
+	opts SafeToolOptions,
 	handler func(ctx context.Context, req *mcp.CallToolRequest, in In) (Out, error),
 ) {
+	maxBytes := opts.MaxBytes
 	if maxBytes <= 0 {
-		maxBytes = env.MaxOutputSize
+		maxBytes = opts.Env.MaxOutputSize
 	}
 	if maxBytes <= 0 {
 		maxBytes = DefaultMaxOutputSize
@@ -49,9 +59,9 @@ func AddSafeToolWithMax[In, Out any](
 		defer func() {
 			durationMS := time.Since(start).Milliseconds()
 			if rec := recover(); rec != nil {
-				if env.Logger != nil {
-					env.Logger.Error("tool handler panicked",
-						slog.String("tool", tool.Name),
+				if opts.Env.Logger != nil {
+					opts.Env.Logger.Error("tool handler panicked",
+						slog.String("tool", opts.Tool.Name),
 						slog.Int64("duration_ms", durationMS),
 						slog.Any("panic", rec),
 					)
@@ -59,10 +69,18 @@ func AddSafeToolWithMax[In, Out any](
 				var zero Out
 				res = nil
 				out = zero
-				err = fmt.Errorf("internal panic in tool %s: %v", tool.Name, rec)
+				err = fmt.Errorf("internal panic in tool %s: %v", opts.Tool.Name, rec)
 				return
 			}
-			logToolCall(ctx, env.Logger, tool.Name, durationMS, in, out, res, err)
+			logToolCall(ctx, toolCallLog[In, Out]{
+				logger:     opts.Env.Logger,
+				toolName:   opts.Tool.Name,
+				durationMS: durationMS,
+				in:         in,
+				out:        out,
+				res:        res,
+				err:        err,
+			})
 		}()
 
 		out, err = handler(ctx, req, in)
@@ -78,39 +96,40 @@ func AddSafeToolWithMax[In, Out any](
 		return nil, out, nil
 	}
 
-	mcp.AddTool(s, tool, wrapper)
+	mcp.AddTool(s, opts.Tool, wrapper)
 }
 
-func logToolCall[In, Out any](
-	ctx context.Context,
-	logger *slog.Logger,
-	toolName string,
-	durationMS int64,
-	in In,
-	out Out,
-	res *mcp.CallToolResult,
-	err error,
-) {
-	if logger == nil {
+type toolCallLog[In, Out any] struct {
+	logger     *slog.Logger
+	toolName   string
+	durationMS int64
+	in         In
+	out        Out
+	res        *mcp.CallToolResult
+	err        error
+}
+
+func logToolCall[In, Out any](ctx context.Context, ev toolCallLog[In, Out]) {
+	if ev.logger == nil {
 		return
 	}
-	isErr := err != nil || (res != nil && res.IsError)
-	logger.InfoContext(ctx, "tool call",
-		slog.String("tool", toolName),
-		slog.Int64("duration_ms", durationMS),
+	isErr := ev.err != nil || (ev.res != nil && ev.res.IsError)
+	ev.logger.InfoContext(ctx, "tool call",
+		slog.String("tool", ev.toolName),
+		slog.Int64("duration_ms", ev.durationMS),
 		slog.Bool("is_error", isErr),
 	)
-	if !logger.Enabled(ctx, slog.LevelDebug) {
+	if !ev.logger.Enabled(ctx, slog.LevelDebug) {
 		return
 	}
 	var errText any
-	if err != nil {
-		errText = guard.RedactSecretsInString(err.Error())
+	if ev.err != nil {
+		errText = guard.RedactSecretsInString(ev.err.Error())
 	}
-	logger.DebugContext(ctx, "tool call payload",
-		slog.String("tool", toolName),
-		slog.Any("input", guard.SanitizeForLog(in)),
-		slog.Any("output", guard.SanitizeForLog(out)),
+	ev.logger.DebugContext(ctx, "tool call payload",
+		slog.String("tool", ev.toolName),
+		slog.Any("input", guard.SanitizeForLog(ev.in)),
+		slog.Any("output", guard.SanitizeForLog(ev.out)),
 		slog.Any("error", errText),
 	)
 }

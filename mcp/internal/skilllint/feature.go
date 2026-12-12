@@ -40,12 +40,14 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 
 	feature.AddSafeToolWithMax(
 		s,
-		env,
-		skillMaxBytes,
-		&mcp.Tool{
-			Name:        "lint_skill",
-			Description: "Run automated quality checks A through K on a target agent skill directory.",
-			Annotations: feature.ReadOnlyAnnotations(),
+		feature.SafeToolOptions{
+			Env:      env,
+			MaxBytes: skillMaxBytes,
+			Tool: &mcp.Tool{
+				Name:        "lint_skill",
+				Description: "Run automated quality checks A through K on a target agent skill directory.",
+				Annotations: feature.ReadOnlyAnnotations(),
+			},
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in LintSkillInput) (SkillReport, error) {
 			if in.Path == "" {
@@ -57,12 +59,14 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 
 	feature.AddSafeToolWithMax(
 		s,
-		env,
-		batchMaxBytes,
-		&mcp.Tool{
-			Name:        "lint_all",
-			Description: "Discover and run automated quality checks A through K on all skills under a repository or skills directory.",
-			Annotations: feature.ReadOnlyAnnotations(),
+		feature.SafeToolOptions{
+			Env:      env,
+			MaxBytes: batchMaxBytes,
+			Tool: &mcp.Tool{
+				Name:        "lint_all",
+				Description: "Discover and run automated quality checks A through K on all skills under a repository or skills directory.",
+				Annotations: feature.ReadOnlyAnnotations(),
+			},
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in LintAllInput) (BatchReport, error) {
 			if in.Root == "" {

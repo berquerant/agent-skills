@@ -132,13 +132,23 @@ func resolveExistingPrefix(absPath string) string {
 	}
 }
 
-// ResolveKey returns explicitKey if non-empty, or computes the SHA-256 cache key when typ, name, and dir are non-empty.
-func ResolveKey(explicitKey, typ, name, dir string, args []string, stdin *string) (string, bool) {
-	if explicitKey != "" {
-		return explicitKey, true
+// KeyInput holds parameters for resolving or computing a deterministic cache key.
+type KeyInput struct {
+	ExplicitKey string
+	Type        string
+	Name        string
+	Dir         string
+	Args        []string
+	Stdin       *string
+}
+
+// ResolveKey returns in.ExplicitKey if non-empty, or computes the SHA-256 cache key when Type, Name, and Dir are non-empty.
+func ResolveKey(in KeyInput) (string, bool) {
+	if in.ExplicitKey != "" {
+		return in.ExplicitKey, true
 	}
-	if typ != "" && name != "" && dir != "" {
-		return ComputeCacheKey(typ, name, dir, args, stdin), true
+	if in.Type != "" && in.Name != "" && in.Dir != "" {
+		return ComputeCacheKey(in), true
 	}
 	return "", false
 }
@@ -152,16 +162,17 @@ type keyPayload struct {
 }
 
 // ComputeCacheKey computes a deterministic 64-character SHA-256 hex digest from the invocation parameters.
-func ComputeCacheKey(typ, name, dir string, args []string, stdin *string) string {
+func ComputeCacheKey(in KeyInput) string {
+	args := in.Args
 	if args == nil {
 		args = []string{}
 	}
 	payload := keyPayload{
 		Args:  args,
-		Dir:   NormalizeDir(dir),
-		Name:  name,
-		Stdin: stdin,
-		Type:  typ,
+		Dir:   NormalizeDir(in.Dir),
+		Name:  in.Name,
+		Stdin: in.Stdin,
+		Type:  in.Type,
 	}
 	b, _ := json.Marshal(payload)
 	sum := sha256.Sum256(b)

@@ -97,10 +97,11 @@ flowchart TD
         F_Worktree["worktree<br/>(worktree_*)"]
     end
 
-    subgraph L4 ["4. Shared Infrastructure & Guardrails (internal/guard, internal/store, internal/pathutil)"]
+    subgraph L4 ["4. Shared Infrastructure & Guardrails (internal/guard, internal/store, internal/pathutil, internal/set)"]
         Guard["Security Guard<br/>(CheckPathAllowed, CheckNoSecrets)"]
         Store["Atomic Storage<br/>(WriteAtomic, FileLock, LockPool)"]
         PathUtil["Path Utilities<br/>(FormatMarkdownLink, SanitizeSlug, ResolveProjectBranch)"]
+        SetUtil["Generic Set<br/>(Set[T], Sorted)"]
         Containment["Directory Containment<br/>(os.OpenRoot boundary enforcement)"]
         Compression["Safe Compression<br/>(zstd with decoder memory limits)"]
     end

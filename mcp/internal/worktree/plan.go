@@ -130,7 +130,12 @@ func planSetupCommands(skill SkillName, mode StagingMode, quotedTarget string, t
 	}
 
 	if skill == SkillCrossRepoWorktree && mode == StagingLocalClone {
-		cloneCmds, err := localCloneCommands(t.TargetPath, qm, baseRef, t.CloneDepth)
+		cloneCmds, err := localCloneCommands(localCloneSpec{
+			targetPath:  t.TargetPath,
+			quotedMount: qm,
+			baseRef:     baseRef,
+			depth:       t.CloneDepth,
+		})
 		if err != nil {
 			return nil, err
 		}
@@ -217,45 +222,52 @@ func buildApprovalSummary(skill SkillName, action PlanAction, mode StagingMode, 
 	return b.String()
 }
 
-// localCloneCommands builds a self-contained clone pinned to baseRef.
+type localCloneSpec struct {
+	targetPath  string
+	quotedMount string
+	baseRef     string
+	depth       int
+}
+
+// localCloneCommands builds a self-contained clone pinned to spec.baseRef.
 // It fetches over file:// (plain local-path clones ignore --depth) so that
 // remote-tracking refs such as origin/main resolve to the target's
 // refs/remotes/origin/main rather than a possibly stale local branch.
 // Other remotes (e.g. upstream/main) are left to git's ref DWIM rules.
 // depth 0 fetches full history so git log/blame stay meaningful.
-func localCloneCommands(target, quotedMount, baseRef string, depth int) ([]PlannedCommand, error) {
-	if depth < 0 {
-		return nil, fmt.Errorf("clone_depth must be >= 0, got %d", depth)
+func localCloneCommands(spec localCloneSpec) ([]PlannedCommand, error) {
+	if spec.depth < 0 {
+		return nil, fmt.Errorf("clone_depth must be >= 0, got %d", spec.depth)
 	}
-	clean := filepath.Clean(strings.TrimSpace(target))
+	clean := filepath.Clean(strings.TrimSpace(spec.targetPath))
 	if !filepath.IsAbs(clean) {
-		return nil, fmt.Errorf("local_clone mode requires an absolute target_path, got %q", target)
+		return nil, fmt.Errorf("local_clone mode requires an absolute target_path, got %q", spec.targetPath)
 	}
 	fileURL := shellQuote("file://" + filepath.ToSlash(clean))
-	refspec := baseRef
-	if strings.HasPrefix(baseRef, "origin/") {
-		refspec = "refs/remotes/" + baseRef
+	refspec := spec.baseRef
+	if strings.HasPrefix(spec.baseRef, "origin/") {
+		refspec = "refs/remotes/" + spec.baseRef
 	}
 	depthArg := ""
-	if depth > 0 {
-		depthArg = fmt.Sprintf(" --depth %d", depth)
+	if spec.depth > 0 {
+		depthArg = fmt.Sprintf(" --depth %d", spec.depth)
 	}
 	return []PlannedCommand{
 		{
 			Step:               "local_clone_init",
-			Command:            fmt.Sprintf("git init -q %s", quotedMount),
+			Command:            fmt.Sprintf("git init -q %s", spec.quotedMount),
 			TouchesExternalGit: false,
 			Note:               "Ensure the mount path does not already exist; git init silently reinitializes existing repositories.",
 		},
 		{
 			Step:               "local_clone_fetch",
-			Command:            fmt.Sprintf("git -C %s fetch -q%s %s %s", quotedMount, depthArg, fileURL, shellQuote(refspec)),
+			Command:            fmt.Sprintf("git -C %s fetch -q%s %s %s", spec.quotedMount, depthArg, fileURL, shellQuote(refspec)),
 			TouchesExternalGit: true,
 			Note:               "Reads target objects once; afterwards git history commands stay inside the anchor workspace.",
 		},
 		{
 			Step:               "local_clone_checkout",
-			Command:            fmt.Sprintf("git -C %s checkout -q --detach FETCH_HEAD", quotedMount),
+			Command:            fmt.Sprintf("git -C %s checkout -q --detach FETCH_HEAD", spec.quotedMount),
 			TouchesExternalGit: false,
 		},
 	}, nil
