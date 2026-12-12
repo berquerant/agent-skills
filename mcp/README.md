@@ -36,7 +36,7 @@ e.g. `--snippet-analyzer` -> `AGENT_SKILLS_MCP_SNIPPET_ANALYZER`
       --cache-dir string                cache directory (default: $XDG_CACHE_HOME/agent-skills-mcp/cache)
       --cache-max-entry-size int        maximum uncompressed cache entry size in bytes (default 10485760)
       --cache-max-total-size int        maximum total compressed cache size in bytes (default 524288000)
-      --cache-max-ttl int               maximum allowed cache TTL in seconds (default 1800)
+      --cache-max-ttl int               maximum allowed cache TTL in seconds (default 3600)
       --checkpoint[=true|false]         enable checkpoint feature (default true)
       --checkpoint-root string          checkpoint root directory (default: $XDG_CACHE_HOME/agent-skills-mcp/checkpoints)
       --log-file string                 optional log file path (default: stderr)
@@ -54,7 +54,7 @@ e.g. `--snippet-analyzer` -> `AGENT_SKILLS_MCP_SNIPPET_ANALYZER`
 
 ## Requirements
 
-- Go `1.27.4` or later
+- Go `1.27.5` or later
 
 ## Installation
 

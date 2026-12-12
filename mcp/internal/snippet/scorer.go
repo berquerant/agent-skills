@@ -154,6 +154,9 @@ func Analyze(code, language string) AuditReport {
 	if err != nil {
 		return failedReport(strings.ToLower(strings.TrimSpace(language)), err.Error())
 	}
+	if len(code) > maxSnippetFileBytes {
+		return failedReport(lang, fmt.Sprintf("snippet code exceeds %d bytes: %d", maxSnippetFileBytes, len(code)))
+	}
 
 	if isPythonLanguage(lang) {
 		return analyzePythonSnippet(code)

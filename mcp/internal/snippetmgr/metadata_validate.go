@@ -9,9 +9,11 @@ import (
 
 // Payload and query size limits protect memory, I/O, and evaluation latency.
 const (
-	// MaxCodeBytes caps snippet source code at 8 KiB, assuming small, focused CLI wrappers.
+	// MaxCodeBytes caps saved snippet source code at 8 KiB, assuming small, focused CLI wrappers.
 	MaxCodeBytes = 8 * 1024
-	// MaxNameBytes caps snippet and argument identifiers.
+	// MaxSnippetNameBytes caps snippet name length in bytes (ASCII-only).
+	MaxSnippetNameBytes = 80
+	// MaxNameBytes caps argument identifier length in bytes.
 	MaxNameBytes = 128
 	// MaxToolBytes caps each binary/tool name in Tools.
 	MaxToolBytes = 64
@@ -27,9 +29,11 @@ const (
 	MaxMetadataBytes = 8 * 1024
 	// MaxFilterBytes caps the length of expr-lang filter expressions in snippet_list.
 	MaxFilterBytes = 1024
-	// DefaultListLimit is applied when ListInput.Limit is zero or negative.
+	// MaxInlineCommandBytes caps inline command strings accepted by snippet_check_inline (64 KiB).
+	MaxInlineCommandBytes = 64 * 1024
+	// DefaultListLimit is the default maximum number of snippet entries returned when ListInput.Limit is <= 0.
 	DefaultListLimit = 10
-	// MaxListLimit is the upper bound enforced on ListInput.Limit.
+	// MaxListLimit is the upper bound (in snippet entries) enforced on ListInput.Limit.
 	MaxListLimit = 50
 )
 
@@ -76,9 +80,6 @@ func validateCategories(cats []Category) error {
 func validateCreateMetadata(in CreateInput) error {
 	if len(in.Code) > MaxCodeBytes {
 		return fmt.Errorf("code exceeds max size %d bytes", MaxCodeBytes)
-	}
-	if len(in.Name) > MaxNameBytes {
-		return fmt.Errorf("name exceeds max length %d bytes", MaxNameBytes)
 	}
 	if err := validateAccessMode(in.AccessMode); err != nil {
 		return err

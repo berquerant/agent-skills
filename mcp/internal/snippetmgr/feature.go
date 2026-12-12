@@ -69,7 +69,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 		return mgr.Create(in, clock.Now())
 	})
 
-	getMaxBytes := max(maxSnippetCodeBytes+getOutputEnvelopeAllowanceBytes, env.MaxOutputSize)
+	getMaxBytes := max(MaxCodeBytes+getOutputEnvelopeAllowanceBytes, env.MaxOutputSize)
 	feature.AddSafeToolWithMax(s, env, getMaxBytes, &mcp.Tool{
 		Name:        "snippet_get",
 		Description: "Retrieve snippet source code body, metadata, version history, audit details, and invocation records for a managed snippet.",

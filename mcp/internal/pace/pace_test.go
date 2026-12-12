@@ -182,3 +182,52 @@ func TestPaceReportSanitizationAndLogMod(t *testing.T) {
 	assert.True(t, live.LogAdvanced)
 	assert.Equal(t, pace.LivenessActive, live.State)
 }
+
+func TestPaceWatchTOCTOUAndPIDOwnership(t *testing.T) {
+	tmp := t.TempDir()
+	tr, err := pace.NewTracker(tmp)
+	require.NoError(t, err)
+
+	t0 := time.Date(2026, 11, 15, 7, 0, 0, 0, time.UTC)
+
+	// 1. Register benign log file, then swap it to a symlink pointing to a sensitive file
+	logPath := filepath.Join(tmp, "app.log")
+	require.NoError(t, os.WriteFile(logPath, []byte("ok\n"), 0o600))
+	_, err = tr.Watch(pace.WatchInput{
+		WatchID: "toctou-watch",
+		LogPath: logPath,
+		Mode:    pace.ExecModeCritical,
+	}, t0)
+	require.NoError(t, err)
+
+	sshDir := filepath.Join(tmp, ".ssh")
+	require.NoError(t, os.MkdirAll(sshDir, 0o700))
+	secretKey := filepath.Join(sshDir, "id_ed25519")
+	require.NoError(t, os.WriteFile(secretKey, []byte("dummy"), 0o600))
+
+	require.NoError(t, os.Remove(logPath))
+	require.NoError(t, os.Symlink(secretKey, logPath))
+
+	_, err = tr.CheckLiveness(pace.LivenessInput{WatchID: "toctou-watch"}, t0.Add(5*time.Second))
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "access to sensitive")
+
+	// 2. Current process PID is allowed; PID 1 (owned by root/uid 0) is rejected when non-root
+	wSelf, err := tr.Watch(pace.WatchInput{
+		WatchID: "self-pid",
+		PID:     os.Getpid(),
+		Mode:    pace.ExecModeCritical,
+	}, t0)
+	require.NoError(t, err)
+	assert.Equal(t, os.Getpid(), wSelf.Watch.PID)
+
+	if os.Getuid() != 0 {
+		_, err = tr.Watch(pace.WatchInput{
+			WatchID: "foreign-pid",
+			PID:     1,
+			Mode:    pace.ExecModeCritical,
+		}, t0)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "monitoring foreign processes is denied")
+	}
+}

@@ -31,7 +31,7 @@ Cache entries must have an explicit expiration timestamp to prevent stale assump
 
 - **Default TTL**: **5 minutes (300 seconds)** from execution.
 - **Dynamic TTL Adjustment**:
-  - **Immutable Targets**: Completed CI jobs, tagged releases, or archived run artifacts may extend TTL to **60 minutes or indefinitely for the current session**.
+  - **Immutable Targets**: Completed CI jobs, tagged releases, or archived run artifacts may extend TTL up to **60 minutes (3600 seconds)** (the default `--cache-max-ttl` ceiling in `agent-skills-mcp`, which reports `effective_ttl` and `ttl_clamped` if a higher value is requested; adjust `--cache-max-ttl` when longer retention is needed, or retain for the current session in the manual fallback).
   - **Active Contexts**: In-progress pull request comments, active discussion threads, or mutable repository branches should reduce TTL to **1–2 minutes**, or be bypassed when freshness is critical.
 
 ---

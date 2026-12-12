@@ -174,7 +174,17 @@ func (s *Service) Set(in SetInput) SetOutput {
 			Message: &msg,
 		}
 	}
-	return SetOutput(stRes)
+	out := SetOutput{
+		Success: stRes.Success,
+		Key:     stRes.Key,
+		Version: stRes.Version,
+		Message: stRes.Message,
+	}
+	if stRes.Success {
+		out.EffectiveTTL = &effectiveTTL
+		out.TTLClamped = in.TTL > s.config.MaxTTL
+	}
+	return out
 }
 
 // Exist checks whether a non-expired cache entry exists.

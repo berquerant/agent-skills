@@ -132,7 +132,7 @@ func TestPlanCommands(t *testing.T) {
 	if err != nil {
 		t.Fatalf("PlanCommands() error = %v", err)
 	}
-	if !strings.Contains(out.ExcludeSnippet, "'/tmp/anchor repo/.git/info/exclude'") {
+	if !strings.Contains(out.ExcludeSnippet, "git -C '/tmp/anchor repo' rev-parse --git-path info/exclude") {
 		t.Fatalf("unexpected exclude snippet: %s", out.ExcludeSnippet)
 	}
 	if len(out.Commands) != 2 {

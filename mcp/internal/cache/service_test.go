@@ -128,4 +128,19 @@ func TestServiceQueryVersionAndPurge(t *testing.T) {
 	assert.Equal(t, false, svc.Version(cache.VersionInput{}).Hit)
 	assert.Equal(t, true, svc.Version(cache.VersionInput{Key: "svc_key"}).Hit)
 	assert.Equal(t, true, svc.Purge(cache.PurgeInput{All: true}).Success)
+
+	// Verify effective_ttl and ttl_clamped reporting when requested TTL exceeds MaxTTL
+	clamped := svc.Set(cache.SetInput{
+		Type:    "command",
+		Name:    "echo",
+		Dir:     "/tmp",
+		TTL:     99999,
+		Stdout:  "clamped",
+		Success: true,
+	})
+	assert.True(t, clamped.Success)
+	if assert.NotNil(t, clamped.EffectiveTTL) {
+		assert.Equal(t, 1800, *clamped.EffectiveTTL)
+	}
+	assert.True(t, clamped.TTLClamped)
 }

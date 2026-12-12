@@ -20,7 +20,7 @@ For the 5-axis model delta matrix, the 3-phase remediation plan template, and th
 ## Prerequisites
 
 - Read and write access to `skills/`, `.agent/skills/`, and repository index files (`README.md`, `AGENTS.md`).
-- A POSIX-compatible shell to run `./bin/lint.sh check`, `./bin/check-skills.sh`, and `agent-skills-mcp skill-lint` (or the `lint_skill` / `lint_all` MCP tools; `skill-review` `scripts/run-checks.sh` is retained only as a frozen legacy fallback).
+- A POSIX-compatible shell to run `./bin/lint.sh check`, `./bin/check-skills.sh`, and `agent-skills-mcp skill-lint` (or the `lint_skill` / `lint_all` MCP tools).
 
 ---
 
@@ -50,7 +50,7 @@ Update the repository's evaluation ruler and scaffolding templates first so all 
 
 1. **Update `skill-review` Criteria & Automated Checks**:
    - Update `skill-review` (`references/skill-review-checklist.md`) with explicit `[F]` (hard error) and `[W]` (warning) items for the new model-alignment criteria.
-   - Implement reproducible mechanical checks in `mcp/internal/skilllint` (with `--strict` mode support, invoked via `agent-skills-mcp skill-lint` and `lint_skill` / `lint_all`) and document them in `skill-review` (`references/automated-checks.md` and `references/report-template.md`). Leave the deprecated `skill-review` `scripts/run-checks.sh` frozen.
+   - Implement reproducible mechanical checks in `mcp/internal/skilllint` (with `--strict` mode support, invoked via `agent-skills-mcp skill-lint` and `lint_skill` / `lint_all`) and document them in `skill-review` (`references/automated-checks.md` and `references/report-template.md`).
 2. **Synchronize `skill-creator` & Repository Conventions**:
    - Update generation guidelines in `skill-creator` and convention rules in `AGENTS.md` so new skills automatically inherit the updated standards.
 

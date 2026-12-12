@@ -30,5 +30,5 @@ Because of this pointer:
 
 ## Anchor Repository Hygiene
 
-- **Use `R/.git/info/exclude`**: Adding `/.git-worktree/` to `<R>/.git/info/exclude` hides staged worktrees from `R`'s `git status` without dirtying `R/.gitignore`.
+- **Use `git -C <R> rev-parse --git-path info/exclude`**: Adding `/.git-worktree/` to the resolved git exclude file hides staged worktrees from `R`'s `git status` without dirtying `R/.gitignore`, and works both when `R` is a standard repository (`.git/info/exclude`) and when `R` is itself a linked `git worktree` (where `.git` is a file pointing to `<common-dir>`).
 - **Dot-prefixed directory**: Placing external worktrees under `.git-worktree/_external/` ensures tools that skip dot-directories (such as `go test ./...` and common search tools) do not accidentally traverse external repositories. If a project linter or bundler still scans dot-directories, add `.git-worktree/` to that tool's local ignore file only if needed.

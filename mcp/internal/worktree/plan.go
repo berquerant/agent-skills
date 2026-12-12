@@ -29,11 +29,10 @@ func PlanCommands(in PlanCommandsInput) (PlanCommandsOutput, error) {
 
 	var out PlanCommandsOutput
 	if in.Skill == SkillCrossRepoWorktree && in.Action == ActionSetup {
-		excludeFile := filepath.Join(filepath.Clean(in.AnchorRoot), ".git", "info", "exclude")
+		qa := shellQuote(filepath.Clean(in.AnchorRoot))
 		out.ExcludeSnippet = fmt.Sprintf(
-			"grep -qxF '/.git-worktree/' %s || printf '\\n/.git-worktree/\\n' >> %s",
-			shellQuote(excludeFile),
-			shellQuote(excludeFile),
+			"exclude=$(git -C %s rev-parse --git-path info/exclude) && mkdir -p \"$(dirname \"$exclude\")\" && (grep -qxF '/.git-worktree/' \"$exclude\" 2>/dev/null || printf '\\n/.git-worktree/\\n' >> \"$exclude\")",
+			qa,
 		)
 	}
 

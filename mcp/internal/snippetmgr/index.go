@@ -42,10 +42,6 @@ func metaToIndexEntry(meta SnippetMeta) indexEntry {
 	}
 }
 
-func (m *Manager) indexPath() string {
-	return filepath.Join(m.rootDir, indexFileName)
-}
-
 func encodeIndex(idx snippetIndex) ([]byte, error) {
 	raw, err := json.Marshal(idx)
 	if err != nil {
@@ -110,7 +106,7 @@ func (m *Manager) saveIndex(idx snippetIndex) error {
 	if err != nil {
 		return err
 	}
-	return store.WriteAtomic(m.indexPath(), compressed, metaFilePerm)
+	return store.WriteAtomicRoot(m.rootDir, indexFileName, compressed, metaFilePerm)
 }
 
 func (m *Manager) removeIndex() {

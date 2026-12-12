@@ -206,7 +206,7 @@ flowchart TD
         SC["skill-creator<br/>(Scaffold new skills adhering to spec)"]
         SR["skill-review<br/>(Read-only audit: checks A-K)"]
         SM["skill-modernize<br/>(Frontier model alignment & remediation)"]
-        MC["mcp-creator<br/>(Scaffold companion Go MCP servers)"]
+        MC["mcp-creator<br/>(Scaffold Python/TS MCP servers)"]
         AR["agent-retrospective<br/>(Transcript & session log mining)"]
     end
 
@@ -227,6 +227,8 @@ flowchart TD
     AR -->|"Proposes new skills to"| SC
     AR -->|"Proposes command snippets to"| CS
     AR -->|"Proposes doc/reference fixes to"| DR
+
+    MC -.->|"Hands off server audit & planning"| SG
 
     SM -->|"Updates review criteria in"| SR
     SM -.->|"Syncs authoring rules to"| SC

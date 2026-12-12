@@ -149,5 +149,5 @@ Format the final report in Step 4 to ensure clear separation between confirmed p
 #### 6. Conclusions & Recommended Action
 - **Conclusion**: `<Direct answer to the user's inquiry, confirmed root cause, or version recommendation>`
 - **Recommended Next Skill**:
-  - Propose [refactor](../../refactor/SKILL.md) / [step-gate](../../step-gate/SKILL.md) for code modifications, [doc-refactor](../../doc-refactor/SKILL.md) for documentation updates, or [explore-plan-execute](../../explore-plan-execute/SKILL.md) / [scrutinize-plan-execute](../../scrutinize-plan-execute/SKILL.md) for full implementation planning.
+  - Propose `refactor` / `step-gate` for code modifications, `doc-refactor` for documentation updates, or `explore-plan-execute` / `scrutinize-plan-execute` for full implementation planning.
 ```

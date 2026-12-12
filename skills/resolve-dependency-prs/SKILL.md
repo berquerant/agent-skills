@@ -61,49 +61,26 @@ Verify: The candidate PRs are filtered, audited for security/legitimacy, and cla
 
 ## Step 2: Formulate and Present Resolution Plan (Explore-Plan-Execute Gate)
 
-Following `explore-plan-execute`, synthesize the exploration and audit findings into a structured execution plan before checking out branches or altering the repository:
+Following `explore-plan-execute`, synthesize triage and audit findings into a resolution plan before modifying branches:
 
 1. **Construct the Resolution Plan**:
-   - **Declare Execution Mode**: State whether running in `standard` or `thorough` mode.
-   - **Triage Summary**: Total open PRs, eligible candidates, excluded PRs (with reasons), and any safety halts.
-   - **Candidate Breakdown**: For each candidate PR:
-     - PR number and package name
-     - SemVer delta (patch / minor / major) and type (routine bump vs. security advisory)
-     - Estimated risk and required work (e.g., clean merge expected vs. breaking changes / local test run needed)
-   - **Thorough Mode In-Depth Audit (if mode is `thorough`)**:
-     - Follow [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md) for micro reviews per candidate via `code-review` and macro conflict/topology analysis.
-   - **Execution Order**: Planned sequence of processing (e.g. security fixes first, patch updates next, minor/major updates last; or topologically ordered).
-   - **Execution Strategy & API Cost Budget**:
-     - State whether processing sequentially or concurrently across repositories using [multi-repo-scheduling.md](references/multi-repo-scheduling.md).
-     - **External API Rate Limit & Cost**: Propose the external API rate-limit interval (recommended default: 10 seconds per call) and estimate total remote API calls (batch collection, CI checks, merges, default branch CI checks). Ask the user to confirm or adjust the rate limit.
-     - **Default Branch CI Stability Gate**: Confirm that for single repositories with multiple PRs, each PR merge will be held until the default branch CI passes before rebasing and proceeding to the next candidate PR.
-
-2. **Present Plan to the User**:
+   - Declare execution mode (`standard` or `thorough`), triage counts (eligible, excluded, halted), per-PR SemVer delta/risk, and planned execution order (security fixes → patch → minor/major).
+   - In `thorough` mode, apply [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md) for micro `code-review` and macro conflict/co-upgrade bundling.
+   - Specify scheduling strategy per [multi-repo-scheduling.md](references/multi-repo-scheduling.md), propose external API rate limit (default: 10s/call) with estimated call count, and confirm the per-component Default Branch CI stability gate between dependent merges.
+2. **Present Plan & Await Approval**:
    ```markdown
    ### Dependency PR Resolution Plan
+   **Mode**: standard / thorough | **API Rate Limit**: 10s / call (~<X> calls)
 
-   **Mode**: standard / thorough
-   **API Rate Limit**: 10s / call (~<X> estimated calls)
-
-   #### Candidate Overview
-   | PR # | Package | Version Bump | Type | Risk / Expected Action |
+   | PR # | Package | Bump | Type | Risk / Action |
    |---|---|---|---|---|
-   | #12 | `foo` | `1.0.1` -> `1.0.2` | Patch (Security) | Low; rebase, run tests, merge |
-   | #15 | `bar` | `2.1.0` -> `3.0.0` | Major | High; check breaking changes, run local build |
+   | #12 | `foo` | `1.0.1` -> `1.0.2` | Patch (Security) | Low; rebase, test, merge -> wait default CI |
+   | #15 | `bar` | `2.1.0` -> `3.0.0` | Major | High; rebase after #12 CI, local build, merge |
 
-   #### Holistic Audit & Optimization (Thorough Mode Only)
-   - Co-upgrade Bundling: Packages #15 and #16.
    - Excluded / Halted: PR #10 (non-manifest), PR #14 (safety halt).
-
-   #### Proposed Execution Order & Gating
-   1. PR #12 (`foo`): Security patch -> Merge -> **Wait Default Branch CI Pass**
-   2. PR #15 (`bar`): Major bump (rebase on updated default branch) -> Merge -> **Wait Default Branch CI Pass**
-
    May I proceed with this resolution plan and the proposed 10-second API rate limit?
    ```
-
-3. **Await Explicit User Confirmation**:
-   - Do NOT proceed to Step 3 until the user approves the plan or provides guidance on adjustments.
+   Do NOT proceed to Step 3 until the user explicitly approves.
 
 Verify: The user has approved the resolution plan, execution order, and scope.
 
@@ -162,15 +139,8 @@ Discover project test/lint commands by inspecting build/task runner definitions 
 In **`thorough` mode**, execute exhaustive multi-faceted checks (static analysis, dependency audits, tree integrity, clean builds) per [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md).
 
 ### 5.2 Remote CI Verification & Idle Wait Handling
-1. Check remote CI status via single-shot queries (never use streaming or loop-polling commands like `--watch`):
-   - **GitHub**: `gh pr checks <number>`
-   - **GitLab**: `glab ci status` or `glab mr view <id>`
-2. **Idle Wait Switching across Repositories & Independent Sub-Components**:
-   - If processing across multiple repositories OR across independent, disjoint sub-components within the same repository (e.g., UI vs Go backend) and an item enters an idle wait state (`WAITING_PR_CI` or `WAITING_DEFAULT_CI`):
-     - Follow [multi-repo-scheduling.md](references/multi-repo-scheduling.md) and `task-dependency-pipeline`.
-     - Save the item's state as `WAITING_PR_CI`.
-     - **Immediately switch focus to the next queued or pending repository or independent sub-component** to begin or resume its triage, checkout, or local verification.
-     - Avoid blocking loops or repetitive sleep timers; check pending CI status upon transitioning between tasks or after the agreed rate-limit cooldown has elapsed.
+1. Check remote CI via single-shot queries (never streaming/polling flags like `--watch`): `gh pr checks <number>` (GitHub) or `glab ci status` / `glab mr view <id>` (GitLab).
+2. **Idle Wait Switching**: When entering `WAITING_PR_CI` or `WAITING_DEFAULT_CI` across multiple repositories or disjoint monorepo sub-components, save state and switch immediately to the next ready target per [multi-repo-scheduling.md](references/multi-repo-scheduling.md) and `task-dependency-pipeline` without blocking loops.
 
 Verify: Verification results from both local execution and remote CI are evaluated without idle blocking.
 

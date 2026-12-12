@@ -241,6 +241,7 @@ func (c *astCollector) inspectCallExpr(call *syntax.CallExpr) {
 	if len(call.Args) == 0 {
 		return
 	}
+	c.metrics.CommandCount++
 	words := make([]string, 0, len(call.Args))
 	for _, w := range call.Args {
 		words = append(words, wordToString(w))

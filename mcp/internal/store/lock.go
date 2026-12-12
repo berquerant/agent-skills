@@ -196,13 +196,22 @@ func (l *FileLock) Unlock() error {
 	return errors.New("cannot unlock un-acquired FileLock")
 }
 
+type poolEntry struct {
+	lock   *FileLock
+	refs   int
+	pinned bool
+}
+
 // LockPool manages a thread-safe map of per-key FileLocks rooted at baseDir.
+// Idle entries acquired via WithLock/WithRLock are automatically evicted from memory
+// once no goroutine holds or awaits the lock, while underlying .lock files remain intact
+// so cross-process flock coordination never splits across unlinked inodes.
 // Callers must pass validated, relative keys (without traversal segments).
 type LockPool struct {
 	baseDir string
 	timeout time.Duration
 	mu      sync.Mutex
-	locks   map[string]*FileLock
+	locks   map[string]*poolEntry
 }
 
 // NewLockPool creates a LockPool that stores `<key>.lock` files under baseDir.
@@ -213,46 +222,68 @@ func NewLockPool(baseDir string, timeout time.Duration) *LockPool {
 	return &LockPool{
 		baseDir: baseDir,
 		timeout: timeout,
-		locks:   make(map[string]*FileLock),
+		locks:   make(map[string]*poolEntry),
 	}
 }
 
-// LockFor returns the shared in-process FileLock instance for key.
+// LockFor returns the shared in-process FileLock instance for key and pins it in the pool.
 func (p *LockPool) LockFor(key string) *FileLock {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if l, ok := p.locks[key]; ok {
-		return l
+	if e, ok := p.locks[key]; ok {
+		e.pinned = true
+		return e.lock
 	}
-	l := NewFileLock(filepath.Join(p.baseDir, key+".lock"), p.timeout)
-	p.locks[key] = l
-	return l
+	e := &poolEntry{
+		lock:   NewFileLock(filepath.Join(p.baseDir, key+".lock"), p.timeout),
+		pinned: true,
+	}
+	p.locks[key] = e
+	return e.lock
+}
+
+func (p *LockPool) acquireEntry(key string) *poolEntry {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if e, ok := p.locks[key]; ok {
+		e.refs++
+		return e
+	}
+	e := &poolEntry{
+		lock: NewFileLock(filepath.Join(p.baseDir, key+".lock"), p.timeout),
+		refs: 1,
+	}
+	p.locks[key] = e
+	return e
+}
+
+func (p *LockPool) releaseEntry(key string, e *poolEntry) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	e.refs--
+	if e.refs <= 0 && !e.pinned && p.locks[key] == e {
+		delete(p.locks, key)
+	}
 }
 
 // WithLock executes fn while holding an exclusive FileLock for key.
 func (p *LockPool) WithLock(key string, fn func() error) error {
-	lock := p.LockFor(key)
-	if err := lock.Lock(); err != nil {
+	entry := p.acquireEntry(key)
+	defer p.releaseEntry(key, entry)
+	if err := entry.lock.Lock(); err != nil {
 		return err
 	}
-	defer func() { _ = lock.Unlock() }()
+	defer func() { _ = entry.lock.Unlock() }()
 	return fn()
-}
-
-// DeleteLock removes the lock entry and underlying .lock file for key.
-func (p *LockPool) DeleteLock(key string) {
-	p.mu.Lock()
-	delete(p.locks, key)
-	p.mu.Unlock()
-	_ = os.Remove(filepath.Join(p.baseDir, key+".lock"))
 }
 
 // WithRLock executes fn while holding a shared FileLock for key.
 func (p *LockPool) WithRLock(key string, fn func() error) error {
-	lock := p.LockFor(key)
-	if err := lock.RLock(); err != nil {
+	entry := p.acquireEntry(key)
+	defer p.releaseEntry(key, entry)
+	if err := entry.lock.RLock(); err != nil {
 		return err
 	}
-	defer func() { _ = lock.Unlock() }()
+	defer func() { _ = entry.lock.Unlock() }()
 	return fn()
 }

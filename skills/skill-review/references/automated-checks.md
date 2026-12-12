@@ -3,7 +3,7 @@
 Reference documentation for the reproducible, mechanical checks used during skill review.
 
 All checks are implemented in Go within the `agent-skills-mcp` companion module (`skill-lint` subcommand and `lint_skill`/`lint_all` tools).
-The standalone script [run-checks.sh](../scripts/run-checks.sh) is **DEPRECATED**, maintained only as a frozen legacy shell fallback, and will not receive further updates.
+When `agent-skills-mcp` is unavailable, apply the criteria below as a manual inspection checklist rather than maintaining a parallel shell re-implementation.
 
 ---
 
@@ -19,13 +19,7 @@ agent-skills-mcp skill-lint skills/<target-skill>
 agent-skills-mcp skill-lint --strict skills/<target-skill>
 ```
 
-Legacy fallback (deprecated):
-
-```sh
-skills/skill-review/scripts/run-checks.sh skills/<target-skill>
-```
-
-The script runs read-only inspection commands and prints a structured report covering checks A through K:
+The linter runs read-only inspection commands and prints a structured report covering checks A through K:
 - **Hard errors (`[F]`)** increment the `errors` counter and cause the script to exit with status `1`.
 - **Convention & model-alignment warnings (`[W]`)** increment the `warnings` counter and are surfaced in the output while exiting with status `0` when `errors` is `0` (or status `1` when invoked with `--strict`, as in `bin/check-skills.sh`).
 

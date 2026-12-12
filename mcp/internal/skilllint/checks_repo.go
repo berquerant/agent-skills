@@ -9,13 +9,17 @@ import (
 	"strings"
 )
 
-var crossSkillRelRegex = regexp.MustCompile(`\.\./[a-z0-9-]+/`)
+var crossSkillRelRegex = regexp.MustCompile(`\.\./([a-z0-9-]+)/`)
 
 func checkGSiblingReferences(
 	skillsRoot, repoRoot, skillName string,
 	allContents map[string]string,
-) (map[string]int, []string) {
+) (map[string]int, []string, []Finding) {
 	siblings := listSiblingSkillNames(skillsRoot, repoRoot, skillName)
+	siblingSet := make(map[string]bool, len(siblings))
+	for _, sib := range siblings {
+		siblingSet[sib] = true
+	}
 	siblingCounts := make(map[string]int)
 
 	for _, sib := range siblings {
@@ -33,15 +37,29 @@ func checkGSiblingReferences(
 		}
 	}
 
-	var crossLinks []string
+	var (
+		crossLinks []string
+		findings   []Finding
+	)
 	for _, rel := range sortedMapKeys(allContents) {
 		for idx, line := range splitLines(allContents[rel]) {
-			for _, m := range crossSkillRelRegex.FindAllString(line, -1) {
-				crossLinks = append(crossLinks, fmt.Sprintf("%s:%d:%s", rel, idx+1, m))
+			for _, m := range crossSkillRelRegex.FindAllStringSubmatch(line, -1) {
+				if !siblingSet[m[1]] {
+					continue
+				}
+				entry := fmt.Sprintf("%s:%d:%s", rel, idx+1, m[0])
+				crossLinks = append(crossLinks, entry)
+				findings = append(findings, Finding{
+					Check:    CheckG,
+					Severity: SeverityWarning,
+					File:     rel,
+					Line:     idx + 1,
+					Message:  fmt.Sprintf("CROSS-SKILL relative link (%s) in %s:%d; refer to sibling skills by name", m[0], rel, idx+1),
+				})
 			}
 		}
 	}
-	return siblingCounts, crossLinks
+	return siblingCounts, crossLinks, findings
 }
 
 func listSiblingSkillNames(skillsRoot, repoRoot, currentSkill string) []string {

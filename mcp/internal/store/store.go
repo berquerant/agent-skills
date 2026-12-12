@@ -23,35 +23,69 @@ func GenerateID() (string, error) {
 // WriteAtomic writes data to targetPath atomically by writing to a unique .tmp_<pid>_<id>
 // file in the same directory, syncing, closing, and renaming over targetPath.
 func WriteAtomic(targetPath string, data []byte, perm os.FileMode) error {
-	dir := filepath.Dir(targetPath)
-	base := filepath.Base(targetPath)
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return fmt.Errorf("create parent dir: %w", err)
+	return WriteAtomicRoot(filepath.Dir(targetPath), filepath.Base(targetPath), data, perm)
+}
+
+// WriteAtomicRoot writes data to relPath inside rootDir atomically using a single
+// os.OpenRoot(rootDir) boundary for intermediate directory creation, temporary file
+// creation, and atomic rename, preventing symlink traversal across all intermediate segments.
+func WriteAtomicRoot(rootDir, relPath string, data []byte, perm os.FileMode) error {
+	cleanRel := filepath.Clean(relPath)
+	if cleanRel == "" || cleanRel == "." || filepath.IsAbs(cleanRel) {
+		return fmt.Errorf("invalid relative path %q", relPath)
+	}
+	if err := os.MkdirAll(rootDir, 0o700); err != nil {
+		return fmt.Errorf("create root dir: %w", err)
 	}
 
-	root, err := os.OpenRoot(dir)
+	root, err := os.OpenRoot(rootDir)
 	if err != nil {
-		return fmt.Errorf("open parent root: %w", err)
+		return fmt.Errorf("open root dir: %w", err)
 	}
 	defer func() { _ = root.Close() }()
 
-	id, err := GenerateID()
+	subDir := filepath.Dir(cleanRel)
+	if subDir != "." && subDir != "" {
+		if err := root.MkdirAll(subDir, 0o700); err != nil {
+			return fmt.Errorf("create parent dir within root: %w", err)
+		}
+	}
+
+	tmpRel, err := makeTempRelPath(subDir, filepath.Base(cleanRel))
 	if err != nil {
 		return err
 	}
-	ext := filepath.Ext(base)
-	tmpName := fmt.Sprintf(".tmp_%d_%s%s", os.Getpid(), id, ext)
+	if err := writeAndSyncTempFile(root, tmpRel, data, perm); err != nil {
+		return err
+	}
+	if err := root.Rename(tmpRel, cleanRel); err != nil {
+		_ = root.Remove(tmpRel)
+		return fmt.Errorf("rename temp file to target: %w", err)
+	}
+	return nil
+}
 
-	f, err := root.OpenFile(tmpName, os.O_CREATE|os.O_EXCL|os.O_WRONLY, perm)
+func makeTempRelPath(subDir, base string) (string, error) {
+	id, err := GenerateID()
+	if err != nil {
+		return "", err
+	}
+	tmpBase := fmt.Sprintf(".tmp_%d_%s%s", os.Getpid(), id, filepath.Ext(base))
+	if subDir != "." && subDir != "" {
+		return filepath.Join(subDir, tmpBase), nil
+	}
+	return tmpBase, nil
+}
+
+func writeAndSyncTempFile(root *os.Root, tmpRel string, data []byte, perm os.FileMode) error {
+	f, err := root.OpenFile(tmpRel, os.O_CREATE|os.O_EXCL|os.O_WRONLY, perm)
 	if err != nil {
 		return fmt.Errorf("open temp file: %w", err)
 	}
-
 	cleanup := func() {
 		_ = f.Close()
-		_ = root.Remove(tmpName)
+		_ = root.Remove(tmpRel)
 	}
-
 	if _, err := f.Write(data); err != nil {
 		cleanup()
 		return fmt.Errorf("write temp file: %w", err)
@@ -61,13 +95,8 @@ func WriteAtomic(targetPath string, data []byte, perm os.FileMode) error {
 		return fmt.Errorf("sync temp file: %w", err)
 	}
 	if err := f.Close(); err != nil {
-		_ = root.Remove(tmpName)
+		_ = root.Remove(tmpRel)
 		return fmt.Errorf("close temp file: %w", err)
-	}
-
-	if err := root.Rename(tmpName, base); err != nil {
-		_ = root.Remove(tmpName)
-		return fmt.Errorf("rename temp file to target: %w", err)
 	}
 	return nil
 }

@@ -111,6 +111,19 @@ func TestLintSkillChecks(t *testing.T) {
 			wantPassed:   false,
 			wantCheckIDs: []skilllint.CheckID{skilllint.CheckF, skilllint.CheckH, skilllint.CheckK},
 		},
+		{
+			name:      "check G: genuine sibling relative link warns while intra-skill parent link passes",
+			skillName: "cross-link-check",
+			mutate: func(t *testing.T, repoRoot, skillDir string) {
+				sibDir := filepath.Join(repoRoot, "skills", "sibling-skill")
+				require.NoError(t, os.MkdirAll(sibDir, 0o750))
+				require.NoError(t, os.WriteFile(filepath.Join(sibDir, "SKILL.md"), []byte(validSkillMarkdown("sibling-skill")), 0o600))
+				ref := "# Ref\nIntra-skill: [run](../scripts/run.sh)\n```markdown\nNext: [sibling](../../sibling-skill/SKILL.md)\n```\n"
+				require.NoError(t, os.WriteFile(filepath.Join(skillDir, "references", "ref.md"), []byte(ref), 0o600))
+			},
+			wantPassed:   false,
+			wantCheckIDs: []skilllint.CheckID{skilllint.CheckG},
+		},
 	}
 
 	for _, tt := range tests {

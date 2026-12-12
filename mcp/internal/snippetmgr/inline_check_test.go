@@ -170,3 +170,13 @@ func TestValidateContent(t *testing.T) {
 		})
 	}
 }
+
+func TestCheckInlineSizeLimitAndUnifiedCodeLimit(t *testing.T) {
+	oversizedCmd := strings.Repeat("a", snippetmgr.MaxInlineCommandBytes+1)
+	_, err := snippetmgr.CheckInline(snippetmgr.CheckInlineInput{Command: oversizedCmd})
+	require.ErrorContains(t, err, "exceeds max size")
+
+	oversizedCode := sampleBashV1 + "\n# " + strings.Repeat("x", snippetmgr.MaxCodeBytes)
+	err = snippetmgr.ValidateContent(oversizedCode, "bash")
+	require.ErrorContains(t, err, "exceeds")
+}

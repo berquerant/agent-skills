@@ -305,8 +305,7 @@ func (t *Tracker) saveSession(sess Session) error {
 }
 
 func (t *Tracker) saveSessionUnlocked(sess Session) error {
-	target := filepath.Join(t.stateDir, sessionKey(sess.PaceID)+".json")
-	return store.WriteJSONAtomic(target, sess, 0o600)
+	return store.WriteJSONAtomicRoot(t.stateDir, sessionKey(sess.PaceID)+".json", sess, 0o600)
 }
 
 func (t *Tracker) loadSessionUnlocked(paceID string) (Session, error) {

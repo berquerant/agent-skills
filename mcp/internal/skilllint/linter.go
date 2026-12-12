@@ -60,7 +60,8 @@ func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 	findings = append(findings, checkHRepoRegistration(repoRoot, skillName)...)
 	findings = append(findings, checkKCommandAndPromptHygiene(mdContents)...)
 
-	siblingRefs, crossLinks := checkGSiblingReferences(skillsRoot, repoRoot, skillName, allContents)
+	siblingRefs, crossLinks, crossFindings := checkGSiblingReferences(skillsRoot, repoRoot, skillName, allContents)
+	findings = append(findings, crossFindings...)
 	dupHeadings := checkIDuplicateHeadings(skillDirAbs, skillsRoot, repoRoot, skillName)
 	extURLs := checkJExternalURLs(allContents)
 

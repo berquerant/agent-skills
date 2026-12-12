@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -172,9 +171,6 @@ func (s *Storage) Delete(dagID string) (bool, error) {
 		deleted = true
 		return nil
 	})
-	if err == nil && deleted {
-		s.locks.DeleteLock(dagID)
-	}
 	return deleted, err
 }
 
@@ -190,8 +186,7 @@ func (s *Storage) readSnapshotUnlocked(dagID string) (DAG, error) {
 }
 
 func (s *Storage) writeSnapshotUnlocked(dag DAG) error {
-	target := filepath.Join(s.baseDir, snapshotFile(dag.DAGID))
-	if err := store.WriteJSONAtomic(target, dag, 0o600); err != nil {
+	if err := store.WriteJSONAtomicRoot(s.baseDir, snapshotFile(dag.DAGID), dag, 0o600); err != nil {
 		return fmt.Errorf("write dag %q: %w", dag.DAGID, err)
 	}
 	return nil

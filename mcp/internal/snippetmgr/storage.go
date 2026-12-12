@@ -115,13 +115,17 @@ func (m *Manager) chmodDeprecatedFiles(meta SnippetMeta, versions []int) error {
 }
 
 func (m *Manager) writeImmutableFile(relPath string, data []byte) (uint64, error) {
-	parentAbs := filepath.Dir(filepath.Join(m.rootDir, relPath))
-	if err := os.MkdirAll(parentAbs, dirPerm); err != nil {
-		return 0, fmt.Errorf("create snippet directory: %w", err)
+	if err := os.MkdirAll(m.rootDir, dirPerm); err != nil {
+		return 0, fmt.Errorf("create snippet root directory: %w", err)
 	}
 
 	var inode uint64
 	err := m.withRoot(func(root *os.Root) error {
+		if parentRel := filepath.Dir(relPath); parentRel != "." && parentRel != "" {
+			if err := root.MkdirAll(parentRel, dirPerm); err != nil {
+				return fmt.Errorf("create snippet directory: %w", err)
+			}
+		}
 		f, err := root.OpenFile(relPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, activeFilePerm)
 		if err != nil {
 			return fmt.Errorf("create immutable snippet %s: %w", relPath, err)
@@ -204,13 +208,13 @@ func (m *Manager) loadTargetVersion(t snippetTarget, version int) (targetVersion
 }
 
 func (m *Manager) saveMeta(meta SnippetMeta) error {
-	target := m.metaAbsPath(snippetTarget{
+	relPath := (snippetTarget{
 		Name:    meta.Name,
 		Scope:   meta.Scope,
 		Project: meta.Project,
 		Branch:  meta.Branch,
-	})
-	if err := store.WriteJSONAtomic(target, meta, metaFilePerm); err != nil {
+	}).metaRelPath()
+	if err := store.WriteJSONAtomicRoot(m.rootDir, relPath, meta, metaFilePerm); err != nil {
 		return err
 	}
 	m.upsertIndexEntry(meta)
@@ -277,107 +281,6 @@ func selectVersion(meta *SnippetMeta, version int) *VersionRecord {
 		}
 	}
 	return nil
-}
-
-type snippetFilterInput struct {
-	Project string
-	Branch  string
-	Scope   Scope
-	Name    string
-	Status  VersionStatus
-}
-
-type snippetFilter struct {
-	project string
-	branch  string
-	scope   Scope
-	name    string
-	status  VersionStatus
-}
-
-func newSnippetFilter(in snippetFilterInput) (snippetFilter, error) {
-	var f snippetFilter
-	var err error
-	if strings.TrimSpace(in.Project) != "" {
-		if f.project, err = pathutil.SanitizeSlug(in.Project); err != nil {
-			return snippetFilter{}, fmt.Errorf("invalid project filter: %w", err)
-		}
-		if strings.EqualFold(f.project, GlobalProject) {
-			f.project = GlobalProject
-		}
-	}
-	if strings.TrimSpace(in.Branch) != "" {
-		if f.branch, err = pathutil.SanitizeSlug(in.Branch); err != nil {
-			return snippetFilter{}, fmt.Errorf("invalid branch filter: %w", err)
-		}
-		if f.project == GlobalProject {
-			f.branch = GlobalBranch
-		}
-	}
-	if strings.TrimSpace(string(in.Scope)) != "" {
-		if f.scope, err = NormalizeScope(in.Scope); err != nil {
-			return snippetFilter{}, err
-		}
-	}
-	if strings.TrimSpace(in.Name) != "" {
-		if f.name, err = ValidateName(in.Name); err != nil {
-			return snippetFilter{}, err
-		}
-	}
-	if f.status, err = NormalizeStatus(in.Status); err != nil {
-		return snippetFilter{}, err
-	}
-	return f, nil
-}
-
-func (f snippetFilter) matches(meta SnippetMeta) bool {
-	return f.matchesSummary(buildSnippetSummary(meta))
-}
-
-func (f snippetFilter) matchesSummary(s SnippetSummary) bool {
-	if f.project != "" && s.Project != f.project {
-		return false
-	}
-	if f.branch != "" && s.Branch != f.branch {
-		return false
-	}
-	if f.scope != "" && s.Scope != f.scope {
-		return false
-	}
-	if f.name != "" && s.Name != f.name {
-		return false
-	}
-	if f.status != "" && s.LatestStatus != f.status {
-		return false
-	}
-	return true
-}
-
-func buildSnippetSummary(meta SnippetMeta) SnippetSummary {
-	s := SnippetSummary{
-		Name:            meta.Name,
-		Project:         meta.Project,
-		Branch:          meta.Branch,
-		Scope:           meta.Scope,
-		Language:        meta.Language,
-		Purpose:         meta.Purpose,
-		Tools:           meta.Tools,
-		AccessMode:      meta.AccessMode,
-		Categories:      meta.Categories,
-		Args:            meta.Args,
-		Output:          meta.Output,
-		Tags:            meta.Tags,
-		LatestVersion:   meta.LatestVersion,
-		InvocationCount: len(meta.Invocations),
-		UpdatedAt:       meta.UpdatedAt,
-	}
-	if latest := selectVersion(&meta, 0); latest != nil {
-		s.LatestStatus = latest.Status
-		s.LatestPath = latest.Path
-		s.LatestMarkdownLink = resolveVersionMarkdownLink(*latest)
-		s.LatestAuditLvl = latest.AuditLevel
-	}
-	return s
 }
 
 func sha256Hex(data []byte) string {

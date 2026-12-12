@@ -33,7 +33,8 @@ stateDiagram-v2
 
 ## Invariants & Security Boundaries
 
-- **Session isolation**: Sessions are keyed by sanitized `pace_id` (default `"default"`) and stored atomically under `<state-dir>/pace-guard` via [`internal/store`](../store/README.md).
+- **Session isolation**: Sessions are keyed by sanitized `pace_id` (default `"default"`) and stored atomically under `<state-dir>/pace-guard` via [`internal/store`](../store/README.md) (`WriteJSONAtomicRoot`).
+- **Path & process boundaries**: Both `pace_watch` and every `pace_liveness` sample re-validate `log_path` and `artifact_path` via `guard.CheckPathAllowed` (preventing post-registration symlink TOCTOU metadata leaks), and PID monitoring rejects processes owned by a different OS UID.
 - **Cyclic failure guard**: Three consecutive cyclic failures trigger an immediate `EXCEEDED` halt regardless of remaining call/time budgets.
 - **Deterministic time**: All elapsed-time calculations use [`feature.Clock`](../feature/README.md) for reproducible testing.
 

@@ -94,7 +94,7 @@ Verify: All findings carry explicit severity, Where/Requirement/Why/How fields, 
    - **To refine declarative policy documents without changing runtime configs**: Recommend `doc-refactor`.
    - **To audit application code or repository public-release safety**: Recommend `code-review`.
 
-Verify: Report is delivered with dual-formatted paths, unchanged `git status --short` is confirmed, and follow-up hand-off options are presented.
+Verify: Report is delivered with clickable Markdown links, unchanged `git status --short` is confirmed, and follow-up hand-off options are presented.
 
 ---
 

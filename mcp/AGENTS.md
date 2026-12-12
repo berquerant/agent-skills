@@ -7,7 +7,7 @@ Operational guidelines and architectural conventions for AI agents developing an
 ## 1. Module Scope & Architecture
 
 - **Standalone Single-Binary Module**:
-  The MCP server is implemented as an independent Go module under `mcp/` (`go 1.27.4`). The compiled binary (`cmd/agent-skills-mcp`) exposes a standard MCP stdio server with CLI subcommands: `serve` (default), `skill-lint`, `version`, and `help`.
+  The MCP server is implemented as an independent Go module under `mcp/` (`go 1.27.5`). The compiled binary (`cmd/agent-skills-mcp`) exposes a standard MCP stdio server with CLI subcommands: `serve` (default), `skill-lint`, `version`, and `help`.
 - **Architecture Reference**:
   For detailed multi-tier diagrams, component interactions, and lifecycle flows, see [references/architecture.md](references/architecture.md).
 - **Stdio Transport Integrity**:
@@ -82,7 +82,7 @@ flowchart TD
   | Feature | MCP Tools | Primary Skill | Manual Fallback Reference / Script |
   |---|---|---|---|
   | `cache` | `cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version` | [`explore-plan-execute`](../skills/explore-plan-execute/SKILL.md) | [`command-cache-protocol.md`](../skills/explore-plan-execute/references/command-cache-protocol.md) |
-  | `skill-lint` | `lint_skill`, `lint_all` | [`skill-review`](../skills/skill-review/SKILL.md) | [`automated-checks.md`](../skills/skill-review/references/automated-checks.md), [`run-checks.sh`](../skills/skill-review/scripts/run-checks.sh) (deprecated) |
+  | `skill-lint` | `lint_skill`, `lint_all` | [`skill-review`](../skills/skill-review/SKILL.md) | [`automated-checks.md`](../skills/skill-review/references/automated-checks.md) |
   | `snippet-analyzer` | `snippet_audit` | [`snippet-review`](../skills/snippet-review/SKILL.md) | [`intelligibility-rubric.md`](../skills/snippet-review/references/intelligibility-rubric.md) |
   | `snippet-manager` | `snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_verify`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup` | [`command-snippet`](../skills/command-snippet/SKILL.md) | [`approvable-patterns.md`](../skills/command-snippet/references/approvable-patterns.md) |
   | `task-dag` | `dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete` | [`task-dependency-pipeline`](../skills/task-dependency-pipeline/SKILL.md) | [`dag-scheduling-guide.md`](../skills/task-dependency-pipeline/references/dag-scheduling-guide.md) |

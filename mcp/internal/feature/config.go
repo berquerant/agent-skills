@@ -46,7 +46,7 @@ type Config struct {
 	CheckpointRoot string `name:"checkpoint-root" default:"" usage:"checkpoint root directory (default: $XDG_CACHE_HOME/agent-skills-mcp/checkpoints)"`
 	SnippetRoot    string `name:"snippet-root" default:"" usage:"snippet root directory (default: $XDG_STATE_HOME/agent-skills-mcp/snippets)"`
 
-	CacheMaxTTL       int   `name:"cache-max-ttl" default:"1800" usage:"maximum allowed cache TTL in seconds"`
+	CacheMaxTTL       int   `name:"cache-max-ttl" default:"3600" usage:"maximum allowed cache TTL in seconds"`
 	CacheMaxEntrySize int64 `name:"cache-max-entry-size" default:"10485760" usage:"maximum uncompressed cache entry size in bytes"`
 	CacheMaxTotalSize int64 `name:"cache-max-total-size" default:"524288000" usage:"maximum total compressed cache size in bytes"`
 

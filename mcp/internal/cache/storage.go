@@ -302,16 +302,9 @@ func (s *Storage) writeEntryFile(
 	compressed []byte,
 	newSize int64,
 ) StorageResult {
-	subDir := filepath.Join(s.config.Dir, baseKey[:2])
-	if err := os.MkdirAll(subDir, 0o700); err != nil {
-		msg := fmt.Sprintf("Failed to write file: %v", err)
-		return StorageResult{Success: false, Key: &baseKey, Version: &newVersion, Message: &msg}
-	}
-	_ = os.Chmod(subDir, 0o700)
-
 	fileName := fmt.Sprintf("%s_%d_%d_%d.zst", baseKey, entry.CreatedTimestamp, entry.TTLTimestamp, newVersion)
-	targetPath := filepath.Join(subDir, fileName)
-	if err := store.WriteAtomic(targetPath, compressed, 0o600); err != nil {
+	relPath := filepath.Join(baseKey[:2], fileName)
+	if err := store.WriteAtomicRoot(s.config.Dir, relPath, compressed, 0o600); err != nil {
 		msg := fmt.Sprintf("Failed to write file: %v", err)
 		return StorageResult{Success: false, Key: &baseKey, Version: &newVersion, Message: &msg}
 	}

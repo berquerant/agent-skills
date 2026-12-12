@@ -63,9 +63,11 @@ Verify: Anchor `R`, target paths, staging mode, base refs, and collision-free mo
 Present the setup plan (target repositories, mode, base refs, mount paths under `R`, and the `R/.git/info/exclude` update) and obtain **one-time explicit user approval** before executing:
 
 1. **Exclude from `R` Without Modifying `.gitignore`**:
-   Add `/.git-worktree/` to `<R>/.git/info/exclude` idempotently so `R`'s tracked `.gitignore` and `git status` remain clean:
+   Add `/.git-worktree/` to `R`'s git exclude file (resolved via `git rev-parse --git-path info/exclude` so it works both in standard repositories and when `R` itself is a linked git worktree) idempotently so `R`'s tracked `.gitignore` and `git status` remain clean:
    ```sh
-   grep -qxF '/.git-worktree/' <R>/.git/info/exclude || printf '\n/.git-worktree/\n' >> <R>/.git/info/exclude
+   exclude="$(git -C <R> rev-parse --git-path info/exclude)"
+   mkdir -p "$(dirname "$exclude")"
+   grep -qxF '/.git-worktree/' "$exclude" 2>/dev/null || printf '\n/.git-worktree/\n' >> "$exclude"
    ```
 2. **Create Staged Worktrees (or Local Clones)**:
    Ensure parent directories exist, then stage each target according to the approved mode:

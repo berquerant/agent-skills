@@ -177,7 +177,7 @@ mv agent-skills-mcp /usr/local/bin/
 
 #### Option 2: Build from Source
 
-Check out the matching release tag and build from source using Go (`1.27.4` or later):
+Check out the matching release tag and build from source using Go (`1.27.5` or later):
 
 ```bash
 git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skills.git

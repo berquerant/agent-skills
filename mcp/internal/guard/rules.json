@@ -62,6 +62,22 @@
       "pattern": "(?i)(^|/)(\\.config/gh/hosts\\.yml)$"
     },
     {
+      "name": "GitLab CLI config",
+      "pattern": "(?i)(^|/)(\\.config/glab-cli/[^/]+.*)$"
+    },
+    {
+      "name": "Azure CLI config",
+      "pattern": "(?i)(^|/)(\\.azure/[^/]+.*)$"
+    },
+    {
+      "name": "Git repository config",
+      "pattern": "(?i)(^|/)(\\.git/config)$"
+    },
+    {
+      "name": "Git hooks directory",
+      "pattern": "(?i)(^|/)(\\.git/hooks/[^/]+.*)$"
+    },
+    {
       "name": "System auth file",
       "pattern": "(?i)(^|/)etc/(shadow|passwd|sudoers)$"
     }
@@ -131,6 +147,14 @@
     {
       "name": "URI with Credentials",
       "pattern": "\\b[a-zA-Z][a-zA-Z0-9+.-]*://[^/\\s:@]+:[^/\\s:@]+@[^/\\s]+\\b"
+    },
+    {
+      "name": "Age Secret Key",
+      "pattern": "\\bAGE-SECRET-KEY-1[0-9A-Z]{58}\\b"
+    },
+    {
+      "name": "HTTP Bearer Token",
+      "pattern": "(?i)\\bAuthorization:[ \\t]+Bearer[ \\t]+[A-Za-z0-9._~+/=-]{20,}\\b"
     }
   ],
   "dynamic_command_rules": {

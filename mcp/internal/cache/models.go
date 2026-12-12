@@ -114,10 +114,12 @@ type GetOutput struct {
 
 // SetOutput is the typed output struct for cache_set tool.
 type SetOutput struct {
-	Success bool    `json:"success"`
-	Key     *string `json:"key,omitempty"`
-	Version *int    `json:"version,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Success      bool    `json:"success"`
+	Key          *string `json:"key,omitempty"`
+	Version      *int    `json:"version,omitempty"`
+	EffectiveTTL *int    `json:"effective_ttl,omitempty"`
+	TTLClamped   bool    `json:"ttl_clamped,omitempty"`
+	Message      *string `json:"message,omitempty"`
 }
 
 // ExistOutput is the typed output struct for cache_exist tool.

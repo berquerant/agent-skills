@@ -240,6 +240,29 @@ func TestLockPool(t *testing.T) {
 	})
 }
 
+func TestWriteAtomicRootContainment(t *testing.T) {
+	rootDir := t.TempDir()
+	outsideDir := t.TempDir()
+
+	// Normal nested write succeeds
+	require.NoError(t, store.WriteAtomicRoot(rootDir, filepath.Join("nested", "dir", "data.txt"), []byte("hello"), 0o600))
+	got, err := os.ReadFile(filepath.Join(rootDir, "nested", "dir", "data.txt"))
+	require.NoError(t, err)
+	assert.Equal(t, "hello", string(got))
+
+	// Intermediate symlink escaping rootDir must be rejected
+	escapeLink := filepath.Join(rootDir, "escape")
+	require.NoError(t, os.Symlink(outsideDir, escapeLink))
+	err = store.WriteAtomicRoot(rootDir, filepath.Join("escape", "pwn.txt"), []byte("bad"), 0o600)
+	require.Error(t, err)
+	_, statErr := os.Stat(filepath.Join(outsideDir, "pwn.txt"))
+	assert.True(t, os.IsNotExist(statErr))
+
+	// Parent traversal and absolute relPath must be rejected
+	require.Error(t, store.WriteAtomicRoot(rootDir, filepath.Join("..", "out.txt"), []byte("bad"), 0o600))
+	require.Error(t, store.WriteAtomicRoot(rootDir, filepath.Join(outsideDir, "abs.txt"), []byte("bad"), 0o600))
+}
+
 func TestJSONHelpers(t *testing.T) {
 	type sample struct {
 		Name  string `json:"name"`
