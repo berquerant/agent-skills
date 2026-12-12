@@ -1,6 +1,9 @@
 package snippetmgr_test
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -104,4 +107,57 @@ func TestManagerGetBody(t *testing.T) {
 			assert.Equal(t, tt.wantBodyAvailable, got.BodyAvailable)
 		})
 	}
+}
+
+func TestManagerLegacyMetaMarkdownLinkFallback(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mgr, err := snippetmgr.NewManager(root)
+	require.NoError(t, err)
+
+	now := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
+	created, err := mgr.Create(snippetmgr.CreateInput{
+		Name:     "legacy_link_check",
+		Scope:    snippetmgr.ScopeReusable,
+		Language: "bash",
+		Project:  "demo",
+		Branch:   "main",
+		Purpose:  "Verify legacy metadata fallback",
+		Code:     sampleBashV1,
+	}, now)
+	require.NoError(t, err)
+
+	// Simulate pre-migration meta.json that used "dual_path" instead of "markdown_link".
+	metaPath := filepath.Join(root, "demo", "main", "reusable", "legacy_link_check.meta.json")
+	raw, err := os.ReadFile(metaPath)
+	require.NoError(t, err)
+	legacy := strings.ReplaceAll(string(raw), `"markdown_link"`, `"dual_path"`)
+	require.NoError(t, os.WriteFile(metaPath, []byte(legacy), 0o600))
+
+	got, err := mgr.Get(snippetmgr.GetInput{
+		Name:    "legacy_link_check",
+		Scope:   snippetmgr.ScopeReusable,
+		Project: "demo",
+		Branch:  "main",
+	})
+	require.NoError(t, err)
+	require.NotNil(t, got.SelectedVersion)
+	assert.Equal(t, created.MarkdownLink, got.SelectedVersion.MarkdownLink)
+	require.Len(t, got.Meta.Versions, 1)
+	assert.Equal(t, created.MarkdownLink, got.Meta.Versions[0].MarkdownLink)
+
+	verOut, err := mgr.Verify(snippetmgr.VerifyInput{
+		Name:    "legacy_link_check",
+		Scope:   snippetmgr.ScopeReusable,
+		Project: "demo",
+		Branch:  "main",
+	})
+	require.NoError(t, err)
+	assert.True(t, verOut.Valid)
+	assert.Equal(t, created.MarkdownLink, verOut.MarkdownLink)
+
+	listOut, err := mgr.List(snippetmgr.ListInput{Project: "demo"})
+	require.NoError(t, err)
+	require.Len(t, listOut.Snippets, 1)
+	assert.Equal(t, created.MarkdownLink, listOut.Snippets[0].LatestMarkdownLink)
 }

@@ -184,6 +184,7 @@ func (m *Manager) loadMeta(t snippetTarget) (*SnippetMeta, error) {
 		}
 		return nil, err
 	}
+	normalizeMetaMarkdownLinks(&meta)
 	return &meta, nil
 }
 

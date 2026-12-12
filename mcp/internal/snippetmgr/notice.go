@@ -72,6 +72,12 @@ func formatNoticeSafety(mode AccessMode) string {
 	}
 }
 
+func normalizeMetaMarkdownLinks(meta *SnippetMeta) {
+	for i := range meta.Versions {
+		meta.Versions[i].MarkdownLink = resolveVersionMarkdownLink(meta.Versions[i])
+	}
+}
+
 func resolveVersionMarkdownLink(ver VersionRecord) string {
 	if ver.MarkdownLink != "" {
 		return ver.MarkdownLink
