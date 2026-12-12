@@ -47,11 +47,11 @@ Before writing any code or making any changes, explore the relevant context.
 - **Proactive snippet reuse & batching**: Before running exploratory shell commands, check existing project and `project: "global"` snippets (e.g. via `snippet_list` when `agent-skills-mcp` is available, per `command-snippet`) and reuse matching read-only helpers. Encapsulate repetitive or multi-target read-only inspections into an atomic read-only snippet rather than issuing fragmented ad-hoc commands.
 - Check for existing patterns, naming conventions, and abstractions to follow.
 - Identify potential side-effects or impacted areas.
-- **Minimize investigation cost**: When using high-cost exploration methods (e.g. APIs, remote queries, heavy tool executions), minimize total cost across latency, local compute, and server-side resource consumption. Fetch potentially needed content into a local file or temporary cache up front and query the local file for subsequent exploration instead of making repetitive API calls. For caching command or tool execution results, use the companion MCP server's caching tools (`cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version`). If the MCP server is unavailable, evaluate idempotency and follow the file-based caching and TTL fallback protocol in [command-cache-protocol.md](references/command-cache-protocol.md) (references/command-cache-protocol.md).
+- **Minimize investigation cost**: When using high-cost exploration methods (e.g. APIs, remote queries, heavy tool executions), minimize total cost across latency, local compute, and server-side resource consumption. Fetch potentially needed content into a local file or temporary cache up front and query the local file for subsequent exploration instead of making repetitive API calls. For caching command or tool execution results, use the companion MCP server's caching tools (`cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version`). If the MCP server is unavailable, evaluate idempotency and follow the file-based caching and TTL fallback protocol in [command-cache-protocol.md](references/command-cache-protocol.md).
 - **Evidence-backed inquiry**: If exploration requires diagnosing ambiguous bugs, investigating root causes, or establishing verifiable evidence before planning, adopt the source scoping and fact verification guidelines from `evidentiary-inquiry`.
 - **Analytical frameworks for complex exploration**:
-  - **Multi-perspective history & dependency inquiry**: When evaluating legacy code, unexplained workarounds, or external libraries/tools before modifying or replacing them, apply Tinbergen's Four Questions (*Mechanism, Ontogeny, Function, Phylogeny*) in [tinbergen-four-questions.md](references/tinbergen-four-questions.md) (references/tinbergen-four-questions.md).
-  - **Systemic root-cause & leverage analysis**: When investigating recurring bugs, chronic technical debt, or ineffective quick fixes, apply the Systems Thinking Iceberg Model (*Events → Patterns → Structures → Mental Models*) in [iceberg-model.md](references/iceberg-model.md) (references/iceberg-model.md).
+  - **Multi-perspective history & dependency inquiry**: When evaluating legacy code, unexplained workarounds, or external libraries/tools before modifying or replacing them, apply Tinbergen's Four Questions (*Mechanism, Ontogeny, Function, Phylogeny*) in [tinbergen-four-questions.md](references/tinbergen-four-questions.md).
+  - **Systemic root-cause & leverage analysis**: When investigating recurring bugs, chronic technical debt, or ineffective quick fixes, apply the Systems Thinking Iceberg Model (*Events → Patterns → Structures → Mental Models*) in [iceberg-model.md](references/iceberg-model.md).
 
 Do **not** modify any files during this step.
 
@@ -82,7 +82,7 @@ Keep the plan concise enough to present clearly in one message.
 
 ### Execution Safeguards & Pre-Confirmations
 
-Incorporate mandatory environment and safety protocols per [execution-safeguards.md](references/execution-safeguards.md) (references/execution-safeguards.md):
+Incorporate mandatory environment and safety protocols per [execution-safeguards.md](references/execution-safeguards.md):
 - **Git Commits & PRs/MRs**: Pre-confirm commit author identity, SSH configuration, assignee, and draft messages following `change-message`.
 - **Git Worktree Isolation**: Plan work inside an isolated worktree created from the remote default branch per `git-worktree`.
 - **File Archiving**: Propose and confirm file paths for extensive documents (≥300 lines) instead of outputting directly to chat.
@@ -90,7 +90,7 @@ Incorporate mandatory environment and safety protocols per [execution-safeguards
 
 ### Workflow Coordination and Secondary Skills
 
-Evaluate whether the task requires specialized workflow, scheduling, gating, or logging skills during execution. Refer to [workflow-coordination-matrix.md](references/workflow-coordination-matrix.md) (references/workflow-coordination-matrix.md) for full decision signals, prerequisites, and plan declaration templates.
+Evaluate whether the task requires specialized workflow, scheduling, gating, or logging skills during execution. Refer to [workflow-coordination-matrix.md](references/workflow-coordination-matrix.md) for full decision signals, prerequisites, and plan declaration templates.
 
 | Need / Signal | Candidate Skill | Action in Plan |
 |---|---|---|
@@ -161,7 +161,7 @@ Execute the plan step by step with internal verification loops:
 
 ### Execution Safeguards Enforcement
 
-Strictly apply the protocols detailed in [execution-safeguards.md](references/execution-safeguards.md) (references/execution-safeguards.md) during execution:
+Strictly apply the protocols detailed in [execution-safeguards.md](references/execution-safeguards.md) during execution:
 - **Worktree Isolation**: Begin work in the designated git worktree directory to keep the primary working tree clean per `git-worktree`.
 - **Command Snippets**: Route complex shell commands through versioned snippet files following `command-snippet` and `snippet-review`.
 - **Git Pre-Confirmations**: Verify that commit author identity, SSH configuration, and PR/MR assignee have been explicitly confirmed before committing, pushing, or opening PRs/MRs.
@@ -195,4 +195,4 @@ Verify: All success criteria are satisfied. No regressions introduced.
 - **Pre-confirm git identity, `sshCommand`, and assignee**: Verify commit author `name` and `email`, git `sshCommand`, and MR/PR `assignee` with the user before committing or pushing.
 - **Archive extensive documents**: Save reports ≥ 300 lines or reusable procedure manuals to a user-confirmed file path rather than outputting massive blocks in chat.
 - **Keep shell commands concise**: Follow `command-snippet` to convert long (≥120 chars), chained (≥4 operators), or multi-line (≥3 lines) commands into documented snippet files with explicit CLI arguments.
-- **Cache high-cost exploration results**: Fetch expensive API or query outputs once into a dedicated cache tool or local file following [command-cache-protocol.md](references/command-cache-protocol.md) (references/command-cache-protocol.md) to minimize latency and resource consumption.
+- **Cache high-cost exploration results**: Fetch expensive API or query outputs once into a dedicated cache tool or local file following [command-cache-protocol.md](references/command-cache-protocol.md) to minimize latency and resource consumption.

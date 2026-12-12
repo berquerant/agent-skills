@@ -68,7 +68,7 @@ type InitInput struct {
 type InitOutput struct {
 	OK               bool   `json:"ok"`
 	Path             string `json:"path"`
-	DualPath         string `json:"dual_path"`
+	MarkdownLink     string `json:"markdown_link"`
 	Project          string `json:"project"`
 	Branch           string `json:"branch"`
 	Context          string `json:"context"`
@@ -92,12 +92,12 @@ type AppendInput struct {
 
 // AppendOutput holds the result of checkpoint_append.
 type AppendOutput struct {
-	OK        bool       `json:"ok"`
-	Path      string     `json:"path"`
-	DualPath  string     `json:"dual_path"`
-	Step      int        `json:"step"`
-	Timestamp string     `json:"timestamp"`
-	Status    StepStatus `json:"status"`
+	OK           bool       `json:"ok"`
+	Path         string     `json:"path"`
+	MarkdownLink string     `json:"markdown_link"`
+	Step         int        `json:"step"`
+	Timestamp    string     `json:"timestamp"`
+	Status       StepStatus `json:"status"`
 }
 
 // ResumeInput defines parameters for checkpoint_resume.
@@ -116,7 +116,7 @@ type ResumeInput struct {
 type ResumeOutput struct {
 	OK               bool        `json:"ok"`
 	Path             string      `json:"path"`
-	DualPath         string      `json:"dual_path"`
+	MarkdownLink     string      `json:"markdown_link"`
 	Header           Header      `json:"header"`
 	TotalSteps       int         `json:"total_steps"`
 	CompletedSteps   []string    `json:"completed_steps"`
@@ -137,10 +137,10 @@ type SetStatusInput struct {
 
 // SetStatusOutput holds the result of checkpoint_set_status.
 type SetStatusOutput struct {
-	OK       bool      `json:"ok"`
-	Path     string    `json:"path"`
-	DualPath string    `json:"dual_path"`
-	Status   LogStatus `json:"status"`
+	OK           bool      `json:"ok"`
+	Path         string    `json:"path"`
+	MarkdownLink string    `json:"markdown_link"`
+	Status       LogStatus `json:"status"`
 }
 
 // ListInput defines optional filters for checkpoint_list.
@@ -153,15 +153,15 @@ type ListInput struct {
 
 // LogSummary describes a single checkpoint log file in checkpoint_list.
 type LogSummary struct {
-	Path      string    `json:"path"`
-	DualPath  string    `json:"dual_path"`
-	Project   string    `json:"project"`
-	Branch    string    `json:"branch"`
-	Context   string    `json:"context"`
-	Title     string    `json:"title"`
-	Status    LogStatus `json:"status"`
-	StepCount int       `json:"step_count"`
-	UpdatedAt string    `json:"updated_at"`
+	Path         string    `json:"path"`
+	MarkdownLink string    `json:"markdown_link"`
+	Project      string    `json:"project"`
+	Branch       string    `json:"branch"`
+	Context      string    `json:"context"`
+	Title        string    `json:"title"`
+	Status       LogStatus `json:"status"`
+	StepCount    int       `json:"step_count"`
+	UpdatedAt    string    `json:"updated_at"`
 }
 
 // ListOutput holds the list of discovered checkpoint logs.

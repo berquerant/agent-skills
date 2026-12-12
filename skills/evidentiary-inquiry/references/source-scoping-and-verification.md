@@ -37,10 +37,10 @@ Before beginning the inquiry, please confirm or adjust the following premises an
 
 #### 2. Anticipated Information Sources
 - **Priority Sources**:
-  - [file.ext](<accessible-file-target>) (path/to/primary/file.ext) — Rationale: Core implementation or manifest defining X
+  - [file.ext](<accessible-file-target>) — Rationale: Core implementation or manifest defining X
   - `<tool command>` (e.g., `git log -n 5`, `go test ./...`) — Rationale: Direct observation of runtime behavior or history
 - **Secondary / Fallback Sources**:
-  - [docs/](<accessible-dir-target>) (path/to/secondary/docs/) — Rationale: Consulted only if priority sources lack sufficient context
+  - [docs/](<accessible-dir-target>) — Rationale: Consulted only if priority sources lack sufficient context
 
 **Questions for User**:
 1. Do the proposed premises, out-of-scope boundaries, constraints, and target versions match your expectations?
@@ -95,7 +95,7 @@ Before including any fact in an investigation report, confirm each item on this 
 - [ ] **Version Pinning & Non-Conflation**: Is every software/tool fact explicitly tied to a specific version or commit hash, ensuring behaviors from older or newer versions are not conflated?
 - [ ] **Neighborhood Delta & Issue Coverage**: Have feature changes (added/removed/changed), unresolved issues, and recently resolved issues around the target version been checked?
 - [ ] **Exit Code & Error Silence**: Did the tool command exit successfully (`0`) without hidden errors or truncated outputs?
-- [ ] **Citation Precision & Dual Presentation**: Are file paths, line ranges, commit hashes, and URLs exact and formatted with both a clickable Markdown link and an unadorned raw string in parentheses per `output-presentation`?
+- [ ] **Citation Precision & Link Formatting**: Are file paths, line ranges, commit hashes, and URLs exact and formatted as reliable clickable Markdown links?
 - [ ] **Non-Contradiction**: Are there conflicting outputs or opposing data points in other parts of the codebase or release history? If yes, is the discrepancy noted?
 - [ ] **Reproducibility**: If relying on a command output, can the same output be consistently obtained under the same parameters?
 
@@ -116,7 +116,7 @@ Format the final report in Step 4 to ensure clear separation between confirmed p
 - **Target Version Baseline**: `<confirmed anchor version(s)>`
 
 #### 2. Scope & Consulted Sources
-- **Agreed Priority Sources**: `<list of files/tools inspected with dual presentation>`
+- **Agreed Priority Sources**: `<list of files/tools inspected, formatted as clickable Markdown links>`
 - **Excluded Sources**: `<sources explicitly bypassed per user direction>`
 - **Unanticipated Sources Consulted**: `<any additional source consulted with justification, or "None">`
 
@@ -124,11 +124,11 @@ Format the final report in Step 4 to ensure clear separation between confirmed p
 > *Note: All items below are verified directly against workspace files, release artifacts, and tool outputs.*
 
 1. **<Fact Summary 1>**
-   - **Version / Commit**: `<version-tag / commit-hash>` ([Commit Link](<remote-permalink-url>) (<remote-permalink-url>))
-   - **Location**: [file.ext#L20-L35](<accessible-file-target>) (path/to/file.ext:20-35)
+   - **Version / Commit**: `<version-tag / commit-hash>` ([Commit Link](<remote-permalink-url>))
+   - **Location**: [file.ext#L20-L35](<accessible-file-target>)
    - **Observed Evidence**: `<Snippet or precise output summary showing the fact>`
 2. **<Fact Summary 2>**
-   - **Version / Command**: `<vX.Y.Z>` / [config.json#L12](<accessible-file-target>) (path/to/config.json:12)
+   - **Version / Command**: `<vX.Y.Z>` / [config.json#L12](<accessible-file-target>)
    - **Observed Evidence**: `<Key value is set to false>`
 
 #### 4. Version Deltas & Surrounding Issues (When Evaluating Software/Tools)
@@ -149,5 +149,5 @@ Format the final report in Step 4 to ensure clear separation between confirmed p
 #### 6. Conclusions & Recommended Action
 - **Conclusion**: `<Direct answer to the user's inquiry, confirmed root cause, or version recommendation>`
 - **Recommended Next Skill**:
-  - Propose [refactor](../../refactor/SKILL.md) (../../refactor/SKILL.md) / [step-gate](../../step-gate/SKILL.md) (../../step-gate/SKILL.md) for code modifications, [doc-refactor](../../doc-refactor/SKILL.md) (../../doc-refactor/SKILL.md) for documentation updates, or [explore-plan-execute](../../explore-plan-execute/SKILL.md) (../../explore-plan-execute/SKILL.md) / [scrutinize-plan-execute](../../scrutinize-plan-execute/SKILL.md) (../../scrutinize-plan-execute/SKILL.md) for full implementation planning.
+  - Propose [refactor](../../refactor/SKILL.md) / [step-gate](../../step-gate/SKILL.md) for code modifications, [doc-refactor](../../doc-refactor/SKILL.md) for documentation updates, or [explore-plan-execute](../../explore-plan-execute/SKILL.md) / [scrutinize-plan-execute](../../scrutinize-plan-execute/SKILL.md) for full implementation planning.
 ```

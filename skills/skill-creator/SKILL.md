@@ -14,7 +14,7 @@ Use this skill to create a new agent skill.
 Collect requirements, generate a `SKILL.md` with proper frontmatter and instructions,
 and scaffold the directory structure.
 
-For the skill specification, refer to [skill-spec.md](references/skill-spec.md) (references/skill-spec.md).
+For the skill specification, refer to [skill-spec.md](references/skill-spec.md).
 
 ---
 
@@ -67,7 +67,7 @@ Verify: Target directory is confirmed with the user, no name conflict exists, an
 
 ### 3.1 Quality Checklist for the `name` Field
 
-Refer to [skill-spec.md](references/skill-spec.md) (references/skill-spec.md) and [agent-skills-spec.md](references/agent-skills-spec.md) (references/agent-skills-spec.md) for character set and length constraints.
+Refer to [skill-spec.md](references/skill-spec.md) and [agent-skills-spec.md](references/agent-skills-spec.md) for character set and length constraints.
 Key principles:
 - Lowercase, hyphen-separated (e.g., `my-skill`, `deploy-checker`)
 - Must match the parent directory name exactly
@@ -75,7 +75,7 @@ Key principles:
 ### 3.2 Quality Checklist for the `description` Field
 
 The `description` is the most critical field — it determines whether the agent activates the skill.
-Refer to [skill-spec.md](references/skill-spec.md) (references/skill-spec.md) for length constraints.
+Refer to [skill-spec.md](references/skill-spec.md) for length constraints.
 All of the following must be satisfied:
 
 - [ ] Written in **third person** (convention: starts with "Use this skill when..." followed by effects like "Guides the agent to...", "Analyzes...")
@@ -140,12 +140,12 @@ Verify: <How to confirm this step succeeded>
 - Keep the `description` between 100 and 350 characters for Layer 1 context efficiency
 - Include a measurable `Verify:` checkpoint for each step (beginning `## Step 1:` within the first 100 lines)
 - Move heavy documentation to `references/` and link every file under `references/`, `scripts/`, `examples/`, and `resources/` directly (1-hop) from `SKILL.md`
-- Format all file, directory, and reference links per `output-presentation`: `[label](relative/path.md) (relative/path.md)`
+- Format all file, directory, and reference links as clean Markdown links: `[label](relative/path.md)`
 - Pair negative constraints in `## Guidelines` with affirmative guidance and brief rationale ("Why")
 - Keep the skill platform-agnostic: present platform-specific tools or commands only as non-exclusive examples
 - If the target repository defines its own skill conventions (e.g. `AGENTS.md`, `CONTRIBUTING.md`), follow them over this template
 
-Verify: Generated `SKILL.md` strictly adheres to the frontmatter specification, includes explicit `Verify:` checkpoints in every step, links all auxiliary files 1-hop per `output-presentation`, ends with a `## Guidelines` section, and keeps core instructions concise.
+Verify: Generated `SKILL.md` strictly adheres to the frontmatter specification, includes explicit `Verify:` checkpoints in every step, links all auxiliary files 1-hop as clean Markdown links, ends with a `## Guidelines` section, and keeps core instructions concise.
 
 ---
 

@@ -81,7 +81,7 @@ Pair the Iceberg analysis with Donella Meadows' *Leverage Points* to decide **wh
 
 The two frameworks complement each other cleanly:
 - **Iceberg Model** provides **vertical depth** (*Events → Patterns → Structures → Mental Models*) to locate high-leverage root causes.
-- **[tinbergen-four-questions.md](tinbergen-four-questions.md) (tinbergen-four-questions.md)** provides **four-axis breadth** (*Mechanism, Ontogeny, Function, Phylogeny*) to ensure the **Structures** and **Mental Models** you uncover are grounded in both local history and upstream ecosystem reality.
+- **[tinbergen-four-questions.md](tinbergen-four-questions.md)** provides **four-axis breadth** (*Mechanism, Ontogeny, Function, Phylogeny*) to ensure the **Structures** and **Mental Models** you uncover are grounded in both local history and upstream ecosystem reality.
 
 ---
 

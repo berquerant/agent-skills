@@ -9,14 +9,14 @@ license: MIT
 
 Use this skill to convert long, chained, or complex shell commands—or commands requiring approval-friendly argument normalization—into dedicated, documented, and parameterized snippet files before execution. Directly running long inline commands reduces readability and makes inspecting, debugging, and verifying execution difficult for users.
 
-This workflow coordinates `snippet-review` to audit the cognitive intelligibility of every generated snippet and mandate explaining its intent and side-effects to the user before execution, formatting all script, argument, and affected file paths per `output-presentation`.
+This workflow coordinates `snippet-review` to audit the cognitive intelligibility of every generated snippet and mandate explaining its intent and side-effects to the user before execution, formatting all script, argument, and affected file paths as clickable Markdown links.
 
 ---
 
 ## Prerequisites
 
 - An intended shell or interpreter command ready for evaluation and execution.
-- Optional: Access to the companion MCP server (`agent-skills-mcp`) providing the `snippet-manager` tools (`snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_verify`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup`). When available, prefer these MCP tools for structural naming validation, write-once immutable `0500` storage, automatic versioning, SHA-256 and `inode` verification, and invocation tracking; otherwise follow [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
+- Optional: Access to the companion MCP server (`agent-skills-mcp`) providing the `snippet-manager` tools (`snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_verify`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup`). When available, prefer these MCP tools for structural naming validation, write-once immutable `0500` storage, automatic versioning, SHA-256 and `inode` verification, and invocation tracking; otherwise follow [manual-fallback.md](references/manual-fallback.md).
 
 ---
 
@@ -24,7 +24,7 @@ This workflow coordinates `snippet-review` to audit the cognitive intelligibilit
 
 When `agent-skills-mcp` is available, invoke `snippet_check_inline` with the intended `command` (and optional `language`) to evaluate structural thresholds and AST complexity deterministically, and also check for approval-friction patterns (infix variable arguments, trailing target files, broad CLI scope). If `should_extract` is `true` or an approval-friction pattern applies, halt inline execution and proceed to Step 2.
 
-If `agent-skills-mcp` is unavailable, check the command against the core thresholds (≥4 chained commands, ≥120 chars, ≥3 lines, inline `-c`/`-e` scripts, or infix/broad-scope friction) per [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
+If `agent-skills-mcp` is unavailable, check the command against the core thresholds (≥4 chained commands, ≥120 chars, ≥3 lines, inline `-c`/`-e` scripts, or infix/broad-scope friction) per [manual-fallback.md](references/manual-fallback.md).
 
 If the command meets any of these criteria, **do not execute it inline**. Halt inline execution and proceed to create a snippet file with the appropriate extension (e.g., `.sh`, `.py`, `.js`).
 
@@ -39,7 +39,7 @@ Verify: You have checked the command against all avoidance thresholds and confir
 Evaluate how the snippet will be used:
 
 1. **Check Existing Snippets First**: Before writing a new snippet, search existing active snippets—both for the current project and shared cross-repository snippets (`project: "global"`)—via `snippet_list` with an `expr-lang` `filter` over `tools`, `categories`, `tags`, or `body` (or by inspecting the script directory as fallback). To inspect the source code, header, or version history of an existing MCP-managed snippet, always call `snippet_get` (which returns `body` by default)—never read the underlying snippet or metadata files directly via file-read tools or shell commands. If an existing snippet already satisfies the task, reuse it (verifying integrity and obtaining its `pre_execution_notice` and `next_action` via `snippet_verify` in Step 5 when using `agent-skills-mcp`) instead of creating a duplicate.
-2. **Reusability & Cross-Repository Layering Assessment**: Determine whether the snippet is strictly one-time (`one-off`) or reusable (`reusable`). When working across multiple repositories, separate snippets into three layers per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md):
+2. **Reusability & Cross-Repository Layering Assessment**: Determine whether the snippet is strictly one-time (`one-off`) or reusable (`reusable`). When working across multiple repositories, separate snippets into three layers per [approvable-patterns.md](references/approvable-patterns.md):
    - **Shared cross-repository (`project: "global"`)**: Homogeneous, toolchain-independent operations (e.g., `git`, `gh`, `glab`, worktree inspection/management) parameterized by trailing target directory (`$1`). When `project: "global"` is passed to `agent-skills-mcp`, `branch` is automatically normalized to `"main"` so all repositories resolve the same canonical path.
    - **Per-repository (default `project` auto-derived from git)**: Toolchain-specific or repo-specific workflows (tests, linters, builds, codegen, curried log/file inspection).
    - **Task-scoped batch (current anchor project, Level 3, zero-argument)**: Fixed-target monitoring or multi-repo mutations pinned to an explicit array of active target repositories/PRs for the current task.
@@ -63,10 +63,10 @@ Design the snippet's interface:
      - Option array parameterization: `opts=("-v" "--filter" "$1"); grep "${opts[@]}" -- "$2"`
      - Clean subshell invocation with a fixed literal command: `bash -c 'fixed_cmd "$1"' _ "$1"`
 4. **Trailing Variable Arguments & Logical Atomic Responsibility**:
-   - Apply approvable snippet patterns per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md) and reference standalone catalog implementations in [examples/README.md](references/examples/README.md) (references/examples/README.md):
-     - PR operations: [gh-pr-list.md](references/examples/gh-pr-list.md) (references/examples/gh-pr-list.md), [gh-pr-merge.md](references/examples/gh-pr-merge.md) (references/examples/gh-pr-merge.md), [gh-pr-checks.md](references/examples/gh-pr-checks.md) (references/examples/gh-pr-checks.md), [gh-main-ci.md](references/examples/gh-main-ci.md) (references/examples/gh-main-ci.md).
-     - Worktree operations: [git-worktree-setup.md](references/examples/git-worktree-setup.md) (references/examples/git-worktree-setup.md), [git-worktree-rebase.md](references/examples/git-worktree-rebase.md) (references/examples/git-worktree-rebase.md), [git-worktree-push.md](references/examples/git-worktree-push.md) (references/examples/git-worktree-push.md), [git-worktree-cleanup.md](references/examples/git-worktree-cleanup.md) (references/examples/git-worktree-cleanup.md).
-     - Runner constraints (beyond subcommand): [uv-run-pytest.md](references/examples/uv-run-pytest.md) (references/examples/uv-run-pytest.md), [mise-run-task.md](references/examples/mise-run-task.md) (references/examples/mise-run-task.md).
+   - Apply approvable snippet patterns per [approvable-patterns.md](references/approvable-patterns.md) and reference standalone catalog implementations in [examples/README.md](references/examples/README.md):
+     - PR operations: [gh-pr-list.md](references/examples/gh-pr-list.md), [gh-pr-merge.md](references/examples/gh-pr-merge.md), [gh-pr-checks.md](references/examples/gh-pr-checks.md), [gh-main-ci.md](references/examples/gh-main-ci.md).
+     - Worktree operations: [git-worktree-setup.md](references/examples/git-worktree-setup.md), [git-worktree-rebase.md](references/examples/git-worktree-rebase.md), [git-worktree-push.md](references/examples/git-worktree-push.md), [git-worktree-cleanup.md](references/examples/git-worktree-cleanup.md).
+     - Runner constraints (beyond subcommand): [uv-run-pytest.md](references/examples/uv-run-pytest.md), [mise-run-task.md](references/examples/mise-run-task.md).
      - **Right-align dynamic variables**: Curry fixed commands and operations inside the snippet so that context-dependent variables (such as directory paths or hostnames) are exposed exclusively as trailing CLI arguments (`$1`, `$2`).
      - **Curry target files for persistent read approval**: When repeatedly searching or inspecting a specific target file (e.g., `grep` over a log file or codebase target), curry the target file path inside the snippet as a constant and expose search patterns and optional flags as arguments. This allows prefix-based approval systems to grant persistent read approval for that file without granting blanket read access to the rest of the filesystem.
      - **Logical atomic task scope over command wrapping**: A snippet should represent a single logical task stage or atomic transaction rather than wrapping a single isolated command. Deterministic sequences that do not require interactive user decisions between steps (e.g. resolve dependencies -> commit -> verify test/lint) should be encapsulated in one atomic snippet, avoiding excessive script proliferation and approval fatigue. However, never pass arbitrary action verbs or subcommands dynamically into a generalized wrapper (e.g. avoid `git -C "$1" "$2"`).
@@ -124,7 +124,7 @@ Persist the snippet as an immutable executable and verify its cognitive intellig
      - **New or revised snippet**: Invoke `snippet_create` with a self-descriptive `name` (chosen per Step 3), `code`, `language`, `scope`, and `purpose` (plus `project: "global"` for shared cross-repository snippets). Optionally attach structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, and `tags` per the tool schema). It validates structural naming (`^[a-z][a-z0-9_-]*$`, no manual `_vN` suffix), shebang/header/hardening, secret hygiene, payload size limits, and `snippet_audit` atomically, writes the file as write-protected executable (`0500`) with automatic `_vN` versioning, deprecates prior active versions (`0400`), and returns the compact `pre_execution_notice`, `direct_invocation_hint`, and `next_action`.
      - **Reused existing snippet**: Invoke `snippet_verify` (passing `project: "global"` and matching `scope` for shared snippets) to confirm active status, `0500` permissions, and SHA-256 / `inode` integrity; when `valid: true`, it also returns `pre_execution_notice`, `direct_invocation_hint`, and `next_action`.
      - If `snippet_create` returns `saved: false` (`action_required: "simplify_or_consult"`), simplify the code and retry `snippet_create`, or open the User Consultation Gate below before passing `allow_complex: true`.
-   - **Manual fallback**: Save with `+x` permissions, treat as strictly immutable (write fixes to `_v2`), and audit with `snippet-review` per [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
+   - **Manual fallback**: Save with `+x` permissions, treat as strictly immutable (write fixes to `_v2`), and audit with `snippet-review` per [manual-fallback.md](references/manual-fallback.md).
 2. **Immutability & Complexity Gate (Level 3/4 Only)**:
    - **Snippet Immutability Rule**: Never edit an existing snippet file in place. Modifying an existing snippet risks Time-of-Check to Time-of-Use (TOCTOU) discrepancies where code is executed that the user never saw or approved. Always write revisions or simplifications to a **new versioned file** (e.g., `script_v2.sh`). Any change voids prior notices.
    - **Level 1 (Transparent) / Level 2 (Moderate) — Auto-Cleared**: No chat confirmation is needed. Proceed immediately to Step 6 without yielding the turn.
@@ -142,16 +142,16 @@ Verify: The snippet is saved or verified as immutable (`0500`), audited (Level 1
 Output the mandatory notice and invoke the snippet atomically—never run silently and never yield a plain-text turn between notice and execution:
 
 1. **Emit Compact Pre-Execution Notice (Mandatory)**:
-   Immediately before invoking execution (or notification + execution), output the compact 5-line notice block in the conversation (using `pre_execution_notice` from `snippet_create` / `snippet_verify` when available, filling any remaining placeholders, with all paths formatted per `output-presentation`):
+   Immediately before invoking execution (or notification + execution), output the compact 5-line notice block in the conversation (using `pre_execution_notice` from `snippet_create` / `snippet_verify` when available, filling any remaining placeholders, with all navigable paths formatted as clickable Markdown links):
 
    ```markdown
    ### 📋 Snippet Pre-Execution Notice
 
-   - **Script**: [<script-name>](<accessible-target>) (<raw-target>) (Audit: Level <N> <Rating>)
+   - **Script**: [<script-name>](<accessible-target>) (Audit: Level <N> <Rating>)
    - **Invocation**: `<script-path> [arguments...]`
    - **Purpose**: <Clear, concrete explanation of what the script does and why a snippet was necessary>
    - **Arguments**: <`$1` (`name`): value — meaning; or "None">
-   - **Side-Effects & Safety**: <Read-only / Write / Destructive; affected targets co-presented per `output-presentation`, and reversibility>
+   - **Side-Effects & Safety**: <Read-only / Write / Destructive; affected targets as clickable Markdown links, and reversibility>
    ```
 
    - Informal, single-sentence mentions (e.g., "Running script now to check files.") are strictly prohibited.
@@ -181,7 +181,7 @@ Based on the reusability decision from Step 2:
 - **With `agent-skills-mcp` (Preferred)**:
   - Use `snippet_list` (with optional `filter` expr-lang expressions and `limit`) / `snippet_get` (returns `body` by default; pass `exclude_body: true` for metadata only, and `project: "global"` with matching `scope` for shared snippets) to inspect active or superseded versions without reading managed files directly.
   - Use `snippet_deprecate` (passing `project: "global"` and matching `scope` for shared snippets) to strip execute permissions (`0400`) from versions no longer needed, and `snippet_cleanup` (previewing with `dry_run: true` when appropriate) to remove deprecated files and completed `one-off` snippets (`include_active_one_off: true`) while preserving metadata and invocation history.
-- **Manual fallback**: Clean up completed `one-off` or superseded `_v1` files and retain documented `reusable` scripts per [manual-fallback.md](references/manual-fallback.md) (references/manual-fallback.md).
+- **Manual fallback**: Clean up completed `one-off` or superseded `_v1` files and retain documented `reusable` scripts per [manual-fallback.md](references/manual-fallback.md).
 
 Verify: Unneeded temporary files and superseded snippet versions are disposed of, and reusable scripts are preserved in their designated locations.
 
@@ -200,9 +200,9 @@ Verify: Unneeded temporary files and superseded snippet versions are disposed of
 - **Treat saved snippets as write-once (immutable)**: Write any revision, bug fix, or simplification to a new versioned file (e.g., `_v2`) rather than editing in place to prevent TOCTOU approval discrepancies.
 - **Audit intelligibility before execution**: Evaluate every snippet with `snippet-review` prior to execution.
 - **Output Pre-Execution Notice without yielding the turn**: Present the compact 5-line `### 📋 Snippet Pre-Execution Notice` block and either invoke the execution tool in the same turn, or pair Notice + `user-notification` in Turn N and invoke the execution tool in Turn N+1; strictly prohibit ending a plain-text turn between notice output and tool execution.
-- **Encapsulate atomic task stages rather than single command wrapping**: Group deterministic sequences of commands forming a single logical milestone (e.g., resolve -> commit -> verify) into an atomic snippet per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md) to prevent script proliferation and approval fatigue, while keeping dynamic subcommands strictly forbidden.
+- **Encapsulate atomic task stages rather than single command wrapping**: Group deterministic sequences of commands forming a single logical milestone (e.g., resolve -> commit -> verify) into an atomic snippet per [approvable-patterns.md](references/approvable-patterns.md) to prevent script proliferation and approval fatigue, while keeping dynamic subcommands strictly forbidden.
 - **Curry multi-target batches into zero-argument monitor snippets**: For repetitive polling across a fixed batch of items (e.g. active PR CI checks), curry the target list into a zero-argument snippet (e.g. `./check_active_prs_status.sh`) to enable invariant, friction-free re-execution under approval rules without argument drift.
-- **Universal directory context encapsulation**: Validate target paths and enter the target directory via `cd "${target_dir:?}"` inside the script per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md) instead of relying on tool-specific options (`git -C` vs `gh`).
-- **Curry target files for persistent read approval**: When repeatedly searching or inspecting a specific target file (e.g., `grep [options] <pattern> <file>`), curry the target file path inside a dedicated snippet per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md) so users can grant persistent read approval for that file via prefix matching without granting blanket read access to the rest of the filesystem.
-- **Constrain operational scope**: Restrict broad CLI tools (`gh`, `aws`, `kubectl`) to specific subcommands or exact targets per [approvable-patterns.md](references/approvable-patterns.md) (references/approvable-patterns.md) to reduce review friction.
+- **Universal directory context encapsulation**: Validate target paths and enter the target directory via `cd "${target_dir:?}"` inside the script per [approvable-patterns.md](references/approvable-patterns.md) instead of relying on tool-specific options (`git -C` vs `gh`).
+- **Curry target files for persistent read approval**: When repeatedly searching or inspecting a specific target file (e.g., `grep [options] <pattern> <file>`), curry the target file path inside a dedicated snippet per [approvable-patterns.md](references/approvable-patterns.md) so users can grant persistent read approval for that file via prefix matching without granting blanket read access to the rest of the filesystem.
+- **Constrain operational scope**: Restrict broad CLI tools (`gh`, `aws`, `kubectl`) to specific subcommands or exact targets per [approvable-patterns.md](references/approvable-patterns.md) to reduce review friction.
 - **Treat `agent-skills-mcp` snippet storage as opaque**: When `agent-skills-mcp` is available, always use `snippet_get` (which returns `body` by default) and `snippet_list` to inspect snippet contents and metadata. Never directly read, list, or modify files inside the MCP server's managed storage directory using file-read tools or shell commands; use the returned `path` only for host-shell execution (`argv[0]`).

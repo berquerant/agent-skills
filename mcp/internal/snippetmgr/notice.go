@@ -3,6 +3,8 @@ package snippetmgr
 import (
 	"fmt"
 	"strings"
+
+	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 )
 
 // NextActionExecuteSnippet instructs the caller to emit the notice and execute without yielding the turn.
@@ -10,17 +12,17 @@ const NextActionExecuteSnippet = "Emit pre_execution_notice in assistant text an
 
 // NoticeParams holds inputs for formatting a compact Snippet Pre-Execution Notice skeleton.
 type NoticeParams struct {
-	DualPath    string
-	AbsPath     string
-	Purpose     string
-	AuditLevel  int
-	AuditRating string
-	AccessMode  AccessMode
-	Args        []ArgSpec
+	MarkdownLink string
+	AbsPath      string
+	Purpose      string
+	AuditLevel   int
+	AuditRating  string
+	AccessMode   AccessMode
+	Args         []ArgSpec
 }
 
 // BuildPreExecutionNotice formats the mandatory compact 5-line Pre-Execution Notice
-// conforming to command-snippet and output-presentation conventions.
+// conforming to command-snippet conventions.
 func BuildPreExecutionNotice(p NoticeParams) string {
 	purposeText := strings.TrimSpace(p.Purpose)
 	if purposeText == "" {
@@ -29,7 +31,7 @@ func BuildPreExecutionNotice(p NoticeParams) string {
 
 	var b strings.Builder
 	b.WriteString("### 📋 Snippet Pre-Execution Notice\n\n")
-	fmt.Fprintf(&b, "- **Script**: %s (Audit: Level %d %s)\n", p.DualPath, p.AuditLevel, p.AuditRating)
+	fmt.Fprintf(&b, "- **Script**: %s (Audit: Level %d %s)\n", p.MarkdownLink, p.AuditLevel, p.AuditRating)
 	fmt.Fprintf(&b, "- **Invocation**: `%s [arguments...]`\n", p.AbsPath)
 	fmt.Fprintf(&b, "- **Purpose**: %s\n", purposeText)
 	fmt.Fprintf(&b, "- **Arguments**: %s\n", formatNoticeArgs(p.Args))
@@ -68,4 +70,20 @@ func formatNoticeSafety(mode AccessMode) string {
 	default:
 		return "<Read-only / Write / Destructive; specify affected targets and reversibility>"
 	}
+}
+
+func normalizeMetaMarkdownLinks(meta *SnippetMeta) {
+	for i := range meta.Versions {
+		meta.Versions[i].MarkdownLink = resolveVersionMarkdownLink(meta.Versions[i])
+	}
+}
+
+func resolveVersionMarkdownLink(ver VersionRecord) string {
+	if ver.MarkdownLink != "" {
+		return ver.MarkdownLink
+	}
+	if ver.Path != "" {
+		return pathutil.FormatMarkdownLink(ver.Path)
+	}
+	return ""
 }

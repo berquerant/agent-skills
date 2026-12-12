@@ -74,7 +74,7 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [check_active_prs_status.sh](path/to/scratch/check_active_prs_status.sh) (path/to/scratch/check_active_prs_status.sh) (Audit: Level 2 Moderate)
+- **Script**: [check_active_prs_status.sh](path/to/scratch/check_active_prs_status.sh) (Audit: Level 2 Moderate)
 - **Invocation**: `./check_active_prs_status.sh`
 - **Purpose**: Poll and report CI checks status for the active PR batch (#42, #43, #44).
 - **Arguments**: None (fixed batch curried in `TARGET_PRS=(42 43 44)`).

@@ -17,7 +17,7 @@ Coordinates `explore-plan-execute` for upfront planning, `git-worktree` for bran
 
 This skill supports two execution modes:
 - **`standard` (Default)**: Standard automated triage, manifest-level security check, rebase, local test/lint, CI verification, and safe merge.
-- **`thorough`**: Deep micro reviews per candidate via `code-review`, holistic macro conflict detection, co-upgrade bundling, and exhaustive multi-faceted verification prior to merge per [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md) (references/thorough-audit-and-verification.md).
+- **`thorough`**: Deep micro reviews per candidate via `code-review`, holistic macro conflict detection, co-upgrade bundling, and exhaustive multi-faceted verification prior to merge per [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md).
 
 ---
 
@@ -25,8 +25,8 @@ This skill supports two execution modes:
 
 - `git` is installed and the current directory is inside a git repository (or target repositories are available locally).
 - A supported platform tool is authenticated (`gh` CLI for GitHub or `glab` CLI for GitLab; see `multi-repo-change` for platform-tool authentication patterns).
-- Reference guides for triage, task discovery, and failure diagnosis: [filter-criteria.md](references/filter-criteria.md) (references/filter-criteria.md), [ci-detection.md](references/ci-detection.md) (references/ci-detection.md), and [failure-archetypes.md](references/failure-archetypes.md) (references/failure-archetypes.md).
-- **Cost & Rate Limits**: Follow cost-aware caching principles (`AGENTS.md` Rule 5; see [multi-repo-scheduling.md](references/multi-repo-scheduling.md) (references/multi-repo-scheduling.md)). Confirm API rate limit (default: 10s/call) and execution mode (`standard` or `thorough`).
+- Reference guides for triage, task discovery, and failure diagnosis: [filter-criteria.md](references/filter-criteria.md), [ci-detection.md](references/ci-detection.md), and [failure-archetypes.md](references/failure-archetypes.md).
+- **Cost & Rate Limits**: Follow cost-aware caching principles (`AGENTS.md` Rule 5; see [multi-repo-scheduling.md](references/multi-repo-scheduling.md)). Confirm API rate limit (default: 10s/call) and execution mode (`standard` or `thorough`).
 - **Explore & Plan First**: Follow `explore-plan-execute` to triage candidates and present a concrete resolution plan before modifying branches.
 
 ---
@@ -34,18 +34,18 @@ This skill supports two execution modes:
 ## Step 1: Collect, Filter, and Audit Candidate PRs/MRs
 
 ### 1.1 Cost-Aware Batch Collection
-Retrieve open PRs/MRs along with files and body in a single query to avoid repetitive platform API calls. Encapsulate batch retrieval and local filtering into a self-contained data pipeline snippet (via `command-snippet`) or query locally per [filter-criteria.md](references/filter-criteria.md) (references/filter-criteria.md):
+Retrieve open PRs/MRs along with files and body in a single query to avoid repetitive platform API calls. Encapsulate batch retrieval and local filtering into a self-contained data pipeline snippet (via `command-snippet`) or query locally per [filter-criteria.md](references/filter-criteria.md):
 - **GitHub**: Fetch open PRs to `candidate_prs.json` via dedicated retrieval snippet.
 - **GitLab**: `glab mr list --state opened > candidate_mrs.txt` or `glab api "projects/:id/merge_requests?state=opened" > candidate_mrs.json`
 
 ### 1.2 File-Level Exclusivity Check
-Filter candidate PRs and inspect their modified files per [filter-criteria.md](references/filter-criteria.md) (references/filter-criteria.md):
+Filter candidate PRs and inspect their modified files per [filter-criteria.md](references/filter-criteria.md):
 - Ensure changes are strictly confined to package manager manifests and lockfiles (or explicitly recognized dependency configurations).
 - **Immediately exclude** any PR modifying application code, test logic, CI configurations, or general project files.
 - When a PR modifies unfamiliar or custom dependency files, inspect the diff contents directly before deciding eligibility.
 
 ### 1.3 Context, Legitimacy & Security Audit
-Audit each remaining candidate against [security-and-reputation-check.md](references/security-and-reputation-check.md) (references/security-and-reputation-check.md):
+Audit each remaining candidate against [security-and-reputation-check.md](references/security-and-reputation-check.md):
 1. **Context & SemVer**: Check version delta and past repository context via git log.
 2. **Changelog & Supply Chain**: Confirm release notes, official registry endpoints (guarding against typosquatting/arbitrary git URLs), and CVE/GHSA alignment.
 
@@ -71,10 +71,10 @@ Following `explore-plan-execute`, synthesize the exploration and audit findings 
      - SemVer delta (patch / minor / major) and type (routine bump vs. security advisory)
      - Estimated risk and required work (e.g., clean merge expected vs. breaking changes / local test run needed)
    - **Thorough Mode In-Depth Audit (if mode is `thorough`)**:
-     - Follow [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md) (references/thorough-audit-and-verification.md) for micro reviews per candidate via `code-review` and macro conflict/topology analysis.
+     - Follow [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md) for micro reviews per candidate via `code-review` and macro conflict/topology analysis.
    - **Execution Order**: Planned sequence of processing (e.g. security fixes first, patch updates next, minor/major updates last; or topologically ordered).
    - **Execution Strategy & API Cost Budget**:
-     - State whether processing sequentially or concurrently across repositories using [multi-repo-scheduling.md](references/multi-repo-scheduling.md) (references/multi-repo-scheduling.md).
+     - State whether processing sequentially or concurrently across repositories using [multi-repo-scheduling.md](references/multi-repo-scheduling.md).
      - **External API Rate Limit & Cost**: Propose the external API rate-limit interval (recommended default: 10 seconds per call) and estimate total remote API calls (batch collection, CI checks, merges, default branch CI checks). Ask the user to confirm or adjust the rate limit.
      - **Default Branch CI Stability Gate**: Confirm that for single repositories with multiple PRs, each PR merge will be held until the default branch CI passes before rebasing and proceeding to the next candidate PR.
 
@@ -155,11 +155,11 @@ Verify: The branch contains the latest default branch commits and is pushed clea
 ## Step 5: Verification & Multi-Repo Scheduling
 
 ### 5.1 Local-First Verification
-Discover project test/lint commands by inspecting build/task runner definitions (`Makefile`, `Taskfile`, `mise.toml`, `package.json`, `Cargo.toml`, `go.mod`, CI workflows, etc.) per [ci-detection.md](references/ci-detection.md) (references/ci-detection.md):
+Discover project test/lint commands by inspecting build/task runner definitions (`Makefile`, `Taskfile`, `mise.toml`, `package.json`, `Cargo.toml`, `go.mod`, CI workflows, etc.) per [ci-detection.md](references/ci-detection.md):
 - **Task Discovery Protocol**: Before running local task runner commands, verify defined task names (e.g. `./task --list`, `npm run`, or `make -qp`) rather than guessing.
 - **Composite Execution**: Encapsulate multi-step verification into an atomic workflow snippet (e.g. `rebase_and_test_worktree.sh`) per `command-snippet`.
 
-In **`thorough` mode**, execute exhaustive multi-faceted checks (static analysis, dependency audits, tree integrity, clean builds) per [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md) (references/thorough-audit-and-verification.md).
+In **`thorough` mode**, execute exhaustive multi-faceted checks (static analysis, dependency audits, tree integrity, clean builds) per [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md).
 
 ### 5.2 Remote CI Verification & Idle Wait Handling
 1. Check remote CI status via single-shot queries (never use streaming or loop-polling commands like `--watch`):
@@ -167,7 +167,7 @@ In **`thorough` mode**, execute exhaustive multi-faceted checks (static analysis
    - **GitLab**: `glab ci status` or `glab mr view <id>`
 2. **Idle Wait Switching across Repositories & Independent Sub-Components**:
    - If processing across multiple repositories OR across independent, disjoint sub-components within the same repository (e.g., UI vs Go backend) and an item enters an idle wait state (`WAITING_PR_CI` or `WAITING_DEFAULT_CI`):
-     - Follow [multi-repo-scheduling.md](references/multi-repo-scheduling.md) (references/multi-repo-scheduling.md) and `task-dependency-pipeline`.
+     - Follow [multi-repo-scheduling.md](references/multi-repo-scheduling.md) and `task-dependency-pipeline`.
      - Save the item's state as `WAITING_PR_CI`.
      - **Immediately switch focus to the next queued or pending repository or independent sub-component** to begin or resume its triage, checkout, or local verification.
      - Avoid blocking loops or repetitive sleep timers; check pending CI status upon transitioning between tasks or after the agreed rate-limit cooldown has elapsed.
@@ -183,7 +183,7 @@ If all CI checks pass, proceed directly to **Step 7**.
 If any local or remote CI checks fail (e.g., breaking API changes, deprecations, type errors):
 
 1. **Analyze Failure**:
-   - Inspect build and test failure logs against [failure-archetypes.md](references/failure-archetypes.md) (references/failure-archetypes.md) (outdated base branch, unsynced derived artifacts, snapshot drift, fast-forward policy, token scope restrictions) before conjecturing code rewrites.
+   - Inspect build and test failure logs against [failure-archetypes.md](references/failure-archetypes.md) (outdated base branch, unsynced derived artifacts, snapshot drift, fast-forward policy, token scope restrictions) before conjecturing code rewrites.
    - Determine the minimal adaptation needed to accommodate the upgraded dependency.
 2. **Present Remediation Plan (Human-in-the-Loop)**:
    - Present a concise plan modeled after `step-gate` detailing Failure Summary, Proposed Changes, and Verification commands.
@@ -211,8 +211,8 @@ Once remote and local CI checks succeed:
 ### 7.2 Post-Merge Default Branch CI Verification Gate
 Before proceeding to the next dependent candidate PR in the same repository or concluding the workflow, verify that the default branch CI triggered by the merge commit passes:
 
-1. Identify and inspect the default branch CI run triggered by the merge commit per [ci-detection.md](references/ci-detection.md) (references/ci-detection.md) (e.g., `gh run list --branch <default-branch> --commit "$MERGE_SHA" --limit 1` or `glab ci status --branch <default-branch>`).
-2. **Idle Wait Interleaving**: While default branch CI is running (`WAITING_DEFAULT_CI`), do NOT block in an idle loop or timer sleep; if other repositories or independent sub-components have work pending, switch focus immediately per [multi-repo-scheduling.md](references/multi-repo-scheduling.md) (references/multi-repo-scheduling.md).
+1. Identify and inspect the default branch CI run triggered by the merge commit per [ci-detection.md](references/ci-detection.md) (e.g., `gh run list --branch <default-branch> --commit "$MERGE_SHA" --limit 1` or `glab ci status --branch <default-branch>`).
+2. **Idle Wait Interleaving**: While default branch CI is running (`WAITING_DEFAULT_CI`), do NOT block in an idle loop or timer sleep; if other repositories or independent sub-components have work pending, switch focus immediately per [multi-repo-scheduling.md](references/multi-repo-scheduling.md).
 3. **Verify Pass**: Check the run status using single-shot commands after an appropriate interval. Once default branch CI succeeds, rebase the next candidate PR in this component onto the new default branch commit (Step 4) or proceed to cleanup if all approved PRs are resolved.
 4. **Safety Halt on Default Branch Failure**: If default branch CI fails, freeze all further PR merges immediately, present a Safety Halt Incident Report with failure logs, and offer remediation options (`git revert <merge-sha>` or immediate patch).
 
@@ -232,11 +232,11 @@ Verify: The PR/MR is merged, default branch CI is verified green, and the tempor
 - **Approve the triage and resolution plan first**: Batch-collect candidates, audit manifests, and secure explicit user sign-off in Step 2 before checking out branches or rebasing.
 - **Respect API rate limits and local caching**: Pre-confirm API rate limits (default: 10s/call), save query responses locally, and use single-shot CI checks to avoid rate-limit exhaustion.
 - **Execute state changes via approvable snippets directly**: Encapsulate state-mutating actions (merge, worktree cleanup, rebase) into self-descriptive snippet files per `command-snippet`. Invoke directly as standalone binaries (`./<name>.sh [args...]`); strictly avoid raw inline merges, generic interpreter prefixes (`bash`), and compound `chmod +x ... && exec ...` patterns.
-- **Discover task runner targets before execution**: Confirm exact task runner target syntax via `./task --list`, `npm run`, or `make -qp` per [ci-detection.md](references/ci-detection.md) (references/ci-detection.md) to prevent guessing errors.
-- **Parallelize independent sub-components in monorepos**: In repositories with disjoint components (e.g. UI vs backend), parallelize worktree setup and verification, and interleave idle CI wait states across components per [multi-repo-scheduling.md](references/multi-repo-scheduling.md) (references/multi-repo-scheduling.md).
+- **Discover task runner targets before execution**: Confirm exact task runner target syntax via `./task --list`, `npm run`, or `make -qp` per [ci-detection.md](references/ci-detection.md) to prevent guessing errors.
+- **Parallelize independent sub-components in monorepos**: In repositories with disjoint components (e.g. UI vs backend), parallelize worktree setup and verification, and interleave idle CI wait states across components per [multi-repo-scheduling.md](references/multi-repo-scheduling.md).
 - **Verify default-branch CI after every merge**: Process dependent PRs sequentially within a component and wait for the prior merge commit's default-branch CI to pass before rebasing the next PR.
 - **Halt immediately on supply-chain or security doubts**: Pause and present a Safety Halt Report whenever package names, registry URLs, or changelogs look suspicious.
-- **Switch context during CI waits**: Interleave work across pending repositories or independent sub-components per [multi-repo-scheduling.md](references/multi-repo-scheduling.md) (references/multi-repo-scheduling.md) rather than idling on remote CI.
+- **Switch context during CI waits**: Interleave work across pending repositories or independent sub-components per [multi-repo-scheduling.md](references/multi-repo-scheduling.md) rather than idling on remote CI.
 - **Push rebased branches with `--force-with-lease`**: Use `--force-with-lease` so concurrent remote updates are never overwritten.
-- **Declare `standard` vs. `thorough` mode upfront**: State the selected depth in Step 2 and follow [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md) (references/thorough-audit-and-verification.md) when `thorough` is chosen.
+- **Declare `standard` vs. `thorough` mode upfront**: State the selected depth in Step 2 and follow [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md) when `thorough` is chosen.
 - **Hand off non-trivial code adaptations**: Delegate broader code rewrites to `refactor` and clean up temporary worktrees upon completion.

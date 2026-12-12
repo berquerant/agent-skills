@@ -100,7 +100,7 @@ flowchart TD
     subgraph L4 ["4. Shared Infrastructure & Guardrails (internal/guard, internal/store, internal/pathutil)"]
         Guard["Security Guard<br/>(CheckPathAllowed, CheckNoSecrets)"]
         Store["Atomic Storage<br/>(WriteAtomic, FileLock, LockPool)"]
-        PathUtil["Path Utilities<br/>(FormatDualPath, SanitizeSlug, ResolveProjectBranch)"]
+        PathUtil["Path Utilities<br/>(FormatMarkdownLink, SanitizeSlug, ResolveProjectBranch)"]
         Containment["Directory Containment<br/>(os.OpenRoot boundary enforcement)"]
         Compression["Safe Compression<br/>(zstd with decoder memory limits)"]
     end
@@ -130,7 +130,7 @@ flowchart TD
 | **1. Transport & CLI** | [`cmd/agent-skills-mcp`](../cmd/agent-skills-mcp/README.md) | Parses CLI flags/subcommands, isolates `stdout` for JSON-RPC, routes logs to `stderr`, and coordinates graceful process shutdown. |
 | **2. Server Core** | [`internal/server`](../internal/server/README.md), [`internal/feature`](../internal/feature/README.md) | Instantiates MCP server instance, validates storage directories, registers enabled capabilities, and wraps tool handlers in safety guards. |
 | **3. Feature Domain** | [`internal/cache`](../internal/cache/README.md), [`internal/taskdag`](../internal/taskdag/README.md), [`internal/skilllint`](../internal/skilllint/README.md), [`internal/snippet`](../internal/snippet/README.md), [`internal/snippetmgr`](../internal/snippetmgr/README.md), [`internal/checkpoint`](../internal/checkpoint/README.md), [`internal/pace`](../internal/pace/README.md), [`internal/worktree`](../internal/worktree/README.md) | Implements discrete domain logic without network calls. Each module exposes zero or more tools conforming to the `feature.Feature` interface. |
-| **4. Guardrails & Store** | [`internal/guard`](../internal/guard/README.md), [`internal/store`](../internal/store/README.md), [`internal/pathutil`](../internal/pathutil/README.md) | Blocks access to forbidden system paths, prevents credential leaks, formats output paths per output-presentation, manages atomic file swaps, cross-process and in-process file locks, and directory root containment (`os.OpenRoot`). |
+| **4. Guardrails & Store** | [`internal/guard`](../internal/guard/README.md), [`internal/store`](../internal/store/README.md), [`internal/pathutil`](../internal/pathutil/README.md) | Blocks access to forbidden system paths, prevents credential leaks, formats clickable Markdown file links, manages atomic file swaps, cross-process and in-process file locks, and directory root containment (`os.OpenRoot`). |
 | **5. Storage & Test Helpers** | Standard Library (`os`, `io`), [`internal/testutil`](../internal/testutil/README.md) | Local non-volatile state and caches adhering to XDG base directory specifications, plus shared in-memory transport and clock test doubles. |
 
 ---

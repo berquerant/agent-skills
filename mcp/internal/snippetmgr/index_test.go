@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/berquerant/agent-skills/mcp/internal/snippetmgr"
+	"github.com/klauspost/compress/zstd"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -112,6 +113,38 @@ func TestSnippetIndexLifecycleAndRebuild(t *testing.T) {
 	out, err = mgr.List(snippetmgr.ListInput{Project: "demo"})
 	require.NoError(t, err)
 	assert.Equal(t, 2, out.Total)
+}
+
+func TestSnippetIndexVersionUpgradeRebuild(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mgr, err := snippetmgr.NewManager(root)
+	require.NoError(t, err)
+
+	now := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
+	_, err = mgr.Create(snippetmgr.CreateInput{
+		Name:     "alpha_status",
+		Scope:    snippetmgr.ScopeReusable,
+		Language: "bash",
+		Project:  "demo",
+		Branch:   "main",
+		Purpose:  "Check alpha status",
+		Code:     sampleBashV1,
+	}, now)
+	require.NoError(t, err)
+
+	// Legacy v1 index (with latest_dual_path instead of latest_markdown_link) triggers rebuild to v2.
+	enc, err := zstd.NewWriter(nil)
+	require.NoError(t, err)
+	v1Payload := enc.EncodeAll([]byte(`{"version":1,"entries":{"demo/main/reusable/alpha_status":{"summary":{"name":"alpha_status","project":"demo","branch":"main","scope":"reusable","latest_dual_path":"[a](file:///a) (/a)"}}}}`), nil)
+	require.NoError(t, enc.Close())
+	require.NoError(t, os.WriteFile(filepath.Join(root, "index.json.zst"), v1Payload, 0o600))
+
+	out, err := mgr.List(snippetmgr.ListInput{Project: "demo"})
+	require.NoError(t, err)
+	require.Len(t, out.Snippets, 1)
+	assert.Contains(t, out.Snippets[0].LatestMarkdownLink, "](file://")
+	assert.NotContains(t, out.Snippets[0].LatestMarkdownLink, ") (")
 }
 
 func TestSnippetIndexConcurrentReadWrite(t *testing.T) {

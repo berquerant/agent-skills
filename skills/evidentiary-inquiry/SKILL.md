@@ -13,7 +13,7 @@ license: MIT
 Use this skill when conducting investigations, root cause analyses, technical evaluations, or fact-finding tasks where precision, traceability, version accuracy, and verifiable evidence are required.
 Before exploring, the agent analyzes ambiguous requests to clarify core premises with the user and agrees upon information sources. During investigation, it pins every fact to an exact version, examines feature deltas and unresolved or recently resolved issues across surrounding versions, verifies all findings before presenting them, clearly separates observed facts from inferences, and explains the logical deduction behind every judgment.
 
-For premise clarification checklists, source scoping formats, version delta matrices, and reporting templates, refer to [source-scoping-and-verification.md](references/source-scoping-and-verification.md) (references/source-scoping-and-verification.md).
+For premise clarification checklists, source scoping formats, version delta matrices, and reporting templates, refer to [source-scoping-and-verification.md](references/source-scoping-and-verification.md).
 
 ---
 
@@ -105,13 +105,13 @@ Verify: Every judgment is supported by a documented logical bridge from version-
 Present the structured investigation report to the user with full traceability.
 
 1. **Structure the Evidentiary Report**:
-   - Format the findings using the template from [source-scoping-and-verification.md](references/source-scoping-and-verification.md) (references/source-scoping-and-verification.md), co-presenting all file paths, line ranges, and URLs with clickable Markdown links and unadorned raw strings per `output-presentation` (e.g., `[file.ext#L10-L20](<accessible-target>) (path/to/file.ext:10-20)`):
+   - Format the findings using the template from [source-scoping-and-verification.md](references/source-scoping-and-verification.md), formatting all file paths, line ranges, and URLs as clickable Markdown links (e.g., `[file.ext#L10-L20](<accessible-target>)`):
      - **Confirmed Premises & Constraints**: Architecture, functional/non-functional requirements, out-of-scope items, inviolable constraints, and target versions.
      - **Agreed Sources & Scope**: Sources consulted and any sources excluded.
      - **Verified Facts (Version-Pinned)**: Concrete findings with exact citations:
        - **Version / Commit Hash**: Explicit version number and commit hash (abbreviated or full) at which the fact holds true.
-       - **Path & Line Numbers**: Clickable link and workspace-relative file path with precise line numbers or ranges.
-       - **Target URL**: Clickable link and raw URL for the corresponding remote repository permalink if configured; state local relative path if unpushed or operating in a local-only environment.
+       - **Path & Line Numbers**: Clickable link with precise line numbers or ranges (or workspace-relative path when plain text is required).
+       - **Target URL**: Clickable link to the corresponding remote repository permalink if configured; state local relative path if unpushed or operating in a local-only environment.
        - **Outputs**: Exact tool commands and raw output snippets.
      - **Version Deltas & Surrounding Issues**: Feature additions/removals/changes across adjacent versions, unresolved issues (with workarounds), and recently resolved issues (with patch boundary and regression notes).
      - **Interpretation & Reasoning**: Step-by-step logic bridging facts and version behavior to conclusions under the confirmed constraints.
@@ -122,7 +122,7 @@ Present the structured investigation report to the user with full traceability.
    - For planning large feature additions based on findings, recommend `explore-plan-execute`.
    - For further adversarial scrutiny of complex trade-offs, recommend `scrutinize-plan-execute`.
 
-Verify: The report provides complete evidentiary and version traceability for every finding, formats all paths and URLs with dual presentation, and proposes appropriate next-step skills for user approval.
+Verify: The report provides complete evidentiary and version traceability for every finding, formats all paths and URLs as clickable Markdown links, and proposes appropriate next-step skills for user approval.
 
 ---
 
@@ -131,7 +131,7 @@ Verify: The report provides complete evidentiary and version traceability for ev
 - **Resolve objective premises from local manifests first, then clarify ambiguities**: Inspect local manifests (`go.mod`, `package.json`, `Cargo.toml`, etc.) for objective version and toolchain facts, and prompt the user with focused questions and default hypotheses when genuine ambiguity remains.
 - **Pin facts to exact versions and inspect surrounding deltas**: Record the exact version or commit hash for every observed fact and compare feature additions, removals, and known issues across adjacent releases.
 - **Verify all claims against primary outputs before reporting**: Check exit codes, file contents, and line numbers directly so only confirmed facts are presented as truth.
-- **Co-present evidence targets per `output-presentation`**: Cite exact versions, commit hashes, workspace-relative paths, line numbers, and permalinks using dual link and raw-string presentation per `output-presentation`.
+- **Format evidence targets as clean clickable links**: Cite exact versions, commit hashes, file paths, line numbers, and permalinks using reliable clickable Markdown links.
 - **Honor source exclusions and inviolable constraints**: Restrict exploration and recommendations to user-approved sources and guardrails.
 - **Separate observed facts from logical deductions**: Keep direct observations (`Facts`) distinct from hypotheses and conclusions (`Interpretations`) so reasoning remains transparent and auditable.
 - **Maintain a strictly read-only scope**: Investigate and report without modifying repository files, handing off to `refactor`, `step-gate`, or `doc-refactor` when changes are needed.

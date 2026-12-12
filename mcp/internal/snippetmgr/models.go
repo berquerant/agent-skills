@@ -44,7 +44,7 @@ type VersionRecord struct {
 	Version      int                 `json:"version"`
 	Filename     string              `json:"filename"`
 	Path         string              `json:"path"`
-	DualPath     string              `json:"dual_path"`
+	MarkdownLink string              `json:"markdown_link"`
 	SHA256       string              `json:"sha256"`
 	Inode        uint64              `json:"inode,omitempty"`
 	Status       VersionStatus       `json:"status"`
@@ -180,7 +180,7 @@ type CreateOutput struct {
 	Language             string              `json:"language"`
 	Version              int                 `json:"version,omitempty"`
 	Path                 string              `json:"path,omitempty"`
-	DualPath             string              `json:"dual_path,omitempty"`
+	MarkdownLink         string              `json:"markdown_link,omitempty"`
 	SHA256               string              `json:"sha256,omitempty"`
 	Inode                uint64              `json:"inode,omitempty"`
 	DeprecatedVersions   []int               `json:"deprecated_versions,omitempty"`
@@ -221,25 +221,25 @@ type ListInput struct {
 
 // SnippetSummary is a compact entry returned by snippet_list.
 type SnippetSummary struct {
-	Name            string        `json:"name"`
-	Project         string        `json:"project"`
-	Branch          string        `json:"branch"`
-	Scope           Scope         `json:"scope"`
-	Language        string        `json:"language"`
-	Purpose         string        `json:"purpose,omitempty"`
-	Tools           []string      `json:"tools,omitempty"`
-	AccessMode      AccessMode    `json:"access_mode,omitempty"`
-	Categories      []Category    `json:"categories,omitempty"`
-	Args            []ArgSpec     `json:"args,omitempty"`
-	Output          string        `json:"output,omitempty"`
-	Tags            []Tag         `json:"tags,omitempty"`
-	LatestVersion   int           `json:"latest_version"`
-	LatestStatus    VersionStatus `json:"latest_status"`
-	LatestPath      string        `json:"latest_path"`
-	LatestDualPath  string        `json:"latest_dual_path"`
-	LatestAuditLvl  int           `json:"latest_audit_level"`
-	InvocationCount int           `json:"invocation_count"`
-	UpdatedAt       string        `json:"updated_at"`
+	Name               string        `json:"name"`
+	Project            string        `json:"project"`
+	Branch             string        `json:"branch"`
+	Scope              Scope         `json:"scope"`
+	Language           string        `json:"language"`
+	Purpose            string        `json:"purpose,omitempty"`
+	Tools              []string      `json:"tools,omitempty"`
+	AccessMode         AccessMode    `json:"access_mode,omitempty"`
+	Categories         []Category    `json:"categories,omitempty"`
+	Args               []ArgSpec     `json:"args,omitempty"`
+	Output             string        `json:"output,omitempty"`
+	Tags               []Tag         `json:"tags,omitempty"`
+	LatestVersion      int           `json:"latest_version"`
+	LatestStatus       VersionStatus `json:"latest_status"`
+	LatestPath         string        `json:"latest_path"`
+	LatestMarkdownLink string        `json:"latest_markdown_link"`
+	LatestAuditLvl     int           `json:"latest_audit_level"`
+	InvocationCount    int           `json:"invocation_count"`
+	UpdatedAt          string        `json:"updated_at"`
 }
 
 // ListOutput returns matching managed snippets.
@@ -268,7 +268,7 @@ type VerifyOutput struct {
 	Version              int           `json:"version"`
 	Status               VersionStatus `json:"status"`
 	Path                 string        `json:"path"`
-	DualPath             string        `json:"dual_path"`
+	MarkdownLink         string        `json:"markdown_link"`
 	ExpectedSHA256       string        `json:"expected_sha256"`
 	ActualSHA256         string        `json:"actual_sha256,omitempty"`
 	ExpectedInode        uint64        `json:"expected_inode,omitempty"`

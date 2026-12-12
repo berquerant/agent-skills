@@ -40,14 +40,14 @@ Repository conventions take precedence over the defaults in this skill. Check, i
 Decide:
 - **Language**: match the repository's existing messages; default to English.
 - **Format**: Conventional Commits by default; follow the repository's style if it clearly differs.
-- **Description layout & verbosity**: use the repository template if one exists (keeping each section concise); otherwise select a PR/MR verbosity tier from [pr-description.md](references/pr-description.md) (references/pr-description.md) — `compact` (default, 3 sections), `minimal` (1 section: Summary only), or `detailed` (full 6-section template) — based on user instruction or change scope.
+- **Description layout & verbosity**: use the repository template if one exists (keeping each section concise); otherwise select a PR/MR verbosity tier from [pr-description.md](references/pr-description.md) — `compact` (default, 3 sections), `minimal` (1 section: Summary only), or `detailed` (full 6-section template) — based on user instruction or change scope.
 
 Verify: Language, commit format, and description template/verbosity tier are decided, with the source of each decision noted.
 
 ## Step 3: Draft the Message
 
-- Commit message: follow [commit-message.md](references/commit-message.md) (references/commit-message.md) and [conventional-commits-spec.md](references/conventional-commits-spec.md) (references/conventional-commits-spec.md).
-- PR/MR title and description: follow [pr-description.md](references/pr-description.md) (references/pr-description.md).
+- Commit message: follow [commit-message.md](references/commit-message.md) and [conventional-commits-spec.md](references/conventional-commits-spec.md).
+- PR/MR title and description: follow [pr-description.md](references/pr-description.md).
 
 Verify: A draft exists for every requested artifact (commit message, PR/MR title, description).
 

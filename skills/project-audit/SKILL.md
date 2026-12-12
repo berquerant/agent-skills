@@ -15,7 +15,7 @@ project hygiene and build health, identifies security vulnerabilities and public
 exposure risks (in both current state and recent commit history), evaluates code
 maintainability and technical debt, and provides prioritized, actionable remedies.
 
-This skill is strictly read-only and never modifies files directly. Activate it when auditing repository health, preparing a project for public release or open-sourcing, or grading maintainability and technical debt across the codebase (beyond the working-tree check provided by `project-status`). For maintainability heuristics, refer to [maintainability-metrics.md](references/maintainability-metrics.md) (references/maintainability-metrics.md).
+This skill is strictly read-only and never modifies files directly. Activate it when auditing repository health, preparing a project for public release or open-sourcing, or grading maintainability and technical debt across the codebase (beyond the working-tree check provided by `project-status`). For maintainability heuristics, refer to [maintainability-metrics.md](references/maintainability-metrics.md).
 
 ---
 
@@ -104,7 +104,7 @@ Verify: Both working tree and the selected commit window are scanned for secrets
 
 *(Execute if mode is `full` or `maintainability`)*
 
-Analyze the codebase according to [maintainability-metrics.md](references/maintainability-metrics.md) (references/maintainability-metrics.md):
+Analyze the codebase according to [maintainability-metrics.md](references/maintainability-metrics.md):
 
 1. **Code Size & Complexity**:
    - Identify unusually large files (> 600 lines) and deeply nested functions (> 4 levels).
@@ -155,7 +155,7 @@ Produce a structured markdown audit report using the following template:
 ---
 
 ### Prioritized Remediation Plan
-1. **P0 (Immediate / Blocking)**: <Actionable item with [file.ext#Lxx](<accessible-target>) (path/to/file.ext:xx)>
+1. **P0 (Immediate / Blocking)**: <Actionable item with [file.ext#Lxx](<accessible-target>)>
 2. **P1 (High Priority)**: <Actionable item>
 3. **P2 (Improvement / Tech Debt)**: <Actionable item>
 ```

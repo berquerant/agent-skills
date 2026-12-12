@@ -72,7 +72,7 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [check_main_ci.sh](path/to/scratch/check_main_ci.sh) (path/to/scratch/check_main_ci.sh) (Audit: Level 2 Moderate)
+- **Script**: [check_main_ci.sh](path/to/scratch/check_main_ci.sh) (Audit: Level 2 Moderate)
 - **Invocation**: `./check_main_ci.sh "/path/to/repo"`
 - **Purpose**: Verify the latest GitHub Actions workflow runs on the `main` branch.
 - **Arguments**: `$1` (`repo_dir`): `/path/to/repo` (repository root directory)

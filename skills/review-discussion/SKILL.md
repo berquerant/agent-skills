@@ -47,12 +47,12 @@ Verify: Comment conventions and language preferences are established.
 ## Step 3: Draft Comment or Response
 
 - **When Reviewing (Drafting Comments)**:
-  - Follow [comment-conventions.md](references/comment-conventions.md) (references/comment-conventions.md) and [conventional-comments-spec.md](references/conventional-comments-spec.md) (references/conventional-comments-spec.md).
+  - Follow [comment-conventions.md](references/comment-conventions.md) and [conventional-comments-spec.md](references/conventional-comments-spec.md).
   - Use appropriate labels (`issue`, `suggestion`, `question`, `nitpick`, `praise`).
   - Mark decorations (`(blocking)` or `(non-blocking)`) when ambiguity exists.
   - State the rationale (why) and provide concrete replacement code or patch where practical.
 - **When Responding (Replying to Threads)**:
-  - Follow [resolution-rules.md](references/resolution-rules.md) (references/resolution-rules.md).
+  - Follow [resolution-rules.md](references/resolution-rules.md).
   - Clearly state what action was taken (referencing commit SHA or change details).
   - If deferring to a follow-up issue or declining, provide technical justification and tracking link.
 
@@ -63,7 +63,7 @@ Verify: The drafted comment or reply has a clear label/intent, rationale, and ac
 ## Step 4: Evaluate Resolution Readiness
 
 If proposing to resolve a thread:
-- Verify resolution criteria against [resolution-rules.md](references/resolution-rules.md) (references/resolution-rules.md).
+- Verify resolution criteria against [resolution-rules.md](references/resolution-rules.md).
 - Check ownership: ensure blocking issues are resolved only with reviewer agreement or verification.
 - Ensure external tasks are tracked with issue links if deferred.
 

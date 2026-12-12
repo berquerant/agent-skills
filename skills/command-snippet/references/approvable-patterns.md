@@ -136,7 +136,7 @@ What constitutes a "variable argument" is determined by the **task context**:
 | **Level 3** | **Fully Fixed Resource or Batch** | `./view_target_pr.sh`<br/>`./search_app_log.sh "pattern" [opts]`<br/>`./check_active_prs_status.sh` | **Zero Cognitive Friction & Invariant Approval**: Actions and targets (single resource or multi-target batch) are completely curried inside the snippet. Zero dynamic parameter drift, trivial approval. Ideal for single-resource tasks, mutating operations, persistent read access, or repetitive polling of active batches. |
 
 #### The Arbitrary-Execution Subcommand Trap (`uv run`, `mise run`, etc.)
-Pinning a subcommand alone does **not** reduce risk when the subcommand itself is an arbitrary command or task dispatcher (e.g., `uv run "$@"`, `mise run "$1"`, `npm run "$1"`, `docker run "$@"`, `kubectl exec "$@"`). Approving `uv run "$@"` is functionally identical to approving `bash -c "$@"` (`uv run python -c "..."`), and approving `mise run "$1"` exposes every destructive or deployment task in `mise.toml`. For runner CLIs, always jump directly to **Level 2 or Level 3** by hardcoding the exact inner executable or task name (e.g., `uv run --frozen -- pytest -- "${test_path}"` or `mise run test`) and prohibiting `"$@"` passthrough. See [uv-run-pytest.md](examples/uv-run-pytest.md) (examples/uv-run-pytest.md) and [mise-run-task.md](examples/mise-run-task.md) (examples/mise-run-task.md).
+Pinning a subcommand alone does **not** reduce risk when the subcommand itself is an arbitrary command or task dispatcher (e.g., `uv run "$@"`, `mise run "$1"`, `npm run "$1"`, `docker run "$@"`, `kubectl exec "$@"`). Approving `uv run "$@"` is functionally identical to approving `bash -c "$@"` (`uv run python -c "..."`), and approving `mise run "$1"` exposes every destructive or deployment task in `mise.toml`. For runner CLIs, always jump directly to **Level 2 or Level 3** by hardcoding the exact inner executable or task name (e.g., `uv run --frozen -- pytest -- "${test_path}"` or `mise run test`) and prohibiting `"$@"` passthrough. See [uv-run-pytest.md](examples/uv-run-pytest.md) and [mise-run-task.md](examples/mise-run-task.md).
 
 ### Principle 7: Zero-Argument Batch Monitor Pattern (Currying Multi-Target Batches)
 When monitoring or polling status across multiple specific targets in parallel workflows (e.g., tracking remote CI progress across 3 concurrently rebased PRs, checking health of 4 local services, or verifying multiple worktree builds):
@@ -525,19 +525,19 @@ Before presenting an approvable snippet for user execution:
 
 ## 6. Standalone Reference Examples Catalog
 
-For complete, self-contained reference files with ready-to-run scripts, parameter validations, and user pre-execution notice templates across recurring workflows, see the dedicated catalog in [examples/README.md](examples/README.md) (examples/README.md):
+For complete, self-contained reference files with ready-to-run scripts, parameter validations, and user pre-execution notice templates across recurring workflows, see the dedicated catalog in [examples/README.md](examples/README.md):
 
 - **GitHub PR & Issue Lifecycle**:
-  - [gh-pr-list.md](examples/gh-pr-list.md) (examples/gh-pr-list.md): Structured batch PR metadata retrieval.
-  - [gh-pr-merge.md](examples/gh-pr-merge.md) (examples/gh-pr-merge.md): Squash-merge and branch deletion under strict argument validation.
-  - [gh-pr-checks.md](examples/gh-pr-checks.md) (examples/gh-pr-checks.md): Multi-target CI status monitor.
-  - [gh-main-ci.md](examples/gh-main-ci.md) (examples/gh-main-ci.md): Default branch CI monitoring.
+  - [gh-pr-list.md](examples/gh-pr-list.md): Structured batch PR metadata retrieval.
+  - [gh-pr-merge.md](examples/gh-pr-merge.md): Squash-merge and branch deletion under strict argument validation.
+  - [gh-pr-checks.md](examples/gh-pr-checks.md): Multi-target CI status monitor.
+  - [gh-main-ci.md](examples/gh-main-ci.md): Default branch CI monitoring.
 - **Git Worktree Isolation & Lifecycle**:
-  - [git-worktree-setup.md](examples/git-worktree-setup.md) (examples/git-worktree-setup.md): Remote fetch and isolated worktree creation.
-  - [git-worktree-rebase.md](examples/git-worktree-rebase.md) (examples/git-worktree-rebase.md): Worktree rebase onto `origin/main`.
-  - [git-worktree-push.md](examples/git-worktree-push.md) (examples/git-worktree-push.md): `--force-with-lease` remote push.
-  - [git-worktree-cleanup.md](examples/git-worktree-cleanup.md) (examples/git-worktree-cleanup.md): Worktree removal and local branch deletion.
+  - [git-worktree-setup.md](examples/git-worktree-setup.md): Remote fetch and isolated worktree creation.
+  - [git-worktree-rebase.md](examples/git-worktree-rebase.md): Worktree rebase onto `origin/main`.
+  - [git-worktree-push.md](examples/git-worktree-push.md): `--force-with-lease` remote push.
+  - [git-worktree-cleanup.md](examples/git-worktree-cleanup.md): Worktree removal and local branch deletion.
 - **Arbitrary-Execution Runner Constraints**:
-  - [uv-run-pytest.md](examples/uv-run-pytest.md) (examples/uv-run-pytest.md): Constraining `uv run` beyond the subcommand to locked `pytest` execution.
-  - [mise-run-task.md](examples/mise-run-task.md) (examples/mise-run-task.md): Pinning `mise run` to a single safe verification task (`test`) without dynamic dispatch.
+  - [uv-run-pytest.md](examples/uv-run-pytest.md): Constraining `uv run` beyond the subcommand to locked `pytest` execution.
+  - [mise-run-task.md](examples/mise-run-task.md): Pinning `mise run` to a single safe verification task (`test`) without dynamic dispatch.
 

@@ -13,13 +13,13 @@ license: MIT
 Use this skill to maintain tight user feedback loops and prevent runaway exploration or silent stalls during implementation work.
 The agent paces execution by monitoring the interval between file edits, pausing proactively when work exceeds proposed thresholds or hits unexpected delays, and requesting user direction.
 
-For reporting templates and threshold heuristics, refer to [pace-monitoring-guide.md](references/pace-monitoring-guide.md) (references/pace-monitoring-guide.md).
+For reporting templates and threshold heuristics, refer to [pace-monitoring-guide.md](references/pace-monitoring-guide.md).
 
 ---
 
 ## Prerequisites
 
-- Access to the companion MCP server (`agent-skills-mcp`) providing the `pace-guard` toolset (`pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness`). If the MCP server is unavailable, refer to [pace-monitoring-guide.md](references/pace-monitoring-guide.md) (references/pace-monitoring-guide.md) as the manual pacing and stall reporting fallback.
+- Access to the companion MCP server (`agent-skills-mcp`) providing the `pace-guard` toolset (`pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness`). If the MCP server is unavailable, refer to [pace-monitoring-guide.md](references/pace-monitoring-guide.md) as the manual pacing and stall reporting fallback.
 
 ---
 
@@ -30,7 +30,7 @@ Before beginning task execution, analyze the task requirements and propose pacin
 1. **Initialize Session**: Call the `pace_start` MCP tool with the desired `profile` (`quick`, `standard`, `deep`), `time_limit_sec`, `call_limit`, and `mode` (`standard`, `heavy`, `critical`, `unmonitored`). The tool returns the structured proposal block.
 2. **Present Proposal**: Present the proposed limits and rationale to the user for acknowledgment.
 
-If the MCP server is unavailable, establish thresholds and command modes manually per [pace-monitoring-guide.md](references/pace-monitoring-guide.md) (references/pace-monitoring-guide.md).
+If the MCP server is unavailable, establish thresholds and command modes manually per [pace-monitoring-guide.md](references/pace-monitoring-guide.md).
 
 Verify: Pacing thresholds and command execution modes are proposed with clear rationale and acknowledged or adjusted by the user.
 
@@ -44,7 +44,7 @@ Track pace and command liveness using the MCP tools:
 - **Status Checks**: Call `pace_status` to query elapsed seconds and remaining call allowances without modifying counters.
 - **Process and Log Liveness**: Register long-running commands or background tasks via `pace_watch` (passing `pid`, `log_path`, or `artifact_path`) and sample execution health with `pace_liveness`.
 
-If the MCP server is unavailable, track elapsed time, non-edit calls, and command liveness manually per [pace-monitoring-guide.md](references/pace-monitoring-guide.md) (references/pace-monitoring-guide.md).
+If the MCP server is unavailable, track elapsed time, non-edit calls, and command liveness manually per [pace-monitoring-guide.md](references/pace-monitoring-guide.md).
 
 Verify: Tool execution count, time elapsed since the last file modification, and command execution liveness are tracked accurately.
 
@@ -62,7 +62,7 @@ Pause immediately and report to the user if ANY of the following occur before th
 
 ### Checkpoint Report Procedure:
 1. Stop all further background or exploratory commands.
-2. Structure the report using the templates from [pace-monitoring-guide.md](references/pace-monitoring-guide.md) (references/pace-monitoring-guide.md):
+2. Structure the report using the templates from [pace-monitoring-guide.md](references/pace-monitoring-guide.md):
    - For edit pacing delays, use the **Paced Execution Checkpoint** template (Current Status, Reason for Delay, Options, Question).
    - For stalled or frozen commands, use the **Command Execution Stall Report** template (Observed Liveness Signals, Diagnostic Assessment, Action Options: Abort vs. Keep Waiting, User Judgment).
 

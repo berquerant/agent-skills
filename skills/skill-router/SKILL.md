@@ -40,7 +40,7 @@ Verify: The user request intent, workspace git state, and target scope are recor
 
 ## Step 2: Match Intent & Select Candidate Skills
 
-Match the analyzed request and context against [intent-matrix.md](references/intent-matrix.md) (references/intent-matrix.md):
+Match the analyzed request and context against [intent-matrix.md](references/intent-matrix.md):
 
 1. **Category Mapping**:
    - Classify the request into one of the primary intent categories (e.g. Feature Work, Holistic Health Check, Code Review, Refactoring, Dependency PRs).
@@ -55,7 +55,7 @@ Verify: The mapped intent category, selected candidate skill(s), and selection r
 
 ## Step 3: Compose Skill Sequence & Execution Plan
 
-Formulate a clear execution sequence based on the selected candidates and pipeline patterns in [intent-matrix.md](references/intent-matrix.md) (references/intent-matrix.md):
+Formulate a clear execution sequence based on the selected candidates and pipeline patterns in [intent-matrix.md](references/intent-matrix.md):
 
 1. **Define Pipeline Sequence**:
    - **Entry Skill**: The first skill to activate (e.g. `doctor`, `explore-plan-execute`, or `git-worktree`).

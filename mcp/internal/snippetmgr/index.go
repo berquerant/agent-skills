@@ -19,7 +19,7 @@ import (
 const (
 	indexFileName          = "index.json.zst"
 	indexLockKey           = "__index__"
-	indexSchemaVersion     = 1
+	indexSchemaVersion     = 2
 	maxIndexDecodeMemBytes = 64 * 1024 * 1024
 )
 

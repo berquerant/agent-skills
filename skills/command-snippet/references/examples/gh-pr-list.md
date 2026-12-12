@@ -74,7 +74,7 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [fetch_repo_prs.sh](path/to/scratch/fetch_repo_prs.sh) (path/to/scratch/fetch_repo_prs.sh) (Audit: Level 2 Moderate)
+- **Script**: [fetch_repo_prs.sh](path/to/scratch/fetch_repo_prs.sh) (Audit: Level 2 Moderate)
 - **Invocation**: `./fetch_repo_prs.sh "/path/to/target-repo"`
 - **Purpose**: Fetch open pull requests with detailed metadata in structured JSON format.
 - **Arguments**: `$1` (`repo_dir`): Target local repository directory path.

@@ -1,7 +1,7 @@
 # Skill Review Report Templates
 
 Report formats for skill review findings. Assign statuses and verdicts using the **Verdict Rules** defined in the skill review checklist.
-Per `output-presentation`, output all file paths, line ranges, and URLs by co-presenting accessible Markdown links and unadorned raw strings in parentheses.
+Output all file paths, line ranges, and URLs as clean, accessible Markdown links.
 
 ---
 
@@ -10,7 +10,7 @@ Per `output-presentation`, output all file paths, line ranges, and URLs by co-pr
 ```markdown
 # Skill Review: `<skill-name>`
 
-**Target Path**: [<skill-name>](<accessible-skill-dir>) (<path-to-skill>) (git: <clean / modified / untracked>)
+**Target Path**: [<skill-name>](<accessible-skill-dir>) (git: <clean / modified / untracked>)
 **Review Basis**: `<checklist version or commit; any interpretations applied>`
 **Overall Verdict**: 🟢 **PASS** / 🟡 **NEEDS IMPROVEMENT** / 🔴 **FAIL**
 
@@ -52,13 +52,13 @@ Per `output-presentation`, output all file paths, line ranges, and URLs by co-pr
 
 ### 🔴 Critical / Blocking Issues (Fail)
 - **`<ID>. <Issue Title>`** `[F]`
-  - **Location**: [<file>#Lxx-Lyy](<accessible-file-target>) (<file-path>:xx-yy)
+  - **Location**: [<file>#Lxx-Lyy](<accessible-file-target>)
   - **Problem**: `<Which [F] rule is violated and why it matters>`
   - **Suggested Remedy**: `<Concrete recommendation or diff>`
 
 ### 🟡 Improvements & Warnings (Needs Improvement)
 - **`<ID>. <Issue Title>`** `[W]`
-  - **Location**: [<file>#Lxx-Lyy](<accessible-file-target>) (<file-path>:xx-yy)
+  - **Location**: [<file>#Lxx-Lyy](<accessible-file-target>)
   - **Problem**: `<Which [W] rule is violated and why it matters>`
   - **Suggested Remedy**: `<Concrete recommendation>`
 
@@ -71,9 +71,9 @@ Per `output-presentation`, output all file paths, line ranges, and URLs by co-pr
 
 - Priority order: `<IDs, highest first, or "None required">`
 - **Recommended Next Skill**:
-  - Phased modifications with approval gates: [step-gate](../../step-gate/SKILL.md) (../../step-gate/SKILL.md)
-  - Behavior-preserving structural changes: [refactor](../../refactor/SKILL.md) (../../refactor/SKILL.md)
-  - Documentation and comment refinements: [doc-refactor](../../doc-refactor/SKILL.md) (../../doc-refactor/SKILL.md)
+  - Phased modifications with approval gates: [step-gate](../../step-gate/SKILL.md)
+  - Behavior-preserving structural changes: [refactor](../../refactor/SKILL.md)
+  - Documentation and comment refinements: [doc-refactor](../../doc-refactor/SKILL.md)
 ```
 
 ---
@@ -83,7 +83,7 @@ Per `output-presentation`, output all file paths, line ranges, and URLs by co-pr
 ```markdown
 # Skill Review Summary
 
-**Scope**: [<skills-root>](<accessible-skills-root>) (<skills-root>) (<n> skills)
+**Scope**: [<skills-root>](<accessible-skills-root>) (<n> skills)
 **Review Basis**: `<checklist version or commit; interpretations applied>`
 
 ## Verdict Matrix

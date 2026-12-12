@@ -41,14 +41,13 @@ Whenever a condition applies, **MUST** load and follow the target skill's `SKILL
 
 | Trigger (Before Acting) | Required Skill(s) |
 |---|---|
-| Outputting file paths, workspace targets, or URLs | `output-presentation` |
 | Shell command (`≥120` chars, `≥3` lines, `≥4` ops, `-c`/`-e`, approval-friction, or reusable/batch inspection) | `command-snippet` → `snippet-review` |
 | Diagnosing issues, auditing behavior, or evaluating technical claims | `evidentiary-inquiry` |
 | Mutating files, configs, or state on non-trivial tasks | `explore-plan-execute` (or `scrutinize-plan-execute` if high-risk) |
 | Drafting commits, PRs/MRs, or review replies | `change-message` / `review-discussion` |
 | Elevated/approval action (preceding step), blocker, or task completion | `user-notification` |
 
-Verify: All six runtime triggers are adopted as active pre-action gates.
+Verify: All five runtime triggers are adopted as active pre-action gates.
 
 ---
 
@@ -56,7 +55,7 @@ Verify: All six runtime triggers are adopted as active pre-action gates.
 
 Maintain strict adherence across multi-turn sessions by checking these six boundaries immediately before acting:
 
-1. **Pre-Output Check**: Format every path or URL with `output-presentation` (`[label](target) (raw_target)`).
+1. **Pre-Output Check**: Format navigable file paths, workspace targets, and web URLs as clickable, reliable Markdown links (`[label](target)` using `file://` URIs, workspace-root-resolved paths, or complete HTTPS URLs—avoiding cwd-dependent relative paths and redundant parenthetical raw strings). Keep trailing punctuation outside the link, preserve exact characters unescaped, and output unadorned paths/URLs in plain-text or shell contexts.
 2. **Pre-Shell Check**: Check for existing reusable helpers (e.g. via `snippet_list` when available), measure command length, line count, and operators before invoking any shell tool, and extract via `command-snippet` when thresholds match or when batching repetitive inspections.
 3. **Pre-Investigation Check**: Use `evidentiary-inquiry` before diagnosing root causes or evaluating technical claims.
 4. **Pre-Edit Check**: Confirm whether the task is non-trivial before mutating files; plan and obtain approval via `explore-plan-execute` or `scrutinize-plan-execute`.
@@ -71,6 +70,7 @@ Verify: Pre-action checks are bound to every output, shell call, investigation, 
 
 ## Guidelines
 
+- **Keep links clickable, viable, and uncluttered**: Present navigable paths and URLs as `[label](target)` with resolvable targets and clear labels (e.g., file basename or short title), falling back to plain paths in non-Markdown contexts.
 - **Load on demand, not upfront**: Read a protocol skill's `SKILL.md` only when its trigger fires.
 - **No silent improvisation**: If a required skill cannot be loaded, report the gap instead of guessing its rules.
 - **Never skip gates for convenience**: Do not bypass thresholds or omit notifications under time pressure.

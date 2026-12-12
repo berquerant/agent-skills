@@ -3,7 +3,7 @@
 Reference documentation for the reproducible, mechanical checks used during skill review.
 
 All checks are implemented in Go within the `agent-skills-mcp` companion module (`skill-lint` subcommand and `lint_skill`/`lint_all` tools).
-The standalone script [run-checks.sh](../scripts/run-checks.sh) (../scripts/run-checks.sh) is **DEPRECATED**, maintained only as a frozen legacy shell fallback, and will not receive further updates.
+The standalone script [run-checks.sh](../scripts/run-checks.sh) is **DEPRECATED**, maintained only as a frozen legacy shell fallback, and will not receive further updates.
 
 ---
 
@@ -74,5 +74,5 @@ The script runs read-only inspection commands and prints a structured report cov
 - **Criteria**: Core procedures and specifications are self-contained locally `[F]`. Any external URLs are strictly human-only citations accompanied by an explicit notice forbidding autonomous agent access and a version/verification note `[W]`.
 
 ### K. Inline Shell Command Modularity & Prompt Hygiene (Dimension 3)
-- **Check**: Scans fenced shell code blocks (`sh`, `bash`, `zsh`) for non-comment single-line commands reaching or exceeding 120 characters, checks for backtick-wrapped raw targets in co-presented links, and flags manual chain-of-thought phrases (`think step by step`).
-- **Criteria**: Inline shell examples remain concise (< 120 characters, < 4 chained operators, < 3 lines) and delegate complex logic to `scripts/`, raw parenthetical targets remain unadorned, and verification relies on `Verify:` contracts rather than manual CoT `[W]`.
+- **Check**: Scans fenced shell code blocks (`sh`, `bash`, `zsh`) for non-comment single-line commands reaching or exceeding 120 characters and flags manual chain-of-thought phrases (`think step by step`).
+- **Criteria**: Inline shell examples remain concise (< 120 characters, < 4 chained operators, < 3 lines) and delegate complex logic to `scripts/`, and verification relies on `Verify:` contracts rather than manual CoT `[W]`.
