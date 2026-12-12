@@ -10,17 +10,6 @@ Foundational local persistence primitives providing OS-contained atomic file wri
 - Sweep abandoned `.tmp_*` files older than a configured age via `CleanStaleTmpFiles`.
 - Generate cryptographically random 128-bit hex identifiers (`GenerateID`).
 
-## File Layout
-
-| File | Role |
-|---|---|
-| `doc.go` | Package documentation comment. |
-| `store.go` | `GenerateID`, `WriteAtomic`, and `CleanStaleTmpFiles`. |
-| `json.go` | Generic `ReadJSONRoot[T]` and `WriteJSONAtomic[T]` helpers. |
-| `lock.go` | `ErrLockTimeout`, `FileLock` (`Lock`, `RLock`, `Unlock`), and `LockPool` (`LockFor`, `WithLock`, `WithRLock`, `DeleteLock`). |
-| `flock.go` | Low-level non-blocking `syscall.Flock` wrappers (`LOCK_EX`, `LOCK_SH`, `LOCK_UN`) and `EWOULDBLOCK`/`EAGAIN` detection. |
-| `store_test.go` | Unit and concurrency tests for atomic writes, stale temp cleanup, JSON helpers, and lock contention/timeouts. |
-
 ## Key Exported API
 
 - `func GenerateID() (string, error)` — Returns 32 lowercase hex characters from `crypto/rand`.
@@ -37,6 +26,17 @@ Foundational local persistence primitives providing OS-contained atomic file wri
 - **Two-level locking**: `FileLock` coordinates in-process goroutines with a `sync.Mutex` state machine before acquiring non-blocking POSIX `flock` (`LOCK_EX` / `LOCK_SH`) for cross-process safety.
 - **Caller key hygiene**: Callers of `LockPool` must supply validated relative keys without path traversal segments.
 
+## File Layout
+
+| File | Role |
+|---|---|
+| [`doc.go`](doc.go) | Package documentation comment. |
+| [`store.go`](store.go) | `GenerateID`, `WriteAtomic`, and `CleanStaleTmpFiles`. |
+| [`json.go`](json.go) | Generic `ReadJSONRoot[T]` and `WriteJSONAtomic[T]` helpers. |
+| [`lock.go`](lock.go) | `ErrLockTimeout`, `FileLock` (`Lock`, `RLock`, `Unlock`), and `LockPool` (`LockFor`, `WithLock`, `WithRLock`, `DeleteLock`). |
+| [`flock.go`](flock.go) | Low-level non-blocking `syscall.Flock` wrappers (`LOCK_EX`, `LOCK_SH`, `LOCK_UN`) and `EWOULDBLOCK`/`EAGAIN` detection. |
+| [`store_test.go`](store_test.go) | Unit and concurrency tests for atomic writes, stale temp cleanup, JSON helpers, and lock contention/timeouts. |
+
 ## Testing
 
-`store_test.go` validates atomic replacement, cleanup age thresholds, JSON round-trips, shared/exclusive lock semantics, and timeout errors under `-race`.
+[`store_test.go`](store_test.go) validates atomic replacement, cleanup age thresholds, JSON round-trips, shared/exclusive lock semantics, and timeout errors under `-race`.
