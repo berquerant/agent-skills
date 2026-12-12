@@ -74,9 +74,13 @@ run = "scc --by-file -s complexity"
 description = "Verify Go source files in mcp stay within the per-file line limit"
 run = "./bin/check-file-lines.sh 400 mcp"
 
+[tasks."mcp:package-docs"]
+description = "Verify every Go package in mcp has a doc.go (package comment only) and README.md"
+run = "./bin/check-mcp-package-docs.sh mcp"
+
 [tasks."mcp:lint"]
 description = "Run all lint and doc checks on mcp module"
-depends = ["mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "lizard", "scc"]
+depends = ["mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "lizard", "scc"]
 
 [tasks."mcp:test"]
 description = "Run agent-skills-mcp tests with coverage and race detector"

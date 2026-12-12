@@ -117,4 +117,31 @@ flowchart TD
   - `mise run mcp:fix` (`go fix -diff ./...`)
   - `mise run mcp:golangci-lint` (`golangci-lint run --no-config`)
   - `mise run mcp:file-lines` (`./bin/check-file-lines.sh 400 mcp`)
+  - `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh mcp`)
   - `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (regenerates and checks `mcp/README.md`)
+
+---
+
+## 6. Package Documentation Convention
+
+Every Go package under `mcp/` (both `cmd/*` and `internal/*`) must maintain paired package-level documentation:
+
+- **`doc.go` (Package Doc Comment Only)**:
+  - Each package directory must contain a `doc.go` file holding **only** the Go package doc comment (`// Package <name> ...`) and the `package <name>` declaration—no `import` statements, types, constants, variables, or functions.
+  - Other production `.go` files in the same package must **not** declare a duplicate `// Package <name>` comment (external test packages such as `package <name>_test` are exempt).
+  - Keep `doc.go` concise and focused on the package's purpose, key invariants, and high-level role for `go doc` consumers. Use standard Go doc comment syntax (plain text or `[Symbol]` doc links; avoid raw Markdown backticks that `go doc` renders literally).
+- **`README.md` (Detailed Package Guide)**:
+  - Each package directory must contain an English `README.md` that expands on `doc.go` with deeper technical detail. Follow this canonical section order so readers see the external contract before internal file layout:
+    1. `# <package>` + 1–2 sentence summary
+    2. `## Responsibilities`
+    3. `## Registered MCP Tools` / `## Subcommands` / `## Key Exported API`
+    4. `## Architecture & Storage` *(optional; recommended with a Mermaid `stateDiagram-v2` or directory tree for stateful packages)*
+    5. `## Invariants & Security Boundaries`
+    6. `## File Layout` *(table with relative Markdown links to files in the package)*
+    7. `## Testing`
+  - Link local source files (``[`feature.go`](feature.go)``), dependent packages (``[`internal/guard`](../guard/README.md)``), and referenced documents (``[`security-rules.md`](../../references/security-rules.md)``) using relative Markdown links.
+  - Follow the sanitization invariant in Section 3 (no real user names, host-specific paths, or credentials).
+- **Synchronized Maintenance & Enforcement**:
+  - Update both `doc.go` and `README.md` whenever a package's responsibilities, exported APIs, tools, or invariants change.
+  - Keep the package table in [`references/architecture.md`](references/architecture.md) linked to each package's `README.md`.
+  - Compliance is enforced automatically by `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh mcp`) as part of `mise run check`.
