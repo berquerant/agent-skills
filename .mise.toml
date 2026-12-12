@@ -1,7 +1,7 @@
 [tools]
 "aqua:boyter/scc" = "4.1.0"
 go = "1.27.5"
-golangci-lint = "2.15.0"
+golangci-lint = "2.16.0"
 "pipx:lizard" = "1.26.1"
 python = "3.15.3"
 shellcheck = "0.12.0"
