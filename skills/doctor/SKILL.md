@@ -15,9 +15,9 @@ This skill is **read-only**. It covers the Explore and Plan phases and the appro
 The Execute phase belongs to the mutation skills that the user approves in Step 5.
 
 It reuses the criteria of sibling skills instead of restating them:
-- [modes.md](references/modes.md) (references/modes.md): the two mode axes, their defaults, and the scope rules.
-- [diagnostic-axes.md](references/diagnostic-axes.md) (references/diagnostic-axes.md): the four diagnostic axes, each linked to the sibling criteria that define its checks.
-- [report-template.md](references/report-template.md) (references/report-template.md): the finding format and the report and plan template.
+- [modes.md](references/modes.md): the two mode axes, their defaults, and the scope rules.
+- [diagnostic-axes.md](references/diagnostic-axes.md): the four diagnostic axes, each linked to the sibling criteria that define its checks.
+- [report-template.md](references/report-template.md): the finding format and the report and plan template.
 
 ---
 
@@ -30,11 +30,11 @@ It reuses the criteria of sibling skills instead of restating them:
 
 ## Step 1: Select Mode & Fix the Scope
 
-1. Pick one value per axis, as defined in [modes.md](references/modes.md) (references/modes.md):
+1. Pick one value per axis, as defined in [modes.md](references/modes.md):
    - **Target**: `project` (whole project) or `recent` (recent changes).
    - **Depth**: `quick` (fast and rough) or `thorough` (careful and exhaustive).
 2. If the user gave no preference, propose `recent` × `quick` and ask for confirmation.
-3. List the files in scope, following the scope rules in [modes.md](references/modes.md) (references/modes.md).
+3. List the files in scope, following the scope rules in [modes.md](references/modes.md).
 4. Record a baseline: `git status --short` in a git repository, or a file listing with modification times otherwise.
 
 Verify: The target, the depth, the file list in scope, and the baseline state are all stated.
@@ -43,7 +43,7 @@ Verify: The target, the depth, the file list in scope, and the baseline state ar
 
 ## Step 2: Explore (Diagnose)
 
-Examine the scope along the four axes in [diagnostic-axes.md](references/diagnostic-axes.md) (references/diagnostic-axes.md), using the depth chosen in Step 1:
+Examine the scope along the four axes in [diagnostic-axes.md](references/diagnostic-axes.md), using the depth chosen in Step 1:
 
 - **A. Documentation & comments**
 - **B. Maintainability**
@@ -72,8 +72,8 @@ Verify: Every remaining finding has a location, an observed evidence line, a rea
 
 Proceed automatically from the verified findings to an improvement plan:
 
-1. Rank the findings as P0 (fix now), P1, or P2 (improve when convenient), using the severity-to-priority mapping in [report-template.md](references/report-template.md) (references/report-template.md), which also explains how to use the `project-audit` maintainability matrix for axis B.
-2. For each item, name the skill that should carry it out, using the routing table in [diagnostic-axes.md](references/diagnostic-axes.md) (references/diagnostic-axes.md), and give a testable success criterion.
+1. Rank the findings as P0 (fix now), P1, or P2 (improve when convenient), using the severity-to-priority mapping in [report-template.md](references/report-template.md), which also explains how to use the `project-audit` maintainability matrix for axis B.
+2. For each item, name the skill that should carry it out, using the routing table in [diagnostic-axes.md](references/diagnostic-axes.md), and give a testable success criterion.
 3. Group items that depend on each other, and propose an order.
 4. Note risks, assumptions, and anything the diagnosis could not check.
 
@@ -83,7 +83,7 @@ Verify: Every plan item has a priority, an owner skill, a success criterion, and
 
 ## Step 5: Present the Report & Approval Gate
 
-1. Present the report using [report-template.md](references/report-template.md) (references/report-template.md). Put any critical security or public exposure risk at the top.
+1. Present the report using [report-template.md](references/report-template.md). Put any critical security or public exposure risk at the top.
 2. Ask which plan items the user approves for execution, or whether they want to adjust the plan:
    > "Which items should I proceed with? I will not change anything until you approve."
 3. Confirm that the project state still matches the baseline from Step 1 (`git status --short`, or the file listing with modification times for a non-git project).

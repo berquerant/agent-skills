@@ -109,7 +109,7 @@ func (m *Manager) Init(in InitInput, now time.Time) (InitOutput, error) {
 	out := InitOutput{
 		OK:               true,
 		Path:             absPath,
-		DualPath:         pathutil.FormatDualPath(absPath),
+		MarkdownLink:     pathutil.FormatMarkdownLink(absPath),
 		Project:          pb.Project,
 		Branch:           pb.Branch,
 		Context:          ctxSlug,
@@ -158,7 +158,7 @@ func (m *Manager) writeHeaderFile(p headerWriteParams) error {
 		var b strings.Builder
 		_, _ = fmt.Fprintf(&b, "# Task Checkpoint Log: %s\n\n", sanitizeSingleLine(p.in.Title))
 		_, _ = fmt.Fprintf(&b, "- **Created**: %s\n", p.now.UTC().Format("2006-01-02 15:04:05"))
-		_, _ = fmt.Fprintf(&b, "- **Log Path**: %s\n", pathutil.FormatDualPath(p.absPath))
+		_, _ = fmt.Fprintf(&b, "- **Log Path**: %s\n", pathutil.FormatMarkdownLink(p.absPath))
 		_, _ = fmt.Fprintf(&b, "- **Project**: `%s`\n", p.projSlug)
 		_, _ = fmt.Fprintf(&b, "- **Branch**: `%s`\n", p.branchSlug)
 		_, _ = fmt.Fprintf(&b, "- **Context**: `%s`\n", p.ctxSlug)
@@ -221,12 +221,12 @@ func (m *Manager) Append(in AppendInput, now time.Time) (AppendOutput, error) {
 		}
 
 		out = AppendOutput{
-			OK:        true,
-			Path:      resolved.Abs,
-			DualPath:  pathutil.FormatDualPath(resolved.Abs),
-			Step:      stepNum,
-			Timestamp: tsStr,
-			Status:    in.Status,
+			OK:           true,
+			Path:         resolved.Abs,
+			MarkdownLink: pathutil.FormatMarkdownLink(resolved.Abs),
+			Step:         stepNum,
+			Timestamp:    tsStr,
+			Status:       in.Status,
 		}
 		return nil
 	})
@@ -317,10 +317,10 @@ func (m *Manager) SetStatus(in SetStatusInput) (SetStatusOutput, error) {
 			return err
 		}
 		out = SetStatusOutput{
-			OK:       true,
-			Path:     resolved.Abs,
-			DualPath: pathutil.FormatDualPath(resolved.Abs),
-			Status:   in.Status,
+			OK:           true,
+			Path:         resolved.Abs,
+			MarkdownLink: pathutil.FormatMarkdownLink(resolved.Abs),
+			Status:       in.Status,
 		}
 		return nil
 	})

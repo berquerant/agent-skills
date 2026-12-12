@@ -12,7 +12,7 @@ license: MIT
 
 Stage temporary worktrees (or local clones) of related git repositories inside an anchor workspace repository `R` so cross-repository file reads, searches, and edits stay within `R`'s workspace boundary after a single setup approval.
 
-For staging mode trade-offs (`worktree --detach`, `worktree -b`, and local clone) and `.git` pointer sandbox behavior, see [staging-modes.md](references/staging-modes.md) (references/staging-modes.md).
+For staging mode trade-offs (`worktree --detach`, `worktree -b`, and local clone) and `.git` pointer sandbox behavior, see [staging-modes.md](references/staging-modes.md).
 
 ---
 
@@ -76,7 +76,7 @@ Present the setup plan (target repositories, mode, base refs, mount paths under 
    # Modification mode:
    git -C <target-path> worktree add <mount-path> -b <branch-name> <base-ref>
    ```
-   (For local-clone read-only isolation, see [staging-modes.md](references/staging-modes.md) (references/staging-modes.md).)
+   (For local-clone read-only isolation, see [staging-modes.md](references/staging-modes.md).)
 3. **Verify Staging**:
    Run `git -C <target-path> worktree list --porcelain` (parsing with `worktree_parse_list` when available) and check `R` status:
    ```sh

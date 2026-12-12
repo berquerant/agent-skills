@@ -14,7 +14,6 @@ import (
 var (
 	absMachinePathRegex  = regexp.MustCompile(`\]\((/|file://)|/Users/|/home/[a-z]|[A-Z]:[/\\]`)
 	externalURLRegex     = regexp.MustCompile(`https?://[^\s)>` + "`" + `"]+`)
-	backtickRawTargetRe  = regexp.MustCompile(`\]\([^)]+\)\s+\(` + "`[^`]+`" + `\)`)
 	manualCoTPhraseRegex = regexp.MustCompile(`(?i)think step[- ]by[- ]step`)
 )
 
@@ -179,15 +178,6 @@ func inspectFileHygiene(rel string, lines []string) []Finding {
 
 func inspectProseHygieneLine(rel string, lineNum int, line string) []Finding {
 	var findings []Finding
-	if backtickRawTargetRe.MatchString(line) {
-		findings = append(findings, Finding{
-			Check:    CheckK,
-			Severity: SeverityWarning,
-			File:     rel,
-			Line:     lineNum,
-			Message:  fmt.Sprintf("backtick-wrapped raw target in co-presented link in %s:%d", rel, lineNum),
-		})
-	}
 	cleaned := stripInlineCode(line)
 	if manualCoTPhraseRegex.MatchString(cleaned) {
 		findings = append(findings, Finding{

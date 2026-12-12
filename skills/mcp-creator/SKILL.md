@@ -15,7 +15,7 @@ Collect requirements, scaffold the project, and generate working
 server code that exposes tools, resources, and/or prompts.
 
 For MCP concepts and protocol details, refer to
-[mcp-spec.md](references/mcp-spec.md) (references/mcp-spec.md).
+[mcp-spec.md](references/mcp-spec.md).
 
 ---
 
@@ -98,8 +98,8 @@ Verify: `uv run mcp dev server.py` (Python) or equivalent starts without errors.
 
 ## Step 4: Implement the Server
 
-Follow the patterns in [mcp-spec.md](references/mcp-spec.md) (references/mcp-spec.md) for
-detailed protocol rules and see [server_fastmcp.py](examples/server_fastmcp.py) (examples/server_fastmcp.py)
+Follow the patterns in [mcp-spec.md](references/mcp-spec.md) for
+detailed protocol rules and see [server_fastmcp.py](examples/server_fastmcp.py)
 for a complete runnable Python server example. Key implementation points:
 
 ### Tools (Python example, `mcp>=2.0.0`)

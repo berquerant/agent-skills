@@ -48,7 +48,7 @@ Perform a self-critical review of the draft plan to uncover potential failure
 points and ambiguities before presenting it to the user.
 
 Inspect the plan across the following dimensions (refer to
-[scrutiny-checklist.md](references/scrutiny-checklist.md) (references/scrutiny-checklist.md) for detailed checklists and remedy patterns):
+[scrutiny-checklist.md](references/scrutiny-checklist.md) for detailed checklists and remedy patterns):
 
 1. **Ambiguous Conditions & Premises**: Are any assumptions unverified? What
    happens if environment states or inputs differ from expectations? (When core premises lack verifiable evidence, consult `evidentiary-inquiry` to validate them before finalizing the plan.)

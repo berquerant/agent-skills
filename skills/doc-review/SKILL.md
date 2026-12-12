@@ -13,9 +13,9 @@ Use this skill to inspect Markdown documentation, system specifications, API ref
 Provides structured, actionable feedback categorized by severity, covering code-truth alignment, structural clarity, asset hygiene, and public exposure risks.
 
 This skill is strictly read-only and directly references three auxiliary guides:
-- [doc-review-checklist.md](references/doc-review-checklist.md) (references/doc-review-checklist.md): Core evaluation criteria across five documentation dimensions.
-- [code-alignment-guide.md](references/code-alignment-guide.md) (references/code-alignment-guide.md): Procedures for cross-checking documentation against codebase reality.
-- [report-template.md](references/report-template.md) (references/report-template.md): Finding format (Where/Rule/Why/How) and structured report templates.
+- [doc-review-checklist.md](references/doc-review-checklist.md): Core evaluation criteria across five documentation dimensions.
+- [code-alignment-guide.md](references/code-alignment-guide.md): Procedures for cross-checking documentation against codebase reality.
+- [report-template.md](references/report-template.md): Finding format (Where/Rule/Why/How) and structured report templates.
 
 ---
 
@@ -39,10 +39,10 @@ Verify: Target files, comparison base (if reviewing a diff), review mode (`quick
 
 ## Step 2: Read-Only Inspection & Codebase Cross-Checking
 
-Inspect the target documentation along the five dimensions defined in [doc-review-checklist.md](references/doc-review-checklist.md) (references/doc-review-checklist.md):
+Inspect the target documentation along the five dimensions defined in [doc-review-checklist.md](references/doc-review-checklist.md):
 
 1. **Code-Truth Alignment & Drift Detection**:
-   - Follow [code-alignment-guide.md](references/code-alignment-guide.md) (references/code-alignment-guide.md) to cross-check commands, code snippets, function signatures, configuration keys, and file paths against actual source files in the repository.
+   - Follow [code-alignment-guide.md](references/code-alignment-guide.md) to cross-check commands, code snippets, function signatures, configuration keys, and file paths against actual source files in the repository.
    - Verify that code blocks reflect current reality rather than obsolete implementations.
 2. **Structural Clarity & Reader Persona**:
    - Check that explanations lead with the "Why" (rationale, architectural intent) before detailing the "What" or "How".
@@ -51,7 +51,7 @@ Inspect the target documentation along the five dimensions defined in [doc-revie
    - Verify that all relative links, file anchors, and image targets exist and resolve correctly.
    - Validate that Mermaid diagrams render without syntax errors and code blocks specify appropriate language tags.
 4. **Public Exposure & Confidentiality Safety**:
-   - Cross-check against the confidentiality criteria in [doc-review-checklist.md](references/doc-review-checklist.md) (references/doc-review-checklist.md) to ensure zero leaks of API keys, tokens, internal hostnames, private IPs, or staging environments.
+   - Cross-check against the confidentiality criteria in [doc-review-checklist.md](references/doc-review-checklist.md) to ensure zero leaks of API keys, tokens, internal hostnames, private IPs, or staging environments.
 5. **Information Economy & Conservation**:
    - Ensure prerequisites, invariants, and failure modes are explicitly stated without arbitrary omission or unnecessary filler.
 
@@ -63,7 +63,7 @@ Verify: All target documents have been inspected across all five dimensions with
 
 ## Step 3: Categorize Findings by Severity
 
-Organize all review feedback into four severity categories using the schema in [report-template.md](references/report-template.md) (references/report-template.md):
+Organize all review feedback into four severity categories using the schema in [report-template.md](references/report-template.md):
 
 - 🔴 **Critical / Exposure & Correctness Hazards**:
   - Public exposure risks: leaked credentials, intranet domains, staging URLs, private IPs, or confidential architecture data.
@@ -81,7 +81,7 @@ Organize all review feedback into four severity categories using the schema in [
 
 Format each finding with:
 1. **Where**: Exact file and line reference (e.g. `docs/guide.md#L42-L48`).
-2. **Rule**: Applicable standard from [doc-review-checklist.md](references/doc-review-checklist.md) (references/doc-review-checklist.md).
+2. **Rule**: Applicable standard from [doc-review-checklist.md](references/doc-review-checklist.md).
 3. **Why**: Rationale detailing the confusion, drift risk, or security hazard caused by the current text.
 4. **How**: Concrete replacement text or structural revision demonstrating the recommended improvement.
 
@@ -91,7 +91,7 @@ Verify: Every finding is assigned an explicit severity level with Where, Rule, W
 
 ## Step 4: Present Findings & Recommend Next Steps
 
-Present the structured review report using [report-template.md](references/report-template.md) (references/report-template.md):
+Present the structured review report using [report-template.md](references/report-template.md):
 
 1. **Highlight Exposure Hazards Upfront**:
    - If any public exposure or critical correctness issue is identified, display an immediate warning banner at the top of the report.

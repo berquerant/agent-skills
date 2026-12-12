@@ -373,7 +373,7 @@ func buildSnippetSummary(meta SnippetMeta) SnippetSummary {
 	if latest := selectVersion(&meta, 0); latest != nil {
 		s.LatestStatus = latest.Status
 		s.LatestPath = latest.Path
-		s.LatestDualPath = latest.DualPath
+		s.LatestMarkdownLink = resolveVersionMarkdownLink(*latest)
 		s.LatestAuditLvl = latest.AuditLevel
 	}
 	return s

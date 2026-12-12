@@ -87,7 +87,7 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [setup_pr_worktree.sh](path/to/scratch/setup_pr_worktree.sh) (path/to/scratch/setup_pr_worktree.sh) (Audit: Level 2 Moderate)
+- **Script**: [setup_pr_worktree.sh](path/to/scratch/setup_pr_worktree.sh) (Audit: Level 2 Moderate)
 - **Invocation**: `./setup_pr_worktree.sh "feature/sample-update" "/path/to/repo"`
 - **Purpose**: Fetch branch `feature/sample-update` and create an isolated worktree under `.git-worktree/feature/sample-update`.
 - **Arguments**: `$1` (`branch_name`): `feature/sample-update`; `$2` (`repo_dir`): `/path/to/repo`

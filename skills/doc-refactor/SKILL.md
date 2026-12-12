@@ -13,7 +13,7 @@ license: MIT
 Use this skill to refine documentation files, markdown guides, API docstrings, or inline code comments.
 Enhances clarity, logical organization, and precision while strictly guaranteeing that executable project code remains completely untouched and no existing context or intent is lost.
 
-For checklists, information extraction templates, and zero-code-diff verification patterns, refer to [doc-refactor-guide.md](references/doc-refactor-guide.md) (references/doc-refactor-guide.md).
+For checklists, information extraction templates, and zero-code-diff verification patterns, refer to [doc-refactor-guide.md](references/doc-refactor-guide.md).
 
 ---
 
@@ -89,7 +89,7 @@ Verify: Linters and tests pass without regression, and diff inspection confirms 
 Perform a final audit against the information conservation checklist before concluding.
 
 1. **Information Conservation Audit**:
-   - Compare the final text side-by-side with the Step 1 inventory using [doc-refactor-guide.md](references/doc-refactor-guide.md) (references/doc-refactor-guide.md):
+   - Compare the final text side-by-side with the Step 1 inventory using [doc-refactor-guide.md](references/doc-refactor-guide.md):
      - Are all constraints, prerequisites, and warnings still clearly explained?
      - Are non-obvious design reasons and trade-offs preserved?
      - If detail was added, is it accurate and helpful?

@@ -43,7 +43,8 @@ func TestCheckpointLifecycleAndRecovery(t *testing.T) {
 	}, t0)
 	require.NoError(t, err)
 	assert.True(t, initOut.Created)
-	assert.Contains(t, initOut.DualPath, "](file://")
+	assert.Contains(t, initOut.MarkdownLink, "](file://")
+	assert.NotContains(t, initOut.MarkdownLink, ") (")
 
 	// Step 3: Append Step 1 (COMPLETED) and Step 2 (BLOCKED)
 	app1, err := mgr.Append(checkpoint.AppendInput{

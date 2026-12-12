@@ -85,7 +85,7 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [rebase_worktree.sh](path/to/scratch/rebase_worktree.sh) (path/to/scratch/rebase_worktree.sh) (Audit: Level 2 Moderate)
+- **Script**: [rebase_worktree.sh](path/to/scratch/rebase_worktree.sh) (Audit: Level 2 Moderate)
 - **Invocation**: `./rebase_worktree.sh "/path/to/worktree"`
 - **Purpose**: Check and rebase local worktree branch onto `origin/main`.
 - **Arguments**: `$1` (`worktree_dir`): `/path/to/worktree` (target git worktree path)

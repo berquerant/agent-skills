@@ -15,9 +15,9 @@ Provides clear feedback categorized by severity, covering maintainability,
 correctness, and security risks.
 
 For detailed vulnerability and public exposure audit criteria, refer to
-[security-checklist.md](references/security-checklist.md) (references/security-checklist.md).
+[security-checklist.md](references/security-checklist.md).
 For OWASP-aligned secure coding standards and remediation patterns, refer to
-[owasp-secure-coding-guide.md](references/owasp-secure-coding-guide.md) (references/owasp-secure-coding-guide.md).
+[owasp-secure-coding-guide.md](references/owasp-secure-coding-guide.md).
 
 ---
 
@@ -31,11 +31,11 @@ Determine the target files and focus area:
 - **Review mode / focus**:
   - **General Review**: Readability, maintainability, consistency, logic bugs, adherence to conventions.
   - **Secure Coding & Vulnerability Audit**:
-    - Audit existing code against [owasp-secure-coding-guide.md](references/owasp-secure-coding-guide.md) (references/owasp-secure-coding-guide.md) (input validation, output encoding, injection defense, access control, crypto practices, error handling).
+    - Audit existing code against [owasp-secure-coding-guide.md](references/owasp-secure-coding-guide.md) (input validation, output encoding, injection defense, access control, crypto practices, error handling).
     - Assess compliance: identify where, why, and how non-compliant code should be remediated.
   - **Security & Public Release Audit**:
     - Vulnerability assessment (OWASP-aligned: injection, auth/access control, SSRF, memory safety/concurrency).
-    - **Public Exposure Safety**: Ensure the diff is completely safe to publish to the internet. Verify zero leaks of sensitive information (secrets, API keys, tokens, private keys), internal network details (intranet hostnames, internal IPs, staging endpoints), or proprietary data. (See [security-checklist.md](references/security-checklist.md) (references/security-checklist.md)).
+    - **Public Exposure Safety**: Ensure the diff is completely safe to publish to the internet. Verify zero leaks of sensitive information (secrets, API keys, tokens, private keys), internal network details (intranet hostnames, internal IPs, staging endpoints), or proprietary data. (See [security-checklist.md](references/security-checklist.md)).
   - **Documentation Review**: Clarity, completeness, accuracy with code reality, formatting, broken links/examples.
   - **Comprehensive**: All of the above combined.
 
@@ -48,7 +48,7 @@ Verify: Target files, comparison base (e.g., default branch for topic branches),
 Run relevant read-only checks if tools are available:
 
 - Linters, format checkers, type-checkers (e.g., `golangci-lint`, `ruff`, `eslint`, `cargo check`).
-- Security tools or grep searches for secrets / insecure patterns (cross-reference against [security-checklist.md](references/security-checklist.md) (references/security-checklist.md) and [owasp-secure-coding-guide.md](references/owasp-secure-coding-guide.md) (references/owasp-secure-coding-guide.md)).
+- Security tools or grep searches for secrets / insecure patterns (cross-reference against [security-checklist.md](references/security-checklist.md) and [owasp-secure-coding-guide.md](references/owasp-secure-coding-guide.md)).
 - Inspect files and diffs thoroughly in context against the comparison base.
 - Specifically verify that no files or changes pose a risk if exposed publicly on the internet.
 
@@ -71,8 +71,8 @@ Structure the review feedback by severity levels:
 - 💡 **Positive Notes**: Well-structured code or good patterns worth acknowledging.
 
 Format each finding with:
-1. **Where (Location)**: Dual-formatted file and line reference (e.g. `[filename.ext#L10-L15](<accessible-target>) (path/to/filename.ext:10-15)`).
-2. **Rule & Principle**: Applicable standard or guideline from [owasp-secure-coding-guide.md](references/owasp-secure-coding-guide.md) (references/owasp-secure-coding-guide.md).
+1. **Where (Location)**: Clickable file and line reference formatted per `output-presentation` (e.g. `[filename.ext#L10-L15](<accessible-target>)`).
+2. **Rule & Principle**: Applicable standard or guideline from [owasp-secure-coding-guide.md](references/owasp-secure-coding-guide.md).
 3. **Why (Rationale & Threat)**: Detailed explanation of what is vulnerable/suboptimal, the associated attack vector or failure mode, and why the current logic is unsafe.
 4. **How (Recommended Fix)**: Concrete, language-idiomatic code example illustrating how to fix the issue securely.
 

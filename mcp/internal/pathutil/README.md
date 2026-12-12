@@ -4,13 +4,13 @@ Shared path formatting, identifier slug sanitization, and git-backed project/bra
 
 ## Responsibilities
 
-- Format absolute paths into clickable Markdown links paired with unadorned raw paths (`[<basename>](file://<abs_path>) (<abs_path>)`) per the [`output-presentation`](../../../skills/output-presentation/SKILL.md) convention.
+- Format absolute paths into clickable Markdown links (`[<basename>](file://<abs_path>)`) per the [`output-presentation`](../../../skills/output-presentation/SKILL.md) convention.
 - Sanitize arbitrary project, branch, or context strings into filesystem-safe slugs.
 - Resolve project and branch identifiers from explicit overrides or local `git` repository metadata (`rev-parse --show-toplevel`, `branch --show-current`, detached `HEAD` short SHA).
 
 ## Key Exported API
 
-- `func FormatDualPath(absPath string) string` — Normalizes path separators with `filepath.ToSlash` and emits `[basename](file://absPath) (absPath)`.
+- `func FormatMarkdownLink(absPath string) string` — Normalizes path separators with `filepath.ToSlash` and emits `[basename](file://absPath)`.
 - `func SanitizeSlug(raw string) (string, error)` — Replaces characters outside `[a-zA-Z0-9_-]` with `-`, trims leading/trailing `-` and `_`, rejects empty results, and truncates to `128` bytes (`maxSlugBytes`).
 - `type ProjectBranchInput` / `type ProjectBranch` / `func ResolveProjectBranch(in ProjectBranchInput) (ProjectBranch, error)` — Validates `WorkDir` with [`internal/guard`](../guard/README.md) (`CheckPathAllowed`), derives missing `Project`/`Branch` via bounded `git` invocations (`3s` timeout), and returns sanitized slugs.
 
@@ -25,9 +25,9 @@ Shared path formatting, identifier slug sanitization, and git-backed project/bra
 | File | Role |
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
-| [`format.go`](format.go) | `FormatDualPath`. |
+| [`format.go`](format.go) | `FormatMarkdownLink`. |
 | [`project.go`](project.go) | `SanitizeSlug`, `ProjectBranchInput`, `ProjectBranch`, and `ResolveProjectBranch`. |
-| [`format_test.go`](format_test.go) / [`project_test.go`](project_test.go) | Table-driven tests for dual-path formatting, slug sanitization limits, and git resolution. |
+| [`format_test.go`](format_test.go) / [`project_test.go`](project_test.go) | Table-driven tests for Markdown link formatting, slug sanitization limits, and git resolution. |
 
 ## Testing
 

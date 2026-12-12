@@ -13,9 +13,9 @@ It mines repetitive patterns, tool friction, and user corrections from real agen
 This skill is **strictly read-only**. It analyzes logs, diagnoses friction points, drafts concrete templates and snippets, and stops at an approval gate before handing off mutations to dedicated creation and refactoring skills.
 
 For reference details, see:
-- [modes.md](references/modes.md) (references/modes.md): The two mode axes (Focus × Scope), defaults, and platform log locations.
-- [signals.md](references/signals.md) (references/signals.md): Detection criteria and extraction heuristics for the 4 diagnostic signals.
-- [report-template.md](references/report-template.md) (references/report-template.md): The structured retrospective report and proposal template.
+- [modes.md](references/modes.md): The two mode axes (Focus × Scope), defaults, and platform log locations.
+- [signals.md](references/signals.md): Detection criteria and extraction heuristics for the 4 diagnostic signals.
+- [report-template.md](references/report-template.md): The structured retrospective report and proposal template.
 
 ---
 
@@ -32,7 +32,7 @@ For reference details, see:
 
 ## Step 1: Select Mode & Fix the Log Scope
 
-1. Confirm or select one option for each mode axis, as defined in [modes.md](references/modes.md) (references/modes.md):
+1. Confirm or select one option for each mode axis, as defined in [modes.md](references/modes.md):
    - **Focus Axis (Analysis Purpose)**:
      - `all` (**Default**): Comprehensive retrospective across all four diagnostic signals and improvement categories.
      - `auto`: Workflow automation focus (identifies candidates for `command-snippet`, new skills, or prompt routines).
@@ -64,7 +64,7 @@ Verify: Log files are ingested, turns are normalized, and sensitive credentials/
 
 ## Step 3: Mine Diagnostic Signals
 
-Examine the normalized conversation turns against the 4 diagnostic signals defined in [signals.md](references/signals.md) (references/signals.md):
+Examine the normalized conversation turns against the 4 diagnostic signals defined in [signals.md](references/signals.md):
 
 1. **Signal 1: Correction Signals (User Interventions & Explicit Constraints)**
    - Identify user prompts that countermanded or redirected agent actions (e.g., "no, use X instead", "don't touch Y", "prefer Z").
@@ -85,7 +85,7 @@ Verify: Every detected signal is recorded with concrete evidence (turn index, lo
 
 ## Step 4: Formulate Prioritized Improvement Proposals
 
-Organize the findings into actionable improvement proposals according to the active Focus mode, using the structure in [report-template.md](references/report-template.md) (references/report-template.md):
+Organize the findings into actionable improvement proposals according to the active Focus mode, using the structure in [report-template.md](references/report-template.md):
 
 1. **Category A: Automation Candidates (from S4 & S2)**
    - **Command Snippets**: Propose parameterized snippet definitions (with required flags, avoid inline raw execution) for `command-snippet`.

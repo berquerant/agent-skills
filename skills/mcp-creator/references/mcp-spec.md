@@ -88,7 +88,7 @@ Protocol methods: `prompts/list`, `prompts/get`
 ## Python SDK Quick Reference (mcp 2.0+)
 
 For a complete runnable server example, see
-[server_fastmcp.py](../examples/server_fastmcp.py) (../examples/server_fastmcp.py).
+[server_fastmcp.py](../examples/server_fastmcp.py).
 
 ```python
 from mcp.server import MCPServer

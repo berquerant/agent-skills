@@ -14,9 +14,9 @@ Use this skill to audit AI agent sandbox configurations, declarative harness pol
 It evaluates execution environments against platform-agnostic security principles without modifying any files, surfacing missing guardrails, escape vectors, and overly permissive rules with concrete, vendor-neutral remediation guidance.
 
 This skill is strictly read-only and directly references three reference documents:
-- [harness-security-spec.md](references/harness-security-spec.md) (references/harness-security-spec.md): Core principles, four control-domain requirements, and operational audit criteria.
-- [least-privilege-profiles.md](references/least-privilege-profiles.md) (references/least-privilege-profiles.md): Declarative baseline policy profiles starting from an offline local default.
-- [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md) (references/persistence-and-escape-vectors.md): Catalog of persistence targets, sandbox escape vectors, and violation triage rules.
+- [harness-security-spec.md](references/harness-security-spec.md): Core principles, four control-domain requirements, and operational audit criteria.
+- [least-privilege-profiles.md](references/least-privilege-profiles.md): Declarative baseline policy profiles starting from an offline local default.
+- [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md): Catalog of persistence targets, sandbox escape vectors, and violation triage rules.
 
 For general application code or repository public-release audits, use `code-review` instead.
 
@@ -30,8 +30,8 @@ Determine what is being reviewed and confirm the working tree starts clean:
    - Sandbox or harness configuration files (e.g., container/microVM policies, OS sandbox profiles, DevContainer manifests, agent CLI permission configs, CI runner definitions) or declarative policy documents.
    - Boundary denial or violation logs when diagnosing blocked operations.
 2. **Select Review Mode**:
-   - **Mode 1 — Config & Policy Audit**: Static evaluation of sandbox or harness configurations against [harness-security-spec.md](references/harness-security-spec.md) (references/harness-security-spec.md) and a target baseline in [least-privilege-profiles.md](references/least-privilege-profiles.md) (references/least-privilege-profiles.md).
-   - **Mode 2 — Violation Log Triage**: Classification of recorded denial events using [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md) (references/persistence-and-escape-vectors.md) to separate harmless runtime noise from legitimate workflow needs and escape indicators.
+   - **Mode 1 — Config & Policy Audit**: Static evaluation of sandbox or harness configurations against [harness-security-spec.md](references/harness-security-spec.md) and a target baseline in [least-privilege-profiles.md](references/least-privilege-profiles.md).
+   - **Mode 2 — Violation Log Triage**: Classification of recorded denial events using [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md) to separate harmless runtime noise from legitimate workflow needs and escape indicators.
 3. **Record Target Profile & Workspace Baseline**:
    - Identify the intended operational profile (defaulting to Profile 1: Everyday Local Offline Baseline unless the task requires network or external API access).
    - Run `git status --short` when inside a repository so you can verify at completion that zero files were modified.
@@ -45,7 +45,7 @@ Verify: Target files or logs, selected review mode, target baseline profile, and
 Perform read-only inspection according to the selected mode. Do **not** edit, format, or auto-fix any files.
 
 ### Mode 1: Config & Policy Audit
-Evaluate the target configuration across all four domains in [harness-security-spec.md](references/harness-security-spec.md) (references/harness-security-spec.md) and cross-check every entry in [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md) (references/persistence-and-escape-vectors.md):
+Evaluate the target configuration across all four domains in [harness-security-spec.md](references/harness-security-spec.md) and cross-check every entry in [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md):
 
 1. **Network Boundary**: Check default-deny egress, host/port allowlists, strict non-interactive denial, explicit deny-before-allow rules with actionable reasons, post-DNS IP validation (SSRF / DNS rebinding / metadata), local port/IPC/socket blocking, and L7 inspection hygiene.
 2. **Filesystem Boundary**: Check read scoping (user home and sibling projects denied; workspace re-allowed), write scoping (workspace + essential temp only; secret files denied over allow), and unconditional protection of persistence points.
@@ -54,7 +54,7 @@ Evaluate the target configuration across all four domains in [harness-security-s
 5. **Operational & Audit Controls**: Check structured violation logging, actionable denial feedback to the agent, and scoped (`command + path`) noise suppression.
 
 ### Mode 2: Violation Log Triage
-Classify each unique denial event using the rubric in [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md) (references/persistence-and-escape-vectors.md):
+Classify each unique denial event using the rubric in [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md):
 
 1. **Benign Runtime Noise**: Deterministic, harmless OS or runtime probes — candidate for narrow `command + path` log suppression without widening permissions.
 2. **Legitimate Blocked Operation**: Required by the intended task — evaluate safe alternatives first (offline cache, read-only mount, boundary proxy injection) before recommending a minimal scoped exception.
@@ -75,9 +75,9 @@ Assign each finding a severity level and concrete remediation guidance:
 
 Format every finding with:
 1. **Where**: Exact file path and line range (or log identifier) formatted per `output-presentation`.
-2. **Requirement**: Specific control or vector from [harness-security-spec.md](references/harness-security-spec.md) (references/harness-security-spec.md) or [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md) (references/persistence-and-escape-vectors.md).
+2. **Requirement**: Specific control or vector from [harness-security-spec.md](references/harness-security-spec.md) or [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md).
 3. **Why**: Concrete threat scenario, escape path, or operational failure mode.
-4. **How**: Platform-agnostic policy fix (declarative rule or minimal profile alignment from [least-privilege-profiles.md](references/least-privilege-profiles.md) (references/least-privilege-profiles.md)), plus an example mapping when a specific runtime is under review.
+4. **How**: Platform-agnostic policy fix (declarative rule or minimal profile alignment from [least-privilege-profiles.md](references/least-privilege-profiles.md)), plus an example mapping when a specific runtime is under review.
 
 Verify: All findings carry explicit severity, Where/Requirement/Why/How fields, and baseline profile gap summary.
 
@@ -86,7 +86,7 @@ Verify: All findings carry explicit severity, Where/Requirement/Why/How fields, 
 ## Step 4: Present Report and Recommend Next Steps
 
 1. **Highlight Critical Hazards Upfront**: Surface any Critical boundary gaps, unprotected persistence points, or active escape indicators at the top of the report.
-2. **Deliver Structured Summary**: Present an executive summary (target, mode, baseline profile, and the Domain Compliance Matrix from [harness-security-spec.md](references/harness-security-spec.md) (references/harness-security-spec.md)), prioritized findings, and positive controls worth preserving.
+2. **Deliver Structured Summary**: Present an executive summary (target, mode, baseline profile, and the Domain Compliance Matrix from [harness-security-spec.md](references/harness-security-spec.md)), prioritized findings, and positive controls worth preserving.
 3. **Confirm Read-Only Integrity**: Re-run `git status --short` (when in a repository) to confirm the workspace matches the Step 1 baseline.
 4. **Recommend Sequential Hand-Off**:
    - **To plan and apply policy or harness configuration fixes**: Recommend `explore-plan-execute` or `step-gate`.

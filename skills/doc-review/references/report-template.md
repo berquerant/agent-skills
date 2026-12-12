@@ -11,7 +11,7 @@ Every finding must include four core components:
 ```markdown
 ### [Severity Badge] Finding Summary
 
-- **Where**: [document.md#Lxx-Lyy](<accessible-target>) (path/to/document.md:xx-yy)
+- **Where**: [document.md#Lxx-Lyy](<accessible-target>)
 - **Rule**: [Dimension Name & Checklist Item from doc-review-checklist.md]
 - **Why**: Explanation of the technical divergence, missing context, readability barrier, or security risk.
 - **How**:
@@ -64,9 +64,9 @@ Every finding must include four core components:
 
 ## Recommended Next Steps
 
-- [ ] Apply documentation improvements via [`doc-refactor`](../doc-refactor/SKILL.md) (../doc-refactor/SKILL.md).
-- [ ] Post review comments or engage in discussion via [`review-discussion`](../review-discussion/SKILL.md) (../review-discussion/SKILL.md).
-- [ ] Craft commit or PR updates via [`change-message`](../change-message/SKILL.md) (../change-message/SKILL.md).
+- [ ] Apply documentation improvements via [`doc-refactor`](../doc-refactor/SKILL.md).
+- [ ] Post review comments or engage in discussion via [`review-discussion`](../review-discussion/SKILL.md).
+- [ ] Craft commit or PR updates via [`change-message`](../change-message/SKILL.md).
 ```
 
 ---
@@ -99,6 +99,6 @@ Every finding must include four core components:
 
 ## Recommended Next Steps
 
-- [ ] Batch-refactor affected documents via [`doc-refactor`](../doc-refactor/SKILL.md) (../doc-refactor/SKILL.md).
-- [ ] Formulate thread responses via [`review-discussion`](../review-discussion/SKILL.md) (../review-discussion/SKILL.md).
+- [ ] Batch-refactor affected documents via [`doc-refactor`](../doc-refactor/SKILL.md).
+- [ ] Formulate thread responses via [`review-discussion`](../review-discussion/SKILL.md).
 ```

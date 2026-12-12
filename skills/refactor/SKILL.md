@@ -11,7 +11,7 @@ license: MIT
 
 Use this skill to refactor existing code, architecture, or documentation.
 Improves readability, maintainability, modularity, and performance while
-strictly preserving external behavior. See [refactoring-patterns.md](references/refactoring-patterns.md) (references/refactoring-patterns.md) for the atomic refactoring catalog and safety invariants.
+strictly preserving external behavior. See [refactoring-patterns.md](references/refactoring-patterns.md) for the atomic refactoring catalog and safety invariants.
 
 ---
 

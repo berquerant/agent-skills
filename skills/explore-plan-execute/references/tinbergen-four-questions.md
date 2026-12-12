@@ -86,7 +86,7 @@ Summarize findings in a compact table before transitioning to planning:
 
 ## 6. Complementary Frameworks & References
 
-- Combine with [iceberg-model.md](iceberg-model.md) (iceberg-model.md) when you need to trace a recurring symptom down through system structures and implicit mental models.
+- Combine with [iceberg-model.md](iceberg-model.md) when you need to trace a recurring symptom down through system structures and implicit mental models.
 
 > [!NOTE] Human-Only Citations
 > The following external references are provided strictly for human citation and background reading. Agents must rely on this local reference file rather than autonomously fetching external URLs.

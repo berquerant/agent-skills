@@ -20,9 +20,9 @@ To prevent unintended modifications, destructive git actions, or unauthorized pu
 
 - `git` is installed and the target repositories are available locally.
 - Platform tools for GitHub or GitLab are configured if opening Change Requests automatically:
-  - GitHub: `github` MCP server or `gh` CLI (see [platform-tools.md](references/platform-tools.md) (references/platform-tools.md)).
-  - GitLab: `gitlab` MCP server or `glab` CLI (see [platform-tools.md](references/platform-tools.md) (references/platform-tools.md)).
-- Operational safeguards and forbidden actions defined in [safeguards.md](references/safeguards.md) (references/safeguards.md) must be strictly observed.
+  - GitHub: `github` MCP server or `gh` CLI (see [platform-tools.md](references/platform-tools.md)).
+  - GitLab: `gitlab` MCP server or `glab` CLI (see [platform-tools.md](references/platform-tools.md)).
+- Operational safeguards and forbidden actions defined in [safeguards.md](references/safeguards.md) must be strictly observed.
 - Optional: When `command-snippet` (and `agent-skills-mcp`) is active, prefer searching and reusing shared cross-repository snippets (`project: "global"`, canonical `branch: "main"`) for homogeneous VCS/platform steps (`status`, `fetch`, `worktree`, CLI PR operations) while keeping repo-specific test/lint/build snippets scoped per repository.
 
 ---
@@ -59,7 +59,7 @@ Synthesize the inspection findings and build a comprehensive execution plan cove
 - Representative diff preview.
 - Dependencies, execution order, and merge order.
 
-Format the proposal following the **Gate 1: Plan Approval** template in [approval-gates.md](references/approval-gates.md) (references/approval-gates.md).
+Format the proposal following the **Gate 1: Plan Approval** template in [approval-gates.md](references/approval-gates.md).
 
 > [!IMPORTANT]
 > **Approval Gate 1**: Stop and present the plan to the user. Do **NOT** create worktrees, branches, or edit files until the user explicitly approves the plan.
@@ -90,7 +90,7 @@ Verify: All planned changes are applied and local verification commands pass in 
    git -C <worktree-path> diff HEAD
    ```
 2. Prepare commit messages matching repository conventions, following `change-message` (Conventional Commits and English by default).
-3. Present the **Gate 2: Commit Review** report as defined in [approval-gates.md](references/approval-gates.md) (references/approval-gates.md).
+3. Present the **Gate 2: Commit Review** report as defined in [approval-gates.md](references/approval-gates.md).
 
 > [!IMPORTANT]
 > **Approval Gate 2**: Obtain explicit user approval before staging or committing files.
@@ -111,7 +111,7 @@ Verify: Clean working tree in each worktree and commit recorded on `<branch-name
    ```bash
    git -C <worktree-path> diff --stat origin/<default-branch>...HEAD
    ```
-2. Present the **Gate 3: Push Review** report as defined in [approval-gates.md](references/approval-gates.md) (references/approval-gates.md).
+2. Present the **Gate 3: Push Review** report as defined in [approval-gates.md](references/approval-gates.md).
 
 > [!IMPORTANT]
 > **Approval Gate 3**: Obtain explicit user approval before pushing branches to remote.
@@ -127,10 +127,10 @@ Verify: Remote branches pushed successfully and tracking upstream is established
 
 ## Step 6: Create Change Requests (PR / MR) and Cross-Link
 
-1. Determine the hosting platform (GitHub or GitLab) and available integration tools (MCP server or official CLI) as described in [platform-tools.md](references/platform-tools.md) (references/platform-tools.md).
+1. Determine the hosting platform (GitHub or GitLab) and available integration tools (MCP server or official CLI) as described in [platform-tools.md](references/platform-tools.md).
 2. Check for existing Change Requests on the branch to avoid duplicates.
 3. Prepare titles, descriptions, and labels according to repository templates, following `change-message` for title and description content.
-4. Present the **Gate 4: Change Request Approval** report as defined in [approval-gates.md](references/approval-gates.md) (references/approval-gates.md).
+4. Present the **Gate 4: Change Request Approval** report as defined in [approval-gates.md](references/approval-gates.md).
 
 > [!IMPORTANT]
 > **Approval Gate 4**: Obtain explicit user approval before opening PRs/MRs.
@@ -138,7 +138,7 @@ Verify: Remote branches pushed successfully and tracking upstream is established
 5. Upon approval, open each PR / MR in Draft / WIP mode:
    - GitHub: using `github` MCP tools or `gh pr create --draft ...`
    - GitLab: using `gitlab` MCP tools or `glab mr create ...` (with `Draft:` prefix)
-6. Once all PRs/MRs are opened, update their descriptions to cross-link all related PR/MR URLs (see [platform-tools.md](references/platform-tools.md) (references/platform-tools.md)).
+6. Once all PRs/MRs are opened, update their descriptions to cross-link all related PR/MR URLs (see [platform-tools.md](references/platform-tools.md)).
 
 Verify: All Draft PRs/MRs are open and bidirectional cross-links are present in each description.
 
@@ -146,7 +146,7 @@ Verify: All Draft PRs/MRs are open and bidirectional cross-links are present in 
 
 ## Step 7: Completion Summary and Worktree Lifecycle
 
-1. Present the final report using the **Completion Summary Template** in [approval-gates.md](references/approval-gates.md) (references/approval-gates.md).
+1. Present the final report using the **Completion Summary Template** in [approval-gates.md](references/approval-gates.md).
 2. Retain worktrees and local branches by default. Ask the user if they wish to clean up the worktrees:
    ```bash
    git -C <repo-path> worktree remove <worktree-path>

@@ -41,12 +41,13 @@ func (m *Manager) Verify(in VerifyInput) (VerifyOutput, error) {
 }
 
 func (m *Manager) verifyVersionFile(meta SnippetMeta, ver VersionRecord) VerifyOutput {
+	mdLink := resolveVersionMarkdownLink(ver)
 	out := VerifyOutput{
 		Name:           meta.Name,
 		Version:        ver.Version,
 		Status:         ver.Status,
 		Path:           ver.Path,
-		DualPath:       ver.DualPath,
+		MarkdownLink:   mdLink,
 		ExpectedSHA256: ver.SHA256,
 		ExpectedInode:  ver.Inode,
 		Issues:         []string{},
@@ -95,13 +96,13 @@ func (m *Manager) verifyVersionFile(meta SnippetMeta, ver VersionRecord) VerifyO
 	out.Valid = len(out.Issues) == 0
 	if out.Valid {
 		out.PreExecutionNotice = BuildPreExecutionNotice(NoticeParams{
-			DualPath:    ver.DualPath,
-			AbsPath:     ver.Path,
-			Purpose:     meta.Purpose,
-			AuditLevel:  ver.AuditLevel,
-			AuditRating: ver.AuditRating,
-			AccessMode:  meta.AccessMode,
-			Args:        meta.Args,
+			MarkdownLink: mdLink,
+			AbsPath:      ver.Path,
+			Purpose:      meta.Purpose,
+			AuditLevel:   ver.AuditLevel,
+			AuditRating:  ver.AuditRating,
+			AccessMode:   meta.AccessMode,
+			Args:         meta.Args,
 		})
 		out.DirectInvocationHint = ver.Path
 		out.NextAction = NextActionExecuteSnippet

@@ -34,7 +34,7 @@ Implements the `checkpoint` MCP feature for structured, append-only milestone lo
 
 - **Root containment**: `ResolveRelativeWithinRoot` rejects paths outside the configured checkpoint root, non-`.md` targets, and sensitive paths via [`internal/guard`](../guard/README.md) (`CheckPathAllowed`).
 - **Secret protection**: Header and milestone inputs are checked with `guard.CheckNoSecrets` before persistence.
-- **Append-only integrity**: Milestones are appended chronologically under cross-process [`store.FileLock`](../store/README.md) synchronization; dual-path references are formatted via `pathutil.FormatDualPath`.
+- **Append-only integrity**: Milestones are appended chronologically under cross-process [`store.FileLock`](../store/README.md) synchronization; Markdown link references are formatted via `pathutil.FormatMarkdownLink`.
 
 ## File Layout
 

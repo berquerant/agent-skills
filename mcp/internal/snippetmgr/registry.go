@@ -216,12 +216,12 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 		deprecatedVers := meta.markVersionsDeprecated(0, ts)
 
 		digest := sha256Hex(codeBytes)
-		dualPath := pathutil.FormatDualPath(absPath)
+		markdownLink := pathutil.FormatMarkdownLink(absPath)
 		rec := VersionRecord{
 			Version:      nextVer,
 			Filename:     filename,
 			Path:         absPath,
-			DualPath:     dualPath,
+			MarkdownLink: markdownLink,
 			SHA256:       digest,
 			Inode:        inode,
 			Status:       StatusActive,
@@ -253,19 +253,19 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 			Language:           p.langSpec.Name,
 			Version:            nextVer,
 			Path:               absPath,
-			DualPath:           dualPath,
+			MarkdownLink:       markdownLink,
 			SHA256:             digest,
 			Inode:              inode,
 			DeprecatedVersions: deprecatedVers,
 			Audit:              p.audit,
 			PreExecutionNotice: BuildPreExecutionNotice(NoticeParams{
-				DualPath:    dualPath,
-				AbsPath:     absPath,
-				Purpose:     meta.Purpose,
-				AuditLevel:  p.audit.Level,
-				AuditRating: p.audit.Rating,
-				AccessMode:  meta.AccessMode,
-				Args:        meta.Args,
+				MarkdownLink: markdownLink,
+				AbsPath:      absPath,
+				Purpose:      meta.Purpose,
+				AuditLevel:   p.audit.Level,
+				AuditRating:  p.audit.Rating,
+				AccessMode:   meta.AccessMode,
+				Args:         meta.Args,
 			}),
 			DirectInvocationHint: absPath,
 			NextAction:           NextActionExecuteSnippet,

@@ -123,7 +123,7 @@ func buildResumeOutput(absPath string, parsed ParsedLog) ResumeOutput {
 	return ResumeOutput{
 		OK:               true,
 		Path:             absPath,
-		DualPath:         pathutil.FormatDualPath(absPath),
+		MarkdownLink:     pathutil.FormatMarkdownLink(absPath),
 		Header:           parsed.Header,
 		TotalSteps:       len(parsed.Entries),
 		CompletedSteps:   completed,
@@ -354,15 +354,15 @@ func (m *Manager) inspectLogSummary(ctx logInspectContext, in ListInput) (LogSum
 		updatedAt = info.ModTime().UTC().Format(time.RFC3339)
 	}
 	return LogSummary{
-		Path:      absPath,
-		DualPath:  pathutil.FormatDualPath(absPath),
-		Project:   parsed.Header.Project,
-		Branch:    parsed.Header.Branch,
-		Context:   parsed.Header.Context,
-		Title:     parsed.Header.Title,
-		Status:    parsed.Header.Status,
-		StepCount: len(parsed.Entries),
-		UpdatedAt: updatedAt,
+		Path:         absPath,
+		MarkdownLink: pathutil.FormatMarkdownLink(absPath),
+		Project:      parsed.Header.Project,
+		Branch:       parsed.Header.Branch,
+		Context:      parsed.Header.Context,
+		Title:        parsed.Header.Title,
+		Status:       parsed.Header.Status,
+		StepCount:    len(parsed.Entries),
+		UpdatedAt:    updatedAt,
 	}, true
 }
 

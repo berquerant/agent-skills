@@ -98,7 +98,7 @@ Following `explore-plan-execute`, synthesize the findings into a structured cont
    - **Verification Strategy**: Project-specific build/test/lint commands to validate correctness after edits.
 
 2. **Present Plan to the User**:
-   Format the continuation plan using [continuation-plan-template.md](references/continuation-plan-template.md) (references/continuation-plan-template.md) and ask the user:
+   Format the continuation plan using [continuation-plan-template.md](references/continuation-plan-template.md) and ask the user:
    > "May I proceed with applying this pattern to the remaining targets?"
 
 3. **Await Explicit User Confirmation**:

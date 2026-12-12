@@ -12,7 +12,7 @@ license: MIT
 
 Draft clear, persuasive, and logically sound technical documents, proposals, and communications from scratch by matching the document genre and prose structure to the reader's intent.
 
-For framework definitions, templates, technical examples, and anti-patterns, refer to [frameworks.md](references/frameworks.md) (references/frameworks.md).
+For framework definitions, templates, technical examples, and anti-patterns, refer to [frameworks.md](references/frameworks.md).
 
 ---
 
@@ -37,7 +37,7 @@ Verify: Target audience, desired outcome, medium, and (for technical docs) the D
 
 ## Step 2: Select the Structural Framework
 
-Choose one primary framework (or pair an introduction pattern with a body framework) using the decision table below and the detailed guidance in [frameworks.md](references/frameworks.md) (references/frameworks.md):
+Choose one primary framework (or pair an introduction pattern with a body framework) using the decision table below and the detailed guidance in [frameworks.md](references/frameworks.md):
 
 | Primary Goal / Situation | Recommended Framework | Typical Engineering Use Cases |
 |---|---|---|
@@ -71,7 +71,7 @@ Verify: Every slot in the chosen framework is populated with concrete, evidence-
 
 ## Step 4: Structural Self-Check and Hand-Off
 
-Audit the draft against the framework-specific checklist in [frameworks.md](references/frameworks.md) (references/frameworks.md):
+Audit the draft against the framework-specific checklist in [frameworks.md](references/frameworks.md):
 
 1. **Logical Integrity Check**:
    - Confirm that the main conclusion appears up front where expected (BLUF, PREP, Pyramid).

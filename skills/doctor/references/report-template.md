@@ -8,9 +8,9 @@ The finding format extends the one in `code-review` Step 3 (Where, Rule, Why, Ho
 
 Each finding has these fields:
 
-1. **Axis**: A, B, C, or D, as defined in [diagnostic-axes.md](diagnostic-axes.md) (diagnostic-axes.md).
+1. **Axis**: A, B, C, or D, as defined in [diagnostic-axes.md](diagnostic-axes.md).
 2. **Severity**: 🔴 / 🟡 / 🟢 / 💡.
-3. **Where**: `[file.ext#Lxx-Lyy](<accessible-target>) (path/to/file.ext:xx-yy)`.
+3. **Where**: `[file.ext#Lxx-Lyy](<accessible-target>)`.
 4. **Evidence (fact)**: what was directly observed, such as a snippet or tool output. No interpretation.
 5. **Reasoning (interpretation)**: why the evidence is a problem, and the failure mode or threat (keep observed facts and interpretations strictly separated).
 6. **Rule**: the criterion from the diagnostic axis that applies.

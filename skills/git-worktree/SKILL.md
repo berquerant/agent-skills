@@ -11,7 +11,7 @@ license: MIT
 # Git Worktree Workflow
 
 Use this skill to create a git worktree for a new branch, work inside it,
-and remove it when the work is complete. See [git-worktree-commands.md](references/git-worktree-commands.md) (references/git-worktree-commands.md)
+and remove it when the work is complete. See [git-worktree-commands.md](references/git-worktree-commands.md)
 for the complete command and URL parsing reference.
 
 ---

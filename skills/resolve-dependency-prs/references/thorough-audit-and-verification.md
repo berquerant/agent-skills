@@ -1,6 +1,6 @@
 # Thorough Audit, Holistic Review, and Verification Protocol
 
-Operational guide for the `thorough` execution mode in [resolve-dependency-prs](../SKILL.md) (../SKILL.md). Extends routine triage with in-depth micro/macro code reviews and exhaustive verification.
+Operational guide for the `thorough` execution mode in [resolve-dependency-prs](../SKILL.md). Extends routine triage with in-depth micro/macro code reviews and exhaustive verification.
 
 ---
 

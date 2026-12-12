@@ -105,7 +105,7 @@ func TestLintSkillChecks(t *testing.T) {
 			mutate: func(t *testing.T, repoRoot, skillDir string) {
 				require.NoError(t, os.Chmod(filepath.Join(skillDir, "scripts", "run.sh"), 0o600))
 				require.NoError(t, os.WriteFile(filepath.Join(repoRoot, "README.md"), []byte("other\n"), 0o600))
-				ref := "# Ref\n[f](ref.md) (`ref.md`)\nPlease think step by step.\n```sh\n" + strings.Repeat("echo a && ", 15) + "true\n```\n"
+				ref := "# Ref\nPlease think step by step.\n```sh\n" + strings.Repeat("echo a && ", 15) + "true\n```\n"
 				require.NoError(t, os.WriteFile(filepath.Join(skillDir, "references", "ref.md"), []byte(ref), 0o600))
 			},
 			wantPassed:   false,

@@ -56,7 +56,7 @@ Verify: All six runtime triggers are adopted as active pre-action gates.
 
 Maintain strict adherence across multi-turn sessions by checking these six boundaries immediately before acting:
 
-1. **Pre-Output Check**: Format every path or URL with `output-presentation` (`[label](target) (raw_target)`).
+1. **Pre-Output Check**: Format every navigable path or URL with `output-presentation` (`[label](target)`).
 2. **Pre-Shell Check**: Check for existing reusable helpers (e.g. via `snippet_list` when available), measure command length, line count, and operators before invoking any shell tool, and extract via `command-snippet` when thresholds match or when batching repetitive inspections.
 3. **Pre-Investigation Check**: Use `evidentiary-inquiry` before diagnosing root causes or evaluating technical claims.
 4. **Pre-Edit Check**: Confirm whether the task is non-trivial before mutating files; plan and obtain approval via `explore-plan-execute` or `scrutinize-plan-execute`.

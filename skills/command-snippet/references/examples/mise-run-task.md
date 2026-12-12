@@ -84,7 +84,7 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [run_mise_test.sh](path/to/scratch/run_mise_test.sh) (path/to/scratch/run_mise_test.sh) (Audit: Level 2 Moderate)
+- **Script**: [run_mise_test.sh](path/to/scratch/run_mise_test.sh) (Audit: Level 2 Moderate)
 - **Invocation**: `./run_mise_test.sh "/path/to/repo"`
 - **Purpose**: Run the pinned `test` task defined in `mise.toml` for `/path/to/repo`.
 - **Arguments**: `$1` (`repo_dir`): `/path/to/repo` (repository root directory)
