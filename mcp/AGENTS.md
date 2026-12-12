@@ -139,7 +139,7 @@ Every Go package under `mcp/` (both `cmd/*` and `internal/*`) must maintain pair
     5. `## Invariants & Security Boundaries`
     6. `## File Layout` *(table with relative Markdown links to files in the package)*
     7. `## Testing`
-  - Link local source files (`[`feature.go`](feature.go)`), dependent packages (`[`internal/guard`](../guard/README.md)`), and referenced documents (`[`security-rules.md`](../../references/security-rules.md)`) using relative Markdown links.
+  - Link local source files (``[`feature.go`](feature.go)``), dependent packages (``[`internal/guard`](../guard/README.md)``), and referenced documents (``[`security-rules.md`](../../references/security-rules.md)``) using relative Markdown links.
   - Follow the sanitization invariant in Section 3 (no real user names, host-specific paths, or credentials).
 - **Synchronized Maintenance & Enforcement**:
   - Update both `doc.go` and `README.md` whenever a package's responsibilities, exported APIs, tools, or invariants change.

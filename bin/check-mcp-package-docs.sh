@@ -16,6 +16,7 @@ check_doc_go() {
   while IFS= read -r line || [ -n "${line}" ]; do
     if [[ "${line}" =~ ^[[:space:]]*$ ]]; then
       prev_is_comment=0
+      has_pkg_comment=0
       continue
     fi
     if [[ "${line}" =~ ^// ]]; then
