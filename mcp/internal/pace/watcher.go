@@ -242,18 +242,20 @@ func inspectProcess(pid int) (processStatus, error) {
 	if psErr == nil {
 		fields := strings.Fields(strings.TrimSpace(string(out)))
 		if len(fields) >= 4 {
-			if uid, uErr := strconv.Atoi(fields[0]); uErr == nil && uid != os.Getuid() {
-				return processStatus{}, fmt.Errorf("process %d is owned by another user (uid %d); monitoring foreign processes is denied", pid, uid)
+			if uid, uErr := strconv.Atoi(fields[0]); uErr == nil {
+				if uid != os.Getuid() {
+					return processStatus{}, fmt.Errorf("process %d is owned by another user (uid %d); monitoring foreign processes is denied", pid, uid)
+				}
+				st := strings.ToUpper(fields[1])
+				cpu, _ := strconv.ParseFloat(fields[2], 64)
+				rss, _ := strconv.ParseInt(fields[3], 10, 64)
+				return processStatus{
+					alive:  true,
+					zombie: strings.HasPrefix(st, "Z"),
+					cpuPct: cpu,
+					rssKB:  rss,
+				}, nil
 			}
-			st := strings.ToUpper(fields[1])
-			cpu, _ := strconv.ParseFloat(fields[2], 64)
-			rss, _ := strconv.ParseInt(fields[3], 10, 64)
-			return processStatus{
-				alive:  true,
-				zombie: strings.HasPrefix(st, "Z"),
-				cpuPct: cpu,
-				rssKB:  rss,
-			}, nil
 		}
 	}
 

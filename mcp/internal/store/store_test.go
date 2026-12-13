@@ -263,7 +263,8 @@ func TestWriteAtomicRootContainment(t *testing.T) {
 	_, statErr := os.Stat(filepath.Join(outsideDir, "pwn.txt"))
 	assert.True(t, os.IsNotExist(statErr))
 
-	// Parent traversal and absolute relPath must be rejected
+	// Parent traversal and absolute relPath must be rejected without creating temp files
+	require.Error(t, store.WriteAtomicRoot(rootDir, "..", []byte("bad"), 0o600))
 	require.Error(t, store.WriteAtomicRoot(rootDir, filepath.Join("..", "out.txt"), []byte("bad"), 0o600))
 	require.Error(t, store.WriteAtomicRoot(rootDir, filepath.Join(outsideDir, "abs.txt"), []byte("bad"), 0o600))
 }

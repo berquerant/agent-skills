@@ -6,6 +6,7 @@ Generic, zero-overhead set utility backed by `map[T]struct{}` for internal packa
 
 - Provide a type-safe `Set[T comparable]` abstraction replacing ad-hoc `map[T]bool` and `map[T]struct{}` boilerplate across internal packages.
 - Offer deterministic sorted extraction (`Sorted[T cmp.Ordered]`) alongside standard membership and mutation helpers (`New`, `WithCap`, `Add`, `Delete`, `Has`, `Len`, `Slice`).
+- Preserve standard Go map nil-safety for read operations (`Has`, `Len`, `Slice`, `Sorted`) and `Delete`, while requiring initialization via `New` or `WithCap` before calling `Add`.
 
 ## Public API
 

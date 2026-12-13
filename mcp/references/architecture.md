@@ -303,7 +303,7 @@ classDiagram
    - `guard.CheckNoSecrets`: Scans payloads for high-entropy tokens, private keys, and authorization headers to prevent accidental leakage into persistent state files.
    - **No Real Identifiers or Configurations in Commits**: Real personal names, host-specific paths (e.g. user home directories), and actual environment configurations must never be committed even as examples or test fixtures; synthetic mock data and generic placeholders (`<placeholder>`, `/path/to/...`, `example.com`) are mandatory.
 5. **Atomic File Operations & Process Concurrency (`internal/store`)**:
-   - All state modifications are performed via `store.WriteAtomic` (write to temporary sibling file followed by atomic rename).
+   - All state modifications are performed via `store.WriteAtomicRoot` / `store.WriteJSONAtomicRoot` (and `store.WriteAtomic`), confining intermediate directory creation, temporary sibling writes, `fsync`, and atomic rename within `os.OpenRoot`.
    - Cross-process file locks (`store.FileLock` / `store.LockPool`) prevent race conditions between concurrent agent runs.
 6. **Compression Bomb Defense**:
    - Cached payloads compressed via zstd enforce strict maximum decoder memory allocation limits during decompression to mitigate decompression-bomb resource exhaustion.

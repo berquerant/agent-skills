@@ -6,6 +6,8 @@ import (
 )
 
 // Set is a generic set backed by map[T]struct{}.
+// A nil Set is safe for read operations (Has, Len, Slice, Sorted) and Delete;
+// callers must initialize a Set with New or WithCap before calling Add.
 type Set[T comparable] map[T]struct{}
 
 // New creates a Set initialized with elems.
@@ -22,7 +24,7 @@ func WithCap[T comparable](n int) Set[T] {
 	return make(Set[T], n)
 }
 
-// Add inserts elems into s.
+// Add inserts elems into s. s must be initialized via New or WithCap.
 func (s Set[T]) Add(elems ...T) {
 	for _, elem := range elems {
 		s[elem] = struct{}{}

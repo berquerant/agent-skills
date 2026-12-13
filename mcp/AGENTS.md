@@ -31,7 +31,7 @@ flowchart TD
         Core["Server Core & Registry (internal/server, internal/feature)"]
         Safe["SafeTool (Panic Catch & Max Output Cap)"]
         Modules["Features: cache, task-dag, skill-lint, snippet-analyzer, snippet-manager, checkpoint, pace-guard, worktree"]
-        Guard["Guardrails: internal/guard, internal/store, internal/pathutil, os.OpenRoot"]
+        Guard["Guardrails: internal/guard, internal/store, internal/pathutil, internal/set, os.OpenRoot"]
 
         Stdio --> Core --> Safe --> Modules --> Guard
     end
@@ -69,7 +69,7 @@ flowchart TD
   - `guard.CheckPathAllowed`: Rejects access to sensitive system and user directories (e.g. SSH keys, cloud credentials, shell histories, system roots, certificates).
   - `guard.CheckNoSecrets`: Rejects high-entropy API tokens, private keys, and credential headers before writing state or logs.
 - **Safe Persistence & Memory Caps**:
-  All file persistence operations must use atomic file writes (`store.WriteAtomic`), temporary file cleanups, and cross-process file locks (`store.FileLock`). Decompression streams (such as zstd) must enforce maximum decoder memory limits to prevent compression bomb exploits.
+  All file persistence operations must use atomic file writes (`store.WriteAtomicRoot` / `store.WriteJSONAtomicRoot`, and `store.WriteAtomic`), temporary file cleanups, and cross-process file locks (`store.FileLock` / `store.LockPool`). Decompression streams (such as zstd) must enforce maximum decoder memory limits to prevent compression bomb exploits.
 - **No Real Names, Paths, or Configurations in Commits**:
   Never commit real personal or user names, host-specific absolute paths (e.g. user home directories), internal network hostnames/IPs, or actual environment configurations/credentials—even within test fixtures, code comments, usage examples, documentation, or mock data. Always use sanitized placeholders (`/path/to/...`, `<placeholder>`, `example.com`, `user`) and synthetic test fixtures.
 
@@ -102,6 +102,9 @@ flowchart TD
 - **Function Complexity Limits**:
   - Cyclomatic Complexity (CCN) must be **<= 15** per function.
   - Function length must be **<= 100 lines** (including test functions).
+- **Function & Method Signature Clarity**:
+  - **Refactor High-Arity Signatures with Structs**: Functions or methods with many parameters (as a guideline, **>= 5 parameters**) or many return values (as a guideline, **>= 4 return values**) must be refactored using dedicated parameter/options `struct` or result `struct` types.
+  - **Clarify Ambiguous Signatures with Structs or Comments**: Regardless of parameter or return count, when arguments or return values are hard to understand at call sites (e.g., consecutive same-typed primitives such as `(string, string)` or `(int, int64, int64)`), refactor them using descriptive `struct` types or document their semantics explicitly with Go doc comments.
 - **Unit-Explicit Constants**:
   Any constant representing a physical or logical quantity (e.g., byte sizes, character/line limits, counts, or numeric durations) MUST encode its unit in the identifier name (e.g., `...Bytes`, `...Chars`, `...Lines`, `...Entries`, `...Sec`) or use `time.Duration`; if an exported name cannot include the unit, document the unit explicitly in its doc comment.
 - **Prohibited Tool Mentions**:

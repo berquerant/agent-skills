@@ -26,7 +26,7 @@ func WriteAtomic(targetPath string, data []byte, perm os.FileMode) error {
 // creation, and atomic rename, preventing symlink traversal across all intermediate segments.
 func WriteAtomicRoot(rootDir, relPath string, data []byte, perm os.FileMode) error {
 	cleanRel := filepath.Clean(relPath)
-	if cleanRel == "" || cleanRel == "." || filepath.IsAbs(cleanRel) {
+	if cleanRel == "." || !filepath.IsLocal(cleanRel) {
 		return fmt.Errorf("invalid relative path %q", relPath)
 	}
 	if err := os.MkdirAll(rootDir, 0o700); err != nil {

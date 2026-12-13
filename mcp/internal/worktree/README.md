@@ -5,7 +5,7 @@ Implements the stateless `worktree` MCP feature providing deterministic path res
 ## Responsibilities
 
 - Parse SSH and HTTPS git remote URLs, normalize branch/ref slugs, and compute deterministic worktree target paths for `shared`, `local`, and `external` layout modes.
-- Synthesize shell-quoted `preflight`, `setup`, and `teardown` command sequences with sandbox boundary annotations (`TouchesExternalGit`, `RequiresConfirmIfDirty`) and `.git/info/exclude` snippets.
+- Synthesize shell-quoted `preflight`, `setup`, and `teardown` command sequences with sandbox boundary annotations (`TouchesExternalGit`, `RequiresConfirmIfDirty`) and git `info/exclude` snippets (resolved via `git rev-parse --git-path info/exclude`).
 - Parse `git worktree list --porcelain` stdout into structured JSON entries, flagging detached, bare, locked, prunable, and externally staged mounts.
 
 ## Registered MCP Tools
