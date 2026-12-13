@@ -14,7 +14,7 @@ Defines the pluggable feature contract, configuration resolution, safe tool disp
 
 - **Feature Contract**: `Feature`, `Env`, `Clock`, `SystemClock`, `Registry`, `NewRegistry`, `Active`.
 - **Configuration**: `EnvPrefix` (`"AGENT_SKILLS_MCP_"`), `FeatureNames`, `Config`, `ParseConfig`, `SetFlags`, `FlagUsages`, `(*Config).ValidateDirs`, `(*Config).ToEnv`.
-- **Safe Tool Registration**: `AddSafeTool[In, Out any]`, `AddSafeToolWithMax[In, Out any]`, `DefaultMaxOutputSize`.
+- **Safe Tool Registration**: `SafeToolOptions`, `AddSafeTool[In, Out any]`, `AddSafeToolWithMax[In, Out any]`, `DefaultMaxOutputSize`.
 - **Tool Annotations**: `ReadOnlyAnnotations()`, `WriteAnnotations(idempotent bool)`, `DestructiveAnnotations(idempotent bool)`.
 - **Help Output**: `HelpMarkdown()`, `Usage()`.
 

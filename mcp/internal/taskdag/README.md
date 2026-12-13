@@ -20,7 +20,7 @@ Implements the `task-dag` MCP feature providing persistent Directed Acyclic Grap
 | `dag_status` | Read-only | Inspect all task states, counts, critical path, and independent branches for a DAG. |
 | `dag_render` | Read-only | Render the DAG as a Mermaid diagram or structured summary. |
 | `dag_list` | Read-only | List persisted DAGs under the state directory. |
-| `dag_delete` | Destructive (idempotent) | Remove a persisted DAG and its associated lock/journal files. |
+| `dag_delete` | Destructive (idempotent) | Remove a persisted DAG snapshot and its transition journal file. |
 
 ## Architecture & Storage
 

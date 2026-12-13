@@ -26,60 +26,65 @@ func mainExit() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if err := run(ctx, os.Args[1:], "", os.Stdout, os.Stderr, nil); err != nil {
+	if err := run(ctx, runOptions{
+		args:   os.Args[1:],
+		out:    os.Stdout,
+		errOut: os.Stderr,
+	}); err != nil {
 		_, _ = fmt.Fprintf(os.Stderr, "%s: %v\n", server.ServerName, err)
 		return 1
 	}
 	return 0
 }
 
+type runOptions struct {
+	args      []string
+	homeDir   string
+	out       io.Writer
+	errOut    io.Writer
+	transport mcp.Transport
+}
+
 // run parses CLI subcommands ("serve", "version", "help"), initializes the MCP server
 // instance with parsed configurations, and connects it to the specified transport.
-// If transport is nil, it defaults to mcp.StdioTransport.
-func run(
-	ctx context.Context,
-	args []string,
-	homeDir string,
-	out io.Writer,
-	errOut io.Writer,
-	transport mcp.Transport,
-) error {
+// If opts.transport is nil, it defaults to mcp.StdioTransport.
+func run(ctx context.Context, opts runOptions) error {
 	sub := "serve"
-	rest := args
-	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		sub = args[0]
-		rest = args[1:]
+	rest := opts.args
+	if len(opts.args) > 0 && !strings.HasPrefix(opts.args[0], "-") {
+		sub = opts.args[0]
+		rest = opts.args[1:]
 	}
 
 	switch sub {
 	case "version":
-		_, err := fmt.Fprintf(out, "%s %s\n", server.ServerName, server.BuildVersion())
+		_, err := fmt.Fprintf(opts.out, "%s %s\n", server.ServerName, server.BuildVersion())
 		return err
 
 	case "help":
-		_, err := fmt.Fprintf(out, "%s\n", feature.Usage())
+		_, err := fmt.Fprintf(opts.out, "%s\n", feature.Usage())
 		return err
 
 	case "skill-lint":
-		return runSkillLint(rest, out, errOut)
+		return runSkillLint(rest, opts.out, opts.errOut)
 
 	case "serve":
-		cfg, err := feature.ParseConfig(rest, homeDir)
+		cfg, err := feature.ParseConfig(rest, opts.homeDir)
 		if errors.Is(err, pflag.ErrHelp) {
-			_, wErr := fmt.Fprintf(out, "%s\n", feature.Usage())
+			_, wErr := fmt.Fprintf(opts.out, "%s\n", feature.Usage())
 			return wErr
 		}
 		if err != nil {
 			return err
 		}
-		inst, err := server.New(cfg, nil, nil, errOut)
+		inst, err := server.New(cfg, nil, nil, opts.errOut)
 		if err != nil {
 			return err
 		}
 		defer func() {
 			_ = inst.Close()
 		}()
-		t := transport
+		t := opts.transport
 		if t == nil {
 			t = &mcp.StdioTransport{}
 		}

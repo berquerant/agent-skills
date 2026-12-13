@@ -59,6 +59,7 @@ stateDiagram-v2
 | [`naming.go`](naming.go) | Snippet filename validation, versioned path resolution, and header verification. |
 | [`metadata_validate.go`](metadata_validate.go) | Validation of structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, `tags`). |
 | [`storage.go`](storage.go) | `Manager` directory layout, `0500`/`0400` write-once file operations, SHA-256/inode checks, and atomic metadata persistence. |
+| [`filter.go`](filter.go) | Structured snippet filter matching (`snippetFilter`) and compact summary projection (`buildSnippetSummary`). |
 | [`index.go`](index.go) | Zstd-compressed listing index (`index.json.zst`) maintenance and fast lookup. |
 | [`filter_expr.go`](filter_expr.go) | Safe `expr-lang` expression compilation and evaluation for `snippet_list`. |
 | [`registry.go`](registry.go) | `Create`, `Get`, `List`, `Verify`, and `RecordInvocation` operations. |

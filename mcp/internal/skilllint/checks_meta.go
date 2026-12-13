@@ -162,9 +162,9 @@ func checkCFrontmatterDesc(desc string) []Finding {
 }
 
 func checkDStructureAndVerify(lines []string) []Finding {
-	step1Line, lastH2, missingVerifySteps := scanMarkdownHeadingsAndSteps(lines)
+	structure := scanMarkdownHeadingsAndSteps(lines)
 	var findings []Finding
-	for _, step := range missingVerifySteps {
+	for _, step := range structure.missingVerifySteps {
 		findings = append(findings, Finding{
 			Check:    CheckD,
 			Severity: SeverityError,
@@ -172,17 +172,17 @@ func checkDStructureAndVerify(lines []string) []Finding {
 			Message:  fmt.Sprintf("MISSING Verify: %s", step),
 		})
 	}
-	if step1Line > 100 {
+	if structure.step1Line > 100 {
 		findings = append(findings, Finding{
 			Check:    CheckD,
 			Severity: SeverityWarning,
 			File:     "SKILL.md",
-			Line:     step1Line,
-			Message:  fmt.Sprintf("top-loaded workflow: WARN (Step 1 at line %d > 100)", step1Line),
+			Line:     structure.step1Line,
+			Message:  fmt.Sprintf("top-loaded workflow: WARN (Step 1 at line %d > 100)", structure.step1Line),
 		})
 	}
-	if lastH2 != "## Guidelines" {
-		shown := lastH2
+	if structure.lastH2 != "## Guidelines" {
+		shown := structure.lastH2
 		if shown == "" {
 			shown = "none"
 		}
@@ -196,13 +196,17 @@ func checkDStructureAndVerify(lines []string) []Finding {
 	return findings
 }
 
-func scanMarkdownHeadingsAndSteps(lines []string) (int, string, []string) {
+type markdownStructure struct {
+	step1Line          int
+	lastH2             string
+	missingVerifySteps []string
+}
+
+func scanMarkdownHeadingsAndSteps(lines []string) markdownStructure {
 	inCode := false
-	step1Line := 0
-	lastH2 := ""
+	var out markdownStructure
 	currentStep := ""
 	hasVerify := false
-	var missing []string
 
 	for idx, line := range lines {
 		if strings.HasPrefix(line, "```") {
@@ -212,14 +216,14 @@ func scanMarkdownHeadingsAndSteps(lines []string) (int, string, []string) {
 		if inCode {
 			continue
 		}
-		if step1Line == 0 && step1HeadingRegex.MatchString(line) {
-			step1Line = idx + 1
+		if out.step1Line == 0 && step1HeadingRegex.MatchString(line) {
+			out.step1Line = idx + 1
 		}
 		if strings.HasPrefix(line, "## ") {
 			if currentStep != "" && !hasVerify {
-				missing = append(missing, currentStep)
+				out.missingVerifySteps = append(out.missingVerifySteps, currentStep)
 			}
-			lastH2 = line
+			out.lastH2 = line
 			currentStep = ""
 			if strings.HasPrefix(line, "## Step ") {
 				currentStep = line
@@ -232,7 +236,7 @@ func scanMarkdownHeadingsAndSteps(lines []string) (int, string, []string) {
 		}
 	}
 	if currentStep != "" && !hasVerify {
-		missing = append(missing, currentStep)
+		out.missingVerifySteps = append(out.missingVerifySteps, currentStep)
 	}
-	return step1Line, lastH2, missing
+	return out
 }

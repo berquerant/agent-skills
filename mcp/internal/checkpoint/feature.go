@@ -100,12 +100,14 @@ func (f *Feature) registerInitAndAppend(s *mcp.Server, env feature.Env) {
 func (f *Feature) registerResumeSetStatusList(s *mcp.Server, env feature.Env) {
 	feature.AddSafeToolWithMax(
 		s,
-		env,
-		max(env.MaxOutputSize, resumeMaxOutputBytes),
-		&mcp.Tool{
-			Name:        "checkpoint_resume",
-			Description: "Locate and parse a checkpoint log (by path or latest generation for context) to recover completed milestones, unresolved steps, and next actions (set include_entries=true or include_body=true for full history or raw Markdown).",
-			Annotations: feature.ReadOnlyAnnotations(),
+		feature.SafeToolOptions{
+			Env:      env,
+			MaxBytes: max(env.MaxOutputSize, resumeMaxOutputBytes),
+			Tool: &mcp.Tool{
+				Name:        "checkpoint_resume",
+				Description: "Locate and parse a checkpoint log (by path or latest generation for context) to recover completed milestones, unresolved steps, and next actions (set include_entries=true or include_body=true for full history or raw Markdown).",
+				Annotations: feature.ReadOnlyAnnotations(),
+			},
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in ResumeInput) (ResumeOutput, error) {
 			return f.mgr.Resume(in)

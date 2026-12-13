@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/berquerant/agent-skills/mcp/internal/snippet"
-	"mvdan.cc/sh/v3/syntax"
 )
 
 const (
@@ -24,6 +23,10 @@ func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 		return CheckInlineOutput{}, err
 	}
 	lang := langSpec.Name
+
+	if len(in.Command) > MaxInlineCommandBytes {
+		return CheckInlineOutput{}, fmt.Errorf("inline command exceeds max size %d bytes", MaxInlineCommandBytes)
+	}
 
 	cmd := strings.TrimSpace(in.Command)
 	if cmd == "" {
@@ -56,7 +59,11 @@ func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 
 	chained := 0
 	if lang != "python" {
-		chained = countShellCommands(cmd)
+		if audit.Confidence == snippet.ConfidenceAST {
+			chained = audit.Metrics.CommandCount
+		} else {
+			chained = countHeuristicChains(cmd)
+		}
 		if chained >= maxInlineChainedCmds {
 			reasons = appendUnique(reasons, fmt.Sprintf("chained commands %d >= %d", chained, maxInlineChainedCmds))
 		}
@@ -102,22 +109,6 @@ func countNonEmptyLines(s string) int {
 		}
 	}
 	return count
-}
-
-func countShellCommands(cmd string) int {
-	parser := syntax.NewParser(syntax.Variant(syntax.LangBash))
-	file, err := parser.Parse(strings.NewReader(cmd), "inline")
-	if err != nil {
-		return countHeuristicChains(cmd)
-	}
-	callCount := 0
-	syntax.Walk(file, func(n syntax.Node) bool {
-		if call, ok := n.(*syntax.CallExpr); ok && len(call.Args) > 0 {
-			callCount++
-		}
-		return true
-	})
-	return callCount
 }
 
 func countHeuristicChains(cmd string) int {

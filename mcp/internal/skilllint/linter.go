@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/berquerant/agent-skills/mcp/internal/guard"
+	"github.com/berquerant/agent-skills/mcp/internal/set"
 )
 
 const maxLintFileBytes = 2 * 1024 * 1024
@@ -31,7 +32,7 @@ func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 	skillsRoot := filepath.Dir(skillDirAbs)
 	repoRoot := resolveRepoRoot(skillDirAbs)
 
-	relFiles, allContents, mdContents, err := loadSkillDirectoryFiles(skillDirAbs)
+	loaded, err := loadSkillDirectoryFiles(skillDirAbs)
 	if err != nil {
 		return SkillReport{}, err
 	}
@@ -51,21 +52,27 @@ func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 			Message:  fmt.Sprintf("frontmatter YAML syntax error: %v", fmErr),
 		})
 	}
-	findings = append(findings, checkAInventoryAndOrphans(skillLines, skillContent, relFiles, mdContents)...)
+	findings = append(findings, checkAInventoryAndOrphans(skillLines, skillContent, loaded.relFiles, loaded.mdContents)...)
 	findings = append(findings, checkBFrontmatterName(fm.Name, skillName)...)
 	findings = append(findings, checkCFrontmatterDesc(fm.Description)...)
 	findings = append(findings, checkDStructureAndVerify(lines)...)
-	findings = append(findings, checkELinksAndPortability(skillDirAbs, mdContents)...)
-	findings = append(findings, checkFScriptPermissions(skillDirAbs, relFiles)...)
+	findings = append(findings, checkELinksAndPortability(skillDirAbs, loaded.mdContents)...)
+	findings = append(findings, checkFScriptPermissions(skillDirAbs, loaded.relFiles)...)
 	findings = append(findings, checkHRepoRegistration(repoRoot, skillName)...)
-	findings = append(findings, checkKCommandAndPromptHygiene(mdContents)...)
+	findings = append(findings, checkKCommandAndPromptHygiene(loaded.mdContents)...)
 
-	siblingRefs, crossLinks := checkGSiblingReferences(skillsRoot, repoRoot, skillName, allContents)
+	siblingRes := checkGSiblingReferences(siblingCheckInput{
+		skillsRoot:  skillsRoot,
+		repoRoot:    repoRoot,
+		skillName:   skillName,
+		allContents: loaded.allContents,
+	})
+	findings = append(findings, siblingRes.findings...)
 	dupHeadings := checkIDuplicateHeadings(skillDirAbs, skillsRoot, repoRoot, skillName)
-	extURLs := checkJExternalURLs(allContents)
+	extURLs := checkJExternalURLs(loaded.allContents)
 
-	errCount, warnCount := countSeverities(findings)
-	passed := errCount == 0 && (!strict || warnCount == 0)
+	counts := countSeverities(findings)
+	passed := counts.errors == 0 && (!strict || counts.warnings == 0)
 
 	if findings == nil {
 		findings = []Finding{}
@@ -77,11 +84,11 @@ func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 		SkillName:         skillName,
 		TargetDir:         skillDir,
 		SkillLines:        skillLines,
-		Errors:            errCount,
-		Warnings:          warnCount,
+		Errors:            counts.errors,
+		Warnings:          counts.warnings,
 		Findings:          findings,
-		SiblingRefs:       siblingRefs,
-		CrossSkillLinks:   crossLinks,
+		SiblingRefs:       siblingRes.siblingCounts,
+		CrossSkillLinks:   siblingRes.crossLinks,
 		DuplicateHeadings: dupHeadings,
 		ExternalURLs:      extURLs,
 	}, nil
@@ -95,7 +102,7 @@ func LintTargets(targets []string, strict bool) (BatchReport, error) {
 	}
 
 	var allReports []SkillReport
-	seenDirs := make(map[string]bool)
+	seenDirs := set.New[string]()
 
 	for _, target := range targets {
 		if err := guard.CheckPathAllowed(target); err != nil {
@@ -114,8 +121,8 @@ func LintTargets(targets []string, strict bool) (BatchReport, error) {
 		}
 
 		if _, err := os.Stat(filepath.Join(abs, "SKILL.md")); err == nil {
-			if !seenDirs[abs] {
-				seenDirs[abs] = true
+			if !seenDirs.Has(abs) {
+				seenDirs.Add(abs)
 				rep, lintErr := LintSkill(abs, strict)
 				if lintErr != nil {
 					return BatchReport{}, lintErr
@@ -134,8 +141,8 @@ func LintTargets(targets []string, strict bool) (BatchReport, error) {
 			if absErr != nil {
 				return BatchReport{}, fmt.Errorf("resolve skill dir %s: %w", dir, absErr)
 			}
-			if !seenDirs[dirAbs] {
-				seenDirs[dirAbs] = true
+			if !seenDirs.Has(dirAbs) {
+				seenDirs.Add(dirAbs)
 				rep, lintErr := LintSkill(dirAbs, strict)
 				if lintErr != nil {
 					return BatchReport{}, lintErr
@@ -154,16 +161,23 @@ func LintAll(rootDir string, strict bool) (BatchReport, error) {
 	return LintTargets([]string{rootDir}, strict)
 }
 
-func loadSkillDirectoryFiles(skillDirAbs string) ([]string, map[string]string, map[string]string, error) {
+type loadedSkillFiles struct {
+	relFiles    []string
+	allContents map[string]string
+	mdContents  map[string]string
+}
+
+func loadSkillDirectoryFiles(skillDirAbs string) (loadedSkillFiles, error) {
 	root, err := os.OpenRoot(skillDirAbs)
 	if err != nil {
-		return nil, nil, nil, err
+		return loadedSkillFiles{}, err
 	}
 	defer func() { _ = root.Close() }()
 
-	var relFiles []string
-	allContents := make(map[string]string)
-	mdContents := make(map[string]string)
+	out := loadedSkillFiles{
+		allContents: make(map[string]string),
+		mdContents:  make(map[string]string),
+	}
 
 	err = fs.WalkDir(root.FS(), ".", func(rel string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
@@ -173,7 +187,7 @@ func loadSkillDirectoryFiles(skillDirAbs string) ([]string, map[string]string, m
 			return nil
 		}
 		relSlash := filepath.ToSlash(rel)
-		relFiles = append(relFiles, relSlash)
+		out.relFiles = append(out.relFiles, relSlash)
 		info, infoErr := d.Info()
 		if infoErr != nil || !info.Mode().IsRegular() || info.Size() > maxLintFileBytes {
 			return nil
@@ -181,18 +195,18 @@ func loadSkillDirectoryFiles(skillDirAbs string) ([]string, map[string]string, m
 		raw, readErr := root.ReadFile(rel)
 		if readErr == nil {
 			content := string(raw)
-			allContents[relSlash] = content
+			out.allContents[relSlash] = content
 			if strings.HasSuffix(relSlash, ".md") {
-				mdContents[relSlash] = content
+				out.mdContents[relSlash] = content
 			}
 		}
 		return nil
 	})
 	if err != nil {
-		return nil, nil, nil, err
+		return loadedSkillFiles{}, err
 	}
-	slices.Sort(relFiles)
-	return relFiles, allContents, mdContents, nil
+	slices.Sort(out.relFiles)
+	return out, nil
 }
 
 func discoverSkillDirs(rootAbs string) ([]string, error) {
@@ -213,8 +227,7 @@ func discoverSkillDirs(rootAbs string) ([]string, error) {
 		filepath.Join(rootAbs, ".agent", "skills"),
 		rootAbs,
 	}
-	seen := make(map[string]bool)
-	var dirs []string
+	seen := set.New[string]()
 	for _, parent := range candidates {
 		entries, readErr := os.ReadDir(parent)
 		if readErr != nil {
@@ -225,26 +238,28 @@ func discoverSkillDirs(rootAbs string) ([]string, error) {
 				continue
 			}
 			cand := filepath.Clean(filepath.Join(parent, d.Name()))
-			if _, statErr := os.Stat(filepath.Join(cand, "SKILL.md")); statErr == nil && !seen[cand] {
-				seen[cand] = true
-				dirs = append(dirs, cand)
+			if _, statErr := os.Stat(filepath.Join(cand, "SKILL.md")); statErr == nil {
+				seen.Add(cand)
 			}
 		}
 	}
-	slices.Sort(dirs)
-	return dirs, nil
+	return set.Sorted(seen), nil
 }
 
-func countSeverities(findings []Finding) (int, int) {
-	errs := 0
-	warns := 0
+type severityCounts struct {
+	errors   int
+	warnings int
+}
+
+func countSeverities(findings []Finding) severityCounts {
+	var counts severityCounts
 	for _, f := range findings {
 		switch f.Severity {
 		case SeverityError:
-			errs++
+			counts.errors++
 		case SeverityWarning:
-			warns++
+			counts.warnings++
 		}
 	}
-	return errs, warns
+	return counts
 }

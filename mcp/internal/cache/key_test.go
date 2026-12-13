@@ -57,8 +57,8 @@ func TestComputeCacheKeyDeterminism(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			k1 := cache.ComputeCacheKey(tt.t1, tt.n1, tt.d1, tt.args1, tt.stdin1)
-			k2 := cache.ComputeCacheKey(tt.t2, tt.n2, tt.d2, tt.args2, tt.stdin2)
+			k1 := cache.ComputeCacheKey(cache.KeyInput{Type: tt.t1, Name: tt.n1, Dir: tt.d1, Args: tt.args1, Stdin: tt.stdin1})
+			k2 := cache.ComputeCacheKey(cache.KeyInput{Type: tt.t2, Name: tt.n2, Dir: tt.d2, Args: tt.args2, Stdin: tt.stdin2})
 			assert.Len(t, k1, 64)
 			assert.Len(t, k2, 64)
 			if tt.shouldMatch {

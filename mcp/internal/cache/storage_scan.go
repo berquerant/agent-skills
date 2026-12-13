@@ -96,36 +96,48 @@ func parseCacheFileInfo(relPath, fileName string, size int64) (cacheFileRecord, 
 		return cacheFileRecord{}, false
 	}
 	stem := strings.TrimSuffix(fileName, ".zst")
-	k, c, t, v, ok := parseStandardStem(stem)
+	parsed, ok := parseStandardStem(stem)
 	if !ok {
 		return cacheFileRecord{}, false
 	}
 	return cacheFileRecord{
 		relPath:   relPath,
-		key:       k,
-		createdTS: c,
-		ttlTS:     t,
-		version:   v,
+		key:       parsed.key,
+		createdTS: parsed.createdTS,
+		ttlTS:     parsed.ttlTS,
+		version:   parsed.version,
 		size:      size,
 	}, true
 }
 
-func parseStandardStem(stem string) (string, int64, int64, int, bool) {
+type parsedStandardStem struct {
+	key       string
+	createdTS int64
+	ttlTS     int64
+	version   int
+}
+
+func parseStandardStem(stem string) (parsedStandardStem, bool) {
 	parts := rsplitN(stem, "_", 3)
 	if len(parts) != 4 {
-		return "", 0, 0, 0, false
+		return parsedStandardStem{}, false
 	}
 	k, cStr, tStr, vStr := parts[0], parts[1], parts[2], parts[3]
 	if !isDigits(cStr) || !isDigits(tStr) || !isDigits(vStr) || !IsValidCacheKey(k) {
-		return "", 0, 0, 0, false
+		return parsedStandardStem{}, false
 	}
 	c, err1 := strconv.ParseInt(cStr, 10, 64)
 	t, err2 := strconv.ParseInt(tStr, 10, 64)
 	v, err3 := strconv.Atoi(vStr)
 	if err1 != nil || err2 != nil || err3 != nil || v <= 0 {
-		return "", 0, 0, 0, false
+		return parsedStandardStem{}, false
 	}
-	return k, c, t, v, true
+	return parsedStandardStem{
+		key:       k,
+		createdTS: c,
+		ttlTS:     t,
+		version:   v,
+	}, true
 }
 
 func rsplitN(s, sep string, maxSplits int) []string {
@@ -162,43 +174,44 @@ func (s *Storage) findFilesByKey(root *os.Root, baseKey string) []cacheFileRecor
 	return records
 }
 
-func (s *Storage) findAndCleanFiles(root *os.Root, baseKey string, now int64) ([]cacheFileRecord, []cacheFileRecord) {
+type scannedCacheFiles struct {
+	valid   []cacheFileRecord
+	expired []cacheFileRecord
+}
+
+func (s *Storage) findAndCleanFiles(root *os.Root, baseKey string, now int64) scannedCacheFiles {
 	files := s.findFilesByKey(root, baseKey)
-	var valid, expired []cacheFileRecord
+	var out scannedCacheFiles
 	for _, item := range files {
 		if item.ttlTS <= now {
 			s.unlinkAndDeduct(root, item.relPath, item.size)
-			expired = append(expired, item)
+			out.expired = append(out.expired, item)
 		} else {
-			valid = append(valid, item)
+			out.valid = append(out.valid, item)
 		}
 	}
-	return valid, expired
+	return out
 }
 
-func findTargetFile(
-	targetVer VersionTarget,
-	validFiles []cacheFileRecord,
-	expiredFiles []cacheFileRecord,
-) (*cacheFileRecord, string) {
+func findTargetFile(targetVer VersionTarget, scanned scannedCacheFiles) (*cacheFileRecord, string) {
 	if targetVer.Kind == VersionNone || targetVer.Kind == VersionLatest {
-		if len(validFiles) == 0 {
+		if len(scanned.valid) == 0 {
 			return nil, "expired"
 		}
-		slices.SortFunc(validFiles, func(a, b cacheFileRecord) int {
+		slices.SortFunc(scanned.valid, func(a, b cacheFileRecord) int {
 			return cmp.Compare(b.version, a.version)
 		})
-		picked := validFiles[0]
+		picked := scanned.valid[0]
 		return &picked, ""
 	}
 
-	for i := range validFiles {
-		if validFiles[i].version == targetVer.Number {
-			return &validFiles[i], ""
+	for i := range scanned.valid {
+		if scanned.valid[i].version == targetVer.Number {
+			return &scanned.valid[i], ""
 		}
 	}
-	for i := range expiredFiles {
-		if expiredFiles[i].version == targetVer.Number {
+	for i := range scanned.expired {
+		if scanned.expired[i].version == targetVer.Number {
 			return nil, "expired"
 		}
 	}

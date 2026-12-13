@@ -74,19 +74,28 @@ func renderCheckpointReport(sess Session, elapsedSec int, reasons []string) stri
 	return b.String()
 }
 
-func renderStallReport(entry WatchEntry, elapsedSec, idleSec int, cpuPct float64, rssKB int64, reasons []string) string {
-	cmdDesc := sanitizeSingleLine(entry.Command)
+type stallReportInput struct {
+	entry      WatchEntry
+	elapsedSec int
+	idleSec    int
+	cpuPct     float64
+	rssKB      int64
+	reasons    []string
+}
+
+func renderStallReport(in stallReportInput) string {
+	cmdDesc := sanitizeSingleLine(in.entry.Command)
 	if cmdDesc == "" {
-		cmdDesc = fmt.Sprintf("PID %d", entry.PID)
+		cmdDesc = fmt.Sprintf("PID %d", in.entry.PID)
 	}
 	var b strings.Builder
 	b.WriteString("### ⚠️ Command Execution Stall Report\n\n")
 	_, _ = fmt.Fprintf(&b, "**Monitored Command / Task**: `%s`\n", cmdDesc)
-	_, _ = fmt.Fprintf(&b, "**Execution Mode**: `%s` (Check Interval: %ds)\n", entry.Mode, entry.CheckIntervalSec)
-	_, _ = fmt.Fprintf(&b, "**Elapsed Time**: %ds (Idle: %ds)\n\n", elapsedSec, idleSec)
+	_, _ = fmt.Fprintf(&b, "**Execution Mode**: `%s` (Check Interval: %ds)\n", in.entry.Mode, in.entry.CheckIntervalSec)
+	_, _ = fmt.Fprintf(&b, "**Elapsed Time**: %ds (Idle: %ds)\n\n", in.elapsedSec, in.idleSec)
 	b.WriteString("#### 1. Observed Liveness Signals\n")
-	_, _ = fmt.Fprintf(&b, "- **Resource Usage**: CPU %.1f%%, RSS %d KB\n", cpuPct, rssKB)
-	for _, r := range reasons {
+	_, _ = fmt.Fprintf(&b, "- **Resource Usage**: CPU %.1f%%, RSS %d KB\n", in.cpuPct, in.rssKB)
+	for _, r := range in.reasons {
 		_, _ = fmt.Fprintf(&b, "- **Observation**: %s\n", sanitizeSingleLine(r))
 	}
 	b.WriteString("\n#### 2. Action Options for User\n")

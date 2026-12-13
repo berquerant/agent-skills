@@ -82,7 +82,14 @@ type PurgeInput struct {
 
 // Get retrieves a cached entry.
 func (s *Service) Get(in QueryInput) GetOutput {
-	targetKey, kErr := resolveValidatedKey(in.Key, in.Type, in.Name, in.Dir, in.Args, in.Stdin)
+	targetKey, kErr := resolveValidatedKey(KeyInput{
+		ExplicitKey: in.Key,
+		Type:        in.Type,
+		Name:        in.Name,
+		Dir:         in.Dir,
+		Args:        in.Args,
+		Stdin:       in.Stdin,
+	})
 	if kErr != nil {
 		return GetOutput{
 			Hit:     false,
@@ -116,7 +123,13 @@ func (s *Service) Get(in QueryInput) GetOutput {
 func (s *Service) Set(in SetInput) SetOutput {
 	resolvedKey := in.Key
 	if resolvedKey == "" {
-		resolvedKey = ComputeCacheKey(in.Type, in.Name, in.Dir, in.Args, in.Stdin)
+		resolvedKey = ComputeCacheKey(KeyInput{
+			Type:  in.Type,
+			Name:  in.Name,
+			Dir:   in.Dir,
+			Args:  in.Args,
+			Stdin: in.Stdin,
+		})
 	}
 	if in.TTL <= 0 {
 		msg := "ttl must be > 0"
@@ -174,12 +187,29 @@ func (s *Service) Set(in SetInput) SetOutput {
 			Message: &msg,
 		}
 	}
-	return SetOutput(stRes)
+	out := SetOutput{
+		Success: stRes.Success,
+		Key:     stRes.Key,
+		Version: stRes.Version,
+		Message: stRes.Message,
+	}
+	if stRes.Success {
+		out.EffectiveTTL = &effectiveTTL
+		out.TTLClamped = in.TTL > s.config.MaxTTL
+	}
+	return out
 }
 
 // Exist checks whether a non-expired cache entry exists.
 func (s *Service) Exist(in QueryInput) ExistOutput {
-	targetKey, kErr := resolveValidatedKey(in.Key, in.Type, in.Name, in.Dir, in.Args, in.Stdin)
+	targetKey, kErr := resolveValidatedKey(KeyInput{
+		ExplicitKey: in.Key,
+		Type:        in.Type,
+		Name:        in.Name,
+		Dir:         in.Dir,
+		Args:        in.Args,
+		Stdin:       in.Stdin,
+	})
 	if kErr != nil {
 		return ExistOutput{
 			Hit:     false,
@@ -206,7 +236,14 @@ func (s *Service) Exist(in QueryInput) ExistOutput {
 
 // Delete removes cache entries for a key (all versions or a specific version).
 func (s *Service) Delete(in QueryInput) DeleteOutput {
-	targetKey, kErr := resolveValidatedKey(in.Key, in.Type, in.Name, in.Dir, in.Args, in.Stdin)
+	targetKey, kErr := resolveValidatedKey(KeyInput{
+		ExplicitKey: in.Key,
+		Type:        in.Type,
+		Name:        in.Name,
+		Dir:         in.Dir,
+		Args:        in.Args,
+		Stdin:       in.Stdin,
+	})
 	if kErr != nil {
 		return DeleteOutput{
 			Hit:          false,
@@ -241,7 +278,14 @@ func (s *Service) Delete(in QueryInput) DeleteOutput {
 
 // Version lists all valid, non-expired versions for a key without reading payloads.
 func (s *Service) Version(in VersionInput) VersionOutput {
-	targetKey, kErr := resolveValidatedKey(in.Key, in.Type, in.Name, in.Dir, in.Args, in.Stdin)
+	targetKey, kErr := resolveValidatedKey(KeyInput{
+		ExplicitKey: in.Key,
+		Type:        in.Type,
+		Name:        in.Name,
+		Dir:         in.Dir,
+		Args:        in.Args,
+		Stdin:       in.Stdin,
+	})
 	if kErr != nil {
 		return VersionOutput{
 			Hit:      false,
@@ -296,15 +340,15 @@ type keyError struct {
 	message string
 }
 
-func resolveValidatedKey(key, typ, name, dir string, args []string, stdin *string) (string, *keyError) {
-	if err := validatePathArgs(dir, args); err != nil {
+func resolveValidatedKey(in KeyInput) (string, *keyError) {
+	if err := validatePathArgs(in.Dir, in.Args); err != nil {
 		return "", &keyError{
 			reason:  "sensitive_path",
 			errText: err.Error(),
 			message: err.Error(),
 		}
 	}
-	targetKey, ok := ResolveKey(key, typ, name, dir, args, stdin)
+	targetKey, ok := ResolveKey(in)
 	if !ok {
 		return "", &keyError{message: missingKeyOrParamsMsg}
 	}

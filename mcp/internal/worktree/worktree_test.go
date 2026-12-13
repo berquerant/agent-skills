@@ -43,12 +43,12 @@ func TestParseRemoteURL(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			owner, repo, err := worktree.ParseRemoteURL(tt.url)
+			got, err := worktree.ParseRemoteURL(tt.url)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("ParseRemoteURL(%q) error = %v, wantErr %v", tt.url, err, tt.wantErr)
 			}
-			if owner != tt.wantOwner || repo != tt.wantRepo {
-				t.Fatalf("got (%q, %q), want (%q, %q)", owner, repo, tt.wantOwner, tt.wantRepo)
+			if got.Owner != tt.wantOwner || got.Repo != tt.wantRepo {
+				t.Fatalf("got (%q, %q), want (%q, %q)", got.Owner, got.Repo, tt.wantOwner, tt.wantRepo)
 			}
 		})
 	}
@@ -132,7 +132,7 @@ func TestPlanCommands(t *testing.T) {
 	if err != nil {
 		t.Fatalf("PlanCommands() error = %v", err)
 	}
-	if !strings.Contains(out.ExcludeSnippet, "'/tmp/anchor repo/.git/info/exclude'") {
+	if !strings.Contains(out.ExcludeSnippet, "git -C '/tmp/anchor repo' rev-parse --git-path info/exclude") {
 		t.Fatalf("unexpected exclude snippet: %s", out.ExcludeSnippet)
 	}
 	if len(out.Commands) != 2 {

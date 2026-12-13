@@ -373,3 +373,10 @@ func TestAnalyzeDynamicCommandHazardAllowed(t *testing.T) {
 		})
 	}
 }
+
+func TestAnalyzeOversizedInlineRejected(t *testing.T) {
+	oversized := strings.Repeat("echo hi\n", 200000)
+	rep := snippet.Analyze(oversized, "bash")
+	assert.False(t, rep.OK)
+	assert.Contains(t, rep.ParseError, "exceeds")
+}

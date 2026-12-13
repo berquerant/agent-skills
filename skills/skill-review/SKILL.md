@@ -14,9 +14,9 @@ Use this skill to audit existing or newly created agent skills. It combines repr
 
 This skill evaluates skills as skills: their structure, triggers, context efficiency, and interoperability. For general application code or security review, use `code-review` instead.
 
-This skill is strictly read-only and directly references three reference documents and one helper script:
+This skill is strictly read-only and directly references three reference documents:
 - [skill-review-checklist.md](references/skill-review-checklist.md): evaluation criteria and verdict rules (single source of truth).
-- [automated-checks.md](references/automated-checks.md): documentation for checks A through K implemented in [run-checks.sh](scripts/run-checks.sh).
+- [automated-checks.md](references/automated-checks.md): specification and manual fallback checklist for checks A through K implemented in `agent-skills-mcp skill-lint`.
 - [report-template.md](references/report-template.md): per-skill and batch report templates.
 
 ---
@@ -24,7 +24,7 @@ This skill is strictly read-only and directly references three reference documen
 ## Prerequisites
 
 - Read access to the target skill directories (each containing `SKILL.md`) and their sibling skills.
-- Access to the companion CLI or MCP server (`agent-skills-mcp`) providing the `skill-lint` subcommand or `lint_skill` and `lint_all` tools. If neither is available, refer to [automated-checks.md](references/automated-checks.md) and execute the deprecated [run-checks.sh](scripts/run-checks.sh) as the legacy shell fallback.
+- Access to the companion CLI or MCP server (`agent-skills-mcp`) providing the `skill-lint` subcommand or `lint_skill` and `lint_all` tools. If neither is available, follow the concise manual verification checklist in [automated-checks.md](references/automated-checks.md).
 
 ---
 
@@ -45,11 +45,10 @@ Verify: Target skill directories (each containing `SKILL.md`) and their file inv
 
 ## Step 2: Run Automated Checks
 
-Execute automated checks A through K against each target skill using the CLI `agent-skills-mcp skill-lint` (or MCP tools `lint_skill` / `lint_all`). If `agent-skills-mcp` is unavailable in the environment, refer to [automated-checks.md](references/automated-checks.md) and execute the deprecated fallback script [run-checks.sh](scripts/run-checks.sh):
+Execute automated checks A through K against each target skill using the CLI `agent-skills-mcp skill-lint` (or MCP tools `lint_skill` / `lint_all`). If `agent-skills-mcp` is unavailable in the environment, apply the concise manual verification checklist in [automated-checks.md](references/automated-checks.md):
 
 ```sh
 agent-skills-mcp skill-lint skills/<target-skill>
-# Legacy fallback: skills/skill-review/scripts/run-checks.sh skills/<target-skill>
 ```
 
 - **A–D**: File inventory, `SKILL.md` line count (80–250 `[W]`, < 500 `[F]`), direct reference coverage (zero orphan files `[W]`), `name` rules (3–30 chars `[W]`), `description` Layer 1 budget (100–350 chars `[W]`, ≤ 1024 `[F]`) and trigger opener, top-loaded `## Step 1` (≤ line 100 `[W]`), section order ending with `## Guidelines`, and `Verify:` checkpoints.
@@ -95,7 +94,7 @@ Verify: The report is complete with concrete remedies, `git status --short` matc
 ## Guidelines
 
 - **Preserve workspace integrity through read-only auditing**: Keep the review strictly non-mutating so users can inspect findings safely before approving changes.
-- **Anchor every finding in verifiable evidence**: Cite exact check outputs or dual-formatted locations (`[file#Lxx-Lyy](target) (path:xx-yy)`) so every judgment is reproducible.
+- **Anchor every finding in verifiable evidence**: Cite exact check outputs and clickable Markdown file/line links (`[file#Lxx-Lyy](<accessible-target>)`) so every judgment is reproducible.
 - **Apply a uniform, self-referential standard**: Evaluate every skill—including `skill-review` itself—against the exact criteria in [skill-review-checklist.md](references/skill-review-checklist.md), documenting any context-specific interpretations in **Review Basis**.
 - **Pair every warning or failure with an actionable remedy**: Provide concrete replacement text, structural splits, or command fixes so downstream remediation skills can execute immediately.
 - **Hand off remediation sequentially**: Recommend `step-gate`, `refactor`, or `doc-refactor` for user approval so audit and mutation remain cleanly decoupled.

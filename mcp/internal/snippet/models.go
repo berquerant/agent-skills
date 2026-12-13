@@ -52,6 +52,7 @@ type Metrics struct {
 	SubshellCount     int `json:"subshell_count"`
 	TrapCount         int `json:"trap_count"`
 	MaxPipelineLength int `json:"max_pipeline_length"`
+	CommandCount      int `json:"command_count,omitempty"`
 }
 
 // AuditReport holds the complete snippet intelligibility evaluation result.

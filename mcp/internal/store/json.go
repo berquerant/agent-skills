@@ -35,3 +35,13 @@ func WriteJSONAtomic[T any](targetPath string, v T, perm os.FileMode) error {
 	}
 	return WriteAtomic(targetPath, raw, perm)
 }
+
+// WriteJSONAtomicRoot marshals v as indented JSON and writes it atomically to relPath
+// inside rootDir using os.OpenRoot containment across all intermediate directories.
+func WriteJSONAtomicRoot[T any](rootDir, relPath string, v T, perm os.FileMode) error {
+	raw, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return fmt.Errorf("encode json: %w", err)
+	}
+	return WriteAtomicRoot(rootDir, relPath, raw, perm)
+}

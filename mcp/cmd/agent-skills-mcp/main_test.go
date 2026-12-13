@@ -78,9 +78,11 @@ func TestCLISubcommands(t *testing.T) {
 			home := t.TempDir()
 
 			if tt.useTransport {
-				runServeOverInMemoryTransport(ctx, cancel, t, tt.args, home, &out, &errOut)
+				runServeOverInMemoryTransport(t, inMemoryServeOptions{
+					ctx: ctx, cancel: cancel, args: tt.args, home: home, out: &out, errOut: &errOut,
+				})
 			} else {
-				err := run(ctx, tt.args, home, &out, &errOut, nil)
+				err := run(ctx, runOptions{args: tt.args, homeDir: home, out: &out, errOut: &errOut})
 				if tt.wantErr != "" {
 					require.ErrorContains(t, err, tt.wantErr)
 					return
@@ -104,32 +106,40 @@ func TestCLISubcommands(t *testing.T) {
 	}
 }
 
-func runServeOverInMemoryTransport(
-	ctx context.Context,
-	cancel context.CancelFunc,
-	t *testing.T,
-	args []string,
-	home string,
-	out, errOut *bytes.Buffer,
-) {
+type inMemoryServeOptions struct {
+	ctx    context.Context
+	cancel context.CancelFunc
+	args   []string
+	home   string
+	out    *bytes.Buffer
+	errOut *bytes.Buffer
+}
+
+func runServeOverInMemoryTransport(t *testing.T, opts inMemoryServeOptions) {
 	t.Helper()
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		_ = run(ctx, args, home, out, errOut, serverTransport)
+		_ = run(opts.ctx, runOptions{
+			args:      opts.args,
+			homeDir:   opts.home,
+			out:       opts.out,
+			errOut:    opts.errOut,
+			transport: serverTransport,
+		})
 	}()
 
 	client := mcp.NewClient(&mcp.Implementation{Name: "cli-test", Version: "1"}, nil)
-	session, err := client.Connect(ctx, clientTransport, nil)
+	session, err := client.Connect(opts.ctx, clientTransport, nil)
 	require.NoError(t, err)
 
-	res, err := session.ListTools(ctx, nil)
+	res, err := session.ListTools(opts.ctx, nil)
 	require.NoError(t, err)
 	assert.NotEmpty(t, res.Tools)
 
 	_ = session.Close()
-	cancel()
+	opts.cancel()
 	<-done
 }
 
@@ -138,7 +148,12 @@ func TestSkillLintSubcommandExecution(t *testing.T) {
 
 	t.Run("markdown output for repository skills", func(t *testing.T) {
 		var out, errOut bytes.Buffer
-		err := run(ctx, []string{"skill-lint", "--strict", "../../../skills/skill-review"}, t.TempDir(), &out, &errOut, nil)
+		err := run(ctx, runOptions{
+			args:    []string{"skill-lint", "--strict", "../../../skills/skill-review"},
+			homeDir: t.TempDir(),
+			out:     &out,
+			errOut:  &errOut,
+		})
 		require.NoError(t, err)
 		assert.Contains(t, out.String(), "# Skill Lint Report")
 		assert.Contains(t, out.String(), "skill-review")
@@ -147,7 +162,12 @@ func TestSkillLintSubcommandExecution(t *testing.T) {
 
 	t.Run("json output format", func(t *testing.T) {
 		var out, errOut bytes.Buffer
-		err := run(ctx, []string{"skill-lint", "--format=json", "../../../skills/skill-review"}, t.TempDir(), &out, &errOut, nil)
+		err := run(ctx, runOptions{
+			args:    []string{"skill-lint", "--format=json", "../../../skills/skill-review"},
+			homeDir: t.TempDir(),
+			out:     &out,
+			errOut:  &errOut,
+		})
 		require.NoError(t, err)
 		assert.Contains(t, out.String(), `"ok": true`)
 		assert.Contains(t, out.String(), `"passed": true`)
@@ -156,13 +176,23 @@ func TestSkillLintSubcommandExecution(t *testing.T) {
 
 	t.Run("invalid format option returns error", func(t *testing.T) {
 		var out, errOut bytes.Buffer
-		err := run(ctx, []string{"skill-lint", "--format=yaml"}, t.TempDir(), &out, &errOut, nil)
+		err := run(ctx, runOptions{
+			args:    []string{"skill-lint", "--format=yaml"},
+			homeDir: t.TempDir(),
+			out:     &out,
+			errOut:  &errOut,
+		})
 		require.ErrorContains(t, err, "invalid format")
 	})
 
 	t.Run("nonexistent target returns error", func(t *testing.T) {
 		var out, errOut bytes.Buffer
-		err := run(ctx, []string{"skill-lint", "/nonexistent/target/dir"}, t.TempDir(), &out, &errOut, nil)
+		err := run(ctx, runOptions{
+			args:    []string{"skill-lint", "/nonexistent/target/dir"},
+			homeDir: t.TempDir(),
+			out:     &out,
+			errOut:  &errOut,
+		})
 		require.Error(t, err)
 	})
 
@@ -173,7 +203,12 @@ func TestSkillLintSubcommandExecution(t *testing.T) {
 		require.NoError(t, os.WriteFile(filepath.Join(invalidSkillDir, "SKILL.md"), []byte("invalid content\n"), 0o600))
 
 		var out, errOut bytes.Buffer
-		err := run(ctx, []string{"skill-lint", "--strict", invalidSkillDir}, t.TempDir(), &out, &errOut, nil)
+		err := run(ctx, runOptions{
+			args:    []string{"skill-lint", "--strict", invalidSkillDir},
+			homeDir: t.TempDir(),
+			out:     &out,
+			errOut:  &errOut,
+		})
 		require.Error(t, err)
 		assert.Contains(t, out.String(), "FAIL")
 		assert.Contains(t, out.String(), "## Findings")

@@ -10,10 +10,7 @@ import (
 )
 
 const (
-	// maxSnippetNameBytes caps snippet name length in bytes (ASCII-only).
-	maxSnippetNameBytes = 80
-	maxSnippetCodeBytes = 1024 * 1024
-	headerScanMaxLines  = 40
+	headerScanMaxLines = 40
 )
 
 var (
@@ -29,8 +26,8 @@ func ValidateName(raw string) (string, error) {
 	if name == "" {
 		return "", fmt.Errorf("snippet name is required")
 	}
-	if len(name) > maxSnippetNameBytes {
-		return "", fmt.Errorf("snippet name exceeds %d characters: %q", maxSnippetNameBytes, name)
+	if len(name) > MaxSnippetNameBytes {
+		return "", fmt.Errorf("snippet name exceeds %d characters: %q", MaxSnippetNameBytes, name)
 	}
 	if strings.ContainsAny(name, `/\.`) {
 		return "", fmt.Errorf("snippet name must not contain path separators or file extensions: %q", name)
@@ -95,8 +92,8 @@ func ValidateContent(code, lang string) error {
 	if strings.TrimSpace(code) == "" {
 		return fmt.Errorf("snippet code must not be empty")
 	}
-	if len(code) > maxSnippetCodeBytes {
-		return fmt.Errorf("snippet code exceeds %d bytes", maxSnippetCodeBytes)
+	if len(code) > MaxCodeBytes {
+		return fmt.Errorf("snippet code exceeds %d bytes", MaxCodeBytes)
 	}
 	if err := guard.CheckNoSecrets(code); err != nil {
 		return fmt.Errorf("snippet code failed secret check: %w", err)

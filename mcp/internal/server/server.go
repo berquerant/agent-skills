@@ -82,14 +82,14 @@ func New(cfg *feature.Config, reg *feature.Registry, clock feature.Clock, errOut
 		return nil, fmt.Errorf("validate directories: %w", err)
 	}
 
-	logger, logWriter, openedFile, err := setupLogger(cfg, errOut)
+	logSetup, err := setupLogger(cfg, errOut)
 	if err != nil {
 		return nil, err
 	}
 
 	reg, err = ensureRegistry(reg)
 	if err != nil {
-		closeLogFile(openedFile)
+		closeLogFile(logSetup.file)
 		return nil, err
 	}
 
@@ -98,10 +98,10 @@ func New(cfg *feature.Config, reg *feature.Registry, clock feature.Clock, errOut
 		Version: BuildVersion(),
 	}, nil)
 
-	env := cfg.ToEnv(logger, clock)
+	env := cfg.ToEnv(logSetup.logger, clock)
 	active, err := reg.RegisterEnabled(mcpSrv, env, cfg.Enabled)
 	if err != nil {
-		closeLogFile(openedFile)
+		closeLogFile(logSetup.file)
 		return nil, err
 	}
 
@@ -112,7 +112,7 @@ func New(cfg *feature.Config, reg *feature.Registry, clock feature.Clock, errOut
 
 	// Emit single startup summary line to logWriter (stderr or log file; never stdout).
 	_, _ = fmt.Fprintf(
-		logWriter,
+		logSetup.writer,
 		"%s (%s) started: features=[%s] tools=[%s]\n",
 		ServerName,
 		BuildVersion(),
@@ -124,18 +124,24 @@ func New(cfg *feature.Config, reg *feature.Registry, clock feature.Clock, errOut
 		MCPServer: mcpSrv,
 		Active:    active,
 		Config:    cfg,
-		logFile:   openedFile,
+		logFile:   logSetup.file,
 	}, nil
 }
 
-func setupLogger(cfg *feature.Config, errOut io.Writer) (*slog.Logger, io.Writer, *os.File, error) {
+type loggerSetup struct {
+	logger *slog.Logger
+	writer io.Writer
+	file   *os.File
+}
+
+func setupLogger(cfg *feature.Config, errOut io.Writer) (loggerSetup, error) {
 	logWriter := errOut
 	var openedFile *os.File
 	if cfg.LogFile != "" {
 		// #nosec G304 -- user-configured log file path
 		f, err := os.OpenFile(cfg.LogFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
 		if err != nil {
-			return nil, nil, nil, fmt.Errorf("open log file %s: %w", cfg.LogFile, err)
+			return loggerSetup{}, fmt.Errorf("open log file %s: %w", cfg.LogFile, err)
 		}
 		openedFile = f
 		logWriter = f
@@ -144,11 +150,15 @@ func setupLogger(cfg *feature.Config, errOut io.Writer) (*slog.Logger, io.Writer
 	level, err := parseLogLevel(cfg.LogLevel)
 	if err != nil {
 		closeLogFile(openedFile)
-		return nil, nil, nil, err
+		return loggerSetup{}, err
 	}
 
 	logger := slog.New(slog.NewTextHandler(logWriter, &slog.HandlerOptions{Level: level}))
-	return logger, logWriter, openedFile, nil
+	return loggerSetup{
+		logger: logger,
+		writer: logWriter,
+		file:   openedFile,
+	}, nil
 }
 
 func ensureRegistry(reg *feature.Registry) (*feature.Registry, error) {

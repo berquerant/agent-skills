@@ -196,11 +196,7 @@ func (f *Feature) handleCreate(in CreateInput) (CreateOutput, error) {
 	}
 	dagID := in.DAGID
 	if dagID == "" {
-		id, err := store.GenerateID()
-		if err != nil {
-			return CreateOutput{}, err
-		}
-		dagID = "dag-" + id[:12]
+		dagID = "dag-" + store.GenerateID()
 	}
 	nowStr := f.clock.Now().UTC().Format(time.RFC3339)
 	tasks, err := ValidateAndInitTasks(in.Tasks, nowStr)

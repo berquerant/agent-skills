@@ -9,8 +9,9 @@ readonly mcp_bin="${mcp_dir}/bin/agent-skills-mcp"
 
 generate() {
   (cd "${mcp_dir}" && go build -o "${mcp_bin}" ./cmd/agent-skills-mcp)
-  local help_out
+  local help_out go_version
   help_out="$("${mcp_bin}" --help 2>&1)"
+  go_version="$(awk '/^go[[:space:]]+/ { print $2; exit }' "${mcp_dir}/go.mod")"
 
   cat <<README_EOF
 # agent-skills-mcp
@@ -19,7 +20,7 @@ ${help_out}
 
 ## Requirements
 
-- Go \`1.27.4\` or later
+- Go \`${go_version}\` or later
 
 ## Installation
 

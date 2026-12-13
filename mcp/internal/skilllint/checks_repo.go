@@ -7,21 +7,36 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/berquerant/agent-skills/mcp/internal/set"
 )
 
-var crossSkillRelRegex = regexp.MustCompile(`\.\./[a-z0-9-]+/`)
+var crossSkillRelRegex = regexp.MustCompile(`\.\./([a-z0-9-]+)/`)
 
-func checkGSiblingReferences(
-	skillsRoot, repoRoot, skillName string,
-	allContents map[string]string,
-) (map[string]int, []string) {
-	siblings := listSiblingSkillNames(skillsRoot, repoRoot, skillName)
-	siblingCounts := make(map[string]int)
+type siblingCheckInput struct {
+	skillsRoot  string
+	repoRoot    string
+	skillName   string
+	allContents map[string]string
+}
+
+type siblingCheckResult struct {
+	siblingCounts map[string]int
+	crossLinks    []string
+	findings      []Finding
+}
+
+func checkGSiblingReferences(in siblingCheckInput) siblingCheckResult {
+	siblings := listSiblingSkillNames(in.skillsRoot, in.repoRoot, in.skillName)
+	siblingSet := set.New(siblings...)
+	res := siblingCheckResult{
+		siblingCounts: make(map[string]int),
+	}
 
 	for _, sib := range siblings {
 		re := regexp.MustCompile(`(^|[^a-zA-Z0-9_-])` + regexp.QuoteMeta(sib) + `([^a-zA-Z0-9_-]|$)`)
 		count := 0
-		for _, content := range allContents {
+		for _, content := range in.allContents {
 			for _, line := range splitLines(content) {
 				if re.MatchString(line) {
 					count++
@@ -29,23 +44,33 @@ func checkGSiblingReferences(
 			}
 		}
 		if count > 0 {
-			siblingCounts[sib] = count
+			res.siblingCounts[sib] = count
 		}
 	}
 
-	var crossLinks []string
-	for _, rel := range sortedMapKeys(allContents) {
-		for idx, line := range splitLines(allContents[rel]) {
-			for _, m := range crossSkillRelRegex.FindAllString(line, -1) {
-				crossLinks = append(crossLinks, fmt.Sprintf("%s:%d:%s", rel, idx+1, m))
+	for _, rel := range sortedMapKeys(in.allContents) {
+		for idx, line := range splitLines(in.allContents[rel]) {
+			for _, m := range crossSkillRelRegex.FindAllStringSubmatch(line, -1) {
+				if !siblingSet.Has(m[1]) {
+					continue
+				}
+				entry := fmt.Sprintf("%s:%d:%s", rel, idx+1, m[0])
+				res.crossLinks = append(res.crossLinks, entry)
+				res.findings = append(res.findings, Finding{
+					Check:    CheckG,
+					Severity: SeverityWarning,
+					File:     rel,
+					Line:     idx + 1,
+					Message:  fmt.Sprintf("CROSS-SKILL relative link (%s) in %s:%d; refer to sibling skills by name", m[0], rel, idx+1),
+				})
 			}
 		}
 	}
-	return siblingCounts, crossLinks
+	return res
 }
 
 func listSiblingSkillNames(skillsRoot, repoRoot, currentSkill string) []string {
-	seen := make(map[string]bool)
+	seen := set.New[string]()
 	for _, parent := range []string{filepath.Join(repoRoot, "skills"), skillsRoot} {
 		entries, err := os.ReadDir(parent)
 		if err != nil {
@@ -56,15 +81,10 @@ func listSiblingSkillNames(skillsRoot, repoRoot, currentSkill string) []string {
 			if !d.IsDir() || name == currentSkill || !skillNameRegex.MatchString(name) {
 				continue
 			}
-			seen[name] = true
+			seen.Add(name)
 		}
 	}
-	out := make([]string, 0, len(seen))
-	for name := range seen {
-		out = append(out, name)
-	}
-	slices.Sort(out)
-	return out
+	return set.Sorted(seen)
 }
 
 func checkHRepoRegistration(repoRoot, skillName string) []Finding {
@@ -110,7 +130,7 @@ func checkIDuplicateHeadings(skillDirAbs, skillsRoot, repoRoot, skillName string
 	}
 
 	headingSkills := make(map[string][]string)
-	inTarget := make(map[string]bool)
+	inTarget := set.New[string]()
 
 	for _, refFile := range collectReferenceMarkdownFiles(skillsRoot, repoRoot) {
 		ownerSkill := filepath.Base(filepath.Dir(filepath.Dir(refFile)))
@@ -124,14 +144,14 @@ func checkIDuplicateHeadings(skillDirAbs, skillsRoot, repoRoot, skillName string
 				headingSkills[line] = append(headingSkills[line], ownerSkill)
 			}
 			if ownerSkill == skillName {
-				inTarget[line] = true
+				inTarget.Add(line)
 			}
 		}
 	}
 
 	var duplicates []string
 	for heading, owners := range headingSkills {
-		if len(owners) > 1 && inTarget[heading] {
+		if len(owners) > 1 && inTarget.Has(heading) {
 			duplicates = append(duplicates, fmt.Sprintf("%s -> %s", heading, strings.Join(owners, " ")))
 		}
 	}
@@ -158,8 +178,7 @@ func extractMarkdownH2H3Headings(lines []string) []string {
 }
 
 func collectReferenceMarkdownFiles(skillsRoot, repoRoot string) []string {
-	seen := make(map[string]bool)
-	var files []string
+	seen := set.New[string]()
 	for _, parent := range []string{filepath.Join(repoRoot, "skills"), skillsRoot} {
 		skillDirs, err := os.ReadDir(parent)
 		if err != nil {
@@ -178,14 +197,9 @@ func collectReferenceMarkdownFiles(skillsRoot, repoRoot string) []string {
 				if re.IsDir() || !strings.HasSuffix(re.Name(), ".md") {
 					continue
 				}
-				full := filepath.Clean(filepath.Join(refDir, re.Name()))
-				if !seen[full] {
-					seen[full] = true
-					files = append(files, full)
-				}
+				seen.Add(filepath.Clean(filepath.Join(refDir, re.Name())))
 			}
 		}
 	}
-	slices.Sort(files)
-	return files
+	return set.Sorted(seen)
 }

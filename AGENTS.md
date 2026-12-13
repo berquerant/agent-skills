@@ -55,12 +55,13 @@ Skills and agent operations in this repository are strictly self-contained and o
 - **Human-Only Citation Links**: Any external URLs retained in references are strictly for human reference and citation purposes only.
 
 ### 7. Companion Go MCP Server (`mcp/`)
-- The companion single-binary MCP server (`agent-skills-mcp`) resides in the standalone Go module under `mcp/` (`github.com/berquerant/agent-skills/mcp`, Go `1.27.4`). See [`mcp/references/architecture.md`](mcp/references/architecture.md) for architectural design and component diagrams.
+- The companion single-binary MCP server (`agent-skills-mcp`) resides in the standalone Go module under `mcp/` (`github.com/berquerant/agent-skills/mcp`, Go `1.27.5`). See [`mcp/references/architecture.md`](mcp/references/architecture.md) for architectural design and component diagrams.
 - **Optional Dependency Principle**: Skills under `skills/` must remain portable and usable without the MCP server; when MCP tools are available in the host environment, skills prioritize calling them. Non-MCP fallbacks must follow the 3-pattern classification enforced by [`skill-review`](skills/skill-review/references/skill-review-checklist.md):
   - **Pattern A (Multi-step manual fallback)**: Offload procedures, state tracking, and templates to `references/`, leaving only a 1–2 line pointer in `SKILL.md`.
   - **Pattern B (Trivial standard-CLI fallback)**: Keep inline in `SKILL.md` only when portable standard CLI commands (`git`, `find`, etc.) substitute in ≤ 3 lines per step.
   - **Pattern C (Deterministic analysis / strict verification)**: Do not maintain parallel full manual re-implementations of AST, cryptographic, or lint checks; require or recommend the MCP/CLI tool and limit fallbacks to a minimal manual checklist (≤ 5 bullets) or a `references/` pointer.
 - **Domain & Adapter Separation**: Keep feature logic under `mcp/internal/<feature>` decoupled from MCP transport concerns, manage flags and environment variables via `github.com/berquerant/structconfig`, and run MCP doc-generation, test, and lint tasks via `mise` (see [README.md](README.md#development)).
+- **Go Code Quality & Signature Clarity**: Keep `.go` files concise, refactor functions/methods with many or ambiguous parameters/return values using `struct` types or explicit Go doc comments, and follow all complexity and unit-naming rules in [`mcp/AGENTS.md`](mcp/AGENTS.md#5-code-quality--complexity-constraints).
 - **Package Documentation (`doc.go` & `README.md`)**: Every Go package under `mcp/` must contain a `doc.go` file holding only the package doc comment (`// Package <name> ...` and `package <name>`) and an English `README.md` with deeper architectural, API/tool, and operational details, enforced via `mise run mcp:package-docs` (see [`mcp/AGENTS.md`](mcp/AGENTS.md#6-package-documentation-convention)).
 
 ### 8. Approvable Snippet Catalog Operation via `agent-retrospective`

@@ -148,9 +148,6 @@ type headerWriteParams struct {
 
 func (m *Manager) writeHeaderFile(p headerWriteParams) error {
 	return m.withLockedRoot(p.relPath, func(root *os.Root) error {
-		if err := os.MkdirAll(filepath.Dir(p.absPath), 0o700); err != nil {
-			return fmt.Errorf("create context dir: %w", err)
-		}
 		if _, err := root.Stat(p.relPath); err == nil {
 			return fmt.Errorf("checkpoint generation file already exists: %s", p.absPath)
 		}
@@ -165,7 +162,7 @@ func (m *Manager) writeHeaderFile(p headerWriteParams) error {
 		_, _ = fmt.Fprintf(&b, "- **Objective**: %s\n", sanitizeSingleLine(p.in.Objective))
 		_, _ = fmt.Fprintf(&b, "- **Status**: %s\n\n---\n", LogStatusInProgress)
 
-		return store.WriteAtomic(p.absPath, []byte(b.String()), 0o600)
+		return store.WriteAtomicRoot(m.rootDir, p.relPath, []byte(b.String()), 0o600)
 	})
 }
 
@@ -313,7 +310,7 @@ func (m *Manager) SetStatus(in SetStatusInput) (SetStatusOutput, error) {
 		if !replaced {
 			return fmt.Errorf("header Status line not found in %s", resolved.Abs)
 		}
-		if err := store.WriteAtomic(resolved.Abs, []byte(updated), 0o600); err != nil {
+		if err := store.WriteAtomicRoot(m.rootDir, resolved.Rel, []byte(updated), 0o600); err != nil {
 			return err
 		}
 		out = SetStatusOutput{

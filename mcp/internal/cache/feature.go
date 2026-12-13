@@ -69,10 +69,14 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 
 	getMaxBytes := max(int(cfg.MaxCacheSize)+getOutputEnvelopeAllowanceBytes, env.MaxOutputSize)
 
-	feature.AddSafeToolWithMax(s, env, getMaxBytes, &mcp.Tool{
-		Name:        "cache_get",
-		Description: "Retrieve cached execution record by key or invocation parameters (type, name, dir, args, stdin).",
-		Annotations: feature.ReadOnlyAnnotations(),
+	feature.AddSafeToolWithMax(s, feature.SafeToolOptions{
+		Env:      env,
+		MaxBytes: getMaxBytes,
+		Tool: &mcp.Tool{
+			Name:        "cache_get",
+			Description: "Retrieve cached execution record by key or invocation parameters (type, name, dir, args, stdin).",
+			Annotations: feature.ReadOnlyAnnotations(),
+		},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in QueryInput) (GetOutput, error) {
 		return svc.Get(in), nil
 	})

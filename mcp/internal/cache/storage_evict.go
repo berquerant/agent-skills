@@ -132,10 +132,10 @@ func (s *Storage) Purge(all bool) (PurgeResult, error) {
 		var trackedFreedBytes int64
 
 		for _, shard := range listShardDirs(root) {
-			c, b, tb := s.purgeShard(root, shard, all, now)
-			deletedCount += c
-			freedBytes += b
-			trackedFreedBytes += tb
+			stats := s.purgeShard(root, shard, all, now)
+			deletedCount += stats.deletedCount
+			freedBytes += stats.freedBytes
+			trackedFreedBytes += stats.trackedFreedBytes
 			_ = root.Remove(shard) // Removes shard directory only if empty
 		}
 
@@ -153,36 +153,40 @@ func (s *Storage) Purge(all bool) (PurgeResult, error) {
 	return out, err
 }
 
-func (s *Storage) purgeShard(root *os.Root, shard string, all bool, now int64) (int, int64, int64) {
-	deletedCount := 0
-	var freedBytes int64
-	var trackedFreedBytes int64
+type shardPurgeStats struct {
+	deletedCount      int
+	freedBytes        int64
+	trackedFreedBytes int64
+}
+
+func (s *Storage) purgeShard(root *os.Root, shard string, all bool, now int64) shardPurgeStats {
+	var stats shardPurgeStats
 
 	forEachShardZstEntry(root, shard, func(rel, name string, info os.FileInfo) {
 		sz := info.Size()
 		if isTmpFile(name) {
 			if isStaleTmpFile(info, now, all) && root.Remove(rel) == nil {
-				deletedCount++
-				freedBytes += sz
+				stats.deletedCount++
+				stats.freedBytes += sz
 			}
 			return
 		}
 		if all {
 			if root.Remove(rel) == nil {
-				deletedCount++
-				freedBytes += sz
-				trackedFreedBytes += sz
+				stats.deletedCount++
+				stats.freedBytes += sz
+				stats.trackedFreedBytes += sz
 			}
 			return
 		}
 		if rec, ok := parseCacheFileInfo(rel, name, sz); ok && rec.ttlTS <= now {
 			if s.unlinkAndDeduct(root, rel, sz) {
-				deletedCount++
-				freedBytes += sz
+				stats.deletedCount++
+				stats.freedBytes += sz
 			}
 		}
 	})
-	return deletedCount, freedBytes, trackedFreedBytes
+	return stats
 }
 
 func (s *Storage) ensureCapacity(root *os.Root, newSize, now int64) bool {

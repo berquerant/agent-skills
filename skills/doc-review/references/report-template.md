@@ -64,9 +64,9 @@ Every finding must include four core components:
 
 ## Recommended Next Steps
 
-- [ ] Apply documentation improvements via [`doc-refactor`](../doc-refactor/SKILL.md).
-- [ ] Post review comments or engage in discussion via [`review-discussion`](../review-discussion/SKILL.md).
-- [ ] Craft commit or PR updates via [`change-message`](../change-message/SKILL.md).
+- [ ] Apply documentation improvements via `doc-refactor`.
+- [ ] Post review comments or engage in discussion via `review-discussion`.
+- [ ] Craft commit or PR updates via `change-message`.
 ```
 
 ---
@@ -99,6 +99,6 @@ Every finding must include four core components:
 
 ## Recommended Next Steps
 
-- [ ] Batch-refactor affected documents via [`doc-refactor`](../doc-refactor/SKILL.md).
-- [ ] Formulate thread responses via [`review-discussion`](../review-discussion/SKILL.md).
+- [ ] Batch-refactor affected documents via `doc-refactor`.
+- [ ] Formulate thread responses via `review-discussion`.
 ```

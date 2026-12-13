@@ -52,7 +52,7 @@ Identify the anchor repository, target repositories, and staging mode before mak
    <R>/.git-worktree/_external/<repo-name>/<sanitized-branch-or-ref>
    ```
    When composing manually, replace `/` and other unsafe characters with `-` (e.g. `feat/x` → `feat-x`) to match `worktree_resolve_path`.
-   Use `worktree_plan_commands` (`action: "setup"`) to synthesize shell-safe staging commands and the `R/.git/info/exclude` snippet for the approval gate.
+   Use `worktree_plan_commands` (`action: "setup"`) to synthesize shell-safe staging commands and the git exclude snippet (`git -C <R> rev-parse --git-path info/exclude`) for the approval gate.
 
 Verify: Anchor `R`, target paths, staging mode, base refs, and collision-free mount paths are determined.
 
@@ -60,12 +60,14 @@ Verify: Anchor `R`, target paths, staging mode, base refs, and collision-free mo
 
 ## Step 2: Approve & Stage Worktrees
 
-Present the setup plan (target repositories, mode, base refs, mount paths under `R`, and the `R/.git/info/exclude` update) and obtain **one-time explicit user approval** before executing:
+Present the setup plan (target repositories, mode, base refs, mount paths under `R`, and the git exclude update) and obtain **one-time explicit user approval** before executing:
 
 1. **Exclude from `R` Without Modifying `.gitignore`**:
-   Add `/.git-worktree/` to `<R>/.git/info/exclude` idempotently so `R`'s tracked `.gitignore` and `git status` remain clean:
+   Add `/.git-worktree/` to `R`'s git exclude file (resolved via `git rev-parse --git-path info/exclude` so it works both in standard repositories and when `R` itself is a linked git worktree) idempotently so `R`'s tracked `.gitignore` and `git status` remain clean:
    ```sh
-   grep -qxF '/.git-worktree/' <R>/.git/info/exclude || printf '\n/.git-worktree/\n' >> <R>/.git/info/exclude
+   exclude="$(git -C <R> rev-parse --git-path info/exclude)"
+   mkdir -p "$(dirname "$exclude")"
+   grep -qxF '/.git-worktree/' "$exclude" 2>/dev/null || printf '\n/.git-worktree/\n' >> "$exclude"
    ```
 2. **Create Staged Worktrees (or Local Clones)**:
    Ensure parent directories exist, then stage each target according to the approved mode:
@@ -126,7 +128,7 @@ Verify: Temporary worktrees no longer appear in `git -C <target-path> worktree l
 ## Guidelines
 
 - **Require one-time setup approval before staging**: Present the full target list, mode, and mount paths before running setup commands so workspace boundaries are expanded only with explicit user consent.
-- **Exclude via `.git/info/exclude`, not `.gitignore`**: Register `/.git-worktree/` in `<R>/.git/info/exclude` so the anchor repository's tracked files and diffs stay clean.
+- **Exclude via git `info/exclude`, not `.gitignore`**: Register `/.git-worktree/` in `R`'s git exclude file (resolved via `git -C <R> rev-parse --git-path info/exclude`) so the anchor repository's tracked files and diffs stay clean—even when `R` itself is a linked git worktree.
 - **Keep external checkouts isolated from primary working trees**: Stage from remote default branches or explicit refs via `worktree` or local clone so in-progress work in target repositories is never overwritten.
 - **Respect the `.git` pointer boundary**: Treat file operations under `<R>/.git-worktree/_external/` as in-workspace, and handle `git commit`/`push`/`worktree remove` with appropriate approval when sandboxes restrict external `.git` writes.
 - **Confirm before force-removing or discarding changes**: Never pass `--force` to `git worktree remove` or delete dirty clones without explicit user confirmation.

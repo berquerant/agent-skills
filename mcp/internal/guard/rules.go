@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"github.com/berquerant/agent-skills/mcp/internal/set"
 )
 
 //go:embed rules.json
@@ -30,14 +32,14 @@ type dynamicCommandRulesConfig struct {
 
 // MultiSubcommandCLISpec describes value-taking flags and two-level subcommand groups for a CLI.
 type MultiSubcommandCLISpec struct {
-	ValueFlags     map[string]bool
-	TwoLevelGroups map[string]bool
+	ValueFlags     set.Set[string]
+	TwoLevelGroups set.Set[string]
 	AnyTwoLevel    bool
 }
 
 // DynamicCommandRuleSet holds compiled rules loaded from rules.json for dynamic_command detection.
 type DynamicCommandRuleSet struct {
-	TransparentWrappers map[string]map[string]bool
+	TransparentWrappers map[string]set.Set[string]
 	MultiSubcommandCLIs map[string]MultiSubcommandCLISpec
 	InlineInterpreters  []string
 }
@@ -59,9 +61,9 @@ type compiledRule struct {
 // Loaded rule sets populated from embedded rules.json at package initialization.
 var (
 	// SensitiveFilenames lists exact filenames blocked from reading, caching, or writing.
-	SensitiveFilenames map[string]struct{}
+	SensitiveFilenames set.Set[string]
 	// SensitiveExtensions lists file extensions associated with private keys, certificates, and keystores.
-	SensitiveExtensions map[string]struct{}
+	SensitiveExtensions set.Set[string]
 	// SensitiveKeySubstrings lists key/variable name substrings treated as sensitive during log scrubbing.
 	SensitiveKeySubstrings []string
 	// DynamicCommandRules holds wrapper, multi-subcommand CLI, and interpreter rules from rules.json.
@@ -84,8 +86,8 @@ func loadEmbeddedRules() error {
 		return fmt.Errorf("decode rules.json: %w", err)
 	}
 
-	SensitiveFilenames = toStringSet(cfg.SensitiveFilenames)
-	SensitiveExtensions = toStringSet(cfg.SensitiveExtensions)
+	SensitiveFilenames = toNormalizedSet(cfg.SensitiveFilenames, true)
+	SensitiveExtensions = toNormalizedSet(cfg.SensitiveExtensions, true)
 	SensitiveKeySubstrings = cfg.SensitiveKeySubstrings
 
 	var err error
@@ -113,13 +115,13 @@ func compileDynamicCommandRules(cfg dynamicCommandRulesConfig) (DynamicCommandRu
 		return DynamicCommandRuleSet{}, fmt.Errorf("dynamic_command_rules.multi_subcommand_clis must not be empty")
 	}
 
-	wrappers := make(map[string]map[string]bool, len(cfg.TransparentWrappers))
+	wrappers := make(map[string]set.Set[string], len(cfg.TransparentWrappers))
 	for name, opts := range cfg.TransparentWrappers {
 		trimmed := strings.TrimSpace(name)
 		if trimmed == "" {
 			return DynamicCommandRuleSet{}, fmt.Errorf("dynamic_command_rules.transparent_wrappers: key must not be empty")
 		}
-		wrappers[trimmed] = toBoolMap(opts)
+		wrappers[trimmed] = toNormalizedSet(opts, false)
 	}
 
 	clis := make(map[string]MultiSubcommandCLISpec, len(cfg.MultiSubcommandCLIs))
@@ -129,8 +131,8 @@ func compileDynamicCommandRules(cfg dynamicCommandRulesConfig) (DynamicCommandRu
 			return DynamicCommandRuleSet{}, fmt.Errorf("dynamic_command_rules.multi_subcommand_clis: key must not be empty")
 		}
 		clis[trimmed] = MultiSubcommandCLISpec{
-			ValueFlags:     toBoolMap(spec.ValueFlags),
-			TwoLevelGroups: toBoolMap(spec.TwoLevelGroups),
+			ValueFlags:     toNormalizedSet(spec.ValueFlags, false),
+			TwoLevelGroups: toNormalizedSet(spec.TwoLevelGroups, false),
 			AnyTwoLevel:    spec.AnyTwoLevel,
 		}
 	}
@@ -152,24 +154,18 @@ func compileDynamicCommandRules(cfg dynamicCommandRulesConfig) (DynamicCommandRu
 	}, nil
 }
 
-func toBoolMap(items []string) map[string]bool {
-	m := make(map[string]bool, len(items))
+func toNormalizedSet(items []string, lower bool) set.Set[string] {
+	s := set.WithCap[string](len(items))
 	for _, item := range items {
-		if trimmed := strings.TrimSpace(item); trimmed != "" {
-			m[trimmed] = true
+		trimmed := strings.TrimSpace(item)
+		if lower {
+			trimmed = strings.ToLower(trimmed)
+		}
+		if trimmed != "" {
+			s.Add(trimmed)
 		}
 	}
-	return m
-}
-
-func toStringSet(items []string) map[string]struct{} {
-	set := make(map[string]struct{}, len(items))
-	for _, item := range items {
-		if trimmed := strings.ToLower(strings.TrimSpace(item)); trimmed != "" {
-			set[trimmed] = struct{}{}
-		}
-	}
-	return set
+	return s
 }
 
 func compileNamedRules(section string, items []namedPatternConfig) ([]compiledRule, error) {
