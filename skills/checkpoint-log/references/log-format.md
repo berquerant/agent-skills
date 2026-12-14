@@ -1,6 +1,6 @@
 # Checkpoint Log Format Specification
 
-This document defines the structure, conventions, and entry templates for checkpoint logs managed by `checkpoint-log`. For file storage paths and directory hierarchy, refer to [path-conventions.md](path-conventions.md).
+This document defines the structure, rendered Markdown format, and field guidelines for checkpoint logs managed by `agent-skills-mcp` (`checkpoint_init`, `checkpoint_append`, `checkpoint_set_status`). The server generates and appends these Markdown blocks atomically; use Section 4 and Section 5 to author clean, sanitized tool inputs. For file storage paths and directory hierarchy, refer to [path-conventions.md](path-conventions.md).
 Record file paths, locations, and targets as accessible Markdown links (or unadorned raw strings where plain-text logs are required).
 
 ---
@@ -15,7 +15,7 @@ A checkpoint log file consists of two parts:
 
 ## 2. Header Block Template
 
-When initializing a new checkpoint log file, write the header block at the top:
+`checkpoint_init` writes the following header block at the top of the log file:
 
 ```markdown
 # Task Checkpoint Log: <Short Task Title>
@@ -35,7 +35,7 @@ When initializing a new checkpoint log file, write the header block at the top:
 
 ## 3. Step Checkpoint Entry Template
 
-Append a new entry at the bottom of the log file whenever a step or milestone is completed:
+`checkpoint_append` appends an entry in the following format whenever a step or milestone is completed:
 
 ```markdown
 ## [<YYYY-MM-DD HH:MM:SS>] Step <N>: <Step Title>

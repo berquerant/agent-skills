@@ -60,7 +60,7 @@ Adopt `step-gate` when the execution requires fine-grained user checkpoint gates
 
 ### 2.4 Confirm `checkpoint-log` Up Front
 Confirm the `checkpoint-log` path in Step 1 before exploration starts (unless the user explicitly opts out) so investigation findings, plans, decisions, and verification outcomes are persisted without a follow-up round-trip:
-- Resolve a structured candidate path via `checkpoint_init` with `propose_only: true` (or manual path conventions if MCP is unavailable).
+- Resolve a structured candidate path via `checkpoint_init` with `propose_only: true`.
 - Combine the path confirmation with any Step 1 clarifying question in a single turn.
 
 **Step 1 Proposal / Plan Declaration**:

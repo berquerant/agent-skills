@@ -24,9 +24,9 @@ plans and post-execution reports with explicit user path confirmation.
 Investigate the user's request and inspect relevant files, environment context,
 and constraints.
 
-1. **Confirm Checkpoint Path Up Front**: Before starting exploration, propose a context-scoped path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`, or manual path convention if MCP is unavailable) and obtain user confirmation so findings, scrutinized plans, and execution progress are saved without a post-report round-trip (skip only if the user explicitly opts out).
+1. **Confirm Checkpoint Path Up Front**: Before starting exploration, propose a context-scoped path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`) and obtain user confirmation so findings, scrutinized plans, and execution progress are saved without a post-report round-trip (skip only if the user explicitly opts out).
 2. **Investigate Context**: Read relevant files, configurations, documentation,
-   and git history. Do not modify files in this step. Check existing project and `project: "global"` snippets (e.g. via `snippet_list` when `agent-skills-mcp` is available, per `command-snippet`) to reuse read-only helpers, and batch repetitive inspections into atomic read-only snippets. When using high-cost
+   and git history. Do not modify files in this step. Check existing project and `project: "global"` snippets via `snippet_list` (per `command-snippet`) to reuse read-only helpers, and batch repetitive inspections into atomic read-only snippets. When using high-cost
    methods (such as APIs or remote queries), minimize total cost across time,
    local compute, and server load by fetching content once to a local file/cache
    and querying it locally for subsequent analysis.

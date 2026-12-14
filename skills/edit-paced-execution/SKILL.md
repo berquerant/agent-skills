@@ -19,7 +19,7 @@ For reporting templates and threshold heuristics, refer to [pace-monitoring-guid
 
 ## Prerequisites
 
-- Access to the companion MCP server (`agent-skills-mcp`) providing the `pace-guard` toolset (`pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness`). If the MCP server is unavailable, refer to [pace-monitoring-guide.md](references/pace-monitoring-guide.md) as the manual pacing and stall reporting fallback.
+- **Required**: Access to the companion MCP server (`agent-skills-mcp`) providing the `pace-guard` toolset (`pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness`). If `agent-skills-mcp` is unavailable, halt and prompt the user to install or connect it rather than tracking elapsed time or liveness manually.
 
 ---
 
@@ -27,10 +27,8 @@ For reporting templates and threshold heuristics, refer to [pace-monitoring-guid
 
 Before beginning task execution, analyze the task requirements and propose pacing thresholds and execution modes to the user.
 
-1. **Initialize Session**: Call the `pace_start` MCP tool with the desired `profile` (`quick`, `standard`, `deep`), `time_limit_sec`, `call_limit`, and `mode` (`standard`, `heavy`, `critical`, `unmonitored`). The tool returns the structured proposal block.
+1. **Initialize Session**: Call the `pace_start` MCP tool with the desired `profile` (`quick`, `standard`, `deep`), `time_limit_sec`, `call_limit`, and `mode` (`standard`, `heavy`, `critical`, `unmonitored`) following the heuristics in [pace-monitoring-guide.md](references/pace-monitoring-guide.md). The tool returns the structured proposal block.
 2. **Present Proposal**: Present the proposed limits and rationale to the user for acknowledgment.
-
-If the MCP server is unavailable, establish thresholds and command modes manually per [pace-monitoring-guide.md](references/pace-monitoring-guide.md).
 
 Verify: Pacing thresholds and command execution modes are proposed with clear rationale and acknowledged or adjusted by the user.
 
@@ -43,8 +41,6 @@ Track pace and command liveness using the MCP tools:
 - **Interval Tracking**: On each tool call, invoke `pace_tick` with `kind: "edit"`, `"non_edit"`, or `"parallel_batch"`. When a repository file is modified (`kind: "edit"`), the server resets the non-edit counter and elapsed timer automatically.
 - **Status Checks**: Call `pace_status` to query elapsed seconds and remaining call allowances without modifying counters.
 - **Process and Log Liveness**: Register long-running commands or background tasks via `pace_watch` (passing `pid`, `log_path`, or `artifact_path`) and sample execution health with `pace_liveness`.
-
-If the MCP server is unavailable, track elapsed time, non-edit calls, and command liveness manually per [pace-monitoring-guide.md](references/pace-monitoring-guide.md).
 
 Verify: Tool execution count, time elapsed since the last file modification, and command execution liveness are tracked accurately.
 
@@ -78,7 +74,7 @@ Upon receiving user input:
    - Adjust strategy according to the selected option or user-supplied instructions.
    - If the user requested adjusting thresholds (e.g., granting more time or tightening limits), apply the new thresholds.
 2. **Reset Tracking**:
-   - Reset intervals and counters via the `pace_reset` MCP tool (updating thresholds if requested). If the MCP server is unavailable, reset the counter and timer manually.
+   - Reset intervals and counters via the `pace_reset` MCP tool (updating thresholds if requested).
 3. **Proceed to Target Edit**:
    - Execute the agreed remediation or next step directly toward the intended file edit.
    - Continue the monitoring loop from Step 2.

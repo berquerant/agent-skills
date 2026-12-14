@@ -184,7 +184,8 @@ git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skill
 (cd agent-skills/mcp && go install ./cmd/agent-skills-mcp)
 ```
 
-Skills remain platform-agnostic and work standalone without the MCP server; see [`mcp/README.md`](mcp/README.md) for flags, host configuration, and architecture details.
+- **Skills requiring `agent-skills-mcp`**: `command-snippet`, `cli-command-splitter`, `snippet-review`, `skill-review` (CLI or MCP), `checkpoint-log`, `task-dependency-pipeline`, `edit-paced-execution`, and command caching in `explore-plan-execute`. If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
+- **Optional MCP (`git` CLI fallback)**: `git-worktree` and `cross-repo-worktree` prefer `worktree_*` tools when available and fall back to standard `git` commands otherwise. All other skills in `skills/` remain standalone without MCP. See [`mcp/README.md`](mcp/README.md) for flags, host configuration, and architecture details.
 
 ## Development
 

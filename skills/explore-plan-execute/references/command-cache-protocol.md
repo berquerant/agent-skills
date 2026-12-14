@@ -2,8 +2,8 @@
 
 Operational protocol for caching high-cost or external communication commands to minimize latency, API limits, and resource consumption across repetitive agent executions.
 
-> [!NOTE] Caching Mechanism & Fallback
-> By default, caching of command and tool execution results is managed via the companion MCP server (`agent-skills-mcp`) tools (`cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, and `cache_version`). When `agent-skills-mcp` is available, treat its cache storage as opaque—never inspect, list, or read files inside the MCP server's cache directory directly via file-read tools or shell commands. Use the file-based protocol below strictly as the manual fallback when the MCP server is unavailable in the environment.
+> [!IMPORTANT] Required MCP Caching (`agent-skills-mcp`)
+> Command and tool result caching is managed exclusively through `agent-skills-mcp` (`cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, and `cache_version`). Treat the MCP cache directory as opaque—never inspect, list, or read files inside it directly via file-read tools or shell commands. If `agent-skills-mcp` is unavailable when caching is needed, halt and prompt the user to install or connect it rather than creating manual cache files.
 
 ---
 
@@ -31,75 +31,19 @@ Cache entries must have an explicit expiration timestamp to prevent stale assump
 
 - **Default TTL**: **5 minutes (300 seconds)** from execution.
 - **Dynamic TTL Adjustment**:
-  - **Immutable Targets**: Completed CI jobs, tagged releases, or archived run artifacts may extend TTL up to **60 minutes (3600 seconds)** (the default `--cache-max-ttl` ceiling in `agent-skills-mcp`, which reports `effective_ttl` and `ttl_clamped` if a higher value is requested; adjust `--cache-max-ttl` when longer retention is needed, or retain for the current session in the manual fallback).
+  - **Immutable Targets**: Completed CI jobs, tagged releases, or archived run artifacts may extend TTL up to **60 minutes (3600 seconds)** (the default `--cache-max-ttl` ceiling in `agent-skills-mcp`, which reports `effective_ttl` and `ttl_clamped` if a higher value is requested; adjust `--cache-max-ttl` when longer retention is needed).
   - **Active Contexts**: In-progress pull request comments, active discussion threads, or mutable repository branches should reduce TTL to **1–2 minutes**, or be bypassed when freshness is critical.
 
 ---
 
-## 3. Cache Storage & Naming Specification
+## 3. MCP Caching Workflow & Lifecycle
 
-### 3.1 Cache Directory
-Cache files should be placed in a designated non-tracked cache directory, such as:
-- `${XDG_CACHE_HOME:-$HOME/.cache}/agent-skills/cmd-cache/`
-- Or a dedicated, git-ignored directory within the workspace (e.g. `.agents/cache/`).
-
-### 3.2 Filename Convention
-Cache files must encode scope, identity, command string, and timestamps to ensure isolation and self-describing lifecycles:
-
-```text
-<escaped_repo_path>__<escaped_branch>__<escaped_command>__<executed_at>__<expires_at>.cache
-```
-
-- **`<escaped_repo_path>`**: Repository relative path or slug where slashes and special characters are escaped (e.g. `github.com_berquerant_agent-skills`).
-- **`<escaped_branch>`**: Current git branch name sanitized for filenames (e.g. `main` or `feat_feature-name`).
-- **`<escaped_command>`**: The specific command line (or upstream pipeline command) sanitized for filenames (e.g. `gh_run_view_12345`). For excessively long commands, use a readable prefix combined with a deterministic hash (e.g. `gh_run_view_12345_hash_<sha256>`).
-- **`<executed_at>`**: Execution timestamp (UNIX epoch seconds or UTC ISO-8601 compact format: `YYYYMMDDTHHMMSSZ`).
-- **`<expires_at>`**: Expiration timestamp (UNIX epoch seconds or UTC ISO-8601 compact format).
-
----
-
-## 4. Execution Workflow
-
-When a candidate command is about to be executed:
-
-```text
-                 [Candidate Command Request]
-                              │
-               1. Is command cacheable & idempotent?
-                    ├── [No] ─> Execute directly without cache
-                    └── [Yes]
-                              │
-               2. Does a matching cache file exist?
-                    ├── [No] ─> Run command, save output to cache file
-                    └── [Yes]
-                              │
-               3. Is cache valid? (current_time < expires_at)
-                    ├── [Expired] ─> Delete stale cache, re-run & create new cache
-                    └── [Valid]   ─> Read cached content instead of re-running
-```
-
-### Step-by-Step Procedure
-
-1. **Check Existing Cache**:
-   - Query the cache directory for files matching `<escaped_repo_path>__<escaped_branch>__<escaped_command>__*`.
-2. **Evaluate Expiration**:
-   - If a cache exists and `current_time < expires_at`, adopt the cached content.
-   - If expired, remove the obsolete cache file and proceed as a cache miss.
-3. **Execute & Store (On Cache Miss)**:
-   - Run the command.
-   - If the command succeeds, write its stdout to `<escaped_repo_path>__<escaped_branch>__<escaped_command>__<now>__<now+ttl>.cache`.
-4. **Utilize Output Flexibly**:
-   - Do not force redundant piping (e.g. avoid useless `cat` when direct file reading is possible).
-   - Use direct file arguments where supported:
-     - `grep "PATTERN" "<cache_file>"`
-     - `jq '.field' "<cache_file>"`
-   - Use stdin / pipes when required by the toolchain:
-     - `cat "<cache_file>" | custom_processor`
-
----
-
-## 5. Cache Lifecycle & Cleanup
-
-- **Branch Deletion / Worktree Teardown**: When a git branch or worktree is deleted or cleaned up, all associated cache files matching `*__<escaped_branch>__*.cache` should be removed.
-- **Stale Entry Eviction**: Periodically or upon session conclusion, purge cache files whose `expires_at` has passed.
-- **Manual Invalidation**: If the user indicates that remote conditions have changed, immediately clear matching caches and fetch afresh.
+1. **Check & Retrieve (`cache_get` / `cache_exist`)**:
+   - Before running a cacheable command, check for a valid entry with `cache_get` (or `cache_exist`) scoped by repository, branch, and command parameters.
+   - If a non-expired entry exists, reuse the returned payload directly without re-running the external command.
+2. **Execute & Store (`cache_set`)**:
+   - On a cache miss, run the command. If it exits with status `0`, persist stdout with `cache_set` using an explicit TTL matching Section 2.
+3. **Invalidate & Clean Up (`cache_delete` / `cache_purge`)**:
+   - **Branch / Worktree Teardown**: Delete or purge associated entries when a branch or worktree is removed.
+   - **Remote State Changes**: If remote conditions change (e.g., new commits pushed or PR updated), invalidate the matching key via `cache_delete` before re-fetching.
+   - **Stale Eviction**: Use `cache_purge` to clear expired entries and `cache_version` to verify cache schema compatibility.

@@ -15,7 +15,7 @@ Instead of granting blanket approval to an entire CLI binary, this skill creates
 ## Prerequisites
 
 - Target CLI tool(s) to decompose (or a user request to reduce approval friction for a broad CLI).
-- Access to `command-snippet` (and optionally `agent-skills-mcp` tools `snippet_create` / `snippet_list`).
+- **Required**: Access to `command-snippet` and the companion MCP server (`agent-skills-mcp`) providing `snippet_create` and `snippet_list`. If `agent-skills-mcp` is unavailable, halt and prompt the user to install or connect it before creating split snippets.
 - Optional: `agent-retrospective` when prioritizing frequently used subcommands from past interaction logs.
 
 ---
@@ -24,7 +24,7 @@ Instead of granting blanket approval to an entire CLI binary, this skill creates
 
 1. **Identify Target Binary**: Confirm which multi-purpose CLI tool(s) to split (e.g., `gh`, `kubectl`, `docker`).
 2. **Optional History Lookup**: If the user wants to prioritize high-frequency or high-friction subcommands, consult `agent-retrospective` to extract recurring subcommands; otherwise, proceed directly with the subcommands needed for the current workflow.
-3. **Check Existing Split Snippets**: Before designing new snippets, search existing active snippets (via `snippet_list` with `filter` over `tools` and `tags`, or by inspecting the script directory as fallback) so subcommands already covered by reusable snippets are reused rather than duplicated.
+3. **Check Existing Split Snippets**: Before designing new snippets, search existing active snippets via `snippet_list` with a `filter` over `tools` and `tags` so subcommands already covered by reusable snippets are reused rather than duplicated.
 
 Verify: The target CLI binary and the remaining subcommands to split are clearly identified.
 
@@ -59,7 +59,7 @@ For each classified operation, design a dedicated snippet and delegate creation 
    - Include `set -euo pipefail` and a documentation header (`Description`, `Usage`).
 3. **Delegate Storage with Structured Metadata**:
    - Hand off to `command-snippet` (`scope: "reusable"`).
-   - When `snippet_create` is available, pass `tools`, `access_mode`, `categories`, `args`, `output`, and `tags`.
+   - Pass `tools`, `access_mode`, `categories`, `args`, `output`, and `tags` to `snippet_create`.
 
 Verify: Each snippet is saved as an immutable `reusable` snippet with strict argument validation and structured metadata.
 
@@ -67,14 +67,11 @@ Verify: Each snippet is saved as an immutable `reusable` snippet with strict arg
 
 ## Step 4: Verify Discoverability
 
-- **With `agent-skills-mcp` (Preferred)**:
-  1. **Query by Metadata**: Run `snippet_list` with an `expr-lang` `filter` combining `tools`, `access_mode`, `categories`, or `tags` (e.g., `access_mode == "readonly" && "gh" in tools`).
-  2. **Confirm Summary Completeness**: Verify that the returned `SnippetSummary` entries expose `purpose`, `tools`, `access_mode`, `categories`, `args`, `output`, and `tags` clearly enough for agents to invoke the snippet without reading its source file.
-- **Manual fallback**:
-  1. **Inspect by Prefix and Header**: List saved snippets under the reusable snippet directory (e.g., via `find` or `ls`) and verify that filenames follow the nature prefix convention (`ro_*`, `rw_*`, `rm_*`).
-  2. **Check Header Metadata**: Search snippet headers with `grep` (e.g., `Description` and `Usage`) to confirm each subcommand snippet is self-describing without reading its full body.
+1. **Query by Metadata**: Run `snippet_list` with an `expr-lang` `filter` combining `tools`, `access_mode`, `categories`, or `tags` (e.g., `access_mode == "readonly" && "gh" in tools`).
+2. **Confirm Summary Completeness**: Verify that the returned `SnippetSummary` entries expose `purpose`, `tools`, `access_mode`, `categories`, `args`, `output`, and `tags` clearly enough for agents to invoke the snippet without reading its source file.
+3. **Verify Nature Prefixes**: Confirm that every returned snippet name follows the nature prefix convention (`ro_*`, `rw_*`, `rm_*`) matching its `access_mode` so approval prefixes stay unambiguous.
 
-Verify: All newly created snippets are discoverable via `snippet_list` filters or naming/header conventions.
+Verify: All newly created snippets are discoverable via `snippet_list` filters and expose complete, prefix-aligned metadata.
 
 ---
 
