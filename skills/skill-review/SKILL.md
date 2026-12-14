@@ -16,7 +16,7 @@ This skill evaluates skills as skills: their structure, triggers, context effici
 
 This skill is strictly read-only and directly references three reference documents:
 - [skill-review-checklist.md](references/skill-review-checklist.md): evaluation criteria and verdict rules (single source of truth).
-- [automated-checks.md](references/automated-checks.md): specification and manual fallback checklist for checks A through K implemented in `agent-skills-mcp skill-lint`.
+- [automated-checks.md](references/automated-checks.md): specification for automated checks A through K implemented in `agent-skills-mcp skill-lint`.
 - [report-template.md](references/report-template.md): per-skill and batch report templates.
 
 ---
@@ -24,7 +24,7 @@ This skill is strictly read-only and directly references three reference documen
 ## Prerequisites
 
 - Read access to the target skill directories (each containing `SKILL.md`) and their sibling skills.
-- Access to the companion CLI or MCP server (`agent-skills-mcp`) providing the `skill-lint` subcommand or `lint_skill` and `lint_all` tools. If neither is available, follow the concise manual verification checklist in [automated-checks.md](references/automated-checks.md).
+- **Required**: Access to the companion CLI or MCP server (`agent-skills-mcp`) providing the `skill-lint` subcommand or `lint_skill` and `lint_all` tools. If neither is available, halt and prompt the user to install or connect `agent-skills-mcp` rather than attempting manual lint re-implementation.
 
 ---
 
@@ -45,7 +45,7 @@ Verify: Target skill directories (each containing `SKILL.md`) and their file inv
 
 ## Step 2: Run Automated Checks
 
-Execute automated checks A through K against each target skill using the CLI `agent-skills-mcp skill-lint` (or MCP tools `lint_skill` / `lint_all`). If `agent-skills-mcp` is unavailable in the environment, apply the concise manual verification checklist in [automated-checks.md](references/automated-checks.md):
+Execute automated checks A through K against each target skill using the CLI `agent-skills-mcp skill-lint` (or MCP tools `lint_skill` / `lint_all`) per [automated-checks.md](references/automated-checks.md). If `agent-skills-mcp` is unavailable, halt and ask the user to install or connect it before proceeding:
 
 ```sh
 agent-skills-mcp skill-lint skills/<target-skill>
@@ -62,7 +62,7 @@ Verify: Automated check results (both `[F]` errors and `[W]` warnings) are recor
 
 Using the automated results and direct file inspection, evaluate each target against dimensions **1. Scope & Granularity**, **2. Modularity & File Split**, and **3. Maintainability & Conventions** in [skill-review-checklist.md](references/skill-review-checklist.md):
 
-- Check that triggers define clear activation boundaries, guardrails scale proportionally with operational risk (low friction for read-only exploration, strict gates for state mutation), deep content is offloaded to one-level-deep `references/` with version/date anchors on external snapshots, optional MCP/CLI fallbacks strictly adhere to the three-pattern classification (Pattern A offloaded to `references/` with a 1–2 line pointer, Pattern B ≤ 3-line standard-CLI inline fallback, Pattern C minimal checklist without full manual re-implementation of deterministic checks), no real names, paths, or configs are committed even as examples, and guidelines pair affirmative rules with brief "Why" rationale.
+- Check that triggers define clear activation boundaries, guardrails scale proportionally with operational risk (low friction for read-only exploration, strict gates for state mutation), deep content is offloaded to one-level-deep `references/` with version/date anchors on external snapshots, MCP dependencies obey the explicit Required (fail-fast, no manual fallback) vs. Optional standard-CLI wrapper (≤ 3 lines per step) contract, no real names, paths, or configs are committed even as examples, and guidelines pair affirmative rules with brief "Why" rationale.
 - Record every finding with its severity (`[F]` / `[W]`) and exact location as a clickable Markdown link.
 
 Verify: Every checklist item in dimensions 1–3 has an explicit Pass, Warn, or Fail backed by line-level evidence.

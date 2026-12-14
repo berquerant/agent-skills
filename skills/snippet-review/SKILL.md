@@ -21,7 +21,7 @@ This skill is a specialized branch of code review, specifically tailored for cod
 
 - An execution snippet has been drafted or saved to a file (e.g. via `command-snippet`).
 - The snippet code is accessible for read-only inspection.
-- Access to the companion MCP server (`agent-skills-mcp`) providing the `snippet_audit` tool. If the MCP server is unavailable, refer to [intelligibility-rubric.md](references/intelligibility-rubric.md) as the manual evaluation fallback.
+- **Required**: Access to the companion MCP server (`agent-skills-mcp`) providing the `snippet_audit` tool. If `agent-skills-mcp` is unavailable, halt and prompt the user to install or connect it rather than scoring snippets manually. See [intelligibility-rubric.md](references/intelligibility-rubric.md) for complexity tier definitions, simplification strategies, and the consultation template.
 
 ---
 
@@ -29,17 +29,13 @@ This skill is a specialized branch of code review, specifically tailored for cod
 
 Audit the candidate snippet by invoking the `snippet_audit` MCP tool, passing the raw `code` or file `path` (and optional `language`). The tool automatically analyzes the five structural dimensions (SLOC, interface, control flow, concurrency, and hazards) and evaluates the complexity tier.
 
-If `agent-skills-mcp` is unavailable, inspect the five structural dimensions (SLOC/functions, interface/arguments, control flow/nesting, asynchrony, shell hazards) manually per [intelligibility-rubric.md](references/intelligibility-rubric.md).
-
 Verify: All five structural metrics are measured and recorded for the candidate snippet.
 
 ---
 
 ## Step 2: Rate Intelligibility & Complexity Tier
 
-Record the complexity tier and driver reasons directly from `snippet_audit` (`level` and `drivers[]`).
-
-If `agent-skills-mcp` is unavailable, assign Level 1 (Transparent) through Level 4 (Opaque) using the Four-Tier Rubric in [intelligibility-rubric.md](references/intelligibility-rubric.md).
+Record the complexity tier and driver reasons directly from `snippet_audit` (`level` and `drivers[]`), using [intelligibility-rubric.md](references/intelligibility-rubric.md) to interpret tier thresholds and remediation criteria.
 
 Verify: The snippet is assigned an explicit rating (Level 1, Level 2, Level 3, or Level 4) with documented evidence.
 

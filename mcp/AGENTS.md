@@ -75,22 +75,22 @@ flowchart TD
 
 ---
 
-## 4. Tripartite Consistency (MCP Tools, Skills, Fallbacks)
+## 4. Tool-Skill Consistency (MCP Tools, Skills, & References)
 
-- **Strict Tripartite Alignment**:
-  Every MCP tool, its corresponding agent skill under `skills/`, and the fallback documentation/scripts under `skills/*/references/` must always remain 100% consistent in behavior, naming, parameters, and terminology:
-  | Feature | MCP Tools | Primary Skill | Manual Fallback Reference / Script |
-  |---|---|---|---|
-  | `cache` | `cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version` | [`explore-plan-execute`](../skills/explore-plan-execute/SKILL.md) | [`command-cache-protocol.md`](../skills/explore-plan-execute/references/command-cache-protocol.md) |
-  | `skill-lint` | `lint_skill`, `lint_all` | [`skill-review`](../skills/skill-review/SKILL.md) | [`automated-checks.md`](../skills/skill-review/references/automated-checks.md) |
-  | `snippet-analyzer` | `snippet_audit` | [`snippet-review`](../skills/snippet-review/SKILL.md) | [`intelligibility-rubric.md`](../skills/snippet-review/references/intelligibility-rubric.md) |
-  | `snippet-manager` | `snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_verify`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup` | [`command-snippet`](../skills/command-snippet/SKILL.md) | [`approvable-patterns.md`](../skills/command-snippet/references/approvable-patterns.md) |
-  | `task-dag` | `dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete` | [`task-dependency-pipeline`](../skills/task-dependency-pipeline/SKILL.md) | [`dag-scheduling-guide.md`](../skills/task-dependency-pipeline/references/dag-scheduling-guide.md) |
-  | `checkpoint` | `checkpoint_init`, `checkpoint_append`, `checkpoint_resume`, `checkpoint_set_status`, `checkpoint_list` | [`checkpoint-log`](../skills/checkpoint-log/SKILL.md) | [`path-conventions.md`](../skills/checkpoint-log/references/path-conventions.md), [`log-format.md`](../skills/checkpoint-log/references/log-format.md) |
-  | `pace-guard` | `pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness` | [`edit-paced-execution`](../skills/edit-paced-execution/SKILL.md) | [`pace-monitoring-guide.md`](../skills/edit-paced-execution/references/pace-monitoring-guide.md) |
-  | `worktree` | `worktree_resolve_path`, `worktree_plan_commands`, `worktree_parse_list` | [`git-worktree`](../skills/git-worktree/SKILL.md), [`cross-repo-worktree`](../skills/cross-repo-worktree/SKILL.md) | [`git-worktree-commands.md`](../skills/git-worktree/references/git-worktree-commands.md), [`staging-modes.md`](../skills/cross-repo-worktree/references/staging-modes.md) |
-- **Optional Dependency Principle**:
-  Skills assume the MCP server is available by default for optimal performance, but must always provide explicit, functioning fallbacks to references or shell scripts when MCP is unavailable.
+- **Strict Alignment Across Tools, Skills, and Domain References**:
+  Every MCP tool, its corresponding agent skill under `skills/`, and any domain rubric/policy reference under `skills/*/references/` must remain 100% consistent in behavior, naming, parameters, and terminology:
+  | Feature | MCP Tools | Primary Skill | MCP Requirement | Domain Reference(s) |
+  |---|---|---|---|---|
+  | `cache` | `cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version` | [`explore-plan-execute`](../skills/explore-plan-execute/SKILL.md) | Required (fail-fast) | [`command-cache-protocol.md`](../skills/explore-plan-execute/references/command-cache-protocol.md) |
+  | `skill-lint` | `lint_skill`, `lint_all` | [`skill-review`](../skills/skill-review/SKILL.md) | Required (CLI or MCP, fail-fast) | [`automated-checks.md`](../skills/skill-review/references/automated-checks.md) |
+  | `snippet-analyzer` | `snippet_audit` | [`snippet-review`](../skills/snippet-review/SKILL.md) | Required (fail-fast) | [`intelligibility-rubric.md`](../skills/snippet-review/references/intelligibility-rubric.md) |
+  | `snippet-manager` | `snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_verify`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup` | [`command-snippet`](../skills/command-snippet/SKILL.md), [`cli-command-splitter`](../skills/cli-command-splitter/SKILL.md) | Required (fail-fast) | [`approvable-patterns.md`](../skills/command-snippet/references/approvable-patterns.md) |
+  | `task-dag` | `dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete` | [`task-dependency-pipeline`](../skills/task-dependency-pipeline/SKILL.md) | Required (fail-fast) | [`dag-scheduling-guide.md`](../skills/task-dependency-pipeline/references/dag-scheduling-guide.md) |
+  | `checkpoint` | `checkpoint_init`, `checkpoint_append`, `checkpoint_resume`, `checkpoint_set_status`, `checkpoint_list` | [`checkpoint-log`](../skills/checkpoint-log/SKILL.md) | Required (fail-fast) | [`path-conventions.md`](../skills/checkpoint-log/references/path-conventions.md), [`log-format.md`](../skills/checkpoint-log/references/log-format.md) |
+  | `pace-guard` | `pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness` | [`edit-paced-execution`](../skills/edit-paced-execution/SKILL.md) | Required (fail-fast) | [`pace-monitoring-guide.md`](../skills/edit-paced-execution/references/pace-monitoring-guide.md) |
+  | `worktree` | `worktree_resolve_path`, `worktree_plan_commands`, `worktree_parse_list` | [`git-worktree`](../skills/git-worktree/SKILL.md), [`cross-repo-worktree`](../skills/cross-repo-worktree/SKILL.md) | Optional (`git` CLI fallback) | [`git-worktree-commands.md`](../skills/git-worktree/references/git-worktree-commands.md), [`staging-modes.md`](../skills/cross-repo-worktree/references/staging-modes.md) |
+- **Fail-Fast vs. Standard-CLI Contract**:
+  Required MCP skills do not maintain parallel manual fallback procedures; if `agent-skills-mcp` is unavailable, they halt and guide the user to install or connect the server. Only thin standard-CLI wrappers (`worktree`) retain concise inline `git` CLI fallbacks.
 - **Synchronized Evolutions**:
   Whenever a tool's API or behavior changes (e.g. adding parameters, modifying outputs, or expanding rules), update the corresponding `SKILL.md` and reference documents in the same change set. Never allow documentation and tool implementations to drift.
 

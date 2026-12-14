@@ -14,7 +14,7 @@ Decomposes complex goals into a Directed Acyclic Graph (DAG) of interdependent t
 
 - Clearly understood goal, requirements, or multi-step plan (e.g., from `explore-plan-execute` or `scrutinize-plan-execute`).
 - Execution scope spans multiple tasks, repositories, branches, or steps where some operations involve waiting (remote CI, long builds, cooldowns, approval checkpoints).
-- Access to the companion MCP server (`agent-skills-mcp`) providing the `task-dag` toolset (`dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete`). If the MCP server is unavailable, refer to [dag-scheduling-guide.md](references/dag-scheduling-guide.md) for manual state machine tracking, topological ordering, and scheduler loop details.
+- **Required**: Access to the companion MCP server (`agent-skills-mcp`) providing the `task-dag` toolset (`dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete`). If `agent-skills-mcp` is unavailable, halt and prompt the user to install or connect it rather than tracking DAG state manually. See [dag-scheduling-guide.md](references/dag-scheduling-guide.md) for DAG modeling, state definitions, priority rules, and isolation concepts.
 
 ---
 
@@ -103,9 +103,7 @@ Execute tasks using the cooperative scheduler loop:
 1. **Initialize and Query**: Create the graph via `dag_create` with the approved tasks and dependencies, then call `dag_next` to pick the highest-priority unblocked task.
 2. **Execute and Transition**: Transition the active task to `RUNNING` via `dag_transition`, execute operations, and transition to `COMPLETED` on success or `HALTED` on failure.
 3. **Handle Idle Waits**: When an external delay starts, transition the task to `WAITING` with `poll_after_sec`. Immediately invoke `dag_next` to switch context to an independent `READY` task. The server enforces anti-polling cooldowns deterministically.
-4. **Inspect and Render**: Call `dag_status` or `dag_render` to verify progress, critical paths, and unblocked tasks.
-
-If the MCP server is unavailable, run the manual state-machine scheduler loop and progress logging per [dag-scheduling-guide.md](references/dag-scheduling-guide.md) (and optionally `checkpoint-log`).
+4. **Inspect and Render**: Call `dag_status` or `dag_render` to verify progress, critical paths, and unblocked tasks (and optionally record major milestones via `checkpoint-log`).
 
 Verify:
 - All tasks in the DAG reach `COMPLETED` or explicitly `HALTED` with user consultation.

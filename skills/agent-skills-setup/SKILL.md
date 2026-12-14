@@ -18,7 +18,7 @@ Instead of pasting static rules into system prompts, use this lightweight router
 
 - Interactive AI agent session with access to workspace and repository tools.
 - Core protocol skills installed in the same skill scope.
-- Optional: `agent-skills-mcp` server for snippet, cache, and state management.
+- **Required for core protocol skills**: `agent-skills-mcp` server for snippet, cache, and checkpoint management (`command-snippet`, `snippet-review`, `checkpoint-log`, `explore-plan-execute` caching). If unavailable when a required skill triggers, halt and prompt the user to install or connect it.
 
 ---
 
@@ -27,7 +27,7 @@ Instead of pasting static rules into system prompts, use this lightweight router
 Inspect the minimal execution context before starting work:
 
 1. **Workspace**: Note the repository root, current branch, and dirty files (`git status`).
-2. **Tools & MCP**: Identify available snippet and notification tools/MCPs (e.g., `agent-skills-mcp`), inspect deferred schemas if needed, and note existing reusable or `project: "global"` snippets (e.g. via `snippet_list` when available) for efficient exploration and execution.
+2. **Tools & MCP**: Verify `agent-skills-mcp` and notification tools/MCPs are connected, inspect deferred schemas if needed, and note existing reusable or `project: "global"` snippets via `snippet_list` for efficient exploration and execution.
 3. **Boundaries**: Note sandbox limits and never modify or expose protected configs (`.git/config`, hooks, shell rc) or secrets (`.env*`, `*.pem`, `*.key`).
 
 Verify: Workspace state, available tools, and protected boundaries are identified.
@@ -56,7 +56,7 @@ Verify: All five runtime triggers are adopted as active pre-action gates.
 Maintain strict adherence across multi-turn sessions by checking these six boundaries immediately before acting:
 
 1. **Pre-Output Check**: Format navigable file paths, workspace targets, and web URLs as clickable, reliable Markdown links (`[label](target)` using `file://` URIs, workspace-root-resolved paths, or complete HTTPS URLs—avoiding cwd-dependent relative paths and redundant parenthetical raw strings). Keep trailing punctuation outside the link, preserve exact characters unescaped, and output unadorned paths/URLs in plain-text or shell contexts.
-2. **Pre-Shell Check**: Check for existing reusable helpers (e.g. via `snippet_list` when available), measure command length, line count, and operators before invoking any shell tool, and extract via `command-snippet` when thresholds match or when batching repetitive inspections.
+2. **Pre-Shell Check**: Check for existing reusable helpers via `snippet_list`, measure command length, line count, and operators before invoking any shell tool, and extract via `command-snippet` when thresholds match or when batching repetitive inspections.
 3. **Pre-Investigation Check**: Use `evidentiary-inquiry` before diagnosing root causes or evaluating technical claims.
 4. **Pre-Edit Check**: Confirm whether the task is non-trivial before mutating files; plan and obtain approval via `explore-plan-execute` or `scrutinize-plan-execute`.
 5. **Pre-Commit / Pre-PR Check**: Draft commit messages, PR descriptions, and review replies with `change-message` and `review-discussion`.
@@ -77,4 +77,4 @@ Verify: Pre-action checks are bound to every output, shell call, investigation, 
 - **Keep startup prompts minimal**: Reference this skill and high-level action categories rather than duplicating thresholds.
 - **Atomic execution**: Never yield a plain-text turn between a Pre-Execution Notice and its execution tool call (either pair Notice + `user-notification` in Turn N and execute in Turn N+1, or emit Notice + execute in the same turn when no notification tool is used).
 - **Platform agnostic**: Apply these triggers consistently across any agent harness.
-- **Opaque MCP storage**: When `agent-skills-mcp` is active, manage state exclusively via its MCP tools—never read or modify `$XDG_STATE_HOME/agent-skills-mcp` or `$XDG_CACHE_HOME/agent-skills-mcp` directly.
+- **Opaque MCP storage**: Manage `agent-skills-mcp` state exclusively via its MCP tools—never read or modify `$XDG_STATE_HOME/agent-skills-mcp` or `$XDG_CACHE_HOME/agent-skills-mcp` directly.

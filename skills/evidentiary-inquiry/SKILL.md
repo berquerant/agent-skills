@@ -58,7 +58,7 @@ Execute the investigation focusing on the agreed sources, contextualize findings
 1. **Targeted Exploration**:
    - Probe the prioritized sources first while respecting confirmed constraints and out-of-scope boundaries.
    - Record exact tool commands, file paths, line ranges, and raw tool outputs.
-   - For high-cost or external commands (e.g., CI logs, release metadata, issue queries, platform APIs), evaluate idempotency and prioritize using a dedicated caching or memoization skill, tool, or MCP server if available; otherwise, cache stable outputs locally with a short TTL (`AGENTS.md` Rule 5) to preserve evidence while minimizing repetitive queries.
+   - For high-cost or external commands (e.g., CI logs, release metadata, issue queries, platform APIs), evaluate idempotency and cache stable outputs via `agent-skills-mcp` (`cache_*` tools per `AGENTS.md` Rule 5) to preserve evidence while minimizing repetitive queries.
    - If investigation threatens to become prolonged or stalls, respect interval pacing or consult pacing guidelines.
    - When investigating legacy code, external dependencies/tools, or recurring systemic issues, structure your inquiry across history/purpose/ecosystem breadth (Tinbergen's four questions) and vertical root-cause depth (Iceberg model).
 2. **Version Contextualization and Neighborhood Analysis**:

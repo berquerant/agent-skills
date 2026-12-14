@@ -35,55 +35,17 @@ All artifact files (checkpoint logs, runbooks, reports) are stored in a hierarch
 
 ---
 
-## 3. Path Resolution Protocol
+## 3. MCP Path Resolution & Generation Discovery
 
-When preparing to write or read a file:
+`agent-skills-mcp` (`checkpoint` toolset) handles directory creation, timestamping, locking, and path confinement automatically under `--checkpoint-root`:
 
-### Step 3.1: Derive Path Components
-
-1. **Resolve Root**: Check the base storage directory configured in the environment or confirm the base path with the user.
-2. **Resolve Project**: Extract the repository name from Git root (`git rev-parse --show-toplevel`).
-3. **Resolve Branch**: Query current Git branch (`git branch --show-current`). Replace all `/` with `-` (e.g. `feature/login` becomes `feature-login`).
-4. **Determine Context**: Identify or confirm the kebab-case task context with the user (e.g. `doctor-quick`, `issue-42-reproduce`).
-5. **Format Timestamp**: Generate current local timestamp in `YYYYMMDD-HHMMSS` format.
-
-### Step 3.2: Confirm with User
-
-Before creating a new file, propose the fully-resolved path to the user for explicit confirmation:
-
-> "I propose recording the `<doc_type>` at:
-> `<resolved_file_path>`
-> Would you like to proceed with this path or specify an alternative?"
-
-### Step 3.3: Directory Initialization
-
-Ensure parent directories are created cleanly before writing:
-```bash
-mkdir -p "<root>/<project>/<branch>/<context>"
-```
+- **Preview Before Writing**: Call `checkpoint_init` with `propose_only: true` to obtain the resolved candidate path and present it to the user for explicit confirmation before writing.
+- **Discovery & Resumption**: Call `checkpoint_list` (filtered by `project`, `branch`, `context`, or `doc_type`) to discover existing generations sorted chronologically by their `YYYYMMDD-HHMMSS` timestamps, and `checkpoint_resume` to read header metadata, status, and entries without accessing the checkpoint storage directory directly.
 
 ---
 
-## 4. Generation Discovery & Context Recovery
+## 4. Sanitization & Safety Rules
 
-When an agent needs to locate or resume an existing checkpoint, runbook, or report:
-
-1. **Locate Target Directory**:
-   Target `<root>/<project>/<branch>/<context>/`.
-2. **List Existing Generations**:
-   List files matching the document type:
-   ```bash
-   ls "<root>/<project>/<branch>/<context>/<doc_type>-*.md"
-   ```
-3. **Select Latest Generation**:
-   Sort filenames lexicographically (since timestamps use `YYYYMMDD-HHMMSS`, standard sorting yields chronological order). Select the last entry to access the most recent generation.
-4. **Header Verification**:
-   Inspect the header block of the selected file to verify that `Project`, `Branch`, and `Context` match the active environment before proceeding.
-
----
-
-## 5. Sanitization & Safety Rules
-
-- **Filesystem Safety**: Characters outside `[a-zA-Z0-9_-]` in `<project>`, `<branch>`, and `<context>` must be replaced with `-` or `_`.
-- **No Path Collisions**: Never overwrite past generation files. If a new run starts for the same context, create a fresh file with a new timestamp.
-- **Resuming Within a Generation**: If continuing an in-progress task session, append to the current active generation's checkpoint file rather than creating a new timestamped file, unless the user explicitly requests starting a new generation.
+- **Filesystem Safety**: Characters outside `[a-zA-Z0-9_-]` in `<project>`, `<branch>`, and `<context>` are normalized to `-` or `_` by the server.
+- **No Path Collisions**: Never overwrite past generation files. Starting a new run for the same context creates a fresh file with a new timestamp.
+- **Resuming Within a Generation**: When continuing an in-progress task session, append to the active generation via `checkpoint_append` rather than creating a new timestamped file, unless the user explicitly requests starting a new generation.

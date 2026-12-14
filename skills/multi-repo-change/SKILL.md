@@ -23,7 +23,7 @@ To prevent unintended modifications, destructive git actions, or unauthorized pu
   - GitHub: `github` MCP server or `gh` CLI (see [platform-tools.md](references/platform-tools.md)).
   - GitLab: `gitlab` MCP server or `glab` CLI (see [platform-tools.md](references/platform-tools.md)).
 - Operational safeguards and forbidden actions defined in [safeguards.md](references/safeguards.md) must be strictly observed.
-- Optional: When `command-snippet` (and `agent-skills-mcp`) is active, prefer searching and reusing shared cross-repository snippets (`project: "global"`, canonical `branch: "main"`) for homogeneous VCS/platform steps (`status`, `fetch`, `worktree`, CLI PR operations) while keeping repo-specific test/lint/build snippets scoped per repository.
+- Optional: When `command-snippet` is active, prefer searching and reusing shared cross-repository snippets (`project: "global"`, canonical `branch: "main"`) for homogeneous VCS/platform steps (`status`, `fetch`, `worktree`, CLI PR operations) while keeping repo-specific test/lint/build snippets scoped per repository.
 
 ---
 

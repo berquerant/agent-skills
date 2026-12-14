@@ -4,9 +4,9 @@ This document details the architectural design, component layers, interaction pr
 
 ---
 
-## 1. High-Level System Architecture & Tripartite Consistency
+## 1. High-Level System Architecture & Skill Integration
 
-The repository maintains strict **Tripartite Consistency** across three operational tiers: high-level agent skills, deterministic Go MCP tools, and offline manual fallback specifications.
+The repository integrates agent skills, deterministic Go MCP tools, and domain reference specifications under an explicit **Required MCP (Fail-Fast) vs. Optional Standard-CLI** contract.
 
 ```mermaid
 flowchart TD
@@ -15,14 +15,8 @@ flowchart TD
     end
 
     subgraph Skills ["Agent Skills Layer (skills/)"]
-        SK_EPE["explore-plan-execute"]
-        SK_TDP["task-dependency-pipeline"]
-        SK_SR["skill-review"]
-        SK_SNR["snippet-review"]
-        SK_CS["command-snippet"]
-        SK_CPL["checkpoint-log"]
-        SK_PACE["edit-paced-execution"]
-        SK_WT["git-worktree & cross-repo-worktree"]
+        SK_REQ["Required MCP Skills<br/>(command-snippet, cli-command-splitter, snippet-review,<br/>skill-review, checkpoint-log, task-dependency-pipeline,<br/>edit-paced-execution, explore-plan-execute cache)"]
+        SK_WT["Optional CLI Wrapper Skills<br/>(git-worktree, cross-repo-worktree)"]
     end
 
     subgraph MCPServer ["Companion MCP Server (agent-skills-mcp)"]
@@ -33,38 +27,24 @@ flowchart TD
         Stdio --> Dispatcher --> Features
     end
 
-    subgraph Fallbacks ["Manual Fallbacks (references/ & scripts/)"]
-        FB_CACHE["command-cache-protocol.md"]
-        FB_DAG["dag-scheduling-guide.md"]
-        FB_LINT["automated-checks.md"]
-        FB_SNIPPET["intelligibility-rubric.md"]
-        FB_CS["approvable-patterns.md"]
-        FB_CP["path-conventions.md & log-format.md"]
-        FB_PACE["pace-monitoring-guide.md"]
-        FB_WT["git-worktree-commands.md & staging-modes.md"]
+    subgraph References ["Domain References & Standard CLI"]
+        REF_DOMAIN["Domain Policies, Rubrics & Templates<br/>(approvable-patterns, intelligibility-rubric,<br/>command-cache-protocol, dag-scheduling-guide,<br/>pace-monitoring-guide, path-conventions, log-format, automated-checks)"]
+        CLI_WT["Standard git CLI Fallback<br/>(git-worktree-commands.md, staging-modes.md)"]
     end
 
     %% Interactions
     Agent -->|"1. Executes skill instructions"| Skills
-    Skills -->|"2a. High-performance deterministic call - preferred"| MCPServer
-    Skills -.->|"2b. Shell or manual fallback when MCP unavailable"| Fallbacks
+    SK_REQ -->|"2a. Deterministic MCP call (required; fail-fast if unavailable)"| MCPServer
+    SK_REQ -.->|"Consults policies, rubrics & templates"| REF_DOMAIN
+    SK_WT -->|"2b. Preferred worktree_* planning"| MCPServer
+    SK_WT -.->|"2c. Standard git CLI fallback"| CLI_WT
     MCPServer -->|"Tool response"| Agent
-
-    %% Mappings
-    SK_EPE --- FB_CACHE
-    SK_TDP --- FB_DAG
-    SK_SR --- FB_LINT
-    SK_SNR --- FB_SNIPPET
-    SK_CS --- FB_CS
-    SK_CPL --- FB_CP
-    SK_PACE --- FB_PACE
-    SK_WT --- FB_WT
 ```
 
-### Tripartite Operational Principles
-1. **Primary Route**: When `agent-skills-mcp` is running, skills call deterministic Go MCP tools for microsecond execution, automated safety bounds, and atomic state tracking.
-2. **Fallback Route**: If the MCP server is not configured in the host environment, skills follow explicit, step-by-step instructions or scripts under `skills/*/references/`.
-3. **Behavioral Equivalence**: MCP tools, skills, and fallback references share identical data models, validation rubrics, and transition rules. Changes to one tier must be synchronized across all three tiers.
+### Operational Principles
+1. **Required MCP (Fail-Fast)**: Stateful, atomic, and deterministic skills (`cache`, `task-dag`, `skill-lint`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`) call `agent-skills-mcp` directly and do not maintain parallel manual fallback procedures. If the required toolset is unavailable, the agent halts and directs the user to install or connect `agent-skills-mcp`.
+2. **Domain References as Specifications**: `references/` files for Required MCP skills document domain policies, scoring rubrics, reporting templates, and conceptual schemas rather than manual file/shell re-implementations.
+3. **Optional Standard-CLI Fallback (`worktree`)**: `git-worktree` and `cross-repo-worktree` are thin planners over standard `git` commands; they prefer `worktree_*` MCP tools when available and retain concise `git` CLI fallbacks.
 
 ---
 
@@ -278,7 +258,7 @@ classDiagram
 | `task-dag` | `dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete` | Directed Acyclic Graph state tracking, topological scheduling, and Mermaid rendering. | [`task-dependency-pipeline`](../../skills/task-dependency-pipeline/SKILL.md) |
 | `skill-lint` | `lint_skill`, `lint_all` | Automated Agent Skills Specification conformance checks (checks A through K). | [`skill-review`](../../skills/skill-review/SKILL.md) |
 | `snippet-analyzer` | `snippet_audit` | Structural Python/Shell AST inspection and cognitive complexity scoring. | [`snippet-review`](../../skills/snippet-review/SKILL.md) |
-| `snippet-manager` | `snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_verify`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup` | Inline-command extraction check, immutable versioned snippet storage (`0500`), SHA-256 and inode verification, zstd-compressed listing index (`index.json.zst`), invocation logging, and lifecycle cleanup under XDG state. | [`command-snippet`](../../skills/command-snippet/SKILL.md) |
+| `snippet-manager` | `snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_verify`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup` | Inline-command extraction check, immutable versioned snippet storage (`0500`), SHA-256 and inode verification, zstd-compressed listing index (`index.json.zst`), invocation logging, and lifecycle cleanup under XDG state. | [`command-snippet`](../../skills/command-snippet/SKILL.md), [`cli-command-splitter`](../../skills/cli-command-splitter/SKILL.md) |
 | `checkpoint` | `checkpoint_init`, `checkpoint_append`, `checkpoint_resume`, `checkpoint_set_status`, `checkpoint_list` | Structured task milestone logging, state resumption, and step verification. | [`checkpoint-log`](../../skills/checkpoint-log/SKILL.md) |
 | `pace-guard` | `pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness` | Pacing threshold tracker to prevent non-edit tool loops and silent agent stalls. | [`edit-paced-execution`](../../skills/edit-paced-execution/SKILL.md) |
 | `worktree` | `worktree_resolve_path`, `worktree_plan_commands`, `worktree_parse_list` | Pure path resolution and shell-safe command planning for worktree staging (never executes git). | [`git-worktree`](../../skills/git-worktree/SKILL.md), [`cross-repo-worktree`](../../skills/cross-repo-worktree/SKILL.md) |
