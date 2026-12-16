@@ -16,11 +16,10 @@ import (
 // EnvPrefix is the prefix for all structconfig-managed environment variables.
 const EnvPrefix = "AGENT_SKILLS_MCP_"
 
-// FeatureNames lists all 8 features in canonical order.
+// FeatureNames lists all 7 features in canonical order.
 var FeatureNames = []string{
 	"cache",
 	"task-dag",
-	"skill-lint",
 	"snippet-analyzer",
 	"snippet-manager",
 	"checkpoint",
@@ -34,7 +33,6 @@ var FeatureNames = []string{
 type Config struct {
 	Cache           bool `name:"cache" default:"true" usage:"enable cache feature"`
 	TaskDAG         bool `name:"task-dag" default:"true" usage:"enable task-dag feature"`
-	SkillLint       bool `name:"skill-lint" default:"true" usage:"enable skill-lint feature"`
 	SnippetAnalyzer bool `name:"snippet-analyzer" default:"true" usage:"enable snippet-analyzer feature"`
 	SnippetManager  bool `name:"snippet-manager" default:"true" usage:"enable snippet-manager feature"`
 	Checkpoint      bool `name:"checkpoint" default:"true" usage:"enable checkpoint feature"`
@@ -172,7 +170,6 @@ func (c *Config) SyncEnabledMap() {
 	}
 	c.Enabled["cache"] = c.Cache
 	c.Enabled["task-dag"] = c.TaskDAG
-	c.Enabled["skill-lint"] = c.SkillLint
 	c.Enabled["snippet-analyzer"] = c.SnippetAnalyzer
 	c.Enabled["snippet-manager"] = c.SnippetManager
 	c.Enabled["checkpoint"] = c.Checkpoint

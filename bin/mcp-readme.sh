@@ -50,7 +50,7 @@ git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skill
 
 ## Architecture & Tools Reference
 
-For internal system architecture, security guardrails, and the complete catalog of tools registered across all 8 features, see [references/architecture.md](references/architecture.md).
+For internal system architecture, security guardrails, and the complete catalog of tools registered across all 7 features, see [references/architecture.md](references/architecture.md). For standalone skill specification linting, build or install \`agent-skills-lint\` (\`./cmd/agent-skills-lint\`).
 README_EOF
 }
 

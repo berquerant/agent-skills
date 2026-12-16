@@ -9,9 +9,6 @@ Every feature module can be independently enabled or disabled via CLI flags or e
 # Run MCP server over stdio (default subcommand)
 agent-skills-mcp [serve] [flags]
 
-# Run automated skill checks directly without running the MCP server
-agent-skills-mcp skill-lint [--strict] [--format=markdown|json] [path...]
-
 # Disable specific features
 agent-skills-mcp serve --pace-guard=false --worktree=false
 
@@ -43,7 +40,6 @@ e.g. `--snippet-analyzer` -> `AGENT_SKILLS_MCP_SNIPPET_ANALYZER`
       --log-level string                log level (debug, info, warn, error) (default "warn")
       --max-output-size int             maximum serialized tool output size in bytes (default 32768)
       --pace-guard[=true|false]         enable pace-guard feature (default true)
-      --skill-lint[=true|false]         enable skill-lint feature (default true)
       --snippet-analyzer[=true|false]   enable snippet-analyzer feature (default true)
       --snippet-manager[=true|false]    enable snippet-manager feature (default true)
       --snippet-root string             snippet root directory (default: $XDG_STATE_HOME/agent-skills-mcp/snippets)
@@ -84,4 +80,4 @@ git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skill
 
 ## Architecture & Tools Reference
 
-For internal system architecture, security guardrails, and the complete catalog of tools registered across all 8 features, see [references/architecture.md](references/architecture.md).
+For internal system architecture, security guardrails, and the complete catalog of tools registered across all 7 features, see [references/architecture.md](references/architecture.md). For standalone skill specification linting, build or install `agent-skills-lint` (`./cmd/agent-skills-lint`).

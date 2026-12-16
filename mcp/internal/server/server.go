@@ -12,7 +12,6 @@ import (
 	"github.com/berquerant/agent-skills/mcp/internal/checkpoint"
 	"github.com/berquerant/agent-skills/mcp/internal/feature"
 	"github.com/berquerant/agent-skills/mcp/internal/pace"
-	"github.com/berquerant/agent-skills/mcp/internal/skilllint"
 	"github.com/berquerant/agent-skills/mcp/internal/snippet"
 	"github.com/berquerant/agent-skills/mcp/internal/snippetmgr"
 	"github.com/berquerant/agent-skills/mcp/internal/taskdag"
@@ -169,7 +168,6 @@ func ensureRegistry(reg *feature.Registry) (*feature.Registry, error) {
 	byName := map[string]feature.Feature{
 		"cache":            cache.NewFeature(),
 		"task-dag":         taskdag.NewFeature(),
-		"skill-lint":       skilllint.NewFeature(),
 		"snippet-analyzer": snippet.NewFeature(),
 		"snippet-manager":  snippetmgr.NewFeature(),
 		"checkpoint":       checkpoint.NewFeature(),

@@ -1,6 +1,6 @@
 # `internal/skilllint`
 
-Implements the stateless `skill-lint` MCP feature and standalone CLI linter for automated Agent Skills Specification conformance checks (A through K) backing the [`skill-review`](../../../skills/skill-review/SKILL.md) skill and [`agent-skills-mcp skill-lint`](../../cmd/agent-skills-mcp/README.md).
+Implements the stateless static linter for automated Agent Skills Specification conformance checks (A through K) backing the [`skill-review`](../../../skills/skill-review/SKILL.md) skill and standalone [`agent-skills-lint`](../../cmd/agent-skills-lint/README.md) CLI binary.
 
 ## Responsibilities
 
@@ -9,12 +9,12 @@ Implements the stateless `skill-lint` MCP feature and standalone CLI linter for 
 - Support single-skill (`LintSkill`), full-repository (`LintAll`), and multi-target (`LintTargets`) batch reporting with optional `--strict` warning-as-error mode.
 - Render structured `BatchReport` outputs as Markdown or JSON via `RenderOutput`.
 
-## Registered MCP Tools
+## Key Exported API
 
-| Tool | Annotation | Purpose |
-|---|---|---|
-| `lint_skill` | Read-only | Run checks A through K on a single skill directory and return a `SkillReport`. |
-| `lint_all` | Read-only | Discover and lint all skills under a repository or skills directory and return a `BatchReport`. |
+- `func LintSkill(path string, strict bool) (SkillReport, error)` — Run checks A through K on a single skill directory and return a `SkillReport`.
+- `func LintAll(root string, strict bool) (BatchReport, error)` — Discover and lint all skills under a repository or skills directory and return a `BatchReport`.
+- `func LintTargets(targets []string, strict bool) (BatchReport, error)` — Lint one or more skill directories or repository roots and return a deduplicated `BatchReport`.
+- `func RenderOutput(w io.Writer, batch BatchReport, format, cwd string) error` — Render a `BatchReport` as Markdown or JSON.
 
 ## Invariants & Security Boundaries
 
@@ -27,7 +27,6 @@ Implements the stateless `skill-lint` MCP feature and standalone CLI linter for 
 | File | Role |
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
-| [`feature.go`](feature.go) | Stateless `Feature` implementation (`NewFeature`) registering `lint_skill` (64 KiB cap) and `lint_all` (256 KiB cap). |
 | [`models.go`](models.go) | `Severity`, `CheckID` (`A`–`K`), `Finding`, `SkillReport`, `BatchReport`, and `BuildBatchReport`. |
 | [`parser.go`](parser.go) | Frontmatter, heading, link, and file inventory parsing for skill directories. |
 | [`linter.go`](linter.go) | Entry points (`LintSkill`, `LintAll`, `LintTargets`) orchestrating check execution and deterministic sorting. |

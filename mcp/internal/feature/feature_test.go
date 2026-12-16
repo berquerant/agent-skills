@@ -225,14 +225,14 @@ func parseConfigTestCases(home string) []parseConfigTestCase {
 			},
 			args: []string{
 				"--task-dag=true",
-				"--skill-lint=false",
+				"--worktree=false",
 				"--log-level=warn",
 				"--checkpoint-root=/explicit/checkpoints",
 			},
 			check: func(t *testing.T, cfg *feature.Config) {
 				assert.True(t, cfg.Enabled["task-dag"], "CLI flag should override env")
 				assert.False(t, cfg.Enabled["pace-guard"], "env should override default")
-				assert.False(t, cfg.Enabled["skill-lint"], "CLI flag should disable skill-lint")
+				assert.False(t, cfg.Enabled["worktree"], "CLI flag should disable worktree")
 				assert.Equal(t, "warn", cfg.LogLevel, "CLI flag matching default should override env")
 				assert.Equal(t, "/from/env_cache_dir", cfg.CacheDir)
 				assert.Equal(t, "/explicit/checkpoints", cfg.CheckpointRoot)

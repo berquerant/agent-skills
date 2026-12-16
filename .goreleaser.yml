@@ -19,10 +19,34 @@ builds:
     ldflags:
       - -s -w
       - -X github.com/berquerant/agent-skills/mcp/internal/server.version={{.Tag}}
+  - id: agent-skills-lint
+    dir: mcp
+    main: ./cmd/agent-skills-lint
+    binary: agent-skills-lint
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -v
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/berquerant/agent-skills/mcp/internal/server.version={{.Tag}}
 
 archives:
   - formats: binary
     id: agent-skills-mcp
+    ids:
+      - agent-skills-mcp
+  - formats: binary
+    id: agent-skills-lint
+    ids:
+      - agent-skills-lint
 
 checksum:
   name_template: 'checksums.txt'
