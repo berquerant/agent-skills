@@ -1,22 +1,12 @@
 package pathutil
 
 import (
-	"context"
 	"fmt"
-	"os"
-	"os/exec"
-	"path/filepath"
 	"regexp"
 	"strings"
-	"time"
-
-	"github.com/berquerant/agent-skills/mcp/internal/guard"
 )
 
-const (
-	maxSlugBytes  = 128
-	gitCmdTimeout = 3 * time.Second
-)
+const maxSlugBytes = 128
 
 var unsafeSlugChars = regexp.MustCompile(`[^a-zA-Z0-9_-]+`)
 
@@ -33,11 +23,10 @@ func SanitizeSlug(raw string) (string, error) {
 	return cleaned, nil
 }
 
-// ProjectBranchInput specifies optional overrides and working directory for git resolution.
+// ProjectBranchInput specifies explicit project and branch identifiers for sanitization.
 type ProjectBranchInput struct {
 	Project string
 	Branch  string
-	WorkDir string
 }
 
 // ProjectBranch holds sanitized project and branch slugs.
@@ -46,41 +35,17 @@ type ProjectBranch struct {
 	Branch  string
 }
 
-// ResolveProjectBranch resolves and sanitizes project and branch slugs from explicit inputs
-// or by inspecting git metadata in WorkDir (defaulting to the current working directory).
+// ResolveProjectBranch validates and sanitizes explicit project and branch identifiers.
+// Both Project and Branch must be provided; git-based auto-derivation is not supported.
 func ResolveProjectBranch(in ProjectBranchInput) (ProjectBranch, error) {
-	dir := strings.TrimSpace(in.WorkDir)
-	if dir != "" {
-		if err := guard.CheckPathAllowed(dir); err != nil {
-			return ProjectBranch{}, err
-		}
-	} else {
-		if wd, err := os.Getwd(); err == nil {
-			dir = wd
-		}
-	}
-
 	rawProj := strings.TrimSpace(in.Project)
 	if rawProj == "" {
-		top, err := runGit(dir, "rev-parse", "--show-toplevel")
-		if err != nil {
-			return ProjectBranch{}, fmt.Errorf("auto-derive project via git failed (provide project explicitly): %w", err)
-		}
-		rawProj = filepath.Base(top)
+		return ProjectBranch{}, fmt.Errorf("project is required")
 	}
 
 	rawBranch := strings.TrimSpace(in.Branch)
 	if rawBranch == "" {
-		br, err := runGit(dir, "branch", "--show-current")
-		if err == nil && br != "" {
-			rawBranch = br
-		} else {
-			sha, shaErr := runGit(dir, "rev-parse", "--short", "HEAD")
-			if shaErr != nil {
-				return ProjectBranch{}, fmt.Errorf("auto-derive branch via git failed (provide branch explicitly): %w", shaErr)
-			}
-			rawBranch = sha
-		}
+		return ProjectBranch{}, fmt.Errorf("branch is required")
 	}
 
 	projSlug, err := SanitizeSlug(rawProj)
@@ -92,18 +57,4 @@ func ResolveProjectBranch(in ProjectBranchInput) (ProjectBranch, error) {
 		return ProjectBranch{}, fmt.Errorf("invalid branch: %w", err)
 	}
 	return ProjectBranch{Project: projSlug, Branch: branchSlug}, nil
-}
-
-func runGit(dir string, args ...string) (string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), gitCmdTimeout)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, "git", args...)
-	if dir != "" {
-		cmd.Dir = dir
-	}
-	out, err := cmd.Output()
-	if err != nil {
-		return "", err
-	}
-	return strings.TrimSpace(string(out)), nil
 }

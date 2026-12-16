@@ -20,7 +20,6 @@ type targetRefInput struct {
 	Scope   Scope
 	Project string
 	Branch  string
-	WorkDir string
 }
 
 type snippetTarget struct {
@@ -250,7 +249,6 @@ func resolveSnippetTarget(in targetRefInput) (snippetTarget, error) {
 	pb, err := pathutil.ResolveProjectBranch(pathutil.ProjectBranchInput{
 		Project: project,
 		Branch:  branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return snippetTarget{}, err

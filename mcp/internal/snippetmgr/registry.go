@@ -56,7 +56,6 @@ func (m *Manager) Create(in CreateInput, now time.Time) (CreateOutput, error) {
 		Scope:   in.Scope,
 		Project: in.Project,
 		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return CreateOutput{}, err
@@ -282,7 +281,6 @@ func (m *Manager) Get(in GetInput) (GetOutput, error) {
 		Scope:   in.Scope,
 		Project: in.Project,
 		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return GetOutput{}, err

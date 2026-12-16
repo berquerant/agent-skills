@@ -163,9 +163,8 @@ type CreateInput struct {
 	Args         []ArgSpec  `json:"args,omitempty" jsonschema:"Positional argument specifications accepted by the snippet (name must match [a-zA-Z0-9_:/-])"`
 	Output       string     `json:"output,omitempty" jsonschema:"Description of the snippet output format or content (max 1024 bytes)"`
 	Tags         []Tag      `json:"tags,omitempty" jsonschema:"Key-value tag pairs for flexible classification (e.g. {key:'subcommand', value:'pr-view'}; allowed chars: [a-zA-Z0-9_:/-])"`
-	Project      string     `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git top-level directory if omitted; use 'global' for cross-repository shared snippets)"`
-	Branch       string     `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git branch or HEAD SHA if omitted; forced to 'main' when project is 'global')"`
-	WorkDir      string     `json:"work_dir,omitempty" jsonschema:"Working directory used for git project/branch auto-derivation"`
+	Project      string     `json:"project" jsonschema:"Project slug (use 'global' for cross-repository shared snippets)"`
+	Branch       string     `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
 	AllowComplex bool       `json:"allow_complex,omitempty" jsonschema:"Set true only after explicit user consultation to allow saving Level 3/4 snippets"`
 }
 
@@ -195,9 +194,8 @@ type GetInput struct {
 	Name        string `json:"name" jsonschema:"Snippet name"`
 	Scope       Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
 	Version     int    `json:"version,omitempty" jsonschema:"Optional version number to inspect (defaults to latest version)"`
-	Project     string `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git if omitted; use 'global' for shared snippets)"`
-	Branch      string `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git if omitted; forced to 'main' when project is 'global')"`
-	WorkDir     string `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
+	Project     string `json:"project" jsonschema:"Project slug (use 'global' for shared snippets)"`
+	Branch      string `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
 	ExcludeBody bool   `json:"exclude_body,omitempty" jsonschema:"Omit snippet source code body from the response (default false)"`
 }
 
@@ -256,9 +254,8 @@ type VerifyInput struct {
 	Name    string `json:"name" jsonschema:"Snippet name"`
 	Scope   Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
 	Version int    `json:"version,omitempty" jsonschema:"Version number to verify (defaults to latest version)"`
-	Project string `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git if omitted; use 'global' for shared snippets)"`
-	Branch  string `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git if omitted; forced to 'main' when project is 'global')"`
-	WorkDir string `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
+	Project string `json:"project" jsonschema:"Project slug (use 'global' for shared snippets)"`
+	Branch  string `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
 }
 
 // VerifyOutput reports integrity and executability status prior to host execution.
@@ -290,9 +287,8 @@ type RecordInvocationInput struct {
 	ExitCode   int      `json:"exit_code" jsonschema:"Process exit code returned by host execution"`
 	DurationMs int64    `json:"duration_ms,omitempty" jsonschema:"Execution duration in milliseconds"`
 	Note       string   `json:"note,omitempty" jsonschema:"Optional concise outcome note"`
-	Project    string   `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git if omitted; use 'global' for shared snippets)"`
-	Branch     string   `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git if omitted; forced to 'main' when project is 'global')"`
-	WorkDir    string   `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
+	Project    string   `json:"project" jsonschema:"Project slug (use 'global' for shared snippets)"`
+	Branch     string   `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
 }
 
 // RecordInvocationOutput confirms an invocation entry was recorded.
@@ -310,9 +306,8 @@ type DeprecateInput struct {
 	Name    string `json:"name" jsonschema:"Snippet name"`
 	Scope   Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
 	Version int    `json:"version,omitempty" jsonschema:"Version number to deprecate (0 deprecates all active versions)"`
-	Project string `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git if omitted; use 'global' for shared snippets)"`
-	Branch  string `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git if omitted; forced to 'main' when project is 'global')"`
-	WorkDir string `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
+	Project string `json:"project" jsonschema:"Project slug (use 'global' for shared snippets)"`
+	Branch  string `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
 }
 
 // DeprecateOutput reports which versions were marked deprecated and stripped of execute permission.
@@ -323,14 +318,13 @@ type DeprecateOutput struct {
 
 // CleanupInput defines parameters for snippet_cleanup.
 type CleanupInput struct {
-	Project             string `json:"project,omitempty" jsonschema:"Filter by project slug (auto-derived if empty and all_projects is false; use 'global' for shared snippets)"`
+	Project             string `json:"project,omitempty" jsonschema:"Filter by project slug (required when all_projects is false; use 'global' for shared snippets)"`
 	Branch              string `json:"branch,omitempty" jsonschema:"Filter by branch slug (empty cleans all branches in project; forced to 'main' when project is 'global' and branch is non-empty)"`
 	Scope               Scope  `json:"scope,omitempty" jsonschema:"Filter by scope ('one-off' or 'reusable')"`
 	Name                string `json:"name,omitempty" jsonschema:"Optional specific snippet name to clean"`
 	IncludeActiveOneOff bool   `json:"include_active_one_off,omitempty" jsonschema:"When true, also remove active one-off snippet files (reusable active files are never removed)"`
 	DryRun              bool   `json:"dry_run,omitempty" jsonschema:"When true, report files that would be removed without deleting them"`
 	AllProjects         bool   `json:"all_projects,omitempty" jsonschema:"When true, clean across all projects under snippet root"`
-	WorkDir             string `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
 }
 
 // CleanupOutput reports files removed (or slated for removal in dry_run mode).

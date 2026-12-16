@@ -72,7 +72,6 @@ func (m *Manager) resolveResumePath(in ResumeInput) (string, error) {
 	pb, err := pathutil.ResolveProjectBranch(pathutil.ProjectBranchInput{
 		Project: in.Project,
 		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return "", err

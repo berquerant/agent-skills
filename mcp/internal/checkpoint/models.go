@@ -54,13 +54,12 @@ type StepEntry struct {
 
 // InitInput defines parameters for checkpoint_init.
 type InitInput struct {
-	Project     string  `json:"project,omitempty" jsonschema:"Project/repository name (auto-derived from git if omitted)"`
-	Branch      string  `json:"branch,omitempty" jsonschema:"Active branch name (auto-derived from git if omitted)"`
+	Project     string  `json:"project" jsonschema:"Project/repository name"`
+	Branch      string  `json:"branch" jsonschema:"Active branch name"`
 	Context     string  `json:"context" jsonschema:"Short kebab-case task context slug (e.g. 'refactor-parser')"`
 	DocType     DocType `json:"doc_type,omitempty" jsonschema:"Document type ('checkpoint', 'runbook', or 'report'; default 'checkpoint')"`
 	Title       string  `json:"title" jsonschema:"Short task title for the log header"`
 	Objective   string  `json:"objective" jsonschema:"One-sentence summary of the task objective"`
-	WorkDir     string  `json:"work_dir,omitempty" jsonschema:"Working directory used to auto-derive git project and branch"`
 	ProposeOnly bool    `json:"propose_only,omitempty" jsonschema:"When true, resolve and return candidate path without writing to disk"`
 }
 
@@ -103,11 +102,10 @@ type AppendOutput struct {
 // ResumeInput defines parameters for checkpoint_resume.
 type ResumeInput struct {
 	Path           string  `json:"path,omitempty" jsonschema:"Explicit path to a checkpoint log file (if omitted, resolves latest generation by context)"`
-	Project        string  `json:"project,omitempty" jsonschema:"Project name (auto-derived from git if omitted)"`
-	Branch         string  `json:"branch,omitempty" jsonschema:"Branch name (auto-derived from git if omitted)"`
+	Project        string  `json:"project,omitempty" jsonschema:"Project name (required when path is omitted)"`
+	Branch         string  `json:"branch,omitempty" jsonschema:"Branch name (required when path is omitted)"`
 	Context        string  `json:"context,omitempty" jsonschema:"Task context slug used when path is omitted"`
 	DocType        DocType `json:"doc_type,omitempty" jsonschema:"Document type ('checkpoint', 'runbook', 'report'; default 'checkpoint')"`
-	WorkDir        string  `json:"work_dir,omitempty" jsonschema:"Working directory used to auto-derive git project and branch"`
 	IncludeEntries bool    `json:"include_entries,omitempty" jsonschema:"Include all parsed milestone step entries in the response (default false)"`
 	IncludeBody    bool    `json:"include_body,omitempty" jsonschema:"Include raw Markdown log body in the response (default false)"`
 }

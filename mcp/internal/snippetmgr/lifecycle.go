@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/berquerant/agent-skills/mcp/internal/guard"
-	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 	"github.com/berquerant/agent-skills/mcp/internal/store"
 )
 
@@ -22,7 +21,6 @@ func (m *Manager) Verify(in VerifyInput) (VerifyOutput, error) {
 		Scope:   in.Scope,
 		Project: in.Project,
 		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return VerifyOutput{}, err
@@ -120,7 +118,6 @@ func (m *Manager) RecordInvocation(in RecordInvocationInput, now time.Time) (Rec
 		Scope:   in.Scope,
 		Project: in.Project,
 		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return RecordInvocationOutput{}, err
@@ -181,7 +178,6 @@ func (m *Manager) Deprecate(in DeprecateInput, now time.Time) (DeprecateOutput, 
 		Scope:   in.Scope,
 		Project: in.Project,
 		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return DeprecateOutput{}, err
@@ -227,14 +223,7 @@ func (m *Manager) Deprecate(in DeprecateInput, now time.Time) (DeprecateOutput, 
 func (m *Manager) Cleanup(in CleanupInput, now time.Time) (CleanupOutput, error) {
 	proj := in.Project
 	if !in.AllProjects && strings.TrimSpace(proj) == "" {
-		pb, err := pathutil.ResolveProjectBranch(pathutil.ProjectBranchInput{
-			Branch:  "placeholder",
-			WorkDir: in.WorkDir,
-		})
-		if err != nil {
-			return CleanupOutput{}, err
-		}
-		proj = pb.Project
+		return CleanupOutput{}, fmt.Errorf("project is required unless all_projects is true")
 	}
 	flt, err := newSnippetFilter(snippetFilterInput{
 		Project: proj,

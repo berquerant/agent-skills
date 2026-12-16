@@ -89,7 +89,6 @@ func (m *Manager) Init(in InitInput, now time.Time) (InitOutput, error) {
 	pb, err := pathutil.ResolveProjectBranch(pathutil.ProjectBranchInput{
 		Project: in.Project,
 		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return InitOutput{}, err
