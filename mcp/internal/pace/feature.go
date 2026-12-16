@@ -128,7 +128,7 @@ func (f *Feature) registerWatchTools(s *mcp.Server, env feature.Env) {
 		env,
 		&mcp.Tool{
 			Name:        "pace_watch",
-			Description: "Register a long-running or background command/process (by PID, log_path, or artifact_path) for liveness monitoring.",
+			Description: "Register a long-running or background command/process (by PID, log_path, or artifact_path) and return a host ProbeGuide for agent-side metric collection.",
 			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in WatchInput) (WatchOutput, error) {
@@ -141,7 +141,7 @@ func (f *Feature) registerWatchTools(s *mcp.Server, env feature.Env) {
 		env,
 		&mcp.Tool{
 			Name:        "pace_liveness",
-			Description: "Sample CPU/memory and log/artifact activity for a watched command, classifying state as ACTIVE, STALLED, ZOMBIE, or EXITED.",
+			Description: "Evaluate agent-collected host process/log/artifact observations for a watched command, classifying state as ACTIVE, STALLED, ZOMBIE, or EXITED.",
 			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in LivenessInput) (LivenessOutput, error) {

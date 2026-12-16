@@ -138,28 +138,60 @@ type WatchEntry struct {
 	StallChecks      int      `json:"stall_checks"`
 }
 
+// ProcessObservation holds host-collected process metrics submitted by the agent.
+type ProcessObservation struct {
+	Alive      bool    `json:"alive" jsonschema:"True if the watched PID is currently running on the host"`
+	Zombie     bool    `json:"zombie,omitempty" jsonschema:"True if the watched PID is in zombie (Z) state"`
+	CPUPercent float64 `json:"cpu_percent,omitempty" jsonschema:"Observed CPU usage percentage from host ps"`
+	RSSKB      int64   `json:"rss_kb,omitempty" jsonschema:"Observed resident set size in KiB from host ps"`
+}
+
+// FileObservation holds host-collected file activity metrics submitted by the agent.
+type FileObservation struct {
+	Exists    bool   `json:"exists" jsonschema:"True if the watched file currently exists on the host"`
+	SizeBytes int64  `json:"size_bytes,omitempty" jsonschema:"Current file size in bytes"`
+	ModTime   string `json:"mod_time,omitempty" jsonschema:"Current file modification timestamp (RFC3339 or monotonic token)"`
+}
+
+// ProbeGuide instructs the host agent which metrics to collect and submit to pace_liveness.
+type ProbeGuide struct {
+	NextTool         string   `json:"next_tool"`
+	CheckIntervalSec int      `json:"check_interval_sec"`
+	RequiredFields   []string `json:"required_fields"`
+	ProcessCmdHint   string   `json:"process_cmd_hint,omitempty"`
+	LogStatHint      string   `json:"log_stat_hint,omitempty"`
+	ArtifactStatHint string   `json:"artifact_stat_hint,omitempty"`
+	Instructions     string   `json:"instructions"`
+}
+
 // WatchInput defines parameters for pace_watch.
 type WatchInput struct {
-	WatchID      string   `json:"watch_id,omitempty" jsonschema:"Watch identifier (auto-generated if omitted)"`
-	PID          int      `json:"pid,omitempty" jsonschema:"Optional OS process ID to monitor"`
-	Command      string   `json:"command,omitempty" jsonschema:"Command line or task description"`
-	Mode         ExecMode `json:"mode,omitempty" jsonschema:"Execution mode ('standard', 'heavy', 'critical', 'unmonitored'; default 'standard')"`
-	LogPath      string   `json:"log_path,omitempty" jsonschema:"Optional log file path to check for new output"`
-	ArtifactPath string   `json:"artifact_path,omitempty" jsonschema:"Optional output artifact path to check for modifications"`
+	WatchID         string           `json:"watch_id,omitempty" jsonschema:"Watch identifier (auto-generated if omitted)"`
+	PID             int              `json:"pid,omitempty" jsonschema:"Optional host OS process ID to monitor via agent probes"`
+	Command         string           `json:"command,omitempty" jsonschema:"Command line or task description"`
+	Mode            ExecMode         `json:"mode,omitempty" jsonschema:"Execution mode ('standard', 'heavy', 'critical', 'unmonitored'; default 'standard')"`
+	LogPath         string           `json:"log_path,omitempty" jsonschema:"Optional host log file path label to track via agent probes"`
+	ArtifactPath    string           `json:"artifact_path,omitempty" jsonschema:"Optional host output artifact path label to track via agent probes"`
+	InitialLog      *FileObservation `json:"initial_log,omitempty" jsonschema:"Optional initial host log file size and modification timestamp"`
+	InitialArtifact *FileObservation `json:"initial_artifact,omitempty" jsonschema:"Optional initial host artifact modification timestamp"`
 }
 
-// WatchOutput holds the registered WatchEntry.
+// WatchOutput holds the registered WatchEntry and host probe instructions for the agent.
 type WatchOutput struct {
-	OK    bool       `json:"ok"`
-	Watch WatchEntry `json:"watch"`
+	OK         bool       `json:"ok"`
+	Watch      WatchEntry `json:"watch"`
+	ProbeGuide ProbeGuide `json:"probe_guide"`
 }
 
-// LivenessInput defines parameters for pace_liveness.
+// LivenessInput defines parameters for pace_liveness with host-collected observations.
 type LivenessInput struct {
-	WatchID string `json:"watch_id" jsonschema:"Watch identifier returned by pace_watch"`
+	WatchID  string              `json:"watch_id" jsonschema:"Watch identifier returned by pace_watch"`
+	Process  *ProcessObservation `json:"process,omitempty" jsonschema:"Host-collected process observation (required when watched PID > 0)"`
+	Log      *FileObservation    `json:"log,omitempty" jsonschema:"Host-collected log file size and modification timestamp"`
+	Artifact *FileObservation    `json:"artifact,omitempty" jsonschema:"Host-collected artifact modification timestamp"`
 }
 
-// LivenessOutput holds the sampled liveness state and diagnostic report.
+// LivenessOutput holds the classified liveness state, diagnostic report, and next probe guide.
 type LivenessOutput struct {
 	OK          bool          `json:"ok"`
 	WatchID     string        `json:"watch_id"`
@@ -171,5 +203,6 @@ type LivenessOutput struct {
 	LogAdvanced bool          `json:"log_advanced"`
 	Reasons     []string      `json:"reasons"`
 	StallReport string        `json:"stall_report,omitempty"`
+	NextProbe   *ProbeGuide   `json:"next_probe,omitempty"`
 	Watch       WatchEntry    `json:"watch"`
 }
