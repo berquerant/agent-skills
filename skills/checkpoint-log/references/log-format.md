@@ -21,7 +21,8 @@ A checkpoint log file consists of two parts:
 # Task Checkpoint Log: <Short Task Title>
 
 - **Created**: <YYYY-MM-DD HH:MM:SS>
-- **Log Path**: <exact_file_path>
+- **Checkpoint ID**: `<uuidv7>`
+- **Doc Type**: `<checkpoint | runbook | report>`
 - **Project**: `<project_name>`
 - **Branch**: `<branch_name>`
 - **Context**: `<task_context_slug>`
