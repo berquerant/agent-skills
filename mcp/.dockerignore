@@ -1,0 +1,8 @@
+.git/
+bin/
+references/
+*.md
+*_test.go
+.env*
+*.pem
+*.key

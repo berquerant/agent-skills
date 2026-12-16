@@ -24,7 +24,7 @@ plans and post-execution reports with explicit user path confirmation.
 Investigate the user's request and inspect relevant files, environment context,
 and constraints.
 
-1. **Confirm Checkpoint Path Up Front**: Before starting exploration, propose a context-scoped path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`) and obtain user confirmation so findings, scrutinized plans, and execution progress are saved without a post-report round-trip (skip only if the user explicitly opts out).
+1. **Initialize Checkpoint Ledger Up Front**: Before starting exploration, initialize a UUIDv7 checkpoint log via `checkpoint-log` (`checkpoint_init` with explicit `project`, `branch`, `context`, `title`, and `objective`) so findings, scrutinized plans, and execution progress are persisted in opaque MCP storage (skip only if the user explicitly opts out).
 2. **Investigate Context**: Read relevant files, configurations, documentation,
    and git history. Do not modify files in this step. Check existing project and `project: "global"` snippets via `snippet_list` (per `command-snippet`) to reuse read-only helpers, and batch repetitive inspections into atomic read-only snippets. When using high-cost
    methods (such as APIs or remote queries), minimize total cost across time,
@@ -114,7 +114,7 @@ Evaluate whether the plan is extensive (e.g. substantial length, detailed
 architecture, or multi-phase steps):
 - If the plan is already being persisted to the `checkpoint-log` confirmed in Step 1, record the finalized plan there.
 - Otherwise, if the plan is long or substantial:
-  - Ask the user if they would like to save the plan to a file before execution, proposing a structured candidate path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`) or asking for their preferred path.
+  - Ask the user if they would like to save the plan to a workspace file before execution and ask for their preferred path (or record it in the opaque `checkpoint-log` ledger via `checkpoint_append`).
   - **Explicit confirmation required**: Never write to an unconfirmed file path.
   - Once confirmed, write the plan to that exact file.
 
@@ -175,7 +175,7 @@ Present the results to the user (notifying via `user-notification` when appropri
 Evaluate whether the post-execution report is extensive:
 - If `checkpoint-log` is active, append the completion summary there.
 - Otherwise, if the report is long or detailed:
-  - Ask the user if they would like to save the report to a file, proposing a structured candidate path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`) or asking for their preferred path.
+  - Ask the user if they would like to save the report to a workspace file and ask for their preferred path (or record it in the opaque `checkpoint-log` ledger via `checkpoint_append`).
   - **Explicit confirmation required**: Never write to an unconfirmed file path.
   - Once confirmed, write the report to that exact file.
 

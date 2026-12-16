@@ -37,7 +37,7 @@ After updating `skill-review` and locking the baseline via self-review, group ba
   - Compress frontmatter `description` fields into the 100–350 char Layer 1 budget.
   - Wrap or extract $\ge 120$-char inline shell commands and fix duplicate reference headings.
   - Register missing skills in `README.md`, `AGENTS.md`, and `intent-matrix.md`.
-- **Verification Gate**: `agent-skills-mcp skill-lint --strict` (or `lint_all` MCP tool) reports `0 errors, 0 warnings` across all modified skills.
+- **Verification Gate**: `agent-skills-lint --strict` reports `0 errors, 0 warnings` across all modified skills.
 
 #### Phase 2: Priority 1 — Structural & Risk-Proportional Refactoring (via `refactor`)
 - **Target Skills**: `<list of skills needing structural split or guardrail calibration>`
@@ -53,7 +53,7 @@ After updating `skill-review` and locking the baseline via self-review, group ba
   - Convert negative prohibition lists in `## Guidelines` into affirmative, Why-first principles.
   - Standardize all file, directory, and reference links to clean Markdown format (`[label](path)`).
   - Align root `AGENTS.md` and `README.md` conventions with the modernized baseline.
-- **Verification Gate**: All skills in `skills/*` and `.agent/skills/*` achieve `🟢 PASS (0 [F], 0 [W])` across both `agent-skills-mcp skill-lint --strict` and the 6 qualitative review dimensions.
+- **Verification Gate**: All skills in `skills/*` and `.agent/skills/*` achieve `🟢 PASS (0 [F], 0 [W])` across both `agent-skills-lint --strict` and the 6 qualitative review dimensions.
 ```
 
 ---
@@ -63,5 +63,5 @@ After updating `skill-review` and locking the baseline via self-review, group ba
 When applying `skill-modernize` to itself (`.agent/skills/skill-modernize/`):
 
 1. **Delta Check**: Confirm that `modernization-playbook.md` covers all active axes in `skill-review` (`references/skill-review-checklist.md`) and all automated checks A–K in `skill-review` (`references/automated-checks.md`).
-2. **Mechanical Check**: Run `agent-skills-mcp skill-lint --strict .agent/skills/skill-modernize` (or `lint_skill`) and verify `PASSED (0 errors, 0 warnings)`.
+2. **Mechanical Check**: Run `agent-skills-lint --strict .agent/skills/skill-modernize` and verify `PASSED (0 errors, 0 warnings)`.
 3. **Six-Dimension Check**: Evaluate `skill-modernize` across all 6 dimensions in `skill-review` (`1. Scope`, `2. Modularity`, `3. Conventions`, `4. Coupling`, `5. DRY`, `6. Self-Consistency`) and confirm `🟢 PASS (0 [F], 0 [W])`.

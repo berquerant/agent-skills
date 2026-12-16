@@ -13,34 +13,29 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestManagerGetBodyAndVerification(t *testing.T) {
-	root := t.TempDir()
-	mgr, err := snippetmgr.NewManager(root)
+func seedThreeSnippetVersions(t *testing.T, mgr *snippetmgr.Manager, t0 time.Time) {
+	t.Helper()
+	for idx, code := range []string{sampleBashV1, sampleBashV2} {
+		_, err := mgr.Create(snippetmgr.CreateInput{
+			Name: "inspect_repo_status", Code: code, Scope: snippetmgr.ScopeReusable,
+			Project: "agent-skills", Branch: "feat/snippet-get-body",
+		}, t0.Add(time.Duration(idx)*time.Minute))
+		require.NoError(t, err)
+	}
+	_, err := mgr.Cleanup(snippetmgr.CleanupInput{Project: "agent-skills"}, t0.Add(2*time.Minute))
 	require.NoError(t, err)
-	t0 := time.Date(2026, 12, 3, 1, 0, 0, 0, time.UTC)
-
-	_, err = mgr.Create(snippetmgr.CreateInput{
-		Name: "inspect_repo_status", Code: sampleBashV1, Scope: snippetmgr.ScopeReusable,
-		Project: "agent-skills", Branch: "feat/snippet-get-body",
-	}, t0)
-	require.NoError(t, err)
-
-	_, err = mgr.Create(snippetmgr.CreateInput{
-		Name: "inspect_repo_status", Code: sampleBashV2, Scope: snippetmgr.ScopeReusable,
-		Project: "agent-skills", Branch: "feat/snippet-get-body",
-	}, t0.Add(time.Minute))
-	require.NoError(t, err)
-
-	_, err = mgr.Cleanup(snippetmgr.CleanupInput{
-		Project: "agent-skills",
-	}, t0.Add(2*time.Minute))
-	require.NoError(t, err)
-
 	_, err = mgr.Create(snippetmgr.CreateInput{
 		Name: "inspect_repo_status", Code: sampleBashV1, Scope: snippetmgr.ScopeReusable,
 		Project: "agent-skills", Branch: "feat/snippet-get-body",
 	}, t0.Add(3*time.Minute))
 	require.NoError(t, err)
+}
+
+func TestManagerGetBodyAndVerification(t *testing.T) {
+	root := t.TempDir()
+	mgr, err := snippetmgr.NewManager(root)
+	require.NoError(t, err)
+	seedThreeSnippetVersions(t, mgr, time.Date(2026, 12, 3, 1, 0, 0, 0, time.UTC))
 
 	tests := []struct {
 		name              string

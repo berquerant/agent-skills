@@ -13,7 +13,7 @@ When formulating the execution plan in Step 3, evaluate whether the task require
 | `scrutinize-plan-execute` | Upfront obstacle review, risk scrutiny, and interactive refinement | Ambiguous premises, unclear verification criteria, high architectural risk, multi-approach trade-offs | Delegates complete planning, archiving, and execution gates |
 | `task-dependency-pipeline` | DAG modeling with cooperative idle-wait context switching | Multiple independent branches, long-running CI/build wait states | Separate git worktrees or resource isolation |
 | `step-gate` | Reliable, gated step-by-step execution with explicit checkpoints | Low reversibility (DB, prod deploy), ≥5 sequential steps, high cost of mid-task failure | Independent verification & completion criterion per step |
-| `checkpoint-log` | Persistent local milestone progress and context tracking | Default for all non-trivial explore-plan-execute tasks (skip only if user opts out) | Confirm candidate path in Step 1 before exploring via `checkpoint_init(propose_only: true)` |
+| `checkpoint-log` | Persistent opaque MCP milestone progress and context tracking | Default for all non-trivial explore-plan-execute tasks (skip only if user opts out) | Initialize UUIDv7 ledger in Step 1 via `checkpoint_init` with explicit `project`/`branch`/`context` |
 | `edit-paced-execution` | Liveness pacing and threshold monitoring between file edits | High debugging uncertainty, long external commands, risk of long silent loops | Configured timeout / non-edit tool call thresholds |
 
 ---
@@ -60,7 +60,7 @@ Adopt `step-gate` when the execution requires fine-grained user checkpoint gates
 
 ### 2.4 Confirm `checkpoint-log` Up Front
 Confirm the `checkpoint-log` path in Step 1 before exploration starts (unless the user explicitly opts out) so investigation findings, plans, decisions, and verification outcomes are persisted without a follow-up round-trip:
-- Resolve a structured candidate path via `checkpoint_init` with `propose_only: true`.
+- Initialize a UUIDv7 checkpoint log via `checkpoint_init` with explicit `project`, `branch`, and `context` (confirm a file path only when exporting a copy to the workspace).
 - Combine the path confirmation with any Step 1 clarifying question in a single turn.
 
 **Step 1 Proposal / Plan Declaration**:

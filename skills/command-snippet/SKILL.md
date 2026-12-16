@@ -15,8 +15,8 @@ This workflow coordinates `snippet-review` to audit the cognitive intelligibilit
 
 ## Prerequisites
 
-- An intended shell or interpreter command ready for evaluation and execution.
-- **Required**: Access to the companion MCP server (`agent-skills-mcp`) providing the `snippet-manager` tools (`snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_verify`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup`) for structural naming validation, write-once immutable `0500` storage, automatic versioning, SHA-256 and `inode` verification, and invocation tracking. If `agent-skills-mcp` is unavailable, halt and prompt the user to install or connect it rather than managing snippet files manually.
+- An intended shell command ready for evaluation and execution.
+- **Required**: Access to the companion MCP server (`agent-skills-mcp`) providing the `snippet-manager` tools (`snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup`) for structural naming validation, opaque write-once `0400` storage, automatic versioning, SHA-256 verification on `snippet_get`, and invocation tracking. If `agent-skills-mcp` is unavailable, halt and prompt the user to install or connect it rather than managing snippet files manually.
 
 ---
 
@@ -24,7 +24,7 @@ This workflow coordinates `snippet-review` to audit the cognitive intelligibilit
 
 Invoke `snippet_check_inline` with the intended `command` (and optional `language`) to evaluate structural thresholds (≥4 chained commands, ≥120 chars, ≥3 lines, inline `-c`/`-e` scripts) and AST complexity deterministically, and also check for approval-friction patterns (infix variable arguments, trailing target files, broad CLI scope). If `should_extract` is `true` or an approval-friction pattern applies, halt inline execution and proceed to Step 2.
 
-If the command meets any of these criteria, **do not execute it inline**. Halt inline execution and proceed to create a snippet file with the appropriate extension (e.g., `.sh`, `.py`, `.js`).
+If the command meets any of these criteria, **do not execute it inline**. Halt inline execution and proceed to create a shell snippet (`.sh`).
 
 - **Risk-Proportional Lightweight Path for Read-Only Local Inspection**: When a command is strictly **read-only, local, and side-effect-free** (e.g., local `find`/`grep`/`awk` pipelines without file mutations, network access, or elevated permissions), prefer splitting it into simple $<120$-character commands first; escalate to full snippet creation and `snippet-review` when logic must be reused, exceeds simple splitting, or needs persistent read approval on a specific file.
 
@@ -36,13 +36,13 @@ Verify: You have checked the command against all avoidance thresholds and confir
 
 Evaluate how the snippet will be used:
 
-1. **Check Existing Snippets First**: Before writing a new snippet, search existing active snippets—both for the current project and shared cross-repository snippets (`project: "global"`)—via `snippet_list` with an `expr-lang` `filter` over `tools`, `categories`, `tags`, or `body`. To inspect the source code, header, or version history of an existing MCP-managed snippet, always call `snippet_get` (which returns `body` by default)—never read the underlying snippet or metadata files directly via file-read tools or shell commands. If an existing snippet already satisfies the task, reuse it (verifying integrity and obtaining its `pre_execution_notice` and `next_action` via `snippet_verify` in Step 5) instead of creating a duplicate.
-2. **Reusability & Cross-Repository Layering Assessment**: Determine whether the snippet is strictly one-time (`one-off`) or reusable (`reusable`). When working across multiple repositories, separate snippets into three layers per [approvable-patterns.md](references/approvable-patterns.md):
-   - **Shared cross-repository (`project: "global"`)**: Homogeneous, toolchain-independent operations (e.g., `git`, `gh`, `glab`, worktree inspection/management) parameterized by trailing target directory (`$1`). When `project: "global"` is passed to `agent-skills-mcp`, `branch` is automatically normalized to `"main"` so all repositories resolve the same canonical path.
-   - **Per-repository (default `project` auto-derived from git)**: Toolchain-specific or repo-specific workflows (tests, linters, builds, codegen, curried log/file inspection).
+1. **Check Existing Snippets First**: Before writing a new snippet, search existing active snippets—both for the current project and shared cross-repository snippets (`project: "global"`)—via `snippet_list` with an `expr-lang` `filter` over `tools`, `categories`, `tags`, or `body`. To inspect and verify an existing MCP-managed snippet, always call `snippet_get` (which verifies active status, read-only immutability, and SHA-256 digest and returns `body`, `temp_script_path`, `pre_execution_notice`, and `next_action`)—never access server storage directly.
+2. **Reusability & Cross-Repository Layering Assessment**: Determine whether the snippet is strictly one-time (`one-off`) or reusable (`reusable`). Always pass explicit `project` and `branch` identifiers (never rely on git auto-derivation). When working across multiple repositories, separate snippets into three layers per [approvable-patterns.md](references/approvable-patterns.md):
+   - **Shared cross-repository (`project: "global"`, `branch: "main"`)**: Homogeneous, toolchain-independent operations (e.g., `git`, `gh`, `glab`, worktree inspection/management) parameterized by trailing target directory (`$1`).
+   - **Per-repository (explicit `project` and `branch`)**: Toolchain-specific or repo-specific workflows (tests, linters, builds, codegen, curried log/file inspection).
    - **Task-scoped batch (current anchor project, Level 3, zero-argument)**: Fixed-target monitoring or multi-repo mutations pinned to an explicit array of active target repositories/PRs for the current task.
-3. **Target File Location**:
-   - Let `snippet_create` manage storage automatically inside its opaque server-managed store (pass `scope: "one-off"` or `scope: "reusable"`, and `project: "global"` for cross-repository shared snippets). Do not inspect, list, or read/write files under the MCP server's internal storage directory directly; interact with managed snippets exclusively through `snippet_*` MCP tools (except when executing the returned script path via the host shell).
+3. **Opaque Storage & Fixed-Prefix Host Staging**:
+   - Let `snippet_create` store snippets inside its opaque server-managed store (`0400`, never returning server absolute paths). Prior to host execution, stage the verified `body` atomically into an owner-only (`0700`) `/tmp/agent-skills-snippets/` directory at the returned `temp_script_path` (`/tmp/agent-skills-snippets/<project>--<name>-v<version>.sh`, mode `0500`).
 
 Verify: The reusability status is determined and an appropriate file path is selected.
 
@@ -116,9 +116,9 @@ purpose, arguments, usage, and prerequisites.
 
 Persist the snippet as an immutable executable and verify its cognitive intelligibility before proceeding to execution:
 
-1. **Save or Verify Snippet File as Immutable**:
-   - **New or revised snippet**: Invoke `snippet_create` with a self-descriptive `name` (chosen per Step 3), `code`, `language`, `scope`, and `purpose` (plus `project: "global"` for shared cross-repository snippets). Optionally attach structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, and `tags` per the tool schema). It validates structural naming (`^[a-z][a-z0-9_-]*$`, no manual `_vN` suffix), shebang/header/hardening, secret hygiene, payload size limits, and `snippet_audit` atomically, writes the file as write-protected executable (`0500`) with automatic `_vN` versioning, deprecates prior active versions (`0400`), and returns the compact `pre_execution_notice`, `direct_invocation_hint`, and `next_action`.
-   - **Reused existing snippet**: Invoke `snippet_verify` (passing `project: "global"` and matching `scope` for shared snippets) to confirm active status, `0500` permissions, and SHA-256 / `inode` integrity; when `valid: true`, it also returns `pre_execution_notice`, `direct_invocation_hint`, and `next_action`.
+1. **Save or Retrieve & Verify Snippet**:
+   - **New or revised snippet**: Invoke `snippet_create` with explicit `project`, `branch`, self-descriptive `name`, `code`, `language` (`bash`, `sh`, `zsh`, or `mksh`), `scope`, and `purpose` (plus optional discovery metadata). It validates naming, shebang/header/hardening, secret hygiene, and `snippet_audit` atomically, saves the immutable `0400` version with auto-deprecation of prior versions, and returns `temp_script_path`, `pre_execution_notice`, and `next_action`.
+   - **Reused existing snippet**: Invoke `snippet_get` (passing explicit `project`, `branch`, and `scope`) to verify active status, read-only immutability, and SHA-256 integrity; when `valid: true`, it returns `body`, `temp_script_path`, `pre_execution_notice`, and `next_action`.
    - If `snippet_create` returns `saved: false` (`action_required: "simplify_or_consult"`), simplify the code and retry `snippet_create`, or open the User Consultation Gate below before passing `allow_complex: true`.
 2. **Immutability & Complexity Gate (Level 3/4 Only)**:
    - **Snippet Immutability Rule**: Never edit an existing snippet file in place. Modifying an existing snippet risks Time-of-Check to Time-of-Use (TOCTOU) discrepancies where code is executed that the user never saw or approved. Always write revisions or simplifications to a **new versioned file** (e.g., `script_v2.sh`). Any change voids prior notices.
@@ -128,7 +128,7 @@ Persist the snippet as an immutable executable and verify its cognitive intellig
      2. Proceed as-is under explicit user acknowledgment
      3. Abandon the snippet and switch to an alternative method
 
-Verify: The snippet is saved or verified as immutable (`0500`), audited (Level 1/2 auto-cleared or Level 3/4 user-acknowledged), and ready for Step 6.
+Verify: The snippet is saved or verified (`valid: true`, `0400` opaque storage), audited (Level 1/2 auto-cleared or Level 3/4 user-acknowledged), and ready for Step 6.
 
 ---
 
@@ -137,16 +137,16 @@ Verify: The snippet is saved or verified as immutable (`0500`), audited (Level 1
 Output the mandatory notice and invoke the snippet atomically—never run silently and never yield a plain-text turn between notice and execution:
 
 1. **Emit Compact Pre-Execution Notice (Mandatory)**:
-   Immediately before invoking execution (or notification + execution), output the compact 5-line notice block in the conversation (using `pre_execution_notice` from `snippet_create` / `snippet_verify`, filling any remaining placeholders, with all navigable paths formatted as clickable Markdown links):
+   Immediately before invoking execution (or notification + execution), output the compact 5-line notice block in the conversation (using `pre_execution_notice` from `snippet_create` / `snippet_get`, filling any remaining placeholders):
 
    ```markdown
    ### 📋 Snippet Pre-Execution Notice
 
-   - **Script**: [<script-name>](<accessible-target>) (Audit: Level <N> <Rating>)
-   - **Invocation**: `<script-path> [arguments...]`
+   - **Script**: `<project>/<branch>/<scope>/<name> v<version>` (Audit: Level <N> <Rating>)
+   - **Invocation**: `/tmp/agent-skills-snippets/<project>--<name>-v<version>.sh [arguments...]`
    - **Purpose**: <Clear, concrete explanation of what the script does and why a snippet was necessary>
    - **Arguments**: <`$1` (`name`): value — meaning; or "None">
-   - **Side-Effects & Safety**: <Read-only / Write / Destructive; affected targets as clickable Markdown links, and reversibility>
+   - **Side-Effects & Safety**: <Read-only / Write / Destructive; affected targets and reversibility>
    ```
 
    - Informal, single-sentence mentions (e.g., "Running script now to check files.") are strictly prohibited.
@@ -158,11 +158,11 @@ Output the mandatory notice and invoke the snippet atomically—never run silent
      - **Good**: `[Notice text] + [shell tool call]` (or `[Notice text] + [notification tool call]` → next turn `[shell tool call]`).
      - **Bad A (Silent execution)**: `[shell tool call]` with no Pre-Execution Notice.
      - **Bad B (Premature turn yield)**: `[Notice text]` followed by ending the turn with no tool call.
-   - **Direct Script-Binary Invocation**: Execute the snippet directly through the host shell using its script path (e.g., `<script-path> [args...]` or `./<script-name> [args...]`) so approval engines bind permissions to the immutable script path (`argv[0]`). Use the returned `path` strictly for host-shell execution (and Notice presentation)—never pass it to file-read tools or `cat`/`head`/`tail` (use `snippet_get` instead).
-   - **Prohibit Generic Interpreter Prefixes & Compound Chmod Lines**: Do **not** prepend `bash` or `python3` (which requests blanket interpreter permission), and do **not** use `chmod +x ... && exec ...` compound commands.
+   - **Atomic Fixed-Prefix Staging & Direct Invocation**: Stage the verified snippet body into `/tmp/agent-skills-snippets/` (verifying the directory is owner-only `0700` and not a symlink, writing via a temp file + `chmod 0500` + atomic `mv` to `temp_script_path`), then execute `temp_script_path [args...]` directly so approval engines bind permissions to the fixed `/tmp/agent-skills-snippets/` prefix (`argv[0]`).
+   - **Prohibit Generic Interpreter Prefixes & Compound Chmod Lines**: Do **not** prepend `bash` or `sh` (which requests blanket interpreter permission), and do **not** chain `chmod +x ... && exec ...` in the invocation line.
 3. **Verify Outcome & Record Invocation**:
    - Check the command exit code and output against expectations.
-   - Call `snippet_record_invocation` with `name`, `version`, `args`, `exit_code`, and optional `duration_ms`/`note` (plus `project: "global"` and matching `scope` for shared snippets) to persist an audit trail in the snippet ledger.
+   - Call `snippet_record_invocation` with explicit `project`, `branch`, `name`, `version`, `args`, `exit_code`, and optional `duration_ms`/`note` to persist an audit trail in the snippet ledger.
    - Stop and inspect if the script fails. If failure remediation requires code changes, create a new versioned snippet via `snippet_create` (which auto-increments to `_v2`) and restart Step 5.
 
 Verify: The compact Pre-Execution Notice was emitted, the snippet executed directly without yielding a plain-text turn or using interpreter/chmod prefixes, and the invocation outcome was verified and recorded.
@@ -174,7 +174,7 @@ Verify: The compact Pre-Execution Notice was emitted, the snippet executed direc
 Based on the reusability decision from Step 2:
 
 - Use `snippet_list` (with optional `filter` expr-lang expressions and `limit`) and `snippet_get` (returns `body` by default; pass `exclude_body: true` for metadata only, and `project: "global"` with matching `scope` for shared snippets) to inspect active or superseded versions without reading managed files directly.
-- Use `snippet_deprecate` (passing `project: "global"` and matching `scope` for shared snippets) to strip execute permissions (`0400`) from versions no longer needed, and `snippet_cleanup` (previewing with `dry_run: true` when appropriate) to remove deprecated files and completed `one-off` snippets (`include_active_one_off: true`) while preserving metadata and invocation history.
+- Use `snippet_deprecate` (passing explicit `project`, `branch`, and `scope`) to mark versions deprecated, and `snippet_cleanup` (previewing with `dry_run: true` when appropriate) to remove deprecated files and completed `one-off` snippets (`include_active_one_off: true`) while preserving metadata and invocation history.
 
 Verify: Unneeded temporary files and superseded snippet versions are disposed of, and reusable scripts are preserved in their designated locations.
 
@@ -183,7 +183,7 @@ Verify: Unneeded temporary files and superseded snippet versions are disposed of
 ## Guidelines
 
 - **Extract complex commands into documented snippet files**: Convert commands meeting the avoidance thresholds (≥4 chained commands, ≥120 characters, ≥3 lines, or non-trivial `-c`/`-e` payloads) into snippet files so users can inspect and approve them cleanly.
-- **Execute snippets directly as standalone binaries**: Execute snippets directly via `<path> [args...]` or `./<name> [args...]`; strictly prohibit generic interpreter prefixes (`bash`, `python3`) and `chmod +x ... && exec ...` compound patterns to keep the script path as `argv[0]` for pinpointed authorization without repetitive approval friction.
+- **Execute staged snippets directly as standalone binaries**: Stage verified bodies atomically under `/tmp/agent-skills-snippets/` (`0700` dir, `0500` file) and execute `temp_script_path [args...]` directly; prohibit generic interpreter prefixes (`bash`, `sh`) and `chmod +x ... && exec ...` compound invocation lines.
 - **Rely on script path for approval whitelisting**: Keep the command line clean and unchained so approval engines bind permissions specifically to the immutable script binary rather than broad interpreters.
 - **Require self-descriptive snippet names**: Give snippets explicit, self-evident names reflecting exact scope and action (e.g. `rebase_and_test_worktree.sh`), avoiding ambiguous or generic names that fail to convey functionality or could be mistaken for pre-existing local repository tools.
 - **Pass inputs via explicit CLI arguments**: Expose inputs as positional arguments or flags rather than ambient environment variables so every invocation is self-contained in terminal history.
@@ -198,4 +198,4 @@ Verify: Unneeded temporary files and superseded snippet versions are disposed of
 - **Universal directory context encapsulation**: Validate target paths and enter the target directory via `cd "${target_dir:?}"` inside the script per [approvable-patterns.md](references/approvable-patterns.md) instead of relying on tool-specific options (`git -C` vs `gh`).
 - **Curry target files for persistent read approval**: When repeatedly searching or inspecting a specific target file (e.g., `grep [options] <pattern> <file>`), curry the target file path inside a dedicated snippet per [approvable-patterns.md](references/approvable-patterns.md) so users can grant persistent read approval for that file via prefix matching without granting blanket read access to the rest of the filesystem.
 - **Constrain operational scope**: Restrict broad CLI tools (`gh`, `aws`, `kubectl`) to specific subcommands or exact targets per [approvable-patterns.md](references/approvable-patterns.md) to reduce review friction.
-- **Treat `agent-skills-mcp` snippet storage as opaque**: Always use `snippet_get` (which returns `body` by default) and `snippet_list` to inspect snippet contents and metadata. Never directly read, list, or modify files inside the MCP server's managed storage directory using file-read tools or shell commands; use the returned `path` only for host-shell execution (`argv[0]`).
+- **Treat `agent-skills-mcp` snippet storage as opaque**: Always use `snippet_get` and `snippet_list` to retrieve and verify snippet contents and metadata; server storage paths are never exposed, and execution always runs from the staged fixed-prefix path `/tmp/agent-skills-snippets/<project>--<name>-v<version>.sh`.

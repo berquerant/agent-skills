@@ -40,7 +40,7 @@ Track pace and command liveness using the MCP tools:
 
 - **Interval Tracking**: On each tool call, invoke `pace_tick` with `kind: "edit"`, `"non_edit"`, or `"parallel_batch"`. When a repository file is modified (`kind: "edit"`), the server resets the non-edit counter and elapsed timer automatically.
 - **Status Checks**: Call `pace_status` to query elapsed seconds and remaining call allowances without modifying counters.
-- **Process and Log Liveness**: Register long-running commands or background tasks via `pace_watch` (passing `pid`, `log_path`, or `artifact_path`) and sample execution health with `pace_liveness`.
+- **Process and Log Liveness (2-Round-Trip Delegated Probes)**: Register long-running commands or background tasks via `pace_watch` (passing `pid`, `log_path`, or `artifact_path`, plus optional `initial_log` / `initial_artifact`), which returns a host `probe_guide`. At each check interval, collect the requested host metrics (e.g., `ps` state/CPU/RSS and `stat` size/mtime) and submit them to `pace_liveness` (`process`, `log`, `artifact`) for `ACTIVE` / `STALLED` / `ZOMBIE` / `EXITED` classification.
 
 Verify: Tool execution count, time elapsed since the last file modification, and command execution liveness are tracked accurately.
 

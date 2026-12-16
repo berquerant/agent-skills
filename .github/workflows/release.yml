@@ -12,6 +12,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  IMAGE_REGISTRY: ghcr.io/berquerant/agent-skills
+
 jobs:
   release:
     permissions:
@@ -20,3 +23,107 @@ jobs:
     with:
       pre-release-command: mise run
       timeout-minutes: 10
+
+  publish-image:
+    name: Publish Image (${{ matrix.arch }})
+    timeout-minutes: 30
+    permissions:
+      packages: write # push container images to ghcr.io
+      contents: read
+      id-token: write # sign images with GitHub OIDC token via cosign
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Login to ghcr
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup buildx
+        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.11.1
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v4.1.4
+
+      - name: Resolve image tag
+        id: tag
+        run: echo "value=${GITHUB_REF_NAME#mcp/}" >> "${GITHUB_OUTPUT}"
+
+      - name: Build and push
+        id: build-and-push
+        uses: docker/bake-action@v7.5.0
+        with:
+          push: true
+          no-cache: true
+          sbom: true
+          provenance: true
+          set: |
+            *.platform=linux/${{ matrix.arch }}
+        env:
+          IMAGE_TAG: ${{ steps.tag.outputs.value }}-${{ matrix.arch }}
+          VERSION: ${{ steps.tag.outputs.value }}
+
+      - name: Sign image with GitHub OIDC token
+        env:
+          METADATA: ${{ steps.build-and-push.outputs.metadata }}
+        run: |
+          set -eo pipefail
+          images="$(mktemp)"
+          trap 'rm -f "${images}"' EXIT
+          echo "${METADATA}" \
+            | jq -r 'to_entries[].value | [(.["image.name"] | split(":")[0]), .["containerimage.digest"]] | join("@")' \
+            | xargs > "${images}"
+          cosign sign --yes $(cat "${images}")
+
+  merge-images:
+    name: Merge & Sign Multi-Arch Image
+    needs:
+      - publish-image
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # push merged manifest list to ghcr.io
+      id-token: write # sign merged manifest digest with GitHub OIDC token
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Login to ghcr
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup buildx
+        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.11.1
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v4.1.4
+
+      - name: Create and sign multi-arch manifest
+        env:
+          IMAGE_NAME: ${{ env.IMAGE_REGISTRY }}/agent-skills-mcp
+        run: |
+          set -eo pipefail
+          tag="${GITHUB_REF_NAME#mcp/}"
+          image="${IMAGE_NAME}:${tag}"
+          docker buildx imagetools create -t "${image}" "${image}-arm64" "${image}-amd64"
+          digest="$(docker buildx imagetools inspect "${image}" --format='{{json .Manifest.Digest}}' | tr -d '"')"
+          cosign sign --yes "${IMAGE_NAME}@${digest}"

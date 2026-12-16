@@ -220,18 +220,18 @@ type ListInput struct {
 
 // SnippetSummary is a compact entry returned by snippet_list.
 type SnippetSummary struct {
-	Name               string        `json:"name"`
-	Project            string        `json:"project"`
-	Branch             string        `json:"branch"`
-	Scope              Scope         `json:"scope"`
-	Language           string        `json:"language"`
-	Purpose            string        `json:"purpose,omitempty"`
-	Tools              []string      `json:"tools,omitempty"`
-	AccessMode         AccessMode    `json:"access_mode,omitempty"`
-	Categories         []Category    `json:"categories,omitempty"`
-	Args               []ArgSpec     `json:"args,omitempty"`
-	Output             string        `json:"output,omitempty"`
-	Tags               []Tag         `json:"tags,omitempty"`
+	Name            string        `json:"name"`
+	Project         string        `json:"project"`
+	Branch          string        `json:"branch"`
+	Scope           Scope         `json:"scope"`
+	Language        string        `json:"language"`
+	Purpose         string        `json:"purpose,omitempty"`
+	Tools           []string      `json:"tools,omitempty"`
+	AccessMode      AccessMode    `json:"access_mode,omitempty"`
+	Categories      []Category    `json:"categories,omitempty"`
+	Args            []ArgSpec     `json:"args,omitempty"`
+	Output          string        `json:"output,omitempty"`
+	Tags            []Tag         `json:"tags,omitempty"`
 	LatestVersion   int           `json:"latest_version"`
 	LatestStatus    VersionStatus `json:"latest_status"`
 	LatestFilename  string        `json:"latest_filename,omitempty"`

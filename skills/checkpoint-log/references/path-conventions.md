@@ -39,7 +39,7 @@ All artifact files (checkpoint logs, runbooks, reports) are stored in a hierarch
 
 `agent-skills-mcp` (`checkpoint` toolset) handles directory creation, timestamping, locking, and path confinement automatically under `--checkpoint-root`:
 
-- **Preview Before Writing**: Call `checkpoint_init` with `propose_only: true` to obtain the resolved candidate path and present it to the user for explicit confirmation before writing.
+- **Opaque UUIDv7 Ledger**: `checkpoint_init` requires explicit `project`, `branch`, and `context` identifiers and allocates an RFC 9562 UUIDv7 `checkpoint_id` inside opaque server storage (never exposing server file paths). Use `checkpoint_read` / `checkpoint_resume` / `checkpoint_list` to inspect logs; confirm a file path with the user only when exporting a copy into the workspace.
 - **Discovery & Resumption**: Call `checkpoint_list` (filtered by `project`, `branch`, `context`, or `doc_type`) to discover existing generations sorted chronologically by their `YYYYMMDD-HHMMSS` timestamps, and `checkpoint_resume` to read header metadata, status, and entries without accessing the checkpoint storage directory directly.
 
 ---

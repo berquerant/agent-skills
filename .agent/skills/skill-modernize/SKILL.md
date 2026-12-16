@@ -20,7 +20,7 @@ For the 5-axis model delta matrix, the 3-phase remediation plan template, and th
 ## Prerequisites
 
 - Read and write access to `skills/`, `.agent/skills/`, and repository index files (`README.md`, `AGENTS.md`).
-- A POSIX-compatible shell to run `./bin/lint.sh check`, `./bin/check-skills.sh`, and `agent-skills-mcp skill-lint` (or the `lint_skill` / `lint_all` MCP tools).
+- A POSIX-compatible shell to run `./bin/lint.sh check`, `./bin/check-skills.sh`, and `agent-skills-lint`.
 
 ---
 
@@ -50,7 +50,7 @@ Update the repository's evaluation ruler and scaffolding templates first so all 
 
 1. **Update `skill-review` Criteria & Automated Checks**:
    - Update `skill-review` (`references/skill-review-checklist.md`) with explicit `[F]` (hard error) and `[W]` (warning) items for the new model-alignment criteria.
-   - Implement reproducible mechanical checks in `mcp/internal/skilllint` (with `--strict` mode support, invoked via `agent-skills-mcp skill-lint` and `lint_skill` / `lint_all`) and document them in `skill-review` (`references/automated-checks.md` and `references/report-template.md`).
+   - Implement reproducible mechanical checks in `mcp/internal/skilllint` (with `--strict` mode support, invoked via `agent-skills-lint`) and document them in `skill-review` (`references/automated-checks.md` and `references/report-template.md`).
 2. **Synchronize `skill-creator` & Repository Conventions**:
    - Update generation guidelines in `skill-creator` and convention rules in `AGENTS.md` so new skills automatically inherit the updated standards.
 
@@ -64,14 +64,14 @@ Audit the updated meta-skills against their own criteria before reviewing the re
 
 1. **Run Strict Automated Checks on Meta-Skills**:
    ```sh
-   agent-skills-mcp skill-lint --strict skills/skill-review
-   agent-skills-mcp skill-lint --strict .agent/skills/skill-modernize
+   agent-skills-lint --strict skills/skill-review
+   agent-skills-lint --strict .agent/skills/skill-modernize
    ```
 2. **Evaluate All Six Qualitative Dimensions**:
    - Inspect both `skill-review` and `skill-modernize` against all 6 dimensions in `skill-review` (`references/skill-review-checklist.md`) and the **Self-Modernization Checklist** in [modernization-playbook.md](references/modernization-playbook.md).
    - Remediate any self-review `[F]` or `[W]` findings immediately until both skills achieve `🟢 PASS (0 errors, 0 warnings)`.
 
-Verify: Both `skill-review` and `skill-modernize` pass `agent-skills-mcp skill-lint --strict` (or `lint_skill`) with `0 errors, 0 warnings` and score `🟢 PASS` across all 6 dimensions.
+Verify: Both `skill-review` and `skill-modernize` pass `agent-skills-lint --strict` with `0 errors, 0 warnings` and score `🟢 PASS` across all 6 dimensions.
 
 ---
 
@@ -80,7 +80,7 @@ Verify: Both `skill-review` and `skill-modernize` pass `agent-skills-mcp skill-l
 Audit all skills in the repository using the locked `skill-review` baseline and organize fixes into a phased execution plan:
 
 1. **Execute Batch `skill-review`**:
-   - Run `agent-skills-mcp skill-lint` (or `lint_all`) and the 6-dimension evaluation across all skills in `skills/*` (and `.agent/skills/*`).
+   - Run `agent-skills-lint` and the 6-dimension evaluation across all skills in `skills/*` (and `.agent/skills/*`).
    - Save the complete batch review report (with a Verdict Matrix, Cross-Skill Issues, and per-skill findings) to a user-confirmed path following `checkpoint-log`.
 2. **Structure the Three-Phase Remediation Plan**:
    - Group all findings using the **Three-Phase Repository Remediation Template** in [modernization-playbook.md](references/modernization-playbook.md):
@@ -114,7 +114,7 @@ Verify: `./bin/lint.sh check && ./bin/check-skills.sh` exits with `0` (`0 errors
 ## Guidelines
 
 - **Update the evaluation ruler before patching individual skills**: Evolve `skill-review` criteria and `mcp/internal/skilllint` first so every subsequent skill edit is measured against a single, reproducible standard.
-- **Enforce self-referential baseline verification**: Require `skill-review` and `skill-modernize` to pass `agent-skills-mcp skill-lint --strict` with zero warnings before auditing the rest of the catalog.
+- **Enforce self-referential baseline verification**: Require `skill-review` and `skill-modernize` to pass `agent-skills-lint --strict` with zero warnings before auditing the rest of the catalog.
 - **Scale guardrails proportionally to operational risk**: Calibrate skill instructions so read-only local exploration remains low-friction and parallelizable while state-mutating or external actions retain explicit approval gates.
 - **Execute repository-wide changes in reviewable phases**: Separate mechanical/accuracy fixes (Phase 1), structural/guardrail refactoring (Phase 2), and convention/documentation polish (Phase 3) with explicit checkpoints and commits.
 - **Preserve full traceability via clean links and checkpoint logs**: Format all file paths and line ranges as clickable Markdown links and record every phase outcome in a user-confirmed `checkpoint-log`.

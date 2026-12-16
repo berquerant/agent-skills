@@ -72,20 +72,6 @@ if true; then
 fi
 `
 
-const samplePythonSnippet = `#!/usr/bin/env python3
-"""
-Description:
-  Prints JSON summary of input arguments.
-
-Usage:
-  ./summarize_args.py arg1 arg2
-"""
-import json
-import sys
-
-print(json.dumps(sys.argv[1:]))
-`
-
 func TestManagerComplexityGate(t *testing.T) {
 	t0 := time.Date(2026, 11, 23, 1, 0, 0, 0, time.UTC)
 

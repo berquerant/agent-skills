@@ -31,7 +31,7 @@ Read the user's request carefully.
 If the intent is unclear, ask the user **one focused clarifying question** at a
 time. Do not ask multiple questions in one turn.
 
-- **Upfront Checkpoint Path Confirmation**: Before entering Step 2 (exploration), propose a context-scoped checkpoint path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`) and obtain user confirmation so investigation findings, plans, and execution progress are saved without a follow-up round-trip. Combine this confirmation with any clarifying question in the same turn (skip only if the user explicitly opts out).
+- **Upfront Checkpoint Ledger Initialization**: Before entering Step 2 (exploration), initialize a UUIDv7 checkpoint log via `checkpoint-log` (`checkpoint_init` with explicit `project`, `branch`, `context`, `title`, and `objective`) so investigation findings, plans, and execution progress are persisted in opaque MCP storage (skip only if the user explicitly opts out; confirm a file path only when exporting a copy to the workspace).
 
 Verify: You can articulate the goal in a single sentence without hedging, and the `checkpoint-log` path is confirmed (or explicitly opted out by the user).
 

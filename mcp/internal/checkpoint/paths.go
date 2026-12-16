@@ -52,12 +52,7 @@ type latestQuery struct {
 }
 
 func (m *Manager) findLatestID(q latestQuery) (string, error) {
-	listed, err := m.List(ListInput{
-		Project: q.Project,
-		Branch:  q.Branch,
-		Context: q.Context,
-		DocType: q.DocType,
-	})
+	listed, err := m.List(ListInput(q))
 	if err != nil {
 		return "", err
 	}
