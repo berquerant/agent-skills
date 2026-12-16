@@ -128,17 +128,30 @@ func verifyCheckpointClock(ctx context.Context, t *testing.T, session *mcp.Clien
 	callRes, err := session.CallTool(ctx, &mcp.CallToolParams{
 		Name: "checkpoint_init",
 		Arguments: map[string]any{
-			"project":      "test-proj",
-			"branch":       "main",
-			"context":      "clock-check",
-			"title":        "Clock Check",
-			"objective":    "Verify injected clock timestamp",
-			"propose_only": true,
+			"project":   "test-proj",
+			"branch":    "main",
+			"context":   "clock-check",
+			"title":     "Clock Check",
+			"objective": "Verify injected clock timestamp",
 		},
 	})
 	require.NoError(t, err)
 	assert.False(t, callRes.IsError)
-	assert.Contains(t, testutil.FirstTextContent(t, callRes), "checkpoint-20261115-020000.md")
+	initText := testutil.FirstTextContent(t, callRes)
+	assert.Contains(t, initText, `"checkpoint_id"`)
+	assert.NotContains(t, initText, "file://")
+
+	resumeRes, err := session.CallTool(ctx, &mcp.CallToolParams{
+		Name: "checkpoint_resume",
+		Arguments: map[string]any{
+			"project": "test-proj",
+			"branch":  "main",
+			"context": "clock-check",
+		},
+	})
+	require.NoError(t, err)
+	assert.False(t, resumeRes.IsError)
+	assert.Contains(t, testutil.FirstTextContent(t, resumeRes), "2026-11-15 02:00:00")
 }
 
 func TestSafeToolFaults(t *testing.T) {

@@ -19,7 +19,7 @@ const (
 	StepStatusAdjusted  StepStatus = "ADJUSTED"
 )
 
-// DocType classifies the artifact document type under the checkpoint hierarchy.
+// DocType classifies the artifact document type under the checkpoint ledger.
 type DocType string
 
 const (
@@ -28,16 +28,17 @@ const (
 	DocTypeReport     DocType = "report"
 )
 
-// Header holds metadata parsed from the top of a checkpoint log file.
+// Header holds metadata parsed from the top of a checkpoint log entry.
 type Header struct {
-	Title     string    `json:"title"`
-	Created   string    `json:"created"`
-	LogPath   string    `json:"log_path"`
-	Project   string    `json:"project"`
-	Branch    string    `json:"branch"`
-	Context   string    `json:"context"`
-	Objective string    `json:"objective"`
-	Status    LogStatus `json:"status"`
+	CheckpointID string    `json:"checkpoint_id"`
+	DocType      DocType   `json:"doc_type"`
+	Title        string    `json:"title"`
+	Created      string    `json:"created"`
+	Project      string    `json:"project"`
+	Branch       string    `json:"branch"`
+	Context      string    `json:"context"`
+	Objective    string    `json:"objective"`
+	Status       LogStatus `json:"status"`
 }
 
 // StepEntry holds a parsed milestone checkpoint entry.
@@ -54,58 +55,67 @@ type StepEntry struct {
 
 // InitInput defines parameters for checkpoint_init.
 type InitInput struct {
-	Project     string  `json:"project" jsonschema:"Project/repository name"`
-	Branch      string  `json:"branch" jsonschema:"Active branch name"`
-	Context     string  `json:"context" jsonschema:"Short kebab-case task context slug (e.g. 'refactor-parser')"`
-	DocType     DocType `json:"doc_type,omitempty" jsonschema:"Document type ('checkpoint', 'runbook', or 'report'; default 'checkpoint')"`
-	Title       string  `json:"title" jsonschema:"Short task title for the log header"`
-	Objective   string  `json:"objective" jsonschema:"One-sentence summary of the task objective"`
-	ProposeOnly bool    `json:"propose_only,omitempty" jsonschema:"When true, resolve and return candidate path without writing to disk"`
+	Project   string  `json:"project" jsonschema:"Project/repository name"`
+	Branch    string  `json:"branch" jsonschema:"Active branch name"`
+	Context   string  `json:"context" jsonschema:"Short kebab-case task context slug (e.g. 'refactor-parser')"`
+	DocType   DocType `json:"doc_type,omitempty" jsonschema:"Document type ('checkpoint', 'runbook', or 'report'; default 'checkpoint')"`
+	Title     string  `json:"title" jsonschema:"Short task title for the log header"`
+	Objective string  `json:"objective" jsonschema:"One-sentence summary of the task objective"`
 }
 
 // InitOutput holds the result of checkpoint_init.
 type InitOutput struct {
-	OK               bool   `json:"ok"`
-	Path             string `json:"path"`
-	MarkdownLink     string `json:"markdown_link"`
-	Project          string `json:"project"`
-	Branch           string `json:"branch"`
-	Context          string `json:"context"`
-	DocType          string `json:"doc_type"`
-	ProposeOnly      bool   `json:"propose_only"`
-	Created          bool   `json:"created"`
-	LatestGeneration string `json:"latest_generation,omitempty"`
+	OK                   bool   `json:"ok"`
+	CheckpointID         string `json:"checkpoint_id"`
+	Project              string `json:"project"`
+	Branch               string `json:"branch"`
+	Context              string `json:"context"`
+	DocType              string `json:"doc_type"`
+	Created              bool   `json:"created"`
+	PreviousCheckpointID string `json:"previous_checkpoint_id,omitempty"`
 }
 
 // AppendInput defines parameters for checkpoint_append.
 type AppendInput struct {
-	Path      string     `json:"path" jsonschema:"Absolute or checkpoint-root-relative path to the checkpoint log file"`
-	Step      int        `json:"step,omitempty" jsonschema:"Optional step number (auto-incremented from existing entries if 0)"`
-	Title     string     `json:"title" jsonschema:"Milestone or step title"`
-	Status    StepStatus `json:"status" jsonschema:"Step outcome ('COMPLETED', 'FAILED', 'BLOCKED', or 'ADJUSTED')"`
-	Actions   []string   `json:"actions" jsonschema:"Executed actions, files edited, or commands run"`
-	Findings  []string   `json:"findings" jsonschema:"Verified outcomes, exit codes, or observed facts"`
-	Decisions []string   `json:"decisions" jsonschema:"Decisions made and rationale"`
-	NextSteps []string   `json:"next_steps" jsonschema:"Immediate next step or approval gate"`
+	CheckpointID string     `json:"checkpoint_id" jsonschema:"UUIDv7 checkpoint identifier returned by checkpoint_init or checkpoint_list"`
+	Step         int        `json:"step,omitempty" jsonschema:"Optional step number (auto-incremented from existing entries if 0)"`
+	Title        string     `json:"title" jsonschema:"Milestone or step title"`
+	Status       StepStatus `json:"status" jsonschema:"Step outcome ('COMPLETED', 'FAILED', 'BLOCKED', or 'ADJUSTED')"`
+	Actions      []string   `json:"actions" jsonschema:"Executed actions, files edited, or commands run"`
+	Findings     []string   `json:"findings" jsonschema:"Verified outcomes, exit codes, or observed facts"`
+	Decisions    []string   `json:"decisions" jsonschema:"Decisions made and rationale"`
+	NextSteps    []string   `json:"next_steps" jsonschema:"Immediate next step or approval gate"`
 }
 
 // AppendOutput holds the result of checkpoint_append.
 type AppendOutput struct {
 	OK           bool       `json:"ok"`
-	Path         string     `json:"path"`
-	MarkdownLink string     `json:"markdown_link"`
+	CheckpointID string     `json:"checkpoint_id"`
 	Step         int        `json:"step"`
 	Timestamp    string     `json:"timestamp"`
 	Status       StepStatus `json:"status"`
 }
 
+// ReadInput defines parameters for checkpoint_read.
+type ReadInput struct {
+	CheckpointID string `json:"checkpoint_id" jsonschema:"UUIDv7 checkpoint identifier returned by checkpoint_init or checkpoint_list"`
+}
+
+// ReadOutput holds the full Markdown body and parsed header of a checkpoint log.
+type ReadOutput struct {
+	OK           bool   `json:"ok"`
+	CheckpointID string `json:"checkpoint_id"`
+	Header       Header `json:"header"`
+	Body         string `json:"body"`
+}
+
 // ResumeInput defines parameters for checkpoint_resume.
 type ResumeInput struct {
-	Path           string  `json:"path,omitempty" jsonschema:"Explicit path to a checkpoint log file (if omitted, resolves latest generation by context)"`
-	Project        string  `json:"project,omitempty" jsonschema:"Project name (required when path is omitted)"`
-	Branch         string  `json:"branch,omitempty" jsonschema:"Branch name (required when path is omitted)"`
-	Context        string  `json:"context,omitempty" jsonschema:"Task context slug used when path is omitted"`
-	DocType        DocType `json:"doc_type,omitempty" jsonschema:"Document type ('checkpoint', 'runbook', 'report'; default 'checkpoint')"`
+	CheckpointID   string  `json:"checkpoint_id,omitempty" jsonschema:"Explicit UUIDv7 checkpoint identifier (if omitted, resolves latest for project/branch/context)"`
+	Project        string  `json:"project,omitempty" jsonschema:"Project name (required when checkpoint_id is omitted)"`
+	Branch         string  `json:"branch,omitempty" jsonschema:"Branch name (required when checkpoint_id is omitted)"`
+	Context        string  `json:"context,omitempty" jsonschema:"Task context slug (required when checkpoint_id is omitted)"`
+	DocType        DocType `json:"doc_type,omitempty" jsonschema:"Document type ('checkpoint', 'runbook', or 'report'; default 'checkpoint')"`
 	IncludeEntries bool    `json:"include_entries,omitempty" jsonschema:"Include all parsed milestone step entries in the response (default false)"`
 	IncludeBody    bool    `json:"include_body,omitempty" jsonschema:"Include raw Markdown log body in the response (default false)"`
 }
@@ -113,8 +123,7 @@ type ResumeInput struct {
 // ResumeOutput holds the structured context recovery summary from checkpoint_resume.
 type ResumeOutput struct {
 	OK               bool        `json:"ok"`
-	Path             string      `json:"path"`
-	MarkdownLink     string      `json:"markdown_link"`
+	CheckpointID     string      `json:"checkpoint_id"`
 	Header           Header      `json:"header"`
 	TotalSteps       int         `json:"total_steps"`
 	CompletedSteps   []string    `json:"completed_steps"`
@@ -129,15 +138,14 @@ type ResumeOutput struct {
 
 // SetStatusInput defines parameters for checkpoint_set_status.
 type SetStatusInput struct {
-	Path   string    `json:"path" jsonschema:"Path to the checkpoint log file"`
-	Status LogStatus `json:"status" jsonschema:"New overall task status ('IN_PROGRESS', 'COMPLETED', or 'ABORTED')"`
+	CheckpointID string    `json:"checkpoint_id" jsonschema:"UUIDv7 checkpoint identifier"`
+	Status       LogStatus `json:"status" jsonschema:"New overall task status ('IN_PROGRESS', 'COMPLETED', or 'ABORTED')"`
 }
 
 // SetStatusOutput holds the result of checkpoint_set_status.
 type SetStatusOutput struct {
 	OK           bool      `json:"ok"`
-	Path         string    `json:"path"`
-	MarkdownLink string    `json:"markdown_link"`
+	CheckpointID string    `json:"checkpoint_id"`
 	Status       LogStatus `json:"status"`
 }
 
@@ -149,10 +157,10 @@ type ListInput struct {
 	DocType DocType `json:"doc_type,omitempty" jsonschema:"Filter by document type"`
 }
 
-// LogSummary describes a single checkpoint log file in checkpoint_list.
+// LogSummary describes a single checkpoint log in checkpoint_list.
 type LogSummary struct {
-	Path         string    `json:"path"`
-	MarkdownLink string    `json:"markdown_link"`
+	CheckpointID string    `json:"checkpoint_id"`
+	DocType      DocType   `json:"doc_type"`
 	Project      string    `json:"project"`
 	Branch       string    `json:"branch"`
 	Context      string    `json:"context"`

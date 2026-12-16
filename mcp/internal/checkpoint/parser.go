@@ -2,14 +2,11 @@ package checkpoint
 
 import (
 	"fmt"
-	"io/fs"
 	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 )
@@ -23,26 +20,57 @@ type ParsedLog struct {
 	Warnings []string
 }
 
-// Resume resolves a checkpoint log (by explicit path or latest generation for context) and parses its recovery state.
-func (m *Manager) Resume(in ResumeInput) (ResumeOutput, error) {
-	targetPath, err := m.resolveResumePath(in)
+// Read returns the full Markdown body and parsed header for a checkpoint log identified by UUIDv7.
+func (m *Manager) Read(in ReadInput) (ReadOutput, error) {
+	id, err := ValidateCheckpointID(in.CheckpointID)
 	if err != nil {
-		return ResumeOutput{}, err
+		return ReadOutput{}, err
 	}
-	resolved, err := ResolveRelativeWithinRoot(m.rootDir, targetPath)
-	if err != nil {
-		return ResumeOutput{}, err
-	}
+	relPath := checkpointRelPath(id)
 
-	var out ResumeOutput
-	err = m.withRLockedRoot(resolved.Rel, func(root *os.Root) error {
-		raw, err := root.ReadFile(resolved.Rel)
+	var out ReadOutput
+	err = m.withRLockedRoot(id, func(root *os.Root) error {
+		raw, err := root.ReadFile(relPath)
 		if err != nil {
-			return fmt.Errorf("read checkpoint log %s: %w", resolved.Abs, err)
+			return fmt.Errorf("read checkpoint log %q: %w", id, err)
 		}
 		rawStr := string(raw)
 		parsed := ParseLogMarkdown(rawStr)
-		out = buildResumeOutput(resolved.Abs, parsed)
+		if parsed.Header.CheckpointID == "" {
+			parsed.Header.CheckpointID = id
+		}
+		out = ReadOutput{
+			OK:           true,
+			CheckpointID: id,
+			Header:       parsed.Header,
+			Body:         rawStr,
+		}
+		return nil
+	})
+	return out, err
+}
+
+// Resume resolves a checkpoint log (by explicit UUIDv7 or latest matching project/branch/context)
+// and parses its recovery state.
+func (m *Manager) Resume(in ResumeInput) (ResumeOutput, error) {
+	id, err := m.resolveResumeID(in)
+	if err != nil {
+		return ResumeOutput{}, err
+	}
+	relPath := checkpointRelPath(id)
+
+	var out ResumeOutput
+	err = m.withRLockedRoot(id, func(root *os.Root) error {
+		raw, err := root.ReadFile(relPath)
+		if err != nil {
+			return fmt.Errorf("read checkpoint log %q: %w", id, err)
+		}
+		rawStr := string(raw)
+		parsed := ParseLogMarkdown(rawStr)
+		if parsed.Header.CheckpointID == "" {
+			parsed.Header.CheckpointID = id
+		}
+		out = buildResumeOutput(id, parsed)
 		if in.IncludeEntries {
 			out.Entries = slices.Clone(parsed.Entries)
 		}
@@ -54,12 +82,12 @@ func (m *Manager) Resume(in ResumeInput) (ResumeOutput, error) {
 	return out, err
 }
 
-func (m *Manager) resolveResumePath(in ResumeInput) (string, error) {
-	if strings.TrimSpace(in.Path) != "" {
-		return in.Path, nil
+func (m *Manager) resolveResumeID(in ResumeInput) (string, error) {
+	if strings.TrimSpace(in.CheckpointID) != "" {
+		return ValidateCheckpointID(in.CheckpointID)
 	}
 	if strings.TrimSpace(in.Context) == "" {
-		return "", fmt.Errorf("either path or context must be provided")
+		return "", fmt.Errorf("either checkpoint_id or context must be provided")
 	}
 	docType, err := NormalizeDocType(in.DocType)
 	if err != nil {
@@ -76,8 +104,7 @@ func (m *Manager) resolveResumePath(in ResumeInput) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	latest, err := FindLatestGeneration(GenerationQuery{
-		RootDir: m.rootDir,
+	latest, err := m.findLatestID(latestQuery{
 		Project: pb.Project,
 		Branch:  pb.Branch,
 		Context: ctxSlug,
@@ -92,7 +119,7 @@ func (m *Manager) resolveResumePath(in ResumeInput) (string, error) {
 	return latest, nil
 }
 
-func buildResumeOutput(absPath string, parsed ParsedLog) ResumeOutput {
+func buildResumeOutput(id string, parsed ParsedLog) ResumeOutput {
 	completed := []string{}
 	unresolved := []StepEntry{}
 	var lastCompleted *StepEntry
@@ -121,8 +148,7 @@ func buildResumeOutput(absPath string, parsed ParsedLog) ResumeOutput {
 
 	return ResumeOutput{
 		OK:               true,
-		Path:             absPath,
-		MarkdownLink:     pathutil.FormatMarkdownLink(absPath),
+		CheckpointID:     id,
 		Header:           parsed.Header,
 		TotalSteps:       len(parsed.Entries),
 		CompletedSteps:   completed,
@@ -171,6 +197,9 @@ func parseHeaderSection(lines []string) parsedHeaderSection {
 	if h.Title == "" {
 		warnings = append(warnings, "missing '# Task Checkpoint Log:' header title")
 	}
+	if h.DocType == "" {
+		h.DocType = DocTypeCheckpoint
+	}
 	return parsedHeaderSection{
 		header:    h,
 		bodyStart: idx,
@@ -180,10 +209,12 @@ func parseHeaderSection(lines []string) parsedHeaderSection {
 
 func parseHeaderBullet(h *Header, line string) {
 	switch {
+	case strings.HasPrefix(line, "- **Checkpoint ID**:"):
+		h.CheckpointID = strings.Trim(trimHeaderVal(line, "- **Checkpoint ID**:"), "`")
+	case strings.HasPrefix(line, "- **Doc Type**:"):
+		h.DocType = DocType(strings.Trim(trimHeaderVal(line, "- **Doc Type**:"), "`"))
 	case strings.HasPrefix(line, "- **Created**:"):
 		h.Created = trimHeaderVal(line, "- **Created**:")
-	case strings.HasPrefix(line, "- **Log Path**:"):
-		h.LogPath = trimHeaderVal(line, "- **Log Path**:")
 	case strings.HasPrefix(line, "- **Project**:"):
 		h.Project = strings.Trim(trimHeaderVal(line, "- **Project**:"), "`")
 	case strings.HasPrefix(line, "- **Branch**:"):
@@ -284,101 +315,4 @@ func appendSectionItem(curr *StepEntry, item sectionItem) {
 	case "next":
 		curr.NextSteps = append(curr.NextSteps, item.text)
 	}
-}
-
-// List discovers checkpoint log files under rootDir matching optional filters.
-func (m *Manager) List(in ListInput) (ListOutput, error) {
-	root, err := os.OpenRoot(m.rootDir)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return ListOutput{OK: true, Logs: []LogSummary{}}, nil
-		}
-		return ListOutput{}, err
-	}
-	defer func() { _ = root.Close() }()
-
-	logs := []LogSummary{}
-	_ = fs.WalkDir(root.FS(), ".", func(relPath string, d fs.DirEntry, walkErr error) error {
-		if walkErr != nil {
-			return nil
-		}
-		if d.IsDir() {
-			if d.Name() == ".locks" {
-				return fs.SkipDir
-			}
-			return nil
-		}
-		if !strings.HasSuffix(d.Name(), ".md") || strings.HasPrefix(d.Name(), ".tmp_") {
-			return nil
-		}
-		summary, ok := m.inspectLogSummary(logInspectContext{root: root, relPath: relPath, entry: d}, in)
-		if ok {
-			logs = append(logs, summary)
-		}
-		return nil
-	})
-
-	slices.SortFunc(logs, func(a, b LogSummary) int {
-		return strings.Compare(b.UpdatedAt, a.UpdatedAt)
-	})
-	return ListOutput{OK: true, Logs: logs}, nil
-}
-
-type logInspectContext struct {
-	root    *os.Root
-	relPath string
-	entry   fs.DirEntry
-}
-
-func (m *Manager) inspectLogSummary(ctx logInspectContext, in ListInput) (LogSummary, bool) {
-	if in.DocType != "" && !strings.HasPrefix(ctx.entry.Name(), string(in.DocType)+"-") {
-		return LogSummary{}, false
-	}
-	var raw []byte
-	err := m.locks.WithRLock(lockKey(ctx.relPath), func() error {
-		var readErr error
-		raw, readErr = ctx.root.ReadFile(ctx.relPath)
-		return readErr
-	})
-	if err != nil {
-		return LogSummary{}, false
-	}
-	parsed := ParseLogMarkdown(string(raw))
-	if !matchesListFilter(parsed.Header, in) {
-		return LogSummary{}, false
-	}
-	absPath := filepath.Join(m.rootDir, filepath.FromSlash(ctx.relPath))
-	updatedAt := parsed.Header.Created
-	if info, statErr := ctx.entry.Info(); statErr == nil {
-		updatedAt = info.ModTime().UTC().Format(time.RFC3339)
-	}
-	return LogSummary{
-		Path:         absPath,
-		MarkdownLink: pathutil.FormatMarkdownLink(absPath),
-		Project:      parsed.Header.Project,
-		Branch:       parsed.Header.Branch,
-		Context:      parsed.Header.Context,
-		Title:        parsed.Header.Title,
-		Status:       parsed.Header.Status,
-		StepCount:    len(parsed.Entries),
-		UpdatedAt:    updatedAt,
-	}, true
-}
-
-func matchesListFilter(h Header, in ListInput) bool {
-	return matchesSlugFilter(h.Project, in.Project) &&
-		matchesSlugFilter(h.Branch, in.Branch) &&
-		matchesSlugFilter(h.Context, in.Context)
-}
-
-func matchesSlugFilter(actual, filter string) bool {
-	trimmed := strings.TrimSpace(filter)
-	if trimmed == "" {
-		return true
-	}
-	if actual == trimmed {
-		return true
-	}
-	slug, err := pathutil.SanitizeSlug(trimmed)
-	return err == nil && actual == slug
 }

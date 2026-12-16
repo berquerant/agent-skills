@@ -1,7 +1,7 @@
 package checkpoint_test
 
 import (
-	"os"
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -10,30 +10,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestCheckpointLifecycleAndRecovery(t *testing.T) {
+func TestCheckpointLifecycleReadAndRecovery(t *testing.T) {
 	tmp := t.TempDir()
 	mgr, err := checkpoint.NewManager(tmp)
 	require.NoError(t, err)
 
 	t0 := time.Date(2026, 11, 15, 4, 15, 0, 0, time.UTC)
 
-	// Step 1: ProposeOnly resolves path without creating the file on disk
-	propOut, err := mgr.Init(checkpoint.InitInput{
-		Project:     "agent-skills",
-		Branch:      "feat/agent-skills-mcp",
-		Context:     "phase-5-checkpoint",
-		Title:       "Implement Checkpoint Feature",
-		Objective:   "Provide append-only milestone logging and context recovery.",
-		ProposeOnly: true,
-	}, t0)
-	require.NoError(t, err)
-	assert.True(t, propOut.ProposeOnly)
-	assert.False(t, propOut.Created)
-	assert.Equal(t, "feat-agent-skills-mcp", propOut.Branch)
-	_, statErr := os.Stat(propOut.Path)
-	assert.True(t, os.IsNotExist(statErr))
-
-	// Step 2: Confirm and create header file
 	initOut, err := mgr.Init(checkpoint.InitInput{
 		Project:   "agent-skills",
 		Branch:    "feat/agent-skills-mcp",
@@ -43,41 +26,52 @@ func TestCheckpointLifecycleAndRecovery(t *testing.T) {
 	}, t0)
 	require.NoError(t, err)
 	assert.True(t, initOut.Created)
-	assert.Contains(t, initOut.MarkdownLink, "](file://")
-	assert.NotContains(t, initOut.MarkdownLink, ") (")
+	assert.Equal(t, "feat-agent-skills-mcp", initOut.Branch)
+	_, err = checkpoint.ValidateCheckpointID(initOut.CheckpointID)
+	require.NoError(t, err)
 
-	// Step 3: Append Step 1 (COMPLETED) and Step 2 (BLOCKED)
+	assertNoPathLeak(t, tmp, initOut)
+
 	app1, err := mgr.Append(checkpoint.AppendInput{
-		Path:      initOut.Path,
-		Title:     "Create models and path resolver",
-		Status:    checkpoint.StepStatusCompleted,
-		Actions:   []string{"Created models.go and paths.go"},
-		Findings:  []string{"go vet passed (exit 0)"},
-		Decisions: []string{"Sanitized branch slashes to hyphens per path-conventions.md"},
-		NextSteps: []string{"Implement append-only writer and parser"},
+		CheckpointID: initOut.CheckpointID,
+		Title:        "Create models and path resolver",
+		Status:       checkpoint.StepStatusCompleted,
+		Actions:      []string{"Created models.go and paths.go"},
+		Findings:     []string{"go vet passed (exit 0)"},
+		Decisions:    []string{"Keyed logs by UUIDv7"},
+		NextSteps:    []string{"Implement append-only writer and parser"},
 	}, t0.Add(2*time.Minute))
 	require.NoError(t, err)
 	assert.Equal(t, 1, app1.Step)
+	assertNoPathLeak(t, tmp, app1)
 
 	app2, err := mgr.Append(checkpoint.AppendInput{
-		Path:      initOut.Path,
-		Title:     "Verify integration gate",
-		Status:    checkpoint.StepStatusBlocked,
-		Actions:   []string{"Ran integration check"},
-		Findings:  []string{"Awaiting user sign-off"},
-		Decisions: []string{"Paused at approval gate"},
-		NextSteps: []string{"Resume after user confirmation"},
+		CheckpointID: initOut.CheckpointID,
+		Title:        "Verify integration gate",
+		Status:       checkpoint.StepStatusBlocked,
+		Actions:      []string{"Ran integration check"},
+		Findings:     []string{"Awaiting user sign-off"},
+		Decisions:    []string{"Paused at approval gate"},
+		NextSteps:    []string{"Resume after user confirmation"},
 	}, t0.Add(5*time.Minute))
 	require.NoError(t, err)
 	assert.Equal(t, 2, app2.Step)
 
-	// Step 4: Resume by context (auto-discovers latest generation)
+	readOut, err := mgr.Read(checkpoint.ReadInput{CheckpointID: initOut.CheckpointID})
+	require.NoError(t, err)
+	assert.Equal(t, initOut.CheckpointID, readOut.CheckpointID)
+	assert.Equal(t, "Implement Checkpoint Feature", readOut.Header.Title)
+	assert.Contains(t, readOut.Body, "Create models and path resolver")
+	assert.Contains(t, readOut.Body, "Verify integration gate")
+	assertNoPathLeak(t, tmp, readOut)
+
 	resOut, err := mgr.Resume(checkpoint.ResumeInput{
 		Project: "agent-skills",
 		Branch:  "feat/agent-skills-mcp",
 		Context: "phase-5-checkpoint",
 	})
 	require.NoError(t, err)
+	assert.Equal(t, initOut.CheckpointID, resOut.CheckpointID)
 	assert.Equal(t, "Implement Checkpoint Feature", resOut.Header.Title)
 	assert.Equal(t, checkpoint.LogStatusInProgress, resOut.Header.Status)
 	assert.Equal(t, 2, resOut.TotalSteps)
@@ -87,20 +81,23 @@ func TestCheckpointLifecycleAndRecovery(t *testing.T) {
 	require.NotNil(t, resOut.LastCompleted)
 	assert.Equal(t, 1, resOut.LastCompleted.Step)
 	assert.Equal(t, []string{"Resume after user confirmation"}, resOut.CurrentNextSteps)
+	assertNoPathLeak(t, tmp, resOut)
 
-	// Step 5: SetStatus updates only header status to COMPLETED
 	setOut, err := mgr.SetStatus(checkpoint.SetStatusInput{
-		Path:   initOut.Path,
-		Status: checkpoint.LogStatusCompleted,
+		CheckpointID: initOut.CheckpointID,
+		Status:       checkpoint.LogStatusCompleted,
 	})
 	require.NoError(t, err)
 	assert.Equal(t, checkpoint.LogStatusCompleted, setOut.Status)
+	assertNoPathLeak(t, tmp, setOut)
 
 	listOut, err := mgr.List(checkpoint.ListInput{Project: "agent-skills", Branch: "feat/agent-skills-mcp"})
 	require.NoError(t, err)
 	require.Len(t, listOut.Logs, 1)
+	assert.Equal(t, initOut.CheckpointID, listOut.Logs[0].CheckpointID)
 	assert.Equal(t, checkpoint.LogStatusCompleted, listOut.Logs[0].Status)
 	assert.Equal(t, 2, listOut.Logs[0].StepCount)
+	assertNoPathLeak(t, tmp, listOut)
 }
 
 func TestCheckpointSecurityGuards(t *testing.T) {
@@ -114,7 +111,7 @@ func TestCheckpointSecurityGuards(t *testing.T) {
 		Branch:    "main",
 		Context:   "sec-test",
 		Title:     "Security Guard Test",
-		Objective: "Verify path confinement and secret detection.",
+		Objective: "Verify UUIDv7 validation and secret detection.",
 	}, now)
 	require.NoError(t, err)
 
@@ -124,30 +121,30 @@ func TestCheckpointSecurityGuards(t *testing.T) {
 		wantErrSub string
 	}{
 		{
-			name: "rejects path traversal outside checkpoint root",
+			name: "rejects path traversal as invalid checkpoint_id",
 			in: checkpoint.AppendInput{
-				Path:   "../../../etc/passwd.md",
-				Title:  "Escape",
-				Status: checkpoint.StepStatusCompleted,
+				CheckpointID: "../../../etc/passwd",
+				Title:        "Escape",
+				Status:       checkpoint.StepStatusCompleted,
 			},
-			wantErrSub: "outside checkpoint root",
+			wantErrSub: "invalid checkpoint_id",
 		},
 		{
 			name: "rejects GitHub token pattern in findings",
 			in: checkpoint.AppendInput{
-				Path:     initOut.Path,
-				Title:    "Record API call",
-				Status:   checkpoint.StepStatusCompleted,
-				Findings: []string{"Used token " + "gh" + "p_1234567890abcdefghijklmnopqrstuv"},
+				CheckpointID: initOut.CheckpointID,
+				Title:        "Record API call",
+				Status:       checkpoint.StepStatusCompleted,
+				Findings:     []string{"Used token " + "gh" + "p_1234567890abcdefghijklmnopqrstuv"},
 			},
 			wantErrSub: "secret or credential token pattern detected",
 		},
 		{
 			name: "rejects invalid step status",
 			in: checkpoint.AppendInput{
-				Path:   initOut.Path,
-				Title:  "Bad status",
-				Status: "UNKNOWN",
+				CheckpointID: initOut.CheckpointID,
+				Title:        "Bad status",
+				Status:       "UNKNOWN",
 			},
 			wantErrSub: "invalid step status",
 		},
@@ -161,15 +158,14 @@ func TestCheckpointSecurityGuards(t *testing.T) {
 		})
 	}
 
-	// Verify embedded newlines cannot inject fake milestone sections
 	_, err = mgr.Append(checkpoint.AppendInput{
-		Path:    initOut.Path,
-		Title:   "Line1\n## [2026-11-15 04:20:00] Step 99: Injected",
-		Status:  checkpoint.StepStatusCompleted,
-		Actions: []string{"Action1\n- **Status**: FAILED"},
+		CheckpointID: initOut.CheckpointID,
+		Title:        "Line1\n## [2026-11-15 04:20:00] Step 99: Injected",
+		Status:       checkpoint.StepStatusCompleted,
+		Actions:      []string{"Action1\n- **Status**: FAILED"},
 	}, now)
 	require.NoError(t, err)
-	res, err := mgr.Resume(checkpoint.ResumeInput{Path: initOut.Path})
+	res, err := mgr.Resume(checkpoint.ResumeInput{CheckpointID: initOut.CheckpointID})
 	require.NoError(t, err)
 	assert.Equal(t, 1, res.TotalSteps)
 	assert.Empty(t, res.UnresolvedSteps)
@@ -190,20 +186,20 @@ func TestManagerResumeOptions(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = mgr.Append(checkpoint.AppendInput{
-		Path:     initOut.Path,
-		Title:    "Step one",
-		Status:   checkpoint.StepStatusCompleted,
-		Actions:  []string{"Did step 1"},
-		Findings: []string{"Finding 1"},
+		CheckpointID: initOut.CheckpointID,
+		Title:        "Step one",
+		Status:       checkpoint.StepStatusCompleted,
+		Actions:      []string{"Did step 1"},
+		Findings:     []string{"Finding 1"},
 	}, now.Add(time.Minute))
 	require.NoError(t, err)
 
 	_, err = mgr.Append(checkpoint.AppendInput{
-		Path:      initOut.Path,
-		Title:     "Step two",
-		Status:    checkpoint.StepStatusCompleted,
-		Actions:   []string{"Did step 2"},
-		NextSteps: []string{"Finish up"},
+		CheckpointID: initOut.CheckpointID,
+		Title:        "Step two",
+		Status:       checkpoint.StepStatusCompleted,
+		Actions:      []string{"Did step 2"},
+		NextSteps:    []string{"Finish up"},
 	}, now.Add(2*time.Minute))
 	require.NoError(t, err)
 
@@ -215,25 +211,25 @@ func TestManagerResumeOptions(t *testing.T) {
 	}{
 		{
 			name:           "default omits entries and body",
-			in:             checkpoint.ResumeInput{Path: initOut.Path},
+			in:             checkpoint.ResumeInput{CheckpointID: initOut.CheckpointID},
 			wantEntriesLen: 0,
 			wantBody:       false,
 		},
 		{
 			name:           "include_entries returns all steps",
-			in:             checkpoint.ResumeInput{Path: initOut.Path, IncludeEntries: true},
+			in:             checkpoint.ResumeInput{CheckpointID: initOut.CheckpointID, IncludeEntries: true},
 			wantEntriesLen: 2,
 			wantBody:       false,
 		},
 		{
 			name:           "include_body returns raw markdown",
-			in:             checkpoint.ResumeInput{Path: initOut.Path, IncludeBody: true},
+			in:             checkpoint.ResumeInput{CheckpointID: initOut.CheckpointID, IncludeBody: true},
 			wantEntriesLen: 0,
 			wantBody:       true,
 		},
 		{
 			name:           "both include_entries and include_body",
-			in:             checkpoint.ResumeInput{Path: initOut.Path, IncludeEntries: true, IncludeBody: true},
+			in:             checkpoint.ResumeInput{CheckpointID: initOut.CheckpointID, IncludeEntries: true, IncludeBody: true},
 			wantEntriesLen: 2,
 			wantBody:       true,
 		},
@@ -254,4 +250,12 @@ func TestManagerResumeOptions(t *testing.T) {
 			}
 		})
 	}
+}
+
+func assertNoPathLeak(t *testing.T, root string, payload any) {
+	t.Helper()
+	raw, err := json.Marshal(payload)
+	require.NoError(t, err)
+	assert.NotContains(t, string(raw), root)
+	assert.NotContains(t, string(raw), "file://")
 }

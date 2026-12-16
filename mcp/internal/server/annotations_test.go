@@ -50,6 +50,7 @@ func TestToolAnnotations(t *testing.T) {
 		// checkpoint
 		"checkpoint_init":       {readOnly: false, destructive: false, idempotent: false},
 		"checkpoint_append":     {readOnly: false, destructive: false, idempotent: false},
+		"checkpoint_read":       {readOnly: true, idempotent: true},
 		"checkpoint_resume":     {readOnly: true, idempotent: true},
 		"checkpoint_set_status": {readOnly: false, destructive: false, idempotent: true},
 		"checkpoint_list":       {readOnly: true, idempotent: true},

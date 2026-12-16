@@ -17,7 +17,8 @@ const (
 	fileLockTimeout = 10 * time.Second
 )
 
-// Manager handles checkpoint log initialization, append-only milestone entries, and context recovery under rootDir.
+// Manager handles opaque UUIDv7 checkpoint log initialization, append-only milestone entries,
+// full reading, and context recovery under rootDir.
 type Manager struct {
 	rootDir string
 	locks   *store.LockPool
@@ -45,18 +46,14 @@ func NewManager(rootDir string) (*Manager, error) {
 	}, nil
 }
 
-func lockKey(relPath string) string {
-	return strings.ReplaceAll(filepath.ToSlash(relPath), "/", "__")
-}
-
-func (m *Manager) withLockedRoot(relPath string, fn func(root *os.Root) error) error {
-	return m.locks.WithLock(lockKey(relPath), func() error {
+func (m *Manager) withLockedRoot(id string, fn func(root *os.Root) error) error {
+	return m.locks.WithLock(id, func() error {
 		return m.withRoot(fn)
 	})
 }
 
-func (m *Manager) withRLockedRoot(relPath string, fn func(root *os.Root) error) error {
-	return m.locks.WithRLock(lockKey(relPath), func() error {
+func (m *Manager) withRLockedRoot(id string, fn func(root *os.Root) error) error {
+	return m.locks.WithRLock(id, func() error {
 		return m.withRoot(fn)
 	})
 }
@@ -70,7 +67,7 @@ func (m *Manager) withRoot(fn func(root *os.Root) error) error {
 	return fn(root)
 }
 
-// Init resolves the generation path and, unless in.ProposeOnly is true, creates the checkpoint log header.
+// Init creates a new UUIDv7-keyed checkpoint log with its Markdown header block.
 func (m *Manager) Init(in InitInput, now time.Time) (InitOutput, error) {
 	if strings.TrimSpace(in.Title) == "" || strings.TrimSpace(in.Objective) == "" {
 		return InitOutput{}, fmt.Errorf("title and objective are required")
@@ -94,35 +91,17 @@ func (m *Manager) Init(in InitInput, now time.Time) (InitOutput, error) {
 		return InitOutput{}, err
 	}
 
-	latestGen, _ := FindLatestGeneration(GenerationQuery{
-		RootDir: m.rootDir,
+	prevID, _ := m.findLatestID(latestQuery{
 		Project: pb.Project,
 		Branch:  pb.Branch,
 		Context: ctxSlug,
 		DocType: docType,
 	})
-	tsSlug := now.UTC().Format("20060102-150405")
-	relPath := filepath.Join(pb.Project, pb.Branch, ctxSlug, fmt.Sprintf("%s-%s.md", docType, tsSlug))
-	absPath := filepath.Join(m.rootDir, relPath)
 
-	out := InitOutput{
-		OK:               true,
-		Path:             absPath,
-		MarkdownLink:     pathutil.FormatMarkdownLink(absPath),
-		Project:          pb.Project,
-		Branch:           pb.Branch,
-		Context:          ctxSlug,
-		DocType:          string(docType),
-		ProposeOnly:      in.ProposeOnly,
-		LatestGeneration: latestGen,
-	}
-	if in.ProposeOnly {
-		return out, nil
-	}
-
+	id := store.GenerateID()
 	if err := m.writeHeaderFile(headerWriteParams{
-		relPath:    relPath,
-		absPath:    absPath,
+		id:         id,
+		docType:    docType,
 		projSlug:   pb.Project,
 		branchSlug: pb.Branch,
 		ctxSlug:    ctxSlug,
@@ -131,13 +110,22 @@ func (m *Manager) Init(in InitInput, now time.Time) (InitOutput, error) {
 	}); err != nil {
 		return InitOutput{}, err
 	}
-	out.Created = true
-	return out, nil
+
+	return InitOutput{
+		OK:                   true,
+		CheckpointID:         id,
+		Project:              pb.Project,
+		Branch:               pb.Branch,
+		Context:              ctxSlug,
+		DocType:              string(docType),
+		Created:              true,
+		PreviousCheckpointID: prevID,
+	}, nil
 }
 
 type headerWriteParams struct {
-	relPath    string
-	absPath    string
+	id         string
+	docType    DocType
 	projSlug   string
 	branchSlug string
 	ctxSlug    string
@@ -146,40 +134,43 @@ type headerWriteParams struct {
 }
 
 func (m *Manager) writeHeaderFile(p headerWriteParams) error {
-	return m.withLockedRoot(p.relPath, func(root *os.Root) error {
-		if _, err := root.Stat(p.relPath); err == nil {
-			return fmt.Errorf("checkpoint generation file already exists: %s", p.absPath)
+	relPath := checkpointRelPath(p.id)
+	return m.withLockedRoot(p.id, func(root *os.Root) error {
+		if _, err := root.Stat(relPath); err == nil {
+			return fmt.Errorf("checkpoint %q already exists", p.id)
 		}
 
 		var b strings.Builder
 		_, _ = fmt.Fprintf(&b, "# Task Checkpoint Log: %s\n\n", sanitizeSingleLine(p.in.Title))
+		_, _ = fmt.Fprintf(&b, "- **Checkpoint ID**: `%s`\n", p.id)
+		_, _ = fmt.Fprintf(&b, "- **Doc Type**: `%s`\n", p.docType)
 		_, _ = fmt.Fprintf(&b, "- **Created**: %s\n", p.now.UTC().Format("2006-01-02 15:04:05"))
-		_, _ = fmt.Fprintf(&b, "- **Log Path**: %s\n", pathutil.FormatMarkdownLink(p.absPath))
 		_, _ = fmt.Fprintf(&b, "- **Project**: `%s`\n", p.projSlug)
 		_, _ = fmt.Fprintf(&b, "- **Branch**: `%s`\n", p.branchSlug)
 		_, _ = fmt.Fprintf(&b, "- **Context**: `%s`\n", p.ctxSlug)
 		_, _ = fmt.Fprintf(&b, "- **Objective**: %s\n", sanitizeSingleLine(p.in.Objective))
 		_, _ = fmt.Fprintf(&b, "- **Status**: %s\n\n---\n", LogStatusInProgress)
 
-		return store.WriteAtomicRoot(m.rootDir, p.relPath, []byte(b.String()), 0o600)
+		return store.WriteAtomicRoot(m.rootDir, relPath, []byte(b.String()), 0o600)
 	})
 }
 
-// Append appends a milestone entry to the end of an existing checkpoint log file using O_APPEND.
+// Append appends a milestone entry to an existing checkpoint log identified by UUIDv7.
 func (m *Manager) Append(in AppendInput, now time.Time) (AppendOutput, error) {
-	if err := validateAppendInput(in); err != nil {
-		return AppendOutput{}, err
-	}
-	resolved, err := ResolveRelativeWithinRoot(m.rootDir, in.Path)
+	id, err := ValidateCheckpointID(in.CheckpointID)
 	if err != nil {
 		return AppendOutput{}, err
 	}
+	if err := validateAppendInput(in); err != nil {
+		return AppendOutput{}, err
+	}
+	relPath := checkpointRelPath(id)
 
 	var out AppendOutput
-	err = m.withLockedRoot(resolved.Rel, func(root *os.Root) error {
-		existingBytes, err := root.ReadFile(resolved.Rel)
+	err = m.withLockedRoot(id, func(root *os.Root) error {
+		existingBytes, err := root.ReadFile(relPath)
 		if err != nil {
-			return fmt.Errorf("read existing checkpoint log: %w", err)
+			return fmt.Errorf("read existing checkpoint log %q: %w", id, err)
 		}
 
 		stepNum := in.Step
@@ -194,18 +185,14 @@ func (m *Manager) Append(in AppendInput, now time.Time) (AppendOutput, error) {
 		}
 
 		tsStr := now.UTC().Format("2006-01-02 15:04:05")
-		block := formatStepEntryMarkdown(stepEntryParams{
-			step:  stepNum,
-			tsStr: tsStr,
-			in:    in,
-		})
+		block := formatStepEntryMarkdown(stepEntryParams{step: stepNum, tsStr: tsStr, in: in})
 		if len(block) > maxEntryBytes {
 			return fmt.Errorf("checkpoint entry size (%d bytes) exceeds maximum (%d bytes)", len(block), maxEntryBytes)
 		}
 
-		f, err := root.OpenFile(resolved.Rel, os.O_WRONLY|os.O_APPEND, 0o600)
+		f, err := root.OpenFile(relPath, os.O_WRONLY|os.O_APPEND, 0o600)
 		if err != nil {
-			return fmt.Errorf("open checkpoint log for append: %w", err)
+			return fmt.Errorf("open checkpoint log %q for append: %w", id, err)
 		}
 		defer func() { _ = f.Close() }()
 
@@ -218,8 +205,7 @@ func (m *Manager) Append(in AppendInput, now time.Time) (AppendOutput, error) {
 
 		out = AppendOutput{
 			OK:           true,
-			Path:         resolved.Abs,
-			MarkdownLink: pathutil.FormatMarkdownLink(resolved.Abs),
+			CheckpointID: id,
 			Step:         stepNum,
 			Timestamp:    tsStr,
 			Status:       in.Status,
@@ -289,33 +275,33 @@ func sanitizeSingleLine(s string) string {
 
 // SetStatus updates only the - **Status**: line in the header block of an existing checkpoint log.
 func (m *Manager) SetStatus(in SetStatusInput) (SetStatusOutput, error) {
+	id, err := ValidateCheckpointID(in.CheckpointID)
+	if err != nil {
+		return SetStatusOutput{}, err
+	}
 	switch in.Status {
 	case LogStatusInProgress, LogStatusCompleted, LogStatusAborted:
 	default:
 		return SetStatusOutput{}, fmt.Errorf("invalid log status %q (expected IN_PROGRESS, COMPLETED, or ABORTED)", in.Status)
 	}
-	resolved, err := ResolveRelativeWithinRoot(m.rootDir, in.Path)
-	if err != nil {
-		return SetStatusOutput{}, err
-	}
+	relPath := checkpointRelPath(id)
 
 	var out SetStatusOutput
-	err = m.withLockedRoot(resolved.Rel, func(root *os.Root) error {
-		raw, err := root.ReadFile(resolved.Rel)
+	err = m.withLockedRoot(id, func(root *os.Root) error {
+		raw, err := root.ReadFile(relPath)
 		if err != nil {
-			return fmt.Errorf("read checkpoint log: %w", err)
+			return fmt.Errorf("read checkpoint log %q: %w", id, err)
 		}
 		updated, replaced := replaceHeaderStatusLine(string(raw), in.Status)
 		if !replaced {
-			return fmt.Errorf("header Status line not found in %s", resolved.Abs)
+			return fmt.Errorf("header Status line not found in checkpoint %q", id)
 		}
-		if err := store.WriteAtomicRoot(m.rootDir, resolved.Rel, []byte(updated), 0o600); err != nil {
+		if err := store.WriteAtomicRoot(m.rootDir, relPath, []byte(updated), 0o600); err != nil {
 			return err
 		}
 		out = SetStatusOutput{
 			OK:           true,
-			Path:         resolved.Abs,
-			MarkdownLink: pathutil.FormatMarkdownLink(resolved.Abs),
+			CheckpointID: id,
 			Status:       in.Status,
 		}
 		return nil
