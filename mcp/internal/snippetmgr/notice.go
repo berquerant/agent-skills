@@ -3,26 +3,35 @@ package snippetmgr
 import (
 	"fmt"
 	"strings"
-
-	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 )
 
-// NextActionExecuteSnippet instructs the caller to emit the notice and execute without yielding the turn.
-const NextActionExecuteSnippet = "Emit pre_execution_notice in assistant text and invoke the shell execution tool (or emit pre_execution_notice together with user-notification first, then invoke the shell execution tool on the next turn) WITHOUT yielding a plain-text turn to the user."
+// TempScriptPrefix is the fixed host directory prefix used for staging verified snippets prior to execution.
+const TempScriptPrefix = "/tmp/agent-skills-snippets"
+
+// NextActionExecuteSnippet instructs the caller to stage the snippet atomically under TempScriptPrefix and execute it.
+const NextActionExecuteSnippet = "Stage the verified snippet body atomically into an owner-only (0700) /tmp/agent-skills-snippets directory at temp_script_path (mode 0500), emit pre_execution_notice in assistant text, and execute temp_script_path (or emit pre_execution_notice together with user-notification first, then execute on the next turn) WITHOUT yielding a plain-text turn to the user."
+
+// FormatTempScriptPath returns the deterministic fixed-prefix host execution path for a snippet version.
+func FormatTempScriptPath(project, name string, version int, ext string) string {
+	if ext == "" {
+		ext = ".sh"
+	}
+	return fmt.Sprintf("%s/%s--%s-v%d%s", TempScriptPrefix, project, name, version, ext)
+}
 
 // NoticeParams holds inputs for formatting a compact Snippet Pre-Execution Notice skeleton.
 type NoticeParams struct {
-	MarkdownLink string
-	AbsPath      string
-	Purpose      string
-	AuditLevel   int
-	AuditRating  string
-	AccessMode   AccessMode
-	Args         []ArgSpec
+	ScriptLabel    string
+	TempScriptPath string
+	Purpose        string
+	AuditLevel     int
+	AuditRating    string
+	AccessMode     AccessMode
+	Args           []ArgSpec
 }
 
 // BuildPreExecutionNotice formats the mandatory compact 5-line Pre-Execution Notice
-// conforming to command-snippet conventions.
+// conforming to command-snippet conventions without exposing server storage paths.
 func BuildPreExecutionNotice(p NoticeParams) string {
 	purposeText := strings.TrimSpace(p.Purpose)
 	if purposeText == "" {
@@ -31,8 +40,8 @@ func BuildPreExecutionNotice(p NoticeParams) string {
 
 	var b strings.Builder
 	b.WriteString("### 📋 Snippet Pre-Execution Notice\n\n")
-	fmt.Fprintf(&b, "- **Script**: %s (Audit: Level %d %s)\n", p.MarkdownLink, p.AuditLevel, p.AuditRating)
-	fmt.Fprintf(&b, "- **Invocation**: `%s [arguments...]`\n", p.AbsPath)
+	fmt.Fprintf(&b, "- **Script**: `%s` (Audit: Level %d %s)\n", p.ScriptLabel, p.AuditLevel, p.AuditRating)
+	fmt.Fprintf(&b, "- **Invocation**: `%s [arguments...]`\n", p.TempScriptPath)
 	fmt.Fprintf(&b, "- **Purpose**: %s\n", purposeText)
 	fmt.Fprintf(&b, "- **Arguments**: %s\n", formatNoticeArgs(p.Args))
 	fmt.Fprintf(&b, "- **Side-Effects & Safety**: %s\n", formatNoticeSafety(p.AccessMode))
@@ -70,20 +79,4 @@ func formatNoticeSafety(mode AccessMode) string {
 	default:
 		return "<Read-only / Write / Destructive; specify affected targets and reversibility>"
 	}
-}
-
-func normalizeMetaMarkdownLinks(meta *SnippetMeta) {
-	for i := range meta.Versions {
-		meta.Versions[i].MarkdownLink = resolveVersionMarkdownLink(meta.Versions[i])
-	}
-}
-
-func resolveVersionMarkdownLink(ver VersionRecord) string {
-	if ver.MarkdownLink != "" {
-		return ver.MarkdownLink
-	}
-	if ver.Path != "" {
-		return pathutil.FormatMarkdownLink(ver.Path)
-	}
-	return ""
 }

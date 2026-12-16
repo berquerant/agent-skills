@@ -67,7 +67,6 @@ func TestToolAnnotations(t *testing.T) {
 		"snippet_create":            {readOnly: false, destructive: false, idempotent: false},
 		"snippet_get":               {readOnly: true, idempotent: true},
 		"snippet_list":              {readOnly: true, idempotent: true},
-		"snippet_verify":            {readOnly: true, idempotent: true},
 		"snippet_record_invocation": {readOnly: false, destructive: false, idempotent: false},
 		"snippet_deprecate":         {readOnly: false, destructive: false, idempotent: true},
 		"snippet_cleanup":           {readOnly: false, destructive: true, idempotent: true},

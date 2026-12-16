@@ -133,18 +133,17 @@ func TestSnippetIndexVersionUpgradeRebuild(t *testing.T) {
 	}, now)
 	require.NoError(t, err)
 
-	// Legacy v1 index (with latest_dual_path instead of latest_markdown_link) triggers rebuild to v2.
+	// Legacy v2 index (with latest_markdown_link) triggers rebuild to v3.
 	enc, err := zstd.NewWriter(nil)
 	require.NoError(t, err)
-	v1Payload := enc.EncodeAll([]byte(`{"version":1,"entries":{"demo/main/reusable/alpha_status":{"summary":{"name":"alpha_status","project":"demo","branch":"main","scope":"reusable","latest_dual_path":"[a](file:///a) (/a)"}}}}`), nil)
+	v2Payload := enc.EncodeAll([]byte(`{"version":2,"entries":{"demo/main/reusable/alpha_status":{"summary":{"name":"alpha_status","project":"demo","branch":"main","scope":"reusable","latest_markdown_link":"[a](file:///a)"}}}}`), nil)
 	require.NoError(t, enc.Close())
-	require.NoError(t, os.WriteFile(filepath.Join(root, "index.json.zst"), v1Payload, 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(root, "index.json.zst"), v2Payload, 0o600))
 
 	out, err := mgr.List(snippetmgr.ListInput{Project: "demo"})
 	require.NoError(t, err)
 	require.Len(t, out.Snippets, 1)
-	assert.Contains(t, out.Snippets[0].LatestMarkdownLink, "](file://")
-	assert.NotContains(t, out.Snippets[0].LatestMarkdownLink, ") (")
+	assert.Equal(t, "alpha_status_v1.sh", out.Snippets[0].LatestFilename)
 }
 
 func TestSnippetIndexConcurrentReadWrite(t *testing.T) {

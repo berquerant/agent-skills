@@ -18,7 +18,6 @@ var toolNames = []string{
 	"snippet_create",
 	"snippet_get",
 	"snippet_list",
-	"snippet_verify",
 	"snippet_record_invocation",
 	"snippet_deprecate",
 	"snippet_cleanup",
@@ -63,7 +62,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_create",
-		Description: "Validate, audit, and save an immutable versioned snippet (mode 0500) with optional structured discovery metadata (tools, access_mode, categories, args, output, tags), auto-deprecating prior versions and returning a compact Pre-Execution Notice skeleton and next_action instruction.",
+		Description: "Validate, audit, and save an immutable versioned shell snippet (mode 0400) with optional structured discovery metadata, auto-deprecating prior versions and returning a compact Pre-Execution Notice and fixed-prefix temp_script_path.",
 		Annotations: feature.WriteAnnotations(false),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in CreateInput) (CreateOutput, error) {
 		return mgr.Create(in, clock.Now())
@@ -75,7 +74,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 		MaxBytes: getMaxBytes,
 		Tool: &mcp.Tool{
 			Name:        "snippet_get",
-			Description: "Retrieve snippet source code body, metadata, version history, audit details, and invocation records for a managed snippet.",
+			Description: "Retrieve and verify (active status, read-only immutability, SHA-256 digest) a managed snippet's source code body, metadata, version history, and Pre-Execution Notice with fixed-prefix temp_script_path.",
 			Annotations: feature.ReadOnlyAnnotations(),
 		},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in GetInput) (GetOutput, error) {
@@ -91,14 +90,6 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	})
 
 	feature.AddSafeTool(s, env, &mcp.Tool{
-		Name:        "snippet_verify",
-		Description: "Verify a snippet version is active, executable, write-protected, and matches its recorded SHA-256 digest before host execution, returning a compact Pre-Execution Notice and next_action when valid.",
-		Annotations: feature.ReadOnlyAnnotations(),
-	}, func(_ context.Context, _ *mcp.CallToolRequest, in VerifyInput) (VerifyOutput, error) {
-		return mgr.Verify(in)
-	})
-
-	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_record_invocation",
 		Description: "Record a host-side snippet execution (version, arguments, exit code, duration, note) in the snippet metadata ledger.",
 		Annotations: feature.WriteAnnotations(false),
@@ -108,7 +99,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_deprecate",
-		Description: "Mark one or all active versions of a snippet as deprecated and strip execute permissions (mode 0400).",
+		Description: "Mark one or all active versions of a snippet as deprecated.",
 		Annotations: feature.WriteAnnotations(true),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in DeprecateInput) (DeprecateOutput, error) {
 		return mgr.Deprecate(in, clock.Now())

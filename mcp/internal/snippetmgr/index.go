@@ -19,7 +19,7 @@ import (
 const (
 	indexFileName          = "index.json.zst"
 	indexLockKey           = "__index__"
-	indexSchemaVersion     = 2
+	indexSchemaVersion     = 3
 	maxIndexDecodeMemBytes = 64 * 1024 * 1024
 )
 
@@ -282,10 +282,10 @@ func (m *Manager) filterEntriesParallel(entries []indexEntry, exprFlt *exprFilte
 }
 
 func (m *Manager) readEntryBody(s SnippetSummary) string {
-	if s.LatestPath == "" {
+	if s.LatestFilename == "" {
 		return ""
 	}
-	relPath := filepath.Join(s.Project, s.Branch, string(s.Scope), filepath.Base(s.LatestPath))
+	relPath := filepath.Join(s.Project, s.Branch, string(s.Scope), filepath.Base(s.LatestFilename))
 	var body string
 	_ = m.withRoot(func(root *os.Root) error {
 		data, err := root.ReadFile(relPath)

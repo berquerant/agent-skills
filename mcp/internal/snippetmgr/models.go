@@ -43,10 +43,7 @@ type CheckInlineOutput struct {
 type VersionRecord struct {
 	Version      int                 `json:"version"`
 	Filename     string              `json:"filename"`
-	Path         string              `json:"path"`
-	MarkdownLink string              `json:"markdown_link"`
 	SHA256       string              `json:"sha256"`
-	Inode        uint64              `json:"inode,omitempty"`
 	Status       VersionStatus       `json:"status"`
 	AuditLevel   int                 `json:"audit_level"`
 	AuditRating  string              `json:"audit_rating"`
@@ -170,23 +167,20 @@ type CreateInput struct {
 
 // CreateOutput reports the result of snippet_create.
 type CreateOutput struct {
-	Saved                bool                `json:"saved"`
-	ActionRequired       string              `json:"action_required,omitempty"`
-	Name                 string              `json:"name"`
-	Project              string              `json:"project"`
-	Branch               string              `json:"branch"`
-	Scope                Scope               `json:"scope"`
-	Language             string              `json:"language"`
-	Version              int                 `json:"version,omitempty"`
-	Path                 string              `json:"path,omitempty"`
-	MarkdownLink         string              `json:"markdown_link,omitempty"`
-	SHA256               string              `json:"sha256,omitempty"`
-	Inode                uint64              `json:"inode,omitempty"`
-	DeprecatedVersions   []int               `json:"deprecated_versions,omitempty"`
-	Audit                snippet.AuditReport `json:"audit"`
-	PreExecutionNotice   string              `json:"pre_execution_notice,omitempty"`
-	DirectInvocationHint string              `json:"direct_invocation_hint,omitempty"`
-	NextAction           string              `json:"next_action,omitempty"`
+	Saved              bool                `json:"saved"`
+	ActionRequired     string              `json:"action_required,omitempty"`
+	Name               string              `json:"name"`
+	Project            string              `json:"project"`
+	Branch             string              `json:"branch"`
+	Scope              Scope               `json:"scope"`
+	Language           string              `json:"language"`
+	Version            int                 `json:"version,omitempty"`
+	SHA256             string              `json:"sha256,omitempty"`
+	DeprecatedVersions []int               `json:"deprecated_versions,omitempty"`
+	Audit              snippet.AuditReport `json:"audit"`
+	TempScriptPath     string              `json:"temp_script_path,omitempty"`
+	PreExecutionNotice string              `json:"pre_execution_notice,omitempty"`
+	NextAction         string              `json:"next_action,omitempty"`
 }
 
 // GetInput defines parameters for snippet_get.
@@ -199,12 +193,19 @@ type GetInput struct {
 	ExcludeBody bool   `json:"exclude_body,omitempty" jsonschema:"Omit snippet source code body from the response (default false)"`
 }
 
-// GetOutput returns metadata, the selected version record, and the snippet source code body.
+// GetOutput returns verified metadata, the selected version record, integrity checks, and snippet body.
 type GetOutput struct {
-	Meta            SnippetMeta    `json:"meta"`
-	SelectedVersion *VersionRecord `json:"selected_version,omitempty"`
-	Body            string         `json:"body,omitempty"`
-	BodyAvailable   bool           `json:"body_available"`
+	Meta               SnippetMeta    `json:"meta"`
+	SelectedVersion    *VersionRecord `json:"selected_version,omitempty"`
+	Body               string         `json:"body,omitempty"`
+	BodyAvailable      bool           `json:"body_available"`
+	Valid              bool           `json:"valid"`
+	ExpectedSHA256     string         `json:"expected_sha256,omitempty"`
+	ActualSHA256       string         `json:"actual_sha256,omitempty"`
+	Issues             []string       `json:"issues"`
+	TempScriptPath     string         `json:"temp_script_path,omitempty"`
+	PreExecutionNotice string         `json:"pre_execution_notice,omitempty"`
+	NextAction         string         `json:"next_action,omitempty"`
 }
 
 // ListInput defines parameters for snippet_list.
@@ -231,13 +232,12 @@ type SnippetSummary struct {
 	Args               []ArgSpec     `json:"args,omitempty"`
 	Output             string        `json:"output,omitempty"`
 	Tags               []Tag         `json:"tags,omitempty"`
-	LatestVersion      int           `json:"latest_version"`
-	LatestStatus       VersionStatus `json:"latest_status"`
-	LatestPath         string        `json:"latest_path"`
-	LatestMarkdownLink string        `json:"latest_markdown_link"`
-	LatestAuditLvl     int           `json:"latest_audit_level"`
-	InvocationCount    int           `json:"invocation_count"`
-	UpdatedAt          string        `json:"updated_at"`
+	LatestVersion   int           `json:"latest_version"`
+	LatestStatus    VersionStatus `json:"latest_status"`
+	LatestFilename  string        `json:"latest_filename,omitempty"`
+	LatestAuditLvl  int           `json:"latest_audit_level"`
+	InvocationCount int           `json:"invocation_count"`
+	UpdatedAt       string        `json:"updated_at"`
 }
 
 // ListOutput returns matching managed snippets.
@@ -247,35 +247,6 @@ type ListOutput struct {
 	Snippets  []SnippetSummary `json:"snippets"`
 	Total     int              `json:"total"`
 	Truncated bool             `json:"truncated,omitempty"`
-}
-
-// VerifyInput defines parameters for snippet_verify.
-type VerifyInput struct {
-	Name    string `json:"name" jsonschema:"Snippet name"`
-	Scope   Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
-	Version int    `json:"version,omitempty" jsonschema:"Version number to verify (defaults to latest version)"`
-	Project string `json:"project" jsonschema:"Project slug (use 'global' for shared snippets)"`
-	Branch  string `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
-}
-
-// VerifyOutput reports integrity and executability status prior to host execution.
-type VerifyOutput struct {
-	Valid                bool          `json:"valid"`
-	Name                 string        `json:"name"`
-	Version              int           `json:"version"`
-	Status               VersionStatus `json:"status"`
-	Path                 string        `json:"path"`
-	MarkdownLink         string        `json:"markdown_link"`
-	ExpectedSHA256       string        `json:"expected_sha256"`
-	ActualSHA256         string        `json:"actual_sha256,omitempty"`
-	ExpectedInode        uint64        `json:"expected_inode,omitempty"`
-	ActualInode          uint64        `json:"actual_inode,omitempty"`
-	Executable           bool          `json:"executable"`
-	Immutable            bool          `json:"immutable"`
-	Issues               []string      `json:"issues"`
-	PreExecutionNotice   string        `json:"pre_execution_notice,omitempty"`
-	DirectInvocationHint string        `json:"direct_invocation_hint,omitempty"`
-	NextAction           string        `json:"next_action,omitempty"`
 }
 
 // RecordInvocationInput defines parameters for snippet_record_invocation.
@@ -293,12 +264,11 @@ type RecordInvocationInput struct {
 
 // RecordInvocationOutput confirms an invocation entry was recorded.
 type RecordInvocationOutput struct {
-	Recorded        bool             `json:"recorded"`
-	Name            string           `json:"name"`
-	Version         int              `json:"version"`
-	TotalRecorded   int              `json:"total_recorded"`
-	LastInvocation  InvocationRecord `json:"last_invocation"`
-	MetaStoragePath string           `json:"meta_storage_path"`
+	Recorded       bool             `json:"recorded"`
+	Name           string           `json:"name"`
+	Version        int              `json:"version"`
+	TotalRecorded  int              `json:"total_recorded"`
+	LastInvocation InvocationRecord `json:"last_invocation"`
 }
 
 // DeprecateInput defines parameters for snippet_deprecate.

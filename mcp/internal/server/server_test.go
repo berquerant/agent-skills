@@ -72,7 +72,7 @@ func TestServerFeatureToggles(t *testing.T) {
 			extraArgs:       []string{"--snippet-manager=false"},
 			wantSummarySub:  "features=[cache,task-dag,snippet-analyzer,checkpoint,pace-guard,worktree]",
 			wantTools:       []string{"snippet_audit", "checkpoint_init", "worktree_resolve_path"},
-			wantAbsentTools: []string{"snippet_check_inline", "snippet_create", "snippet_get", "snippet_list", "snippet_verify", "snippet_record_invocation", "snippet_deprecate", "snippet_cleanup"},
+			wantAbsentTools: []string{"snippet_check_inline", "snippet_create", "snippet_get", "snippet_list", "snippet_record_invocation", "snippet_deprecate", "snippet_cleanup"},
 		},
 	}
 

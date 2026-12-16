@@ -3,6 +3,7 @@ package snippetmgr_test
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -130,8 +131,9 @@ func TestManagerComplexityGate(t *testing.T) {
 	}
 }
 
-func TestManagerVersioningAndVerify(t *testing.T) {
-	mgr, err := snippetmgr.NewManager(t.TempDir())
+func TestManagerVersioningAndGetVerify(t *testing.T) {
+	root := t.TempDir()
+	mgr, err := snippetmgr.NewManager(root)
 	require.NoError(t, err)
 	t0 := time.Date(2026, 11, 23, 1, 0, 0, 0, time.UTC)
 
@@ -146,16 +148,16 @@ func TestManagerVersioningAndVerify(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, v1.Saved)
 	assert.Equal(t, 1, v1.Version)
-	assert.Contains(t, v1.MarkdownLink, "](file://")
-	assert.NotContains(t, v1.MarkdownLink, ") (")
+	assert.Equal(t, "/tmp/agent-skills-snippets/agent-skills--inspect_repo_status-v1.sh", v1.TempScriptPath)
 	assert.Contains(t, v1.PreExecutionNotice, "### 📋 Snippet Pre-Execution Notice")
 	assert.Contains(t, v1.PreExecutionNotice, "- **Script**:")
+	assert.NotContains(t, v1.PreExecutionNotice, "file://")
 	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, v1.NextAction)
-	assert.NotZero(t, v1.Inode)
 
-	infoV1, err := os.Stat(v1.Path)
+	v1DiskPath := filepath.Join(root, "agent-skills", "feat-snippet-mgr", "reusable", "inspect_repo_status_v1.sh")
+	infoV1, err := os.Stat(v1DiskPath)
 	require.NoError(t, err)
-	assert.Equal(t, os.FileMode(0o500), infoV1.Mode().Perm())
+	assert.Equal(t, os.FileMode(0o400), infoV1.Mode().Perm())
 
 	v2, err := mgr.Create(snippetmgr.CreateInput{
 		Name:    "inspect_repo_status",
@@ -169,26 +171,20 @@ func TestManagerVersioningAndVerify(t *testing.T) {
 	assert.Equal(t, 2, v2.Version)
 	assert.Equal(t, []int{1}, v2.DeprecatedVersions)
 
-	infoV1After, err := os.Stat(v1.Path)
-	require.NoError(t, err)
-	assert.Equal(t, os.FileMode(0o400), infoV1After.Mode().Perm())
-
-	ver2, err := mgr.Verify(snippetmgr.VerifyInput{
+	got2, err := mgr.Get(snippetmgr.GetInput{
 		Name:    "inspect_repo_status",
 		Scope:   snippetmgr.ScopeReusable,
 		Project: "agent-skills",
 		Branch:  "feat/snippet-mgr",
 	})
 	require.NoError(t, err)
-	assert.True(t, ver2.Valid)
-	assert.True(t, ver2.Executable)
-	assert.True(t, ver2.Immutable)
-	assert.Equal(t, v2.Inode, ver2.ActualInode)
-	assert.Contains(t, ver2.PreExecutionNotice, "### 📋 Snippet Pre-Execution Notice")
-	assert.Equal(t, v2.Path, ver2.DirectInvocationHint)
-	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, ver2.NextAction)
+	assert.True(t, got2.Valid)
+	assert.Equal(t, sampleBashV2, got2.Body)
+	assert.Contains(t, got2.PreExecutionNotice, "### 📋 Snippet Pre-Execution Notice")
+	assert.Equal(t, "/tmp/agent-skills-snippets/agent-skills--inspect_repo_status-v2.sh", got2.TempScriptPath)
+	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, got2.NextAction)
 
-	ver1, err := mgr.Verify(snippetmgr.VerifyInput{
+	got1, err := mgr.Get(snippetmgr.GetInput{
 		Name:    "inspect_repo_status",
 		Scope:   snippetmgr.ScopeReusable,
 		Version: 1,
@@ -196,17 +192,17 @@ func TestManagerVersioningAndVerify(t *testing.T) {
 		Branch:  "feat/snippet-mgr",
 	})
 	require.NoError(t, err)
-	assert.False(t, ver1.Valid)
-	assert.Empty(t, ver1.PreExecutionNotice)
-	assert.Empty(t, ver1.DirectInvocationHint)
-	assert.Empty(t, ver1.NextAction)
-	assert.Equal(t, snippetmgr.StatusDeprecated, ver1.Status)
+	assert.False(t, got1.Valid)
+	assert.Empty(t, got1.PreExecutionNotice)
+	assert.Empty(t, got1.NextAction)
+	assert.Equal(t, snippetmgr.StatusDeprecated, got1.SelectedVersion.Status)
 
-	// Tamper detection on v2 (content + inode replacement)
-	require.NoError(t, os.Remove(v2.Path))
-	require.NoError(t, os.WriteFile(v2.Path, []byte(sampleBashV2+"\n# tampered\n"), 0o500))
+	// Tamper detection on v2 (content modified outside snippet-manager)
+	v2DiskPath := filepath.Join(root, "agent-skills", "feat-snippet-mgr", "reusable", "inspect_repo_status_v2.sh")
+	require.NoError(t, os.Remove(v2DiskPath))
+	require.NoError(t, os.WriteFile(v2DiskPath, []byte(sampleBashV2+"\n# tampered\n"), 0o400))
 
-	tampered, err := mgr.Verify(snippetmgr.VerifyInput{
+	tampered, err := mgr.Get(snippetmgr.GetInput{
 		Name:    "inspect_repo_status",
 		Scope:   snippetmgr.ScopeReusable,
 		Project: "agent-skills",
@@ -298,7 +294,8 @@ func TestManagerInvocationAndListing(t *testing.T) {
 }
 
 func TestManagerDeprecateAndCleanup(t *testing.T) {
-	mgr, err := snippetmgr.NewManager(t.TempDir())
+	root := t.TempDir()
+	mgr, err := snippetmgr.NewManager(root)
 	require.NoError(t, err)
 	t0 := time.Date(2026, 11, 23, 1, 0, 0, 0, time.UTC)
 
@@ -308,13 +305,13 @@ func TestManagerDeprecateAndCleanup(t *testing.T) {
 	}, t0)
 	require.NoError(t, err)
 
-	v1, err := mgr.Create(snippetmgr.CreateInput{
+	_, err = mgr.Create(snippetmgr.CreateInput{
 		Name: "inspect_repo_status", Code: sampleBashV1, Scope: snippetmgr.ScopeReusable,
 		Project: "agent-skills", Branch: "feat/snippet-mgr",
 	}, t0)
 	require.NoError(t, err)
 
-	v2, err := mgr.Create(snippetmgr.CreateInput{
+	_, err = mgr.Create(snippetmgr.CreateInput{
 		Name: "inspect_repo_status", Code: sampleBashV2, Scope: snippetmgr.ScopeReusable,
 		Project: "agent-skills", Branch: "feat/snippet-mgr",
 	}, t0.Add(time.Minute))
@@ -332,9 +329,14 @@ func TestManagerDeprecateAndCleanup(t *testing.T) {
 	}, t0.Add(4*time.Minute))
 	require.NoError(t, err)
 	assert.Equal(t, 2, realClean.RemovedCount)
-	_, statErr := os.Stat(v1.Path)
+	for _, rf := range realClean.RemovedFiles {
+		assert.NotContains(t, rf, root)
+	}
+	v1DiskPath := filepath.Join(root, "agent-skills", "feat-snippet-mgr", "reusable", "inspect_repo_status_v1.sh")
+	v2DiskPath := filepath.Join(root, "agent-skills", "feat-snippet-mgr", "reusable", "inspect_repo_status_v2.sh")
+	_, statErr := os.Stat(v1DiskPath)
 	assert.True(t, os.IsNotExist(statErr))
-	_, statErr2 := os.Stat(v2.Path)
+	_, statErr2 := os.Stat(v2DiskPath)
 	assert.NoError(t, statErr2, "active reusable snippet must not be removed")
 
 	dep, err := mgr.Deprecate(snippetmgr.DeprecateInput{
@@ -353,7 +355,7 @@ func TestFeatureMCPIntegration(t *testing.T) {
 	srv := mcp.NewServer(&mcp.Implementation{Name: "test-snippetmgr", Version: "1"}, nil)
 	f := snippetmgr.NewFeature()
 	require.Equal(t, "snippet-manager", f.Name())
-	require.Len(t, f.Tools(), 8)
+	require.Len(t, f.Tools(), 7)
 	require.NoError(t, f.Register(srv, feature.Env{
 		SnippetDir:    tmp,
 		Clock:         testutil.NewManualClock(now),
@@ -385,9 +387,12 @@ func TestFeatureMCPIntegration(t *testing.T) {
 	})
 	require.NoError(t, err)
 	require.False(t, createRes.IsError)
+	rawCreate := createRes.Content[0].(*mcp.TextContent).Text
+	assert.NotContains(t, rawCreate, tmp)
+	assert.NotContains(t, rawCreate, "file://")
 	var createOut snippetmgr.CreateOutput
-	require.NoError(t, json.Unmarshal([]byte(createRes.Content[0].(*mcp.TextContent).Text), &createOut))
+	require.NoError(t, json.Unmarshal([]byte(rawCreate), &createOut))
 	assert.True(t, createOut.Saved)
 	assert.Equal(t, "bash", createOut.Language)
-	assert.True(t, strings.HasSuffix(createOut.Path, "_v1.sh"))
+	assert.Equal(t, "/tmp/agent-skills-snippets/agent-skills--summarize_args-v1.sh", createOut.TempScriptPath)
 }

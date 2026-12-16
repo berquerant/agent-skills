@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 
 	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 	"github.com/berquerant/agent-skills/mcp/internal/store"
@@ -98,34 +97,18 @@ func (meta *SnippetMeta) markVersionsDeprecated(targetVersion int, ts string) []
 	return deprecated
 }
 
-// chmodDeprecatedFiles strips execute permissions (mode 0400) from the specified versions on disk.
-func (m *Manager) chmodDeprecatedFiles(meta SnippetMeta, versions []int) error {
-	for _, verNum := range versions {
-		v := selectVersion(&meta, verNum)
-		if v == nil {
-			continue
-		}
-		relPath := filepath.Join(meta.Project, meta.Branch, string(meta.Scope), v.Filename)
-		if err := m.chmodWithinRoot(relPath, deprecatedFilePerm); err != nil && !os.IsNotExist(err) {
-			return err
-		}
-	}
-	return nil
-}
-
-func (m *Manager) writeImmutableFile(relPath string, data []byte) (uint64, error) {
+func (m *Manager) writeImmutableFile(relPath string, data []byte) error {
 	if err := os.MkdirAll(m.rootDir, dirPerm); err != nil {
-		return 0, fmt.Errorf("create snippet root directory: %w", err)
+		return fmt.Errorf("create snippet root directory: %w", err)
 	}
 
-	var inode uint64
-	err := m.withRoot(func(root *os.Root) error {
+	return m.withRoot(func(root *os.Root) error {
 		if parentRel := filepath.Dir(relPath); parentRel != "." && parentRel != "" {
 			if err := root.MkdirAll(parentRel, dirPerm); err != nil {
 				return fmt.Errorf("create snippet directory: %w", err)
 			}
 		}
-		f, err := root.OpenFile(relPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, activeFilePerm)
+		f, err := root.OpenFile(relPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, snippetFilePerm)
 		if err != nil {
 			return fmt.Errorf("create immutable snippet %s: %w", relPath, err)
 		}
@@ -137,32 +120,15 @@ func (m *Manager) writeImmutableFile(relPath string, data []byte) (uint64, error
 			cleanup()
 			return fmt.Errorf("write snippet %s: %w", relPath, err)
 		}
-		if err := f.Chmod(activeFilePerm); err != nil {
+		if err := f.Chmod(snippetFilePerm); err != nil {
 			cleanup()
 			return fmt.Errorf("chmod snippet %s: %w", relPath, err)
-		}
-		if info, err := f.Stat(); err == nil {
-			if ino, ok := fileInode(info); ok {
-				inode = ino
-			}
 		}
 		if err := f.Sync(); err != nil {
 			cleanup()
 			return fmt.Errorf("sync snippet %s: %w", relPath, err)
 		}
 		return f.Close()
-	})
-	return inode, err
-}
-
-func (m *Manager) chmodWithinRoot(relPath string, perm os.FileMode) error {
-	return m.withRoot(func(root *os.Root) error {
-		f, err := root.Open(relPath)
-		if err != nil {
-			return err
-		}
-		defer func() { _ = f.Close() }()
-		return f.Chmod(perm)
 	})
 }
 
@@ -187,7 +153,6 @@ func (m *Manager) loadMeta(t snippetTarget) (*SnippetMeta, error) {
 		}
 		return nil, err
 	}
-	normalizeMetaMarkdownLinks(&meta)
 	return &meta, nil
 }
 
@@ -218,10 +183,6 @@ func (m *Manager) saveMeta(meta SnippetMeta) error {
 	}
 	m.upsertIndexEntry(meta)
 	return nil
-}
-
-func (m *Manager) metaAbsPath(t snippetTarget) string {
-	return filepath.Join(m.rootDir, t.metaRelPath())
 }
 
 const (
@@ -284,15 +245,4 @@ func selectVersion(meta *SnippetMeta, version int) *VersionRecord {
 func sha256Hex(data []byte) string {
 	sum := sha256.Sum256(data)
 	return hex.EncodeToString(sum[:])
-}
-
-func fileInode(info fs.FileInfo) (uint64, bool) {
-	if info == nil {
-		return 0, false
-	}
-	st, ok := info.Sys().(*syscall.Stat_t)
-	if !ok || st == nil {
-		return 0, false
-	}
-	return st.Ino, true
 }
