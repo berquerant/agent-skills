@@ -16,7 +16,7 @@ const (
 
 // CheckInline evaluates an inline command against objective structural thresholds
 // (character length, line count, chained command count) and delegates AST complexity
-// and hazard analysis to snippet.Analyze for both shell and Python.
+// and hazard analysis to snippet.Analyze for shell dialects.
 func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 	langSpec, err := NormalizeLanguage(in.Language)
 	if err != nil {
@@ -58,15 +58,13 @@ func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 	}
 
 	chained := 0
-	if lang != "python" {
-		if audit.Confidence == snippet.ConfidenceAST {
-			chained = audit.Metrics.CommandCount
-		} else {
-			chained = countHeuristicChains(cmd)
-		}
-		if chained >= maxInlineChainedCmds {
-			reasons = appendUnique(reasons, fmt.Sprintf("chained commands %d >= %d", chained, maxInlineChainedCmds))
-		}
+	if audit.Confidence == snippet.ConfidenceAST {
+		chained = audit.Metrics.CommandCount
+	} else {
+		chained = countHeuristicChains(cmd)
+	}
+	if chained >= maxInlineChainedCmds {
+		reasons = appendUnique(reasons, fmt.Sprintf("chained commands %d >= %d", chained, maxInlineChainedCmds))
 	}
 
 	if reasons == nil {
@@ -79,26 +77,13 @@ func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 		CharCount:         charCount,
 		LineCount:         lineCount,
 		ChainedCommands:   chained,
-		SuggestedLanguage: inferSuggestedLanguage(lang, audit),
+		SuggestedLanguage: lang,
 		Audit:             audit,
 	}
 	if out.ShouldExtract && audit.Level < snippet.LevelComplex {
 		out.LightweightHint = "If strictly read-only and local, consider splitting into simple <120-char commands first; otherwise create a snippet."
 	}
 	return out, nil
-}
-
-func inferSuggestedLanguage(lang string, audit snippet.AuditReport) string {
-	if lang == "python" {
-		return "python"
-	}
-	for _, h := range audit.Hazards {
-		if h.Kind == snippet.HazardInlineInterpreter &&
-			(strings.Contains(h.Detail, "python ") || strings.Contains(h.Detail, "python3 ")) {
-			return "python"
-		}
-	}
-	return lang
 }
 
 func countNonEmptyLines(s string) int {

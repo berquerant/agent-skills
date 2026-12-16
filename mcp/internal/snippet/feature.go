@@ -39,18 +39,12 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 		env,
 		&mcp.Tool{
 			Name:        "snippet_audit",
-			Description: "Audit an ad-hoc shell or Python snippet (inline code or file path) across the 5 intelligibility dimensions and assign Level 1-4.",
+			Description: "Audit an ad-hoc inline shell snippet across the 5 intelligibility dimensions and assign Level 1-4.",
 			Annotations: feature.ReadOnlyAnnotations(),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in AuditInput) (AuditReport, error) {
-			if in.Code == "" && in.Path == "" {
-				return AuditReport{}, fmt.Errorf("either code or path must be provided")
-			}
-			if in.Code != "" && in.Path != "" {
-				return AuditReport{}, fmt.Errorf("provide either code or path, not both")
-			}
-			if in.Path != "" {
-				return AnalyzeFile(in.Path, in.Language)
+			if in.Code == "" {
+				return AuditReport{}, fmt.Errorf("code is required")
 			}
 			rep := Analyze(in.Code, in.Language)
 			if !rep.OK {

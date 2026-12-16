@@ -71,7 +71,6 @@ type AuditReport struct {
 
 // AuditInput defines MCP tool parameters for snippet_audit.
 type AuditInput struct {
-	Code     string `json:"code,omitempty" jsonschema:"Inline snippet source code to audit (provide either code or path)"`
-	Path     string `json:"path,omitempty" jsonschema:"Path to a saved snippet file to audit (provide either code or path)"`
-	Language string `json:"language,omitempty" jsonschema:"Snippet language ('bash', 'sh', 'zsh', 'mksh', 'python'; default 'bash')"`
+	Code     string `json:"code" jsonschema:"Inline shell snippet source code to audit"`
+	Language string `json:"language,omitempty" jsonschema:"Shell dialect ('bash', 'sh', 'zsh', 'mksh'; default 'bash')"`
 }

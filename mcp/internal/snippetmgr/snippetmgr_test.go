@@ -377,8 +377,8 @@ func TestFeatureMCPIntegration(t *testing.T) {
 		Name: "snippet_create",
 		Arguments: map[string]any{
 			"name":     "summarize_args",
-			"code":     samplePythonSnippet,
-			"language": "python",
+			"code":     sampleBashV1,
+			"language": "bash",
 			"project":  "agent-skills",
 			"branch":   "main",
 		},
@@ -388,6 +388,6 @@ func TestFeatureMCPIntegration(t *testing.T) {
 	var createOut snippetmgr.CreateOutput
 	require.NoError(t, json.Unmarshal([]byte(createRes.Content[0].(*mcp.TextContent).Text), &createOut))
 	assert.True(t, createOut.Saved)
-	assert.Equal(t, "python", createOut.Language)
-	assert.True(t, strings.HasSuffix(createOut.Path, "_v1.py"))
+	assert.Equal(t, "bash", createOut.Language)
+	assert.True(t, strings.HasSuffix(createOut.Path, "_v1.sh"))
 }
