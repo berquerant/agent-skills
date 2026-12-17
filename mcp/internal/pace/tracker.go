@@ -14,9 +14,9 @@ import (
 )
 
 const (
-	defaultPaceID      = "default"
-	cyclicFailureLimit = 3
-	paceLockTimeout    = 10 * time.Second
+	defaultPaceID         = "default"
+	maxCyclicFailureCount = 3
+	paceLockTimeout       = 10 * time.Second
 )
 
 var safePaceIDRe = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$`)
@@ -29,10 +29,14 @@ type Tracker struct {
 
 // NewTracker creates a Tracker rooted at stateDir.
 func NewTracker(stateDir string) (*Tracker, error) {
-	if err := guard.CheckPathAllowed(stateDir); err != nil {
+	trimmed := strings.TrimSpace(stateDir)
+	if trimmed == "" {
+		return nil, fmt.Errorf("pace state directory is required")
+	}
+	if err := guard.CheckPathAllowed(trimmed); err != nil {
 		return nil, err
 	}
-	absDir, err := filepath.Abs(stateDir)
+	absDir, err := filepath.Abs(trimmed)
 	if err != nil {
 		return nil, fmt.Errorf("resolve pace state dir: %w", err)
 	}
@@ -76,7 +80,15 @@ type ResolvedPreset struct {
 }
 
 // ResolvePreset normalizes a pacing profile and applies any positive custom overrides.
+// customTimeSec is the elapsed time threshold in seconds (0 keeps profile default; negative is rejected).
+// customCalls is the non-edit tool call threshold count (0 keeps profile default; negative is rejected).
 func ResolvePreset(p Profile, customTimeSec, customCalls int) (ResolvedPreset, error) {
+	if customTimeSec < 0 {
+		return ResolvedPreset{}, fmt.Errorf("time_limit_sec must be >= 0 (got %d)", customTimeSec)
+	}
+	if customCalls < 0 {
+		return ResolvedPreset{}, fmt.Errorf("call_limit must be >= 0 (got %d)", customCalls)
+	}
 	prof := Profile(strings.ToLower(strings.TrimSpace(string(p))))
 	if prof == "" {
 		prof = ProfileStandard
@@ -281,7 +293,7 @@ func (t *Tracker) Reset(in ResetInput, now time.Time) (PaceEvaluation, error) {
 }
 
 func updateSessionThresholds(sess *Session, in ResetInput) error {
-	if in.Profile != "" || in.TimeLimitSec > 0 || in.CallLimit > 0 {
+	if in.Profile != "" || in.TimeLimitSec != 0 || in.CallLimit != 0 {
 		p := in.Profile
 		if p == "" {
 			p = sess.Profile

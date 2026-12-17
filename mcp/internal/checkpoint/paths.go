@@ -51,16 +51,26 @@ type latestQuery struct {
 	DocType DocType
 }
 
+const (
+	defaultListLimitEntries = 20
+	maxListLimitEntries     = 100
+)
+
 func (m *Manager) findLatestID(q latestQuery) (string, error) {
-	listed, err := m.List(ListInput(q))
+	logs, err := m.listAll(ListInput{
+		Project: q.Project,
+		Branch:  q.Branch,
+		Context: q.Context,
+		DocType: q.DocType,
+	})
 	if err != nil {
 		return "", err
 	}
-	if len(listed.Logs) == 0 {
+	if len(logs) == 0 {
 		return "", nil
 	}
-	latest := listed.Logs[0].CheckpointID
-	for _, entry := range listed.Logs[1:] {
+	latest := logs[0].CheckpointID
+	for _, entry := range logs[1:] {
 		if entry.CheckpointID > latest {
 			latest = entry.CheckpointID
 		}
@@ -70,21 +80,54 @@ func (m *Manager) findLatestID(q latestQuery) (string, error) {
 
 // List discovers UUIDv7 checkpoint log files under rootDir matching optional filters.
 func (m *Manager) List(in ListInput) (ListOutput, error) {
+	if strings.TrimSpace(string(in.DocType)) != "" {
+		dt, err := NormalizeDocType(in.DocType)
+		if err != nil {
+			return ListOutput{}, err
+		}
+		in.DocType = dt
+	}
+
+	logs, err := m.listAll(in)
+	if err != nil {
+		return ListOutput{}, err
+	}
+
+	limit := in.Limit
+	if limit <= 0 {
+		limit = defaultListLimitEntries
+	} else if limit > maxListLimitEntries {
+		limit = maxListLimitEntries
+	}
+	total := len(logs)
+	truncated := total > limit
+	if truncated {
+		logs = logs[:limit]
+	}
+	return ListOutput{
+		OK:        true,
+		Logs:      logs,
+		Total:     total,
+		Truncated: truncated,
+	}, nil
+}
+
+func (m *Manager) listAll(in ListInput) ([]LogSummary, error) {
 	root, err := os.OpenRoot(m.rootDir)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return ListOutput{OK: true, Logs: []LogSummary{}}, nil
+			return []LogSummary{}, nil
 		}
-		return ListOutput{}, err
+		return nil, err
 	}
 	defer func() { _ = root.Close() }()
 
-	entries, err := os.ReadDir(m.rootDir)
+	entries, err := fs.ReadDir(root.FS(), ".")
 	if err != nil {
 		if os.IsNotExist(err) {
-			return ListOutput{OK: true, Logs: []LogSummary{}}, nil
+			return []LogSummary{}, nil
 		}
-		return ListOutput{}, err
+		return nil, err
 	}
 
 	logs := []LogSummary{}
@@ -108,7 +151,7 @@ func (m *Manager) List(in ListInput) (ListOutput, error) {
 		}
 		return strings.Compare(b.CheckpointID, a.CheckpointID)
 	})
-	return ListOutput{OK: true, Logs: logs}, nil
+	return logs, nil
 }
 
 type logInspectContext struct {

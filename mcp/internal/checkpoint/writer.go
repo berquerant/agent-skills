@@ -13,8 +13,10 @@ import (
 )
 
 const (
-	maxEntryBytes   = 16 * 1024
-	fileLockTimeout = 10 * time.Second
+	maxEntryBytes      = 16 * 1024
+	maxHeaderTextBytes = 2 * 1024
+	maxLogFileBytes    = 256 * 1024
+	fileLockTimeout    = 10 * time.Second
 )
 
 // Manager handles opaque UUIDv7 checkpoint log initialization, append-only milestone entries,
@@ -26,10 +28,14 @@ type Manager struct {
 
 // NewManager creates a checkpoint Manager rooted at rootDir.
 func NewManager(rootDir string) (*Manager, error) {
-	if err := guard.CheckPathAllowed(rootDir); err != nil {
+	trimmed := strings.TrimSpace(rootDir)
+	if trimmed == "" {
+		return nil, fmt.Errorf("checkpoint root directory is required")
+	}
+	if err := guard.CheckPathAllowed(trimmed); err != nil {
 		return nil, err
 	}
-	absRoot, err := filepath.Abs(rootDir)
+	absRoot, err := filepath.Abs(trimmed)
 	if err != nil {
 		return nil, fmt.Errorf("resolve checkpoint root: %w", err)
 	}
@@ -72,7 +78,10 @@ func (m *Manager) Init(in InitInput, now time.Time) (InitOutput, error) {
 	if strings.TrimSpace(in.Title) == "" || strings.TrimSpace(in.Objective) == "" {
 		return InitOutput{}, fmt.Errorf("title and objective are required")
 	}
-	if err := checkNoSecrets(in.Title, in.Objective); err != nil {
+	if len(in.Title) > maxHeaderTextBytes || len(in.Objective) > maxHeaderTextBytes {
+		return InitOutput{}, fmt.Errorf("title and objective must each be <= %d bytes", maxHeaderTextBytes)
+	}
+	if err := checkNoSecrets(in.Title, in.Objective, in.Project, in.Branch, in.Context); err != nil {
 		return InitOutput{}, err
 	}
 	docType, err := NormalizeDocType(in.DocType)
@@ -189,18 +198,15 @@ func (m *Manager) Append(in AppendInput, now time.Time) (AppendOutput, error) {
 		if len(block) > maxEntryBytes {
 			return fmt.Errorf("checkpoint entry size (%d bytes) exceeds maximum (%d bytes)", len(block), maxEntryBytes)
 		}
-
-		f, err := root.OpenFile(relPath, os.O_WRONLY|os.O_APPEND, 0o600)
-		if err != nil {
-			return fmt.Errorf("open checkpoint log %q for append: %w", id, err)
+		if len(existingBytes)+len(block) > maxLogFileBytes {
+			return fmt.Errorf("checkpoint log size (%d bytes) exceeds maximum (%d bytes)", len(existingBytes)+len(block), maxLogFileBytes)
 		}
-		defer func() { _ = f.Close() }()
 
-		if _, err := f.WriteString(block); err != nil {
-			return fmt.Errorf("append checkpoint entry: %w", err)
-		}
-		if err := f.Sync(); err != nil {
-			return fmt.Errorf("sync checkpoint log: %w", err)
+		updated := make([]byte, 0, len(existingBytes)+len(block))
+		updated = append(updated, existingBytes...)
+		updated = append(updated, block...)
+		if err := store.WriteAtomicRoot(m.rootDir, relPath, updated, 0o600); err != nil {
+			return fmt.Errorf("write checkpoint log %q: %w", id, err)
 		}
 
 		out = AppendOutput{

@@ -155,6 +155,7 @@ type ListInput struct {
 	Branch  string  `json:"branch,omitempty" jsonschema:"Filter by branch name"`
 	Context string  `json:"context,omitempty" jsonschema:"Filter by context slug"`
 	DocType DocType `json:"doc_type,omitempty" jsonschema:"Filter by document type"`
+	Limit   int     `json:"limit,omitempty" jsonschema:"Maximum number of logs to return (default 20, max 100)"`
 }
 
 // LogSummary describes a single checkpoint log in checkpoint_list.
@@ -172,6 +173,8 @@ type LogSummary struct {
 
 // ListOutput holds the list of discovered checkpoint logs.
 type ListOutput struct {
-	OK   bool         `json:"ok"`
-	Logs []LogSummary `json:"logs"`
+	OK        bool         `json:"ok"`
+	Logs      []LogSummary `json:"logs"`
+	Total     int          `json:"total"`
+	Truncated bool         `json:"truncated"`
 }

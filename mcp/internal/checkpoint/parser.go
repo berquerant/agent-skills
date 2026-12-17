@@ -185,6 +185,10 @@ func parseHeaderSection(lines []string) parsedHeaderSection {
 	idx := 0
 	for ; idx < len(lines); idx++ {
 		line := strings.TrimSpace(lines[idx])
+		if line == "---" {
+			idx++
+			break
+		}
 		if strings.HasPrefix(line, "## [") {
 			break
 		}
@@ -284,6 +288,11 @@ type sectionItem struct {
 
 func parseStepLine(curr *StepEntry, in stepLineInput) string {
 	switch {
+	case strings.HasPrefix(in.raw, "  - ") || strings.HasPrefix(in.raw, "\t- "):
+		item := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(in.raw), "-"))
+		if item != "(none)" && item != "" {
+			appendSectionItem(curr, sectionItem{section: in.section, text: item})
+		}
 	case strings.HasPrefix(in.trimmed, "- **Status**:"):
 		curr.Status = StepStatus(trimHeaderVal(in.trimmed, "- **Status**:"))
 		return ""
@@ -295,11 +304,6 @@ func parseStepLine(curr *StepEntry, in stepLineInput) string {
 		return "decisions"
 	case strings.HasPrefix(in.trimmed, "- **Next Step**:"):
 		return "next"
-	case strings.HasPrefix(in.raw, "  - ") || strings.HasPrefix(in.raw, "\t- "):
-		item := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(in.raw), "-"))
-		if item != "(none)" && item != "" {
-			appendSectionItem(curr, sectionItem{section: in.section, text: item})
-		}
 	}
 	return in.section
 }

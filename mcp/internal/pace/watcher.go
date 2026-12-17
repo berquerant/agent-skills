@@ -5,11 +5,17 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/berquerant/agent-skills/mcp/internal/guard"
 	"github.com/berquerant/agent-skills/mcp/internal/store"
+)
+
+const (
+	activeCPUPercentThreshold = 0.1
+	maxModTimeBytes           = 128
 )
 
 // Watch registers a background process/command and returns a host ProbeGuide
@@ -60,6 +66,9 @@ func (t *Tracker) Watch(in WatchInput, now time.Time) (WatchOutput, error) {
 }
 
 func validateWatchInput(in WatchInput) error {
+	if in.PID < 0 {
+		return fmt.Errorf("pid must be >= 0 (got %d)", in.PID)
+	}
 	if err := guard.CheckPathAllowed(in.LogPath); err != nil {
 		return err
 	}
@@ -69,8 +78,45 @@ func validateWatchInput(in WatchInput) error {
 	if err := guard.CheckNoSecrets(in.WatchID, in.Command, in.LogPath, in.ArtifactPath); err != nil {
 		return err
 	}
+	if err := validateFileObservation("initial_log", in.InitialLog); err != nil {
+		return err
+	}
+	if err := validateFileObservation("initial_artifact", in.InitialArtifact); err != nil {
+		return err
+	}
 	if in.PID <= 0 && strings.TrimSpace(in.LogPath) == "" && strings.TrimSpace(in.ArtifactPath) == "" {
 		return fmt.Errorf("at least one of pid (> 0), log_path, or artifact_path is required")
+	}
+	return nil
+}
+
+func validateFileObservation(field string, obs *FileObservation) error {
+	if obs == nil {
+		return nil
+	}
+	if obs.SizeBytes < 0 {
+		return fmt.Errorf("%s.size_bytes must be >= 0 (got %d)", field, obs.SizeBytes)
+	}
+	if len(obs.ModTime) > maxModTimeBytes {
+		return fmt.Errorf("%s.mod_time exceeds max length %d bytes", field, maxModTimeBytes)
+	}
+	if obs.ModTime != "" {
+		if err := guard.CheckNoSecrets(obs.ModTime); err != nil {
+			return fmt.Errorf("%s.mod_time failed secret check: %w", field, err)
+		}
+	}
+	return nil
+}
+
+func validateProcessObservation(obs *ProcessObservation) error {
+	if obs == nil {
+		return nil
+	}
+	if obs.CPUPercent < 0 || math.IsNaN(obs.CPUPercent) || math.IsInf(obs.CPUPercent, 0) {
+		return fmt.Errorf("process.cpu_percent must be a finite number >= 0")
+	}
+	if obs.RSSKB < 0 {
+		return fmt.Errorf("process.rss_kb must be >= 0 (got %d)", obs.RSSKB)
 	}
 	return nil
 }
@@ -134,6 +180,21 @@ func (t *Tracker) CheckLiveness(in LivenessInput, now time.Time) (LivenessOutput
 		if entry.PID > 0 && in.Process == nil {
 			return fmt.Errorf("process observation is required for watched pid %d (collect host ps metrics per probe_guide)", entry.PID)
 		}
+		if entry.LogPath != "" && in.Log == nil {
+			return fmt.Errorf("log observation is required for watched log_path (collect host stat metrics per probe_guide)")
+		}
+		if entry.ArtifactPath != "" && in.Artifact == nil {
+			return fmt.Errorf("artifact observation is required for watched artifact_path (collect host stat metrics per probe_guide)")
+		}
+		if err := validateProcessObservation(in.Process); err != nil {
+			return err
+		}
+		if err := validateFileObservation("log", in.Log); err != nil {
+			return err
+		}
+		if err := validateFileObservation("artifact", in.Artifact); err != nil {
+			return err
+		}
 		sampled := evaluateLiveness(&entry, in, now)
 		out = sampled
 		return t.saveWatchUnlocked(entry)
@@ -153,14 +214,14 @@ func evaluateLiveness(entry *WatchEntry, in LivenessInput, now time.Time) Livene
 
 	idleSec := secondsBetween(entry.LastActivityAt, now)
 	proc := processStatus{alive: true}
-	if in.Process != nil {
+	if entry.PID > 0 && in.Process != nil {
 		proc = processStatus{
 			alive:  in.Process.Alive,
 			zombie: in.Process.Zombie,
 			cpuPct: in.Process.CPUPercent,
 			rssKB:  in.Process.RSSKB,
 		}
-		if proc.alive && !proc.zombie && proc.cpuPct > 0.1 {
+		if proc.alive && !proc.zombie && proc.cpuPct > activeCPUPercentThreshold {
 			entry.LastActivityAt = nowStr
 			idleSec = 0
 			entry.StallChecks = 0
@@ -209,20 +270,49 @@ func evaluateLiveness(entry *WatchEntry, in LivenessInput, now time.Time) Livene
 func applyFileObservations(entry *WatchEntry, in LivenessInput) (logAdvanced, artChanged bool) {
 	if entry.LogPath != "" && in.Log != nil && in.Log.Exists {
 		mod := strings.TrimSpace(in.Log.ModTime)
-		if in.Log.SizeBytes != entry.LastLogSize || (mod != "" && mod != entry.LastLogMod) {
+		modNewer := isModTimeNewer(mod, entry.LastLogMod)
+		sizeGrew := in.Log.SizeBytes > entry.LastLogSize
+		if sizeGrew || modNewer {
 			logAdvanced = true
 			entry.LastLogSize = in.Log.SizeBytes
-			entry.LastLogMod = mod
+			if modNewer {
+				entry.LastLogMod = mod
+			}
 		}
 	}
 	if entry.ArtifactPath != "" && in.Artifact != nil && in.Artifact.Exists {
 		mod := strings.TrimSpace(in.Artifact.ModTime)
-		if mod != "" && mod != entry.LastArtifactMod {
+		if isModTimeNewer(mod, entry.LastArtifactMod) {
 			artChanged = true
 			entry.LastArtifactMod = mod
 		}
 	}
 	return logAdvanced, artChanged
+}
+
+func isModTimeNewer(newMod, oldMod string) bool {
+	if newMod == "" || newMod == oldMod {
+		return false
+	}
+	if oldMod == "" {
+		return true
+	}
+	newTS, newOK := parseModTime(newMod)
+	oldTS, oldOK := parseModTime(oldMod)
+	if newOK && oldOK {
+		return newTS.After(oldTS)
+	}
+	return true
+}
+
+func parseModTime(raw string) (time.Time, bool) {
+	if ts, err := time.Parse(time.RFC3339Nano, raw); err == nil {
+		return ts, true
+	}
+	if sec, err := strconv.ParseInt(raw, 10, 64); err == nil {
+		return time.Unix(sec, 0).UTC(), true
+	}
+	return time.Time{}, false
 }
 
 type livenessObservation struct {
@@ -236,10 +326,10 @@ func classifyLiveness(entry *WatchEntry, obs livenessObservation) (LivenessState
 	if entry.PID > 0 && !obs.proc.alive {
 		return LivenessExited, []string{fmt.Sprintf("process %d has exited", entry.PID)}
 	}
-	if obs.proc.zombie {
+	if entry.PID > 0 && obs.proc.zombie {
 		return LivenessZombie, []string{fmt.Sprintf("process %d is in zombie (Z) state", entry.PID)}
 	}
-	if !obs.logAdvanced && !obs.artChanged && obs.proc.cpuPct <= 0.1 && obs.idleSec >= entry.CheckIntervalSec {
+	if !obs.logAdvanced && !obs.artChanged && obs.proc.cpuPct <= activeCPUPercentThreshold && obs.idleSec >= entry.CheckIntervalSec {
 		entry.StallChecks++
 		msg := fmt.Sprintf("no log/artifact activity for %ds (>= check interval %ds)", obs.idleSec, entry.CheckIntervalSec)
 		if entry.PID > 0 {
