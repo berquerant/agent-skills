@@ -28,7 +28,7 @@ flowchart TD
     end
 
     subgraph References ["Domain References & Standard CLI"]
-        REF_DOMAIN["Domain Policies, Rubrics & Templates<br/>(approvable-patterns, intelligibility-rubric,<br/>command-cache-protocol, dag-scheduling-guide,<br/>pace-monitoring-guide, path-conventions, log-format, automated-checks)"]
+        REF_DOMAIN["Domain Policies, Rubrics & Templates<br/>(approvable-patterns, intelligibility-rubric,<br/>command-cache-protocol, dag-scheduling-guide,<br/>pace-monitoring-guide, path-conventions, log-format)"]
         CLI_WT["Standard git CLI Fallback<br/>(git-worktree-commands.md, staging-modes.md)"]
     end
 
@@ -79,7 +79,7 @@ flowchart TD
     subgraph L4 ["4. Shared Infrastructure & Guardrails (internal/guard, internal/store, internal/pathutil, internal/set)"]
         Guard["Security Guard<br/>(CheckPathAllowed, CheckNoSecrets)"]
         Store["Atomic Storage<br/>(WriteAtomic, FileLock, LockPool)"]
-        PathUtil["Path Utilities<br/>(FormatMarkdownLink, SanitizeSlug, ResolveProjectBranch)"]
+        PathUtil["Path Utilities<br/>(SanitizeSlug, ResolveProjectBranch)"]
         SetUtil["Generic Set<br/>(Set[T], Sorted)"]
         Containment["Directory Containment<br/>(os.OpenRoot boundary enforcement)"]
         Compression["Safe Compression<br/>(zstd with decoder memory limits)"]
@@ -90,7 +90,6 @@ flowchart TD
         CheckpointStorage["$XDG_CACHE_HOME/agent-skills-mcp/checkpoints"]
         SnippetStorage["$XDG_STATE_HOME/agent-skills-mcp/snippets"]
         StateStorage["$XDG_STATE_HOME/agent-skills-mcp"]
-        WorkDir["Local Repository / Workspace"]
     end
 
     %% Data Flow
@@ -107,10 +106,10 @@ flowchart TD
 
 | Layer | Go Packages | Primary Responsibilities |
 |---|---|---|
-| **1. Transport & CLI** | [`cmd/agent-skills-mcp`](../cmd/agent-skills-mcp/README.md), [`cmd/agent-skills-lint`](../cmd/agent-skills-lint/README.md) | Parses CLI flags/subcommands, isolates `stdout` for JSON-RPC, routes logs to `stderr`, coordinates graceful shutdown, and provides standalone skill linting CLI. |
+| **1. Transport & CLI** | [`cmd/agent-skills-mcp`](../cmd/agent-skills-mcp/README.md), [`cmd/agent-skills-lint`](../cmd/agent-skills-lint/README.md), [`internal/buildinfo`](../internal/buildinfo/README.md) | Parses CLI flags/subcommands, resolves build version metadata without coupling CLIs to the server, isolates `stdout` for JSON-RPC, routes logs to `stderr`, coordinates graceful shutdown, and provides standalone skill linting CLI. |
 | **2. Server Core** | [`internal/server`](../internal/server/README.md), [`internal/feature`](../internal/feature/README.md) | Instantiates MCP server instance, validates storage directories, registers enabled capabilities, and wraps tool handlers in safety guards. |
 | **3. Feature Domain** | [`internal/cache`](../internal/cache/README.md), [`internal/taskdag`](../internal/taskdag/README.md), [`internal/snippet`](../internal/snippet/README.md), [`internal/snippetmgr`](../internal/snippetmgr/README.md), [`internal/checkpoint`](../internal/checkpoint/README.md), [`internal/pace`](../internal/pace/README.md), [`internal/worktree`](../internal/worktree/README.md) | Implements discrete domain logic with zero network calls and zero `os/exec` subprocesses. Each module exposes tools conforming to the `feature.Feature` interface. ([`internal/skilllint`](../internal/skilllint/README.md) backs `cmd/agent-skills-lint`.) |
-| **4. Guardrails & Store** | [`internal/guard`](../internal/guard/README.md), [`internal/store`](../internal/store/README.md), [`internal/pathutil`](../internal/pathutil/README.md) | Blocks access to forbidden system paths, prevents credential leaks, formats clickable Markdown file links, manages atomic file swaps, cross-process and in-process file locks, and directory root containment (`os.OpenRoot`). |
+| **4. Guardrails & Store** | [`internal/guard`](../internal/guard/README.md), [`internal/store`](../internal/store/README.md), [`internal/pathutil`](../internal/pathutil/README.md), [`internal/set`](../internal/set/README.md) | Blocks access to forbidden system paths, prevents credential leaks, sanitizes slugs, provides deterministic generic sets, manages atomic file swaps, cross-process and in-process file locks, and directory root containment (`os.OpenRoot`). |
 | **5. Storage & Test Helpers** | Standard Library (`os`, `io`), [`internal/testutil`](../internal/testutil/README.md) | Local non-volatile state and caches adhering to XDG base directory specifications, plus shared in-memory transport and clock test doubles. |
 
 ---

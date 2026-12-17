@@ -42,7 +42,7 @@ Evaluate how the snippet will be used:
    - **Per-repository (explicit `project` and `branch`)**: Toolchain-specific or repo-specific workflows (tests, linters, builds, codegen, curried log/file inspection).
    - **Task-scoped batch (current anchor project, Level 3, zero-argument)**: Fixed-target monitoring or multi-repo mutations pinned to an explicit array of active target repositories/PRs for the current task.
 3. **Opaque Storage & Fixed-Prefix Host Staging**:
-   - Let `snippet_create` store snippets inside its opaque server-managed store (`0400`, never returning server absolute paths). Prior to host execution, stage the verified `body` atomically into an owner-only (`0700`) `/tmp/agent-skills-snippets/` directory at the returned `temp_script_path` (`/tmp/agent-skills-snippets/<project>--<name>-v<version>.sh`, mode `0500`).
+   - Let `snippet_create` store snippets inside its opaque server-managed store (`0400`, never returning server absolute paths). Prior to host execution, stage the verified `body` atomically into an owner-only (`0700`) `/tmp/agent-skills-snippets/` directory at the returned `temp_script_path` (`/tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.sh`, mode `0500`).
 
 Verify: The reusability status is determined and an appropriate file path is selected.
 
@@ -114,14 +114,14 @@ purpose, arguments, usage, and prerequisites.
 
 ## Step 5: Save, Audit & Consultation Gate
 
-Persist the snippet as an immutable executable and verify its cognitive intelligibility before proceeding to execution:
+Persist the snippet as an immutable read-only (`0400`) file in opaque storage and verify its cognitive intelligibility before proceeding to execution:
 
 1. **Save or Retrieve & Verify Snippet**:
    - **New or revised snippet**: Invoke `snippet_create` with explicit `project`, `branch`, self-descriptive `name`, `code`, `language` (`bash`, `sh`, `zsh`, or `mksh`), `scope`, and `purpose` (plus optional discovery metadata). It validates naming, shebang/header/hardening, secret hygiene, and `snippet_audit` atomically, saves the immutable `0400` version with auto-deprecation of prior versions, and returns `temp_script_path`, `pre_execution_notice`, and `next_action`.
    - **Reused existing snippet**: Invoke `snippet_get` (passing explicit `project`, `branch`, and `scope`) to verify active status, read-only immutability, and SHA-256 integrity; when `valid: true`, it returns `body`, `temp_script_path`, `pre_execution_notice`, and `next_action`.
    - If `snippet_create` returns `saved: false` (`action_required: "simplify_or_consult"`), simplify the code and retry `snippet_create`, or open the User Consultation Gate below before passing `allow_complex: true`.
 2. **Immutability & Complexity Gate (Level 3/4 Only)**:
-   - **Snippet Immutability Rule**: Never edit an existing snippet file in place. Modifying an existing snippet risks Time-of-Check to Time-of-Use (TOCTOU) discrepancies where code is executed that the user never saw or approved. Always write revisions or simplifications to a **new versioned file** (e.g., `script_v2.sh`). Any change voids prior notices.
+   - **Snippet Immutability Rule**: Never edit an existing snippet file in place. Modifying an existing snippet risks Time-of-Check to Time-of-Use (TOCTOU) discrepancies where code is executed that the user never saw or approved. Always submit revisions or simplifications to `snippet_create` using the **same base `name`** (never manually appending `_vN`), which auto-increments to a new immutable version (`v2`, `v3`, ...) and deprecates prior versions. Any change voids prior notices.
    - **Level 1 (Transparent) / Level 2 (Moderate) — Auto-Cleared**: No chat confirmation is needed. Proceed immediately to Step 6 without yielding the turn.
    - **Level 3 (Complex) / Level 4 (Opaque) — Consultation Gate**: Attempt to simplify first (inline single-use functions, remove dense regex, linearize control flow, add Why comments). Only if simplification is not feasible, open the **User Consultation Gate** per `snippet-review` and pause for user direction among the three choices:
      1. Split into smaller, sequential steps
@@ -143,7 +143,7 @@ Output the mandatory notice and invoke the snippet atomically—never run silent
    ### 📋 Snippet Pre-Execution Notice
 
    - **Script**: `<project>/<branch>/<scope>/<name> v<version>` (Audit: Level <N> <Rating>)
-   - **Invocation**: `/tmp/agent-skills-snippets/<project>--<name>-v<version>.sh [arguments...]`
+   - **Invocation**: `/tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.sh [arguments...]`
    - **Purpose**: <Clear, concrete explanation of what the script does and why a snippet was necessary>
    - **Arguments**: <`$1` (`name`): value — meaning; or "None">
    - **Side-Effects & Safety**: <Read-only / Write / Destructive; affected targets and reversibility>
@@ -190,7 +190,7 @@ Verify: Unneeded temporary files and superseded snippet versions are disposed of
 - **Use option-array parameterization with fixed commands**: Build dynamic flag lists with arrays (`opts=(...); fixed_cmd "${opts[@]}"`) rather than `eval` or variable command/subcommand dispatch (`"$1"`, `git -C "$1" "$2"`) to prevent injection hazards and privilege escalation.
 - **Layer shared vs. per-repository snippets in multi-repo workflows**: Store homogeneous, toolchain-independent operations under `project: "global"` (canonical `branch: "main"`) and keep repo-specific builds/tests/curried files per-repository. Reserve persistent prefix approval of `global` snippets for `readonly` (`ro_*`) operations; require per-invocation review or task-pinned Level 3 batch snippets for `write` and `destructive` (`rw_*`/`rm_*`) operations.
 - **Include a complete documentation header**: Document purpose, arguments, usage, and prerequisites at the top of every snippet file.
-- **Treat saved snippets as write-once (immutable)**: Write any revision, bug fix, or simplification to a new versioned file (e.g., `_v2`) rather than editing in place to prevent TOCTOU approval discrepancies.
+- **Treat saved snippets as write-once (immutable)**: Submit any revision, bug fix, or simplification via `snippet_create` with the same base `name` (auto-versioned to `v2`, never appending `_vN`) rather than editing in place to prevent TOCTOU approval discrepancies.
 - **Audit intelligibility before execution**: Evaluate every snippet with `snippet-review` prior to execution.
 - **Output Pre-Execution Notice without yielding the turn**: Present the compact 5-line `### 📋 Snippet Pre-Execution Notice` block and either invoke the execution tool in the same turn, or pair Notice + `user-notification` in Turn N and invoke the execution tool in Turn N+1; strictly prohibit ending a plain-text turn between notice output and tool execution.
 - **Encapsulate atomic task stages rather than single command wrapping**: Group deterministic sequences of commands forming a single logical milestone (e.g., resolve -> commit -> verify) into an atomic snippet per [approvable-patterns.md](references/approvable-patterns.md) to prevent script proliferation and approval fatigue, while keeping dynamic subcommands strictly forbidden.
@@ -198,4 +198,4 @@ Verify: Unneeded temporary files and superseded snippet versions are disposed of
 - **Universal directory context encapsulation**: Validate target paths and enter the target directory via `cd "${target_dir:?}"` inside the script per [approvable-patterns.md](references/approvable-patterns.md) instead of relying on tool-specific options (`git -C` vs `gh`).
 - **Curry target files for persistent read approval**: When repeatedly searching or inspecting a specific target file (e.g., `grep [options] <pattern> <file>`), curry the target file path inside a dedicated snippet per [approvable-patterns.md](references/approvable-patterns.md) so users can grant persistent read approval for that file via prefix matching without granting blanket read access to the rest of the filesystem.
 - **Constrain operational scope**: Restrict broad CLI tools (`gh`, `aws`, `kubectl`) to specific subcommands or exact targets per [approvable-patterns.md](references/approvable-patterns.md) to reduce review friction.
-- **Treat `agent-skills-mcp` snippet storage as opaque**: Always use `snippet_get` and `snippet_list` to retrieve and verify snippet contents and metadata; server storage paths are never exposed, and execution always runs from the staged fixed-prefix path `/tmp/agent-skills-snippets/<project>--<name>-v<version>.sh`.
+- **Treat `agent-skills-mcp` snippet storage as opaque**: Always use `snippet_get` and `snippet_list` to retrieve and verify snippet contents and metadata; server storage paths are never exposed, and execution always runs from the staged fixed-prefix path `/tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.sh`.

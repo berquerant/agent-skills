@@ -41,10 +41,10 @@ Implements the `checkpoint` MCP feature for structured, append-only milestone lo
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`feature.go`](feature.go) | `Feature` implementation (`NewFeature`, `NewFeatureWithDir`) and registration of the 6 `checkpoint_*` tools. |
 | [`models.go`](models.go) | `DocType` (`checkpoint`, `runbook`, `report`), status enums, parsed log structs, and tool input/output payloads. |
-| [`paths.go`](paths.go) | `NormalizeDocType`, `ValidateCheckpointID`, and internal relative filename resolution. |
-| [`writer.go`](writer.go) | `Manager` orchestration for `Init`, `Append`, and `SetStatus` using `store.LockPool` and `os.OpenRoot`. |
-| [`parser.go`](parser.go) | `Read`, `Resume`, `List`, and Markdown header/milestone parser for deterministic context recovery. |
-| [`checkpoint_test.go`](checkpoint_test.go) | Unit and integration tests for UUIDv7 validation, append-only numbering, full reading, status transitions, and resume parsing. |
+| [`paths.go`](paths.go) | `NormalizeDocType`, `ValidateCheckpointID`, `List` (with pagination and `os.OpenRoot` `fs.ReadDir`), and internal relative filename resolution. |
+| [`writer.go`](writer.go) | `Manager` orchestration for `Init`, atomic `Append`, and `SetStatus` using `store.LockPool` and `os.OpenRoot`. |
+| [`parser.go`](parser.go) | `Read`, `Resume`, and Markdown header/milestone parser for deterministic context recovery. |
+| [`checkpoint_test.go`](checkpoint_test.go), [`hardening_test.go`](hardening_test.go) | Unit, security, concurrency, and MCP integration tests for UUIDv7 validation, append-only numbering, pagination, bullet safety, and resume parsing. |
 
 ## Testing
 

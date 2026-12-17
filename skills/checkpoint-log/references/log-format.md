@@ -1,6 +1,6 @@
 # Checkpoint Log Format Specification
 
-This document defines the structure, rendered Markdown format, and field guidelines for checkpoint logs managed by `agent-skills-mcp` (`checkpoint_init`, `checkpoint_append`, `checkpoint_set_status`). The server generates and appends these Markdown blocks atomically; use Section 4 and Section 5 to author clean, sanitized tool inputs. For file storage paths and directory hierarchy, refer to [path-conventions.md](path-conventions.md).
+This document defines the structure, rendered Markdown format, and field guidelines for checkpoint logs managed by `agent-skills-mcp` (`checkpoint_init`, `checkpoint_append`, `checkpoint_read`, `checkpoint_resume`, `checkpoint_set_status`, `checkpoint_list`). The server generates and appends these Markdown blocks atomically inside opaque UUIDv7 storage; use Section 4 and Section 5 to author clean, sanitized tool inputs. For logical scoping and UUIDv7 ledger conventions, refer to [path-conventions.md](path-conventions.md).
 Record file paths, locations, and targets as accessible Markdown links (or unadorned raw strings where plain-text logs are required).
 
 ---
@@ -8,7 +8,7 @@ Record file paths, locations, and targets as accessible Markdown links (or unado
 ## 1. File Structure Overview
 
 A checkpoint log file consists of two parts:
-1. **Header Block**: Task metadata, objective, start timestamp, and file path.
+1. **Header Block**: Task metadata, UUIDv7 identifier, objective, and UTC creation timestamp.
 2. **Sequential Entries**: Chronological log entries appended at the end of each milestone or step.
 
 ---
@@ -20,9 +20,9 @@ A checkpoint log file consists of two parts:
 ```markdown
 # Task Checkpoint Log: <Short Task Title>
 
-- **Created**: <YYYY-MM-DD HH:MM:SS>
 - **Checkpoint ID**: `<uuidv7>`
 - **Doc Type**: `<checkpoint | runbook | report>`
+- **Created**: <YYYY-MM-DD HH:MM:SS>
 - **Project**: `<project_name>`
 - **Branch**: `<branch_name>`
 - **Context**: `<task_context_slug>`
@@ -60,7 +60,7 @@ A checkpoint log file consists of two parts:
 
 | Field | Purpose | Guidelines |
 |---|---|---|
-| **Timestamp** | Chronological ordering | Use ISO or standard local time format (e.g. `2026-10-13 15:30:00`). |
+| **Timestamp** | Chronological ordering | Rendered in UTC timestamp format (`YYYY-MM-DD HH:MM:SS`, e.g. `2026-10-13 15:30:00`). |
 | **Status** | State of the step | Use standard keywords: `COMPLETED` (success), `FAILED` (verification failed), `BLOCKED` (waiting for user input/external dependency), `ADJUSTED` (plan modified). |
 | **Executed Actions** | Action log | List modified files and key commands concisely. |
 | **Verification & Findings** | Verifiable evidence | Record actual test/linter outcomes, exit codes, and key findings. Separate raw facts from interpretation. |

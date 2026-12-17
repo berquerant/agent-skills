@@ -36,7 +36,7 @@ flowchart TD
         Stdio --> Core --> Safe --> Modules --> Guard
     end
 
-    subgraph Storage ["Local Storage (XDG & Repo)"]
+    subgraph Storage ["Local Storage (XDG / Container /data)"]
         FS["Caches, Checkpoints & State"]
     end
 
@@ -113,7 +113,7 @@ flowchart TD
   - `mise run lint` (`shellcheck` and `shfmt`)
   - `mise run check-skills` (`bin/check-skills.sh`)
   - `mise run check-skill-publish` (`gh skill publish --dry-run`)
-  - `mise run mcp:build` (`go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp`)
+  - `mise run mcp:build` (`go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp` and `go build -o bin/agent-skills-lint ./cmd/agent-skills-lint`)
   - `mise run mcp:test` (`go test -cover -race ./...`)
   - `mise run mcp:vet` (`go vet ./...`)
   - `mise run mcp:fix` (`go fix -diff ./...`)

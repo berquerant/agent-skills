@@ -82,8 +82,8 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [merge_pr.sh](path/to/scratch/merge_pr.sh) (Audit: Level 2 Moderate)
-- **Invocation**: `./merge_pr.sh "123" "/path/to/repo"`
+- **Script**: `global/main/reusable/merge_pr v1` (Audit: Level 2 Moderate)
+- **Invocation**: `/tmp/agent-skills-snippets/global--main--reusable--merge_pr-v1-<id8>.sh "123" "/path/to/repo"`
 - **Purpose**: Squash-merge pull request #123 and delete the remote branch.
 - **Arguments**: `$1` (`pr_number`): `123` (target pull request ID); `$2` (`repo_dir`): `/path/to/repo` (repository root directory)
 - **Side-Effects & Safety**: Write/Destructive (mutates remote GitHub repository: merges PR #123 into default branch and deletes remote head branch).

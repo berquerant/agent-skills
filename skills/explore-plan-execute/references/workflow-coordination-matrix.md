@@ -58,13 +58,12 @@ Adopt `step-gate` when the execution requires fine-grained user checkpoint gates
 
 ---
 
-### 2.4 Confirm `checkpoint-log` Up Front
-Confirm the `checkpoint-log` path in Step 1 before exploration starts (unless the user explicitly opts out) so investigation findings, plans, decisions, and verification outcomes are persisted without a follow-up round-trip:
-- Initialize a UUIDv7 checkpoint log via `checkpoint_init` with explicit `project`, `branch`, and `context` (confirm a file path only when exporting a copy to the workspace).
-- Combine the path confirmation with any Step 1 clarifying question in a single turn.
+### 2.4 Initialize `checkpoint-log` Up Front
+Initialize an opaque UUIDv7 `checkpoint-log` entry in Step 1 before exploration starts (unless the user explicitly opts out) so investigation findings, plans, decisions, and verification outcomes are persisted without a follow-up round-trip:
+- Call `checkpoint_init` with explicit `project`, `branch`, and `context` (confirm a file path only when exporting a copy to the workspace).
 
 **Step 1 Proposal / Plan Declaration**:
-> **Milestone logging**: Recording findings and execution milestones via `checkpoint-log` at `<confirmed_path>` (confirmed in Step 1).
+> **Milestone logging**: Recording findings and execution milestones via `checkpoint-log` (`checkpoint_id`: `<uuidv7>`, initialized in Step 1).
 
 ---
 

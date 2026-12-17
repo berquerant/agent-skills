@@ -7,7 +7,7 @@ Implements the `snippet-manager` MCP feature managing the end-to-end lifecycle o
 - Evaluate inline shell commands against `command-snippet` extraction thresholds (`snippet_check_inline`) using [`internal/snippet`](../snippet/README.md) AST analysis.
 - Validate self-descriptive naming, required header comments, and structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, `tags`).
 - Persist immutable versioned shell snippet scripts with read-only `0400` permissions and SHA-256 digests, auto-deprecating prior versions without exposing server storage paths.
-- Retrieve and verify snippet bodies (`snippet_get`: active status, read-only immutability, SHA-256 digest) along with a compact Pre-Execution Notice and fixed-prefix host staging path (`/tmp/agent-skills-snippets/<project>--<name>-v<version>.sh`).
+- Retrieve and verify snippet bodies (`snippet_get`: active status, read-only immutability, SHA-256 digest) along with a compact Pre-Execution Notice and fixed-prefix host staging path (`/tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.sh`).
 - Maintain a zstd-compressed listing index (`index.json.zst`) with `expr-lang` query filtering (`snippet_list`) across metadata fields and snippet bodies.
 - Record host execution logs (`snippet_record_invocation`), deprecate versions (`snippet_deprecate`), and clean up deprecated or one-off script files (`snippet_cleanup`) while preserving metadata history.
 

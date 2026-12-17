@@ -33,7 +33,7 @@ time. Do not ask multiple questions in one turn.
 
 - **Upfront Checkpoint Ledger Initialization**: Before entering Step 2 (exploration), initialize a UUIDv7 checkpoint log via `checkpoint-log` (`checkpoint_init` with explicit `project`, `branch`, `context`, `title`, and `objective`) so investigation findings, plans, and execution progress are persisted in opaque MCP storage (skip only if the user explicitly opts out; confirm a file path only when exporting a copy to the workspace).
 
-Verify: You can articulate the goal in a single sentence without hedging, and the `checkpoint-log` path is confirmed (or explicitly opted out by the user).
+Verify: You can articulate the goal in a single sentence without hedging, and the opaque UUIDv7 `checkpoint-log` ledger is initialized (or explicitly opted out by the user).
 
 ---
 
@@ -97,7 +97,7 @@ Evaluate whether the task requires specialized workflow, scheduling, gating, or 
 | Ambiguous premises, high risk, multi-approach trade-offs | `scrutinize-plan-execute` | Hand off planning, scrutiny, and execution |
 | Independent task branches, asynchronous idle waits (CI/builds) | `task-dependency-pipeline` | Declare `task-dependency-pipeline` scheduling mode |
 | Low reversibility, ≥5 steps, user asked for step-by-step caution | `step-gate` | Declare `step-gate` execution mode |
-| Extended multi-turn work, complex refactors, or investigation/plan persistence | `checkpoint-log` | Confirm path in Step 1 before exploring; record findings, plan, and execution milestones (skip only if user opts out) |
+| Extended multi-turn work, complex refactors, or investigation/plan persistence | `checkpoint-log` | Initialize opaque UUIDv7 ledger in Step 1 before exploring; record findings, plan, and execution milestones (skip only if user opts out) |
 | High uncertainty, slow commands, risk of silent stalls | `edit-paced-execution` | Propose pacing guard thresholds and command mode |
 
 Declare the selected execution mode, scheduling mode, milestone log proposal, and pacing guard in the plan presented to the user.
@@ -154,7 +154,7 @@ Execute the plan step by step with internal verification loops:
 - Run the relevant verification after each meaningful step (tests, linters,
   type-checkers, dry-runs, etc.).
 - Confirm the success criterion for that step is met before continuing.
-- If `checkpoint-log` is enabled, append a checkpoint entry recording actions, verification outcomes, decisions, and next steps to the user-confirmed log file.
+- If `checkpoint-log` is enabled, append a checkpoint entry recording actions, verification outcomes, decisions, and next steps via `checkpoint_append` using the active `checkpoint_id`.
 - If a step fails, diagnose the issue and propose a fix — do **not** silently
   skip or work around it.
 
@@ -183,7 +183,7 @@ Verify: All success criteria are satisfied. No regressions introduced.
 
 ## Guidelines
 
-- **Confirm checkpoint paths before exploring**: Propose and confirm the `checkpoint-log` path in Step 1 (unless the user explicitly opts out) so exploration findings, plans, and execution milestones are persisted without a post-report round-trip.
+- **Initialize opaque checkpoint ledger before exploring**: Initialize a UUIDv7 `checkpoint-log` entry in Step 1 (unless the user explicitly opts out) so exploration findings, plans, and execution milestones are persisted in opaque MCP storage without a post-report round-trip (confirm a file path only when exporting a copy to the workspace).
 - **Explore before editing**: Complete read-only exploration (Step 2) before modifying files so plans are grounded in actual repository conventions and architecture.
 - **Include artifact-matched review criteria by default**: Add zero actionable findings from `code-review`, `doc-review`, and/or `skill-review` to the plan's success criteria based on changed artifact types (opt-out) so quality and accuracy issues are caught before completion.
 - **Secure explicit approval at Step 4**: Present the plan and wait for user sign-off before executing changes so scope and verification criteria are aligned up front.

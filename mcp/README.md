@@ -50,7 +50,8 @@ e.g. `--snippet-analyzer` -> `AGENT_SKILLS_MCP_SNIPPET_ANALYZER`
 
 ## Requirements
 
-- Go `1.27.5` or later
+- Docker / OCI runtime (for rootless distroless container images — recommended for `agent-skills-mcp`)
+- Go `1.27.5` or later (only when building from source)
 
 ## Installation
 
@@ -66,6 +67,12 @@ docker pull ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
 # Optional: pull the distroless image for agent-skills-lint
 docker pull ghcr.io/berquerant/agent-skills/agent-skills-lint:<version>
 
+# Optional: verify Cosign keyless OIDC image signature
+cosign verify \
+  --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp='^https://github\.com/berquerant/agent-skills/\.github/workflows/release\.yml@refs/tags/' \
+  ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
+
 # Or download the pre-compiled standalone binaries from GitHub Releases
 gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" --output agent-skills-mcp
 gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-lint_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" --output agent-skills-lint
@@ -78,6 +85,8 @@ git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skill
 ## Host Configuration Examples
 
 ### Container (Recommended)
+
+Pass feature toggles via `-e AGENT_SKILLS_MCP_<FEATURE>=false` or CLI flags after `serve` (all `/data/*` paths are configured via image `ENV`).
 
 ```json
 {

@@ -84,7 +84,7 @@ Assign the snippet to one of four levels based on the dimensions above:
 
 When a snippet is evaluated as Level 3 (Complex) or Level 4 (Opaque), apply the following simplification patterns before asking the user:
 
-- **Rule 0: Snippet Immutability**: Never edit an existing snippet file in place. Any simplification or remediation must be written to a **new versioned file** (e.g. `script_v2.sh`) to prevent TOCTOU approval bypass. Any prior rating or user notice for the previous file is void.
+- **Rule 0: Snippet Immutability**: Never edit an existing snippet in place. Any simplification or remediation must be submitted via `snippet_create` with the **same base `name`** (never manually appending `_vN`; the server auto-increments to `v2`, `v3`, ...) to prevent TOCTOU approval bypass. Any prior rating or user notice for the previous version is void.
 1. **Linearize & Inline**:
    - Replace single-use helper functions with sequential in-line steps.
 2. **Replace Dense One-Liners with Explicit Commands**:
@@ -107,7 +107,7 @@ If the snippet cannot be simplified to Level 1 or 2 because the task inherently 
 ```markdown
 ### Snippet Intelligibility Consultation
 
-**Snippet Path / Command**: [<script-name>](<accessible-target>)
+**Snippet / Command**: `<project>/<branch>/<scope>/<name>` (or `<script-name>`)
 **Intelligibility Rating**: Level 3 (Complex) / Level 4 (Opaque)
 
 #### Why is this snippet complex?

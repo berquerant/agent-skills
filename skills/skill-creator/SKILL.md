@@ -57,7 +57,7 @@ If one is found, notify the user and suggest an alternative name.
 
 Check for overlap: skim the `description` of existing skills in the target directory.
 If an existing skill already covers part of the purpose, propose either extending that skill
-or sharing its `references/` via relative links (e.g. `../<other-skill>/references/<file>.md`) instead of duplicating content.
+or referencing it by name for sequential hand-off while keeping each skill's `references/` self-contained (never link across skill boundaries with `../<other-skill>/references/...`).
 
 Verify: Target directory is confirmed with the user, no name conflict exists, and any overlap with existing skills is resolved with the user.
 

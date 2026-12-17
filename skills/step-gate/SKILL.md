@@ -63,7 +63,7 @@ Present the plan in this format:
 ...
 ```
 
-Include a final review verification step matching changed artifacts (`code-review` for code/config/scripts, `doc-review` for docs/comments, `skill-review` for skills) targeting zero **actionable findings** (opt-out). If persistent milestone tracking is desired, confirm the `checkpoint-log` path up front before starting work. If investigation stalls between file edits are a risk, consider pairing with `edit-paced-execution`.
+Include a final review verification step matching changed artifacts (`code-review` for code/config/scripts, `doc-review` for docs/comments, `skill-review` for skills) targeting zero **actionable findings** (opt-out). If persistent milestone tracking is desired, initialize an opaque UUIDv7 `checkpoint-log` entry (`checkpoint_init` with explicit `project`, `branch`, `context`) up front before starting work. If investigation stalls between file edits are a risk, consider pairing with `edit-paced-execution`.
 
 Verify: Every step has all three elements defined and each completion criterion
 is measurable.
@@ -100,7 +100,7 @@ For each step in the approved plan, repeat this loop:
      to proceed. Do **not** continue to the next step.
 5. **Log & Report**:
    - Maintain execution history by recording what was done, what verification showed, whether completion criteria were met, and key decisions.
-   - If `checkpoint-log` is enabled, append the completed step entry to the user-confirmed log file.
+   - If `checkpoint-log` is enabled, append the completed step entry via `checkpoint_append` using the active `checkpoint_id`.
    - Present the concise report to the user (notifying via `user-notification` when appropriate).
 6. **Ask for approval** to continue:
    > "Step N complete. Shall I proceed to Step N+1: `<title>`?"
