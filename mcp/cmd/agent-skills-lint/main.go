@@ -42,13 +42,14 @@ func run(args []string, out, _ io.Writer) error {
 		}
 	}
 
-	fs := newFlagSet(out)
+	fs := newFlagSet(io.Discard)
+	fs.Usage = func() {}
 	var opts lintOptions
 	bindFlags(fs, &opts)
 
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, pflag.ErrHelp) {
-			return nil
+			return printUsage(out)
 		}
 		return err
 	}

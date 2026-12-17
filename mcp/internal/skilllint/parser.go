@@ -2,6 +2,7 @@ package skilllint
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -26,6 +27,13 @@ func readFileInRoot(rootDir, relPath string) ([]byte, error) {
 		return nil, err
 	}
 	defer func() { _ = root.Close() }()
+	info, err := root.Stat(relPath)
+	if err != nil {
+		return nil, err
+	}
+	if info.Size() > maxLintFileBytes {
+		return nil, fmt.Errorf("file %s exceeds max lint size (%d bytes)", relPath, maxLintFileBytes)
+	}
 	return root.ReadFile(relPath)
 }
 

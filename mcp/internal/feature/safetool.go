@@ -59,17 +59,18 @@ func AddSafeToolWithMax[In, Out any](
 		defer func() {
 			durationMS := time.Since(start).Milliseconds()
 			if rec := recover(); rec != nil {
+				safePanic := guard.RedactSecretsInString(fmt.Sprint(rec))
 				if opts.Env.Logger != nil {
 					opts.Env.Logger.Error("tool handler panicked",
 						slog.String("tool", opts.Tool.Name),
 						slog.Int64("duration_ms", durationMS),
-						slog.Any("panic", rec),
+						slog.String("panic", safePanic),
 					)
 				}
 				var zero Out
 				res = nil
 				out = zero
-				err = fmt.Errorf("internal panic in tool %s: %v", opts.Tool.Name, rec)
+				err = fmt.Errorf("internal panic in tool %s: %s", opts.Tool.Name, safePanic)
 				return
 			}
 			logToolCall(ctx, toolCallLog[In, Out]{

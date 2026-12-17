@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-const maxSnippetFileBytes = 1024 * 1024
+const maxSnippetCodeBytes = 1024 * 1024
 
 type scoreRule struct {
 	level  int
@@ -147,8 +147,8 @@ func Analyze(code, language string) AuditReport {
 	if err != nil {
 		return failedReport(strings.ToLower(strings.TrimSpace(language)), err.Error())
 	}
-	if len(code) > maxSnippetFileBytes {
-		return failedReport(lang, fmt.Sprintf("snippet code exceeds %d bytes: %d", maxSnippetFileBytes, len(code)))
+	if len(code) > maxSnippetCodeBytes {
+		return failedReport(lang, fmt.Sprintf("snippet code exceeds %d bytes: %d", maxSnippetCodeBytes, len(code)))
 	}
 
 	counts := countSLOCAndComments(code)

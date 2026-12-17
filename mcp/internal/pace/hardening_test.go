@@ -98,9 +98,7 @@ func TestPaceLastEditedFileSanitizationAndMCP(t *testing.T) {
 
 	var wg sync.WaitGroup
 	for range 4 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			res, callErr := client.CallTool(context.Background(), &mcp.CallToolParams{
 				Name:      "pace_tick",
 				Arguments: map[string]any{"pace_id": "mcp-race", "kind": "non_edit", "note": "step"},
@@ -109,7 +107,7 @@ func TestPaceLastEditedFileSanitizationAndMCP(t *testing.T) {
 			if res != nil {
 				assert.False(t, res.IsError)
 			}
-		}()
+		})
 	}
 	wg.Wait()
 

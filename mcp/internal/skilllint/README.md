@@ -14,7 +14,8 @@ Implements the stateless static linter for automated Agent Skills Specification 
 - `func LintSkill(path string, strict bool) (SkillReport, error)` — Run checks A through K on a single skill directory and return a `SkillReport`.
 - `func LintAll(root string, strict bool) (BatchReport, error)` — Discover and lint all skills under a repository or skills directory and return a `BatchReport`.
 - `func LintTargets(targets []string, strict bool) (BatchReport, error)` — Lint one or more skill directories or repository roots and return a deduplicated `BatchReport`.
-- `func RenderOutput(w io.Writer, batch BatchReport, format, cwd string) error` — Render a `BatchReport` as Markdown or JSON.
+- `func BuildBatchReport(reports []SkillReport, strict bool) BatchReport` — Aggregate per-skill reports into a `BatchReport`.
+- `func RenderOutput(w io.Writer, batch BatchReport, format, cwd string) error` — Render a `BatchReport` as Markdown or JSON (delegating to `RenderMarkdown` / `RenderJSON`).
 
 ## Invariants & Security Boundaries
 

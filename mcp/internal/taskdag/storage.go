@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"slices"
 	"strings"
@@ -116,7 +117,7 @@ func (s *Storage) List() ([]DAGSummary, error) {
 	}
 	defer func() { _ = root.Close() }()
 
-	entries, err := os.ReadDir(s.baseDir)
+	entries, err := fs.ReadDir(root.FS(), ".")
 	if err != nil {
 		return nil, err
 	}

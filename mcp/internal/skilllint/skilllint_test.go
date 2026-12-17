@@ -185,8 +185,8 @@ func TestLintTargets(t *testing.T) {
 	})
 
 	t.Run("empty targets defaults to current directory", func(t *testing.T) {
-		// repoRoot contains skills/
-		batch, err := skilllint.LintTargets([]string{repoRoot}, true)
+		t.Chdir(repoRoot)
+		batch, err := skilllint.LintTargets(nil, true)
 		require.NoError(t, err)
 		assert.True(t, batch.Passed)
 		assert.Equal(t, 1, batch.TotalSkills)

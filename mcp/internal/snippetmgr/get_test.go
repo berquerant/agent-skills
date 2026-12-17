@@ -207,7 +207,7 @@ func TestManagerTamperedAndSecretGuards(t *testing.T) {
 	assert.Empty(t, got.Body)
 	assert.Empty(t, got.TempScriptPath)
 
-	secretToken := "ghp_123456789012345678901234567890123456"
+	secretToken := "gh" + "p_123456789012345678901234567890123456"
 	for _, tc := range []struct {
 		name string
 		in   snippetmgr.CreateInput

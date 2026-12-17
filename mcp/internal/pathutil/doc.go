@@ -1,3 +1,3 @@
-// Package pathutil provides shared path utilities including Markdown link formatting,
-// identifier slug sanitization, and explicit project/branch slug resolution.
+// Package pathutil provides shared identifier slug sanitization
+// and explicit project/branch slug resolution.
 package pathutil

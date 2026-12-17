@@ -68,7 +68,12 @@ func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 		allContents: loaded.allContents,
 	})
 	findings = append(findings, siblingRes.findings...)
-	dupHeadings := checkIDuplicateHeadings(skillDirAbs, skillsRoot, repoRoot, skillName)
+	dupHeadings := checkIDuplicateHeadings(duplicateHeadingInput{
+		skillDirAbs: skillDirAbs,
+		skillsRoot:  skillsRoot,
+		repoRoot:    repoRoot,
+		skillName:   skillName,
+	})
 	extURLs := checkJExternalURLs(loaded.allContents)
 
 	counts := countSeverities(findings)
@@ -101,7 +106,7 @@ func LintTargets(targets []string, strict bool) (BatchReport, error) {
 		targets = []string{"."}
 	}
 
-	var allReports []SkillReport
+	allReports := []SkillReport{}
 	seenDirs := set.New[string]()
 
 	for _, target := range targets {

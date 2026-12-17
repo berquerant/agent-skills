@@ -18,7 +18,10 @@ func SanitizeSlug(raw string) (string, error) {
 		return "", fmt.Errorf("invalid empty identifier after sanitization from %q", raw)
 	}
 	if len(cleaned) > maxSlugBytes {
-		cleaned = cleaned[:maxSlugBytes]
+		cleaned = strings.TrimRight(cleaned[:maxSlugBytes], "-_")
+		if cleaned == "" {
+			return "", fmt.Errorf("invalid empty identifier after sanitization from %q", raw)
+		}
 	}
 	return cleaned, nil
 }

@@ -52,7 +52,7 @@ func (inst *Instance) Close() error {
 }
 
 // New constructs and validates a server Instance from Config, registering all enabled features
-// from reg (or feature.DefaultFeatures if reg is nil) and writing a single startup summary line to errOut.
+// from reg (or the default feature set wired by ensureRegistry if reg is nil) and writing a single startup summary line to errOut.
 func New(cfg *feature.Config, reg *feature.Registry, clock feature.Clock, errOut io.Writer) (*Instance, error) {
 	if errOut == nil {
 		errOut = os.Stderr

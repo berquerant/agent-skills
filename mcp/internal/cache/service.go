@@ -2,6 +2,7 @@ package cache
 
 import (
 	"errors"
+	"path/filepath"
 
 	"github.com/berquerant/agent-skills/mcp/internal/guard"
 	"github.com/berquerant/agent-skills/mcp/internal/store"
@@ -123,6 +124,10 @@ func (s *Service) Get(in QueryInput) GetOutput {
 func (s *Service) Set(in SetInput) SetOutput {
 	resolvedKey := in.Key
 	if resolvedKey == "" {
+		if !filepath.IsAbs(in.Dir) {
+			msg := "dir must be an absolute path when key is omitted"
+			return SetOutput{Success: false, Message: &msg}
+		}
 		resolvedKey = ComputeCacheKey(KeyInput{
 			Type:  in.Type,
 			Name:  in.Name,
@@ -347,6 +352,10 @@ func resolveValidatedKey(in KeyInput) (string, *keyError) {
 			errText: err.Error(),
 			message: err.Error(),
 		}
+	}
+	if in.ExplicitKey == "" && in.Dir != "" && !filepath.IsAbs(in.Dir) {
+		const msg = "dir must be an absolute path when key is omitted"
+		return "", &keyError{reason: "relative_dir", errText: msg, message: msg}
 	}
 	targetKey, ok := ResolveKey(in)
 	if !ok {

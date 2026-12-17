@@ -54,8 +54,6 @@ type Config struct {
 
 	// Enabled maps each canonical feature name to its resolved boolean state.
 	Enabled map[string]bool `name:"-"`
-	// CheckpointDefault reports whether CheckpointRoot was resolved from the XDG default rather than an explicit flag/env.
-	CheckpointDefault bool `name:"-"`
 }
 
 // SetFlags registers all Config fields as pflags on fs using structconfig.
@@ -131,30 +129,30 @@ func applyChangedFlags(dst, fromFlags *Config, fs *pflag.FlagSet) {
 func (c *Config) finalize(homeDir string) error {
 	c.SyncEnabledMap()
 
-	xdgCache, err := resolveXDGDir("XDG_CACHE_HOME", filepath.Join(homeDir, ".cache"))
-	if err != nil {
-		return err
-	}
-	xdgState, err := resolveXDGDir("XDG_STATE_HOME", filepath.Join(homeDir, ".local", "state"))
-	if err != nil {
-		return err
-	}
-
-	if c.StateDir == "" {
-		c.StateDir = filepath.Join(xdgState, "agent-skills-mcp")
-	}
-
-	if c.CacheDir == "" {
-		c.CacheDir = filepath.Join(xdgCache, "agent-skills-mcp", "cache")
+	if c.CacheDir == "" || c.CheckpointRoot == "" {
+		xdgCache, err := resolveXDGDir("XDG_CACHE_HOME", homeDir, ".cache")
+		if err != nil {
+			return err
+		}
+		if c.CacheDir == "" {
+			c.CacheDir = filepath.Join(xdgCache, "agent-skills-mcp", "cache")
+		}
+		if c.CheckpointRoot == "" {
+			c.CheckpointRoot = filepath.Join(xdgCache, "agent-skills-mcp", "checkpoints")
+		}
 	}
 
-	if c.CheckpointRoot == "" {
-		c.CheckpointRoot = filepath.Join(xdgCache, "agent-skills-mcp", "checkpoints")
-		c.CheckpointDefault = true
-	}
-
-	if c.SnippetRoot == "" {
-		c.SnippetRoot = filepath.Join(xdgState, "agent-skills-mcp", "snippets")
+	if c.StateDir == "" || c.SnippetRoot == "" {
+		xdgState, err := resolveXDGDir("XDG_STATE_HOME", homeDir, filepath.Join(".local", "state"))
+		if err != nil {
+			return err
+		}
+		if c.StateDir == "" {
+			c.StateDir = filepath.Join(xdgState, "agent-skills-mcp")
+		}
+		if c.SnippetRoot == "" {
+			c.SnippetRoot = filepath.Join(xdgState, "agent-skills-mcp", "snippets")
+		}
 	}
 
 	return c.validateLimits()
@@ -256,14 +254,17 @@ func (c *Config) ToEnv(logger *slog.Logger, clock Clock) Env {
 
 // resolveXDGDir implements the XDG Base Directory specification requirement that
 // XDG environment paths must be absolute; relative paths are rejected.
-func resolveXDGDir(key, fallback string) (string, error) {
+func resolveXDGDir(key, homeDir, fallbackRel string) (string, error) {
 	if val, ok := os.LookupEnv(key); ok && val != "" {
 		if !filepath.IsAbs(val) {
 			return "", fmt.Errorf("%s must be an absolute path (got %q)", key, val)
 		}
 		return filepath.Clean(val), nil
 	}
-	return filepath.Clean(fallback), nil
+	if strings.TrimSpace(homeDir) == "" {
+		return "", fmt.Errorf("cannot resolve %s: HOME directory is unavailable and %s is unset", key, key)
+	}
+	return filepath.Clean(filepath.Join(homeDir, fallbackRel)), nil
 }
 
 func ensureWritableDir(dir string) error {
