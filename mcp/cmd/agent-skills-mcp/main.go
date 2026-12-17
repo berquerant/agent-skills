@@ -10,6 +10,7 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/berquerant/agent-skills/mcp/internal/buildinfo"
 	"github.com/berquerant/agent-skills/mcp/internal/feature"
 	"github.com/berquerant/agent-skills/mcp/internal/server"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -58,15 +59,12 @@ func run(ctx context.Context, opts runOptions) error {
 
 	switch sub {
 	case "version":
-		_, err := fmt.Fprintf(opts.out, "%s %s\n", server.ServerName, server.BuildVersion())
+		_, err := fmt.Fprintf(opts.out, "%s %s\n", server.ServerName, buildinfo.Version())
 		return err
 
 	case "help":
 		_, err := fmt.Fprintf(opts.out, "%s\n", feature.Usage())
 		return err
-
-	case "skill-lint":
-		return runSkillLint(rest, opts.out, opts.errOut)
 
 	case "serve":
 		cfg, err := feature.ParseConfig(rest, opts.homeDir)
@@ -91,6 +89,6 @@ func run(ctx context.Context, opts runOptions) error {
 		return inst.MCPServer.Run(ctx, t)
 
 	default:
-		return fmt.Errorf("unknown subcommand %q (supported: serve, skill-lint, version, help)", sub)
+		return fmt.Errorf("unknown subcommand %q (supported: serve, version, help)", sub)
 	}
 }

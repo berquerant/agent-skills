@@ -77,4 +77,4 @@ Verify: Pre-action checks are bound to every output, shell call, investigation, 
 - **Keep startup prompts minimal**: Reference this skill and high-level action categories rather than duplicating thresholds.
 - **Atomic execution**: Never yield a plain-text turn between a Pre-Execution Notice and its execution tool call (either pair Notice + `user-notification` in Turn N and execute in Turn N+1, or emit Notice + execute in the same turn when no notification tool is used).
 - **Platform agnostic**: Apply these triggers consistently across any agent harness.
-- **Opaque MCP storage**: Manage `agent-skills-mcp` state exclusively via its MCP tools—never read or modify `$XDG_STATE_HOME/agent-skills-mcp` or `$XDG_CACHE_HOME/agent-skills-mcp` directly.
+- **Opaque MCP storage**: Manage `agent-skills-mcp` state exclusively via its MCP tools—never read or modify `$XDG_STATE_HOME/agent-skills-mcp`, `$XDG_CACHE_HOME/agent-skills-mcp`, or the container `/data` volume directly.

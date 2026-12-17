@@ -6,7 +6,7 @@ Assembles a configured `mcp.Server` instance, structured logger, and active feat
 
 - Validate required storage directories (`cfg.ValidateDirs()`) fail-fast before starting the server.
 - Configure `log/slog` text logging targeting `stderr` or an explicit `--log-file` (`0600`).
-- Construct the default [`feature.Registry`](../feature/README.md) wiring all 8 built-in features in `feature.FeatureNames` canonical order ([`cache`](../cache/README.md), [`task-dag`](../taskdag/README.md), [`skill-lint`](../skilllint/README.md), [`snippet-analyzer`](../snippet/README.md), [`snippet-manager`](../snippetmgr/README.md), [`checkpoint`](../checkpoint/README.md), [`pace-guard`](../pace/README.md), and [`worktree`](../worktree/README.md)) when no custom registry is supplied.
+- Construct the default [`feature.Registry`](../feature/README.md) wiring all 7 built-in features in `feature.FeatureNames` canonical order ([`cache`](../cache/README.md), [`task-dag`](../taskdag/README.md), [`snippet-analyzer`](../snippet/README.md), [`snippet-manager`](../snippetmgr/README.md), [`checkpoint`](../checkpoint/README.md), [`pace-guard`](../pace/README.md), and [`worktree`](../worktree/README.md)) when no custom registry is supplied.
 - Register enabled features onto the underlying `github.com/modelcontextprotocol/go-sdk/mcp` server and emit a single startup summary line to the log writer.
 - Resolve build version metadata from `-ldflags` or `runtime/debug.ReadBuildInfo`.
 - Manage clean teardown of active features and any opened log file via `Instance.Close()`.

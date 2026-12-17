@@ -88,9 +88,16 @@ dir = "mcp"
 run = "go test -cover -race ./..."
 
 [tasks."mcp:build"]
-description = "Build agent-skills-mcp binary to mcp/bin/agent-skills-mcp"
+description = "Build agent-skills-mcp and agent-skills-lint binaries to mcp/bin/"
 dir = "mcp"
-run = "go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp"
+run = """
+go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp
+go build -o bin/agent-skills-lint ./cmd/agent-skills-lint
+"""
+
+[tasks."docker:smoke-test"]
+description = "Build distroless container images and run smoke tests locally"
+run = "./bin/smoke-test-docker.sh --build"
 
 [tasks.check]
 description = "Run all checks"

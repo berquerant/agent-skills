@@ -246,9 +246,13 @@ func (c *astCollector) inspectCallExpr(call *syntax.CallExpr) {
 	for _, w := range call.Args {
 		words = append(words, wordToString(w))
 	}
+	cmdIdx := resolveEffectiveCommandIndex(call.Args)
+	if cmdIdx < 0 || cmdIdx >= len(words) {
+		cmdIdx = 0
+	}
 	ctx := callContext{
-		cmd:  filepath.Base(words[0]),
-		args: words[1:],
+		cmd:  filepath.Base(words[cmdIdx]),
+		args: words[cmdIdx+1:],
 		line: int(call.Pos().Line()),
 	}
 	c.checkDynamicCommand(call)

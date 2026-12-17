@@ -93,8 +93,8 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [run_uv_pytest.sh](path/to/scratch/run_uv_pytest.sh) (Audit: Level 2 Moderate)
-- **Invocation**: `./run_uv_pytest.sh "/path/to/repo" "tests/unit/test_parser.py"`
+- **Script**: `<project>/<branch>/reusable/run_uv_pytest v1` (Audit: Level 2 Moderate)
+- **Invocation**: `/tmp/agent-skills-snippets/<project>--<branch>--reusable--run_uv_pytest-v1-<id8>.sh "/path/to/repo" "tests/unit/test_parser.py"`
 - **Purpose**: Run `pytest` on `tests/unit/test_parser.py` via `uv run --frozen` without mutating `uv.lock` or allowing arbitrary commands.
 - **Arguments**: `$1` (`repo_dir`): `/path/to/repo`; `$2` (`test_path`): `tests/unit/test_parser.py`
 - **Side-Effects & Safety**: Read-only test execution (locked via `--frozen`; may update local `.pytest_cache`).

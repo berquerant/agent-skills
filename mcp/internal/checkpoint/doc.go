@@ -1,9 +1,9 @@
 // Package checkpoint implements structured, append-only milestone logging, task lifecycle
-// tracking, and context recovery for the checkpoint-log skill.
+// tracking, full log reading, and context recovery for the checkpoint-log skill.
 //
-// File & Path Conventions:
-//   - Logs follow the hierarchical structure: <root>/<project>/<branch>/<context>/<doc_type>-<timestamp>.md
-//   - Each file contains a Markdown header block ("# Task Checkpoint Log: ..." with metadata bullets)
-//     followed by zero or more chronological, append-only milestone entries.
-//   - Writes are guarded by cross-process file locks to prevent race conditions during parallel execution.
+// Opaque Storage Invariant:
+//   - Logs are stored internally as <root>/<checkpoint_id>.md keyed by RFC 9562 UUIDv7.
+//   - Server storage paths and file:// links are never returned to callers; all access
+//     occurs through checkpoint MCP tools using checkpoint_id.
+//   - Writes are guarded by cross-process file locks to prevent race conditions.
 package checkpoint

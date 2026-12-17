@@ -12,8 +12,8 @@ All skills are maintained under `skills/`.
 
 | Skill | Description | Key Features |
 |---|---|---|
-| [`explore-plan-execute`](skills/explore-plan-execute/SKILL.md) | Enforces structured workflows on non-trivial tasks. | Upfront checkpoint path confirmation, read before writing, proactive snippet reuse, artifact-matched review criteria, user approval gate. |
-| [`checkpoint-log`](skills/checkpoint-log/SKILL.md) | Records progressive milestone logs and rationale to a user-confirmed local file. | No default paths, append-only step entries, context recovery, decision tracking. |
+| [`explore-plan-execute`](skills/explore-plan-execute/SKILL.md) | Enforces structured workflows on non-trivial tasks. | Opaque UUIDv7 checkpoint ledger initialization, read before writing, proactive snippet reuse, artifact-matched review criteria, user approval gate. |
+| [`checkpoint-log`](skills/checkpoint-log/SKILL.md) | Records progressive milestone logs and rationale in an opaque UUIDv7 ledger via `agent-skills-mcp`. | Explicit project/branch/context scoping, append-only step entries, full read & context recovery, decision tracking. |
 | [`code-review`](skills/code-review/SKILL.md) | Inspects code and documentation quality, security, and public release safety. | Default branch diff check, public exposure hazard alerts, severity categorization, read-only audit. |
 | [`refactor`](skills/refactor/SKILL.md) | Safely transforms code and docs without changing behavior. | Baseline tests, pragmatic DRY, code-review integration, mandatory lint/test passing, doc synchronization. |
 | [`doc-refactor`](skills/doc-refactor/SKILL.md) | Refines documentation and code comments with zero code mutation. | Information preservation, clarity & logical depth, zero code diff verification, Why-first explanations. |
@@ -27,10 +27,10 @@ All skills are maintained under `skills/`.
 | [`project-audit`](skills/project-audit/SKILL.md) | Comprehensive health check, security, public release readiness, and maintainability audit. | Read-only whole-project diagnostics, exposure risk ratings, dynamic commit window, maintainability metrics, hand-off to refactor/step-gate. |
 | [`doctor`](skills/doctor/SKILL.md) | One-shot project checkup across docs/comments, maintainability, latent bugs, and security, ending in a prioritized improvement plan. | Mode selection (project/recent × quick/thorough), evidence-backed findings, reuses code-review/project-audit/evidentiary-inquiry criteria, approval gate, hand-off to refactor/doc-refactor/step-gate. |
 | [`skill-creator`](skills/skill-creator/SKILL.md) | Scaffolds and writes new agent skills. | Frontmatter quality checklist, progressive disclosure, standard directory templates. |
-| [`skill-review`](skills/skill-review/SKILL.md) | Reviews agent skills against the Agent Skills Specification and repository conventions. | Read-only, automated skill-lint checks (A–K), six-dimension verdict rules, batch cross-skill summary, hand-off to step-gate/refactor. |
+| [`skill-review`](skills/skill-review/SKILL.md) | Reviews agent skills against the Agent Skills Specification and repository conventions. | Read-only, automated `agent-skills-lint` checks (A–K), six-dimension verdict rules, batch cross-skill summary, hand-off to step-gate/refactor. |
 | [`skill-modernize`](.agent/skills/skill-modernize/SKILL.md) | Repository-local meta-skill that evolves `skills/` and review criteria to align with new frontier model capabilities, harness updates, or SDK versions. | 5-axis model delta analysis, criteria & checker updates, self-review baseline lock, 3-phase repository remediation. |
 | [`mcp-creator`](skills/mcp-creator/SKILL.md) | Scaffolds and implements Model Context Protocol (MCP) servers. | Python/TS templates, tool/resource/prompt support, host setup guides. |
-| [`scrutinize-plan-execute`](skills/scrutinize-plan-execute/SKILL.md) | Enforces critical obstacle review, user consultation, and archiving checks. | Upfront checkpoint path confirmation, self-critical risk scrutiny, remedy consultation, iterative refinement, user-confirmed archiving. |
+| [`scrutinize-plan-execute`](skills/scrutinize-plan-execute/SKILL.md) | Enforces critical obstacle review, user consultation, and archiving checks. | Opaque UUIDv7 checkpoint ledger initialization, self-critical risk scrutiny, remedy consultation, iterative refinement, user-confirmed archiving. |
 | [`step-gate`](skills/step-gate/SKILL.md) | Executes tasks incrementally with explicit user checkpoints. | Step decomposition, verification criteria, user approval gates between steps. |
 | [`multi-repo-change`](skills/multi-repo-change/SKILL.md) | Coordinates multi-repository changes with approval gates and linked PRs/MRs. | Isolated worktrees, pre-flight clean checks, approval gates, draft PR/MR cross-linking. |
 | [`change-message`](skills/change-message/SKILL.md) | Writes concise commit messages and PR/MR descriptions. | Repository convention detection, Conventional Commits default, 3-tier PR description verbosity (`minimal`/`compact`/`detailed`), self-check list. |
@@ -100,14 +100,17 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 ├── bin/                          # Helper scripts for linting, skill checks, and doc generation
 ├── docs/
 │   └── skill-interoperability.md # Skill workflow architecture & category hand-off diagrams
+├── docker-bake.hcl               # Docker Buildx Bake config for distroless MCP and lint container images
 ├── mcp/
+│   ├── cmd/agent-skills-lint/    # Standalone CLI linter for Agent Skills Specification checks
 │   ├── cmd/agent-skills-mcp/     # Single-binary MCP server entrypoint
 │   ├── internal/                 # Feature registry, store, and MCP server packages
-│   └── references/               # Architecture diagrams and component specifications
+│   ├── references/               # Architecture diagrams and component specifications
+│   └── Dockerfile                # Multi-target digest-pinned distroless image definitions (MCP & lint)
 ├── skills/                       # Distributable skills (each with SKILL.md and optional references/scripts)
 ├── AGENTS.md                     # Operational guidelines & conventions for AI agents in this repo
 ├── .gitignore
-├── .goreleaser.yml               # GoReleaser configuration for MCP server binaries
+├── .goreleaser.yml               # GoReleaser configuration for MCP server and linter binaries
 ├── .mise.toml                    # Tool configuration and mise tasks
 ├── LICENSE                       # MIT License
 ├── renovate.json                 # Renovate configuration
@@ -156,35 +159,69 @@ gh skill update --all --unpin
 > [!NOTE]
 > Installing an individual skill alone, mixing `--scope user` and `--scope project`, or updating/pinning skills to mismatched versions can cause missing hand-off targets or inconsistent protocol behavior across skills. If you pin all skills to a release tag with `--pin`, switch versions across all skills together using `gh skill install berquerant/agent-skills --all --pin <new-version> --force` (or clear pins with `gh skill update --all --unpin`).
 
-### Companion MCP Server (`agent-skills-mcp`)
+### Companion MCP Server (`agent-skills-mcp`) & Linter (`agent-skills-lint`)
 
-[`mcp/`](mcp/README.md) provides a single-binary Go MCP server (`agent-skills-mcp`) that exposes deterministic tools for `cache`, `task-dag`, `skill-lint`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`, and `worktree`, with per-feature flags to enable or disable individual capabilities.
+[`mcp/`](mcp/README.md) provides a single-binary Go MCP server (`agent-skills-mcp`) that exposes deterministic tools for `cache`, `task-dag`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`, and `worktree`, plus a standalone `agent-skills-lint` CLI for static skill conformance checks.
 
-Install the **same release version (`<version>`, e.g. `v0.15.0`) as your installed skills** so tool schemas and skill instructions stay aligned.
+- **`agent-skills-mcp`**: Running via the **rootless distroless container image is recommended** for data-only isolation, though the standalone binary is also supported.
+- **`agent-skills-lint`**: **Either** the rootless distroless container image or the standalone binary works equally well.
 
-#### Option 1: Download from GitHub Releases
+Install the **same release version (`<version>`, e.g. `v0.21.0`) as your installed skills** so tool schemas and skill instructions stay aligned.
 
-Pre-compiled standalone binaries for Linux and macOS (`amd64` and `arm64`) are published on [GitHub Releases](https://github.com/berquerant/agent-skills/releases).
+#### Option 1: Run as a Rootless Distroless Container (GHCR — Recommended for `agent-skills-mcp`)
 
-Download the binary for the matching release tag, make it executable, and place it in your `PATH`:
+Multi-architecture (`linux/amd64`, `linux/arm64`) Cosign-signed distroless images (`gcr.io/distroless/static-debian12:nonroot`, digest-pinned) are published to GHCR for both `agent-skills-mcp` and `agent-skills-lint`:
 
 ```bash
-# Download the release binary matching your skill version (e.g. v0.15.0)
-gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/')" --output agent-skills-mcp
-chmod +x agent-skills-mcp
-mv agent-skills-mcp /usr/local/bin/
+# agent-skills-mcp (recommended: data-only volume mount, no network, read-only rootfs)
+docker pull ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
+docker run -i --rm --pull=never --network=none --read-only --cap-drop=ALL \
+  --security-opt=no-new-privileges -v agent-skills-mcp-data:/data \
+  ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
+
+# agent-skills-lint (mount target workspace read-only at /workspace; on Linux hosts with 0700 dirs, add --user "$(id -u):$(id -g)")
+docker pull ghcr.io/berquerant/agent-skills/agent-skills-lint:<version>
+docker run --rm --pull=never --network=none --read-only --cap-drop=ALL \
+  --security-opt=no-new-privileges -v "$PWD:/workspace:ro" \
+  ghcr.io/berquerant/agent-skills/agent-skills-lint:<version> --strict skills/
+
+# Optional: verify Cosign keyless OIDC image signature
+cosign verify \
+  --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp='^https://github\.com/berquerant/agent-skills/\.github/workflows/release\.yml@refs/tags/' \
+  ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
 ```
 
-#### Option 2: Build from Source
+> [!TIP]
+> To toggle features or override settings in container mode without overriding `CMD`, pass `-e AGENT_SKILLS_MCP_<FEATURE>=false` (e.g., `-e AGENT_SKILLS_MCP_PACE_GUARD=false`) or CLI flags after `serve` (all `/data/*` paths are configured via image `ENV`).
+
+#### Option 2: Download Standalone Binaries from GitHub Releases
+
+Pre-compiled standalone binaries (`agent-skills-mcp` and `agent-skills-lint`) for Linux and macOS (`amd64` and `arm64`) are published on [GitHub Releases](https://github.com/berquerant/agent-skills/releases).
+
+Download the binaries for the matching release tag, make them executable, and place them in your `PATH`:
+
+```bash
+# Download the release binaries matching your skill version (e.g. v0.21.0)
+os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+arch="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')"
+gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_${os}_${arch}" --output agent-skills-mcp
+gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-lint_*_${os}_${arch}" --output agent-skills-lint
+chmod +x agent-skills-mcp agent-skills-lint
+mv agent-skills-mcp agent-skills-lint /usr/local/bin/
+```
+
+#### Option 3: Build from Source
 
 Check out the matching release tag and build from source using Go (`1.27.5` or later):
 
 ```bash
 git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skills.git
-(cd agent-skills/mcp && go install ./cmd/agent-skills-mcp)
+(cd agent-skills/mcp && go install ./cmd/agent-skills-mcp ./cmd/agent-skills-lint)
 ```
 
-- **Skills requiring `agent-skills-mcp`**: `command-snippet`, `cli-command-splitter`, `snippet-review`, `skill-review` (CLI or MCP), `checkpoint-log`, `task-dependency-pipeline`, `edit-paced-execution`, and command caching in `explore-plan-execute`. If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
+- **Skills requiring `agent-skills-mcp`**: `command-snippet`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, `edit-paced-execution`, and command caching in `explore-plan-execute`. If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
+- **Skill requiring `agent-skills-lint`**: `skill-review` runs `agent-skills-lint` (either standalone binary or container image) for static checks A through K.
 - **Optional MCP (`git` CLI fallback)**: `git-worktree` and `cross-repo-worktree` prefer `worktree_*` tools when available and fall back to standard `git` commands otherwise. All other skills in `skills/` remain standalone without MCP. See [`mcp/README.md`](mcp/README.md) for flags, host configuration, and architecture details.
 
 ## Development

@@ -50,6 +50,7 @@ func TestToolAnnotations(t *testing.T) {
 		// checkpoint
 		"checkpoint_init":       {readOnly: false, destructive: false, idempotent: false},
 		"checkpoint_append":     {readOnly: false, destructive: false, idempotent: false},
+		"checkpoint_read":       {readOnly: true, idempotent: true},
 		"checkpoint_resume":     {readOnly: true, idempotent: true},
 		"checkpoint_set_status": {readOnly: false, destructive: false, idempotent: true},
 		"checkpoint_list":       {readOnly: true, idempotent: true},
@@ -60,9 +61,6 @@ func TestToolAnnotations(t *testing.T) {
 		"pace_reset":    {readOnly: false, destructive: false, idempotent: true},
 		"pace_watch":    {readOnly: false, destructive: false, idempotent: false},
 		"pace_liveness": {readOnly: false, destructive: false, idempotent: false},
-		// skilllint
-		"lint_skill": {readOnly: true, idempotent: true},
-		"lint_all":   {readOnly: true, idempotent: true},
 		// snippet
 		"snippet_audit": {readOnly: true, idempotent: true},
 		// snippetmgr
@@ -70,7 +68,6 @@ func TestToolAnnotations(t *testing.T) {
 		"snippet_create":            {readOnly: false, destructive: false, idempotent: false},
 		"snippet_get":               {readOnly: true, idempotent: true},
 		"snippet_list":              {readOnly: true, idempotent: true},
-		"snippet_verify":            {readOnly: true, idempotent: true},
 		"snippet_record_invocation": {readOnly: false, destructive: false, idempotent: false},
 		"snippet_deprecate":         {readOnly: false, destructive: false, idempotent: true},
 		"snippet_cleanup":           {readOnly: false, destructive: true, idempotent: true},

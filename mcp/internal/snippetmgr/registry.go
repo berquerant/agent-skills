@@ -9,17 +9,14 @@ import (
 	"time"
 
 	"github.com/berquerant/agent-skills/mcp/internal/guard"
-	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 	"github.com/berquerant/agent-skills/mcp/internal/snippet"
 	"github.com/berquerant/agent-skills/mcp/internal/store"
 )
 
 const (
-	activeFilePerm     os.FileMode = 0o500
-	deprecatedFilePerm os.FileMode = 0o400
+	snippetFilePerm    os.FileMode = 0o400
 	metaFilePerm       os.FileMode = 0o600
 	dirPerm            os.FileMode = 0o700
-	ownerExecBit       os.FileMode = 0o100
 	anyWriteBits       os.FileMode = 0o222
 	defaultLockTimeout             = 10 * time.Second
 )
@@ -56,7 +53,6 @@ func (m *Manager) Create(in CreateInput, now time.Time) (CreateOutput, error) {
 		Scope:   in.Scope,
 		Project: in.Project,
 		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return CreateOutput{}, err
@@ -114,23 +110,45 @@ func checkMetadataSecrets(in CreateInput) error {
 		name  string
 		value string
 	}{
+		{name: "project", value: in.Project},
+		{name: "branch", value: in.Branch},
 		{name: "purpose", value: in.Purpose},
 		{name: "output", value: in.Output},
 	} {
-		if field.value == "" {
-			continue
+		if err := checkFieldNoSecret(field.name, field.value); err != nil {
+			return err
 		}
-		if err := guard.CheckNoSecrets(field.value); err != nil {
-			return fmt.Errorf("%s failed secret check: %w", field.name, err)
+	}
+	for i, tool := range in.Tools {
+		if err := checkFieldNoSecret(fmt.Sprintf("tools[%d]", i), tool); err != nil {
+			return err
+		}
+	}
+	for i, tag := range in.Tags {
+		if err := checkFieldNoSecret(fmt.Sprintf("tags[%d].key", i), tag.Key); err != nil {
+			return err
+		}
+		if err := checkFieldNoSecret(fmt.Sprintf("tags[%d].value", i), tag.Value); err != nil {
+			return err
 		}
 	}
 	for i, a := range in.Args {
-		if a.Description == "" {
-			continue
+		if err := checkFieldNoSecret(fmt.Sprintf("args[%d].name", i), a.Name); err != nil {
+			return err
 		}
-		if err := guard.CheckNoSecrets(a.Description); err != nil {
-			return fmt.Errorf("args[%d].description failed secret check: %w", i, err)
+		if err := checkFieldNoSecret(fmt.Sprintf("args[%d].description", i), a.Description); err != nil {
+			return err
 		}
+	}
+	return nil
+}
+
+func checkFieldNoSecret(name, value string) error {
+	if value == "" {
+		return nil
+	}
+	if err := guard.CheckNoSecrets(value); err != nil {
+		return fmt.Errorf("%s failed secret check: %w", name, err)
 	}
 	return nil
 }
@@ -205,25 +223,19 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 		nextVer := meta.LatestVersion + 1
 		filename := fmt.Sprintf("%s_v%d%s", p.target.Name, nextVer, p.langSpec.Extension)
 		relPath := filepath.Join(p.target.Project, p.target.Branch, string(p.target.Scope), filename)
-		absPath := filepath.Join(m.rootDir, relPath)
 
 		codeBytes := []byte(p.code)
-		inode, err := m.writeImmutableFile(relPath, codeBytes)
-		if err != nil {
+		if err := m.writeImmutableFile(relPath, codeBytes); err != nil {
 			return err
 		}
 
 		deprecatedVers := meta.markVersionsDeprecated(0, ts)
 
 		digest := sha256Hex(codeBytes)
-		markdownLink := pathutil.FormatMarkdownLink(absPath)
 		rec := VersionRecord{
 			Version:      nextVer,
 			Filename:     filename,
-			Path:         absPath,
-			MarkdownLink: markdownLink,
 			SHA256:       digest,
-			Inode:        inode,
 			Status:       StatusActive,
 			AuditLevel:   p.audit.Level,
 			AuditRating:  p.audit.Rating,
@@ -240,10 +252,16 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 			_ = m.removeWithinRoot(relPath)
 			return err
 		}
-		if err := m.chmodDeprecatedFiles(meta, deprecatedVers); err != nil {
-			return err
-		}
 
+		tempPath := FormatTempScriptPath(TempScriptPathParams{
+			Project: p.target.Project,
+			Branch:  p.target.Branch,
+			Scope:   p.target.Scope,
+			Name:    p.target.Name,
+			Version: nextVer,
+			SHA256:  digest,
+		})
+		scriptLabel := fmt.Sprintf("%s/%s/%s/%s v%d", p.target.Project, p.target.Branch, p.target.Scope, p.target.Name, nextVer)
 		out = CreateOutput{
 			Saved:              true,
 			Name:               p.target.Name,
@@ -252,66 +270,20 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 			Scope:              p.target.Scope,
 			Language:           p.langSpec.Name,
 			Version:            nextVer,
-			Path:               absPath,
-			MarkdownLink:       markdownLink,
 			SHA256:             digest,
-			Inode:              inode,
 			DeprecatedVersions: deprecatedVers,
 			Audit:              p.audit,
+			TempScriptPath:     tempPath,
 			PreExecutionNotice: BuildPreExecutionNotice(NoticeParams{
-				MarkdownLink: markdownLink,
-				AbsPath:      absPath,
-				Purpose:      meta.Purpose,
-				AuditLevel:   p.audit.Level,
-				AuditRating:  p.audit.Rating,
-				AccessMode:   meta.AccessMode,
-				Args:         meta.Args,
+				ScriptLabel:    scriptLabel,
+				TempScriptPath: tempPath,
+				Purpose:        meta.Purpose,
+				AuditLevel:     p.audit.Level,
+				AuditRating:    p.audit.Rating,
+				AccessMode:     meta.AccessMode,
+				Args:           meta.Args,
 			}),
-			DirectInvocationHint: absPath,
-			NextAction:           NextActionExecuteSnippet,
-		}
-		return nil
-	})
-	return out, err
-}
-
-// Get retrieves metadata, the requested (or latest) version record, and by default the snippet body.
-func (m *Manager) Get(in GetInput) (GetOutput, error) {
-	target, err := resolveSnippetTarget(targetRefInput{
-		Name:    in.Name,
-		Scope:   in.Scope,
-		Project: in.Project,
-		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
-	})
-	if err != nil {
-		return GetOutput{}, err
-	}
-
-	var out GetOutput
-	err = m.locks.WithRLock(target.lockKey(), func() error {
-		res, err := m.loadTargetVersion(target, in.Version)
-		if err != nil {
-			return err
-		}
-		verCopy := *res.Version
-		out = GetOutput{
-			Meta:            res.Meta,
-			SelectedVersion: &verCopy,
-		}
-		if !in.ExcludeBody && verCopy.Status != StatusCleaned {
-			relPath := filepath.Join(res.Meta.Project, res.Meta.Branch, string(res.Meta.Scope), verCopy.Filename)
-			if readErr := m.withRoot(func(root *os.Root) error {
-				raw, err := root.ReadFile(relPath)
-				if err != nil {
-					return err
-				}
-				out.Body = string(raw)
-				out.BodyAvailable = true
-				return nil
-			}); readErr != nil && !os.IsNotExist(readErr) {
-				return fmt.Errorf("read snippet body: %w", readErr)
-			}
+			NextAction: NextActionExecuteSnippet,
 		}
 		return nil
 	})

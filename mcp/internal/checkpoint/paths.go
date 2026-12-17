@@ -2,13 +2,17 @@ package checkpoint
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
-	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
+	"time"
 
-	"github.com/berquerant/agent-skills/mcp/internal/guard"
+	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 )
+
+var uuidV7Regex = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
 
 // NormalizeDocType validates and normalizes a DocType, defaulting to DocTypeCheckpoint.
 func NormalizeDocType(dt DocType) (DocType, error) {
@@ -24,87 +28,187 @@ func NormalizeDocType(dt DocType) (DocType, error) {
 	}
 }
 
-// ResolvedPath holds both the root-relative path and the clean absolute path of a checkpoint log file.
-type ResolvedPath struct {
-	Rel string
-	Abs string
+// ValidateCheckpointID validates that id is a canonical lowercase RFC 9562 UUIDv7 string.
+func ValidateCheckpointID(id string) (string, error) {
+	trimmed := strings.ToLower(strings.TrimSpace(id))
+	if trimmed == "" {
+		return "", fmt.Errorf("checkpoint_id is required")
+	}
+	if !uuidV7Regex.MatchString(trimmed) {
+		return "", fmt.Errorf("invalid checkpoint_id %q (expected UUIDv7)", id)
+	}
+	return trimmed, nil
 }
 
-// ResolveRelativeWithinRoot resolves targetPath (absolute or root-relative) to a clean relative path
-// inside rootDir, rejecting any path that escapes rootDir or matches sensitive path rules.
-func ResolveRelativeWithinRoot(rootDir, targetPath string) (ResolvedPath, error) {
-	if strings.TrimSpace(targetPath) == "" {
-		return ResolvedPath{}, fmt.Errorf("path is required")
-	}
-	if err := guard.CheckPathAllowed(targetPath); err != nil {
-		return ResolvedPath{}, err
-	}
-	absRoot, err := filepath.Abs(rootDir)
-	if err != nil {
-		return ResolvedPath{}, fmt.Errorf("resolve checkpoint root: %w", err)
-	}
-	var candidate string
-	if filepath.IsAbs(targetPath) {
-		candidate = filepath.Clean(targetPath)
-	} else {
-		candidate = filepath.Clean(filepath.Join(absRoot, targetPath))
-	}
-
-	rel, err := filepath.Rel(absRoot, candidate)
-	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return ResolvedPath{}, fmt.Errorf("path %q is outside checkpoint root %q", targetPath, absRoot)
-	}
-	if !strings.HasSuffix(rel, ".md") {
-		return ResolvedPath{}, fmt.Errorf("checkpoint file path must end with .md: %q", targetPath)
-	}
-	return ResolvedPath{Rel: rel, Abs: candidate}, nil
+func checkpointRelPath(id string) string {
+	return id + ".md"
 }
 
-// GenerationQuery specifies the target context directory and document type for generation discovery.
-type GenerationQuery struct {
-	RootDir string
+type latestQuery struct {
 	Project string
 	Branch  string
 	Context string
 	DocType DocType
 }
 
-// FindLatestGeneration returns the absolute path of the newest <docType>-*.md file in the context directory,
-// or "" if none exists.
-func FindLatestGeneration(q GenerationQuery) (string, error) {
-	relDir := filepath.Join(q.Project, q.Branch, q.Context)
-	root, err := os.OpenRoot(q.RootDir)
+const (
+	defaultListLimitEntries = 20
+	maxListLimitEntries     = 100
+)
+
+func (m *Manager) findLatestID(q latestQuery) (string, error) {
+	logs, err := m.listAll(ListInput{
+		Project: q.Project,
+		Branch:  q.Branch,
+		Context: q.Context,
+		DocType: q.DocType,
+	})
+	if err != nil {
+		return "", err
+	}
+	if len(logs) == 0 {
+		return "", nil
+	}
+	latest := logs[0].CheckpointID
+	for _, entry := range logs[1:] {
+		if entry.CheckpointID > latest {
+			latest = entry.CheckpointID
+		}
+	}
+	return latest, nil
+}
+
+// List discovers UUIDv7 checkpoint log files under rootDir matching optional filters.
+func (m *Manager) List(in ListInput) (ListOutput, error) {
+	if strings.TrimSpace(string(in.DocType)) != "" {
+		dt, err := NormalizeDocType(in.DocType)
+		if err != nil {
+			return ListOutput{}, err
+		}
+		in.DocType = dt
+	}
+
+	logs, err := m.listAll(in)
+	if err != nil {
+		return ListOutput{}, err
+	}
+
+	limit := in.Limit
+	if limit <= 0 {
+		limit = defaultListLimitEntries
+	} else if limit > maxListLimitEntries {
+		limit = maxListLimitEntries
+	}
+	total := len(logs)
+	truncated := total > limit
+	if truncated {
+		logs = logs[:limit]
+	}
+	return ListOutput{
+		OK:        true,
+		Logs:      logs,
+		Total:     total,
+		Truncated: truncated,
+	}, nil
+}
+
+func (m *Manager) listAll(in ListInput) ([]LogSummary, error) {
+	root, err := os.OpenRoot(m.rootDir)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return "", nil
+			return []LogSummary{}, nil
 		}
-		return "", err
+		return nil, err
 	}
 	defer func() { _ = root.Close() }()
 
-	dirPath := filepath.Join(q.RootDir, relDir)
-	entries, err := os.ReadDir(dirPath)
+	entries, err := fs.ReadDir(root.FS(), ".")
 	if err != nil {
 		if os.IsNotExist(err) {
-			return "", nil
+			return []LogSummary{}, nil
 		}
-		return "", err
+		return nil, err
 	}
 
-	prefix := string(q.DocType) + "-"
-	var matches []string
-	for _, e := range entries {
-		name := e.Name()
-		if !e.IsDir() && strings.HasPrefix(name, prefix) && strings.HasSuffix(name, ".md") {
-			if _, statErr := root.Stat(filepath.Join(relDir, name)); statErr == nil {
-				matches = append(matches, name)
-			}
+	logs := []LogSummary{}
+	for _, d := range entries {
+		if d.IsDir() || !strings.HasSuffix(d.Name(), ".md") {
+			continue
+		}
+		id, idErr := ValidateCheckpointID(strings.TrimSuffix(d.Name(), ".md"))
+		if idErr != nil {
+			continue
+		}
+		summary, ok := m.inspectLogSummary(logInspectContext{root: root, id: id, entry: d}, in)
+		if ok {
+			logs = append(logs, summary)
 		}
 	}
-	if len(matches) == 0 {
-		return "", nil
+
+	slices.SortFunc(logs, func(a, b LogSummary) int {
+		if c := strings.Compare(b.UpdatedAt, a.UpdatedAt); c != 0 {
+			return c
+		}
+		return strings.Compare(b.CheckpointID, a.CheckpointID)
+	})
+	return logs, nil
+}
+
+type logInspectContext struct {
+	root  *os.Root
+	id    string
+	entry fs.DirEntry
+}
+
+func (m *Manager) inspectLogSummary(ctx logInspectContext, in ListInput) (LogSummary, bool) {
+	relPath := checkpointRelPath(ctx.id)
+	var raw []byte
+	err := m.locks.WithRLock(ctx.id, func() error {
+		var readErr error
+		raw, readErr = ctx.root.ReadFile(relPath)
+		return readErr
+	})
+	if err != nil {
+		return LogSummary{}, false
 	}
-	slices.Sort(matches)
-	latest := matches[len(matches)-1]
-	return filepath.Join(dirPath, latest), nil
+	parsed := ParseLogMarkdown(string(raw))
+	if !matchesListFilter(parsed.Header, in) {
+		return LogSummary{}, false
+	}
+	updatedAt := parsed.Header.Created
+	if info, statErr := ctx.entry.Info(); statErr == nil {
+		updatedAt = info.ModTime().UTC().Format(time.RFC3339)
+	}
+	return LogSummary{
+		CheckpointID: ctx.id,
+		DocType:      parsed.Header.DocType,
+		Project:      parsed.Header.Project,
+		Branch:       parsed.Header.Branch,
+		Context:      parsed.Header.Context,
+		Title:        parsed.Header.Title,
+		Status:       parsed.Header.Status,
+		StepCount:    len(parsed.Entries),
+		UpdatedAt:    updatedAt,
+	}, true
+}
+
+func matchesListFilter(h Header, in ListInput) bool {
+	if in.DocType != "" && h.DocType != in.DocType {
+		return false
+	}
+	return matchesSlugFilter(h.Project, in.Project) &&
+		matchesSlugFilter(h.Branch, in.Branch) &&
+		matchesSlugFilter(h.Context, in.Context)
+}
+
+func matchesSlugFilter(actual, filter string) bool {
+	trimmed := strings.TrimSpace(filter)
+	if trimmed == "" {
+		return true
+	}
+	if actual == trimmed {
+		return true
+	}
+	slug, err := pathutil.SanitizeSlug(trimmed)
+	return err == nil && actual == slug
 }

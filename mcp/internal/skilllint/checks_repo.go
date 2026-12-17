@@ -124,15 +124,22 @@ func checkHRepoRegistration(repoRoot, skillName string) []Finding {
 	return findings
 }
 
-func checkIDuplicateHeadings(skillDirAbs, skillsRoot, repoRoot, skillName string) []string {
-	if _, err := os.Stat(filepath.Join(skillDirAbs, "references")); err != nil {
+type duplicateHeadingInput struct {
+	skillDirAbs string
+	skillsRoot  string
+	repoRoot    string
+	skillName   string
+}
+
+func checkIDuplicateHeadings(in duplicateHeadingInput) []string {
+	if _, err := os.Stat(filepath.Join(in.skillDirAbs, "references")); err != nil {
 		return nil
 	}
 
 	headingSkills := make(map[string][]string)
 	inTarget := set.New[string]()
 
-	for _, refFile := range collectReferenceMarkdownFiles(skillsRoot, repoRoot) {
+	for _, refFile := range collectReferenceMarkdownFiles(in.skillsRoot, in.repoRoot) {
 		ownerSkill := filepath.Base(filepath.Dir(filepath.Dir(refFile)))
 		parentDir := filepath.Dir(refFile)
 		raw, err := readFileInRoot(parentDir, filepath.Base(refFile))
@@ -143,7 +150,7 @@ func checkIDuplicateHeadings(skillDirAbs, skillsRoot, repoRoot, skillName string
 			if !slices.Contains(headingSkills[line], ownerSkill) {
 				headingSkills[line] = append(headingSkills[line], ownerSkill)
 			}
-			if ownerSkill == skillName {
+			if ownerSkill == in.skillName {
 				inTarget.Add(line)
 			}
 		}

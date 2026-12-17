@@ -19,7 +19,7 @@ import (
 const (
 	indexFileName          = "index.json.zst"
 	indexLockKey           = "__index__"
-	indexSchemaVersion     = 2
+	indexSchemaVersion     = 3
 	maxIndexDecodeMemBytes = 64 * 1024 * 1024
 )
 
@@ -215,7 +215,7 @@ func (m *Manager) upsertIndexEntry(meta SnippetMeta) {
 		Branch:  meta.Branch,
 	}).metaRelPath()
 
-	if err := m.locks.WithLock(indexLockKey, func() error {
+	_ = m.locks.WithLock(indexLockKey, func() error {
 		idx, err := m.loadIndex()
 		if err != nil {
 			if !errors.Is(err, os.ErrNotExist) {
@@ -228,9 +228,7 @@ func (m *Manager) upsertIndexEntry(meta SnippetMeta) {
 			m.removeIndex()
 		}
 		return nil
-	}); err != nil {
-		m.removeIndex()
-	}
+	})
 }
 
 func (m *Manager) filterEntriesParallel(entries []indexEntry, exprFlt *exprFilter) []SnippetSummary {
@@ -282,10 +280,10 @@ func (m *Manager) filterEntriesParallel(entries []indexEntry, exprFlt *exprFilte
 }
 
 func (m *Manager) readEntryBody(s SnippetSummary) string {
-	if s.LatestPath == "" {
+	if s.LatestFilename == "" {
 		return ""
 	}
-	relPath := filepath.Join(s.Project, s.Branch, string(s.Scope), filepath.Base(s.LatestPath))
+	relPath := filepath.Join(s.Project, s.Branch, string(s.Scope), filepath.Base(s.LatestFilename))
 	var body string
 	_ = m.withRoot(func(root *os.Root) error {
 		data, err := root.ReadFile(relPath)

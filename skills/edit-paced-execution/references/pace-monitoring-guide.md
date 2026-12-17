@@ -50,6 +50,16 @@ Classify a command or task as **potentially stalled** if:
 - Process is caught in an infinite error cycle (e.g. repeated socket reconnection failures).
 - Memory consumption has frozen or spiked uncontrollably.
 
+### 3.3 Agent-Delegated 2-Round-Trip Probe Protocol (`pace_watch` → `pace_liveness`)
+Because `agent-skills-mcp` runs offline with zero subprocess execution (including inside rootless distroless containers), host process and file probing uses a 2-round-trip protocol:
+1. **Register (`pace_watch`)**: Submit `pid`, `log_path`, and/or `artifact_path` (with optional `initial_log` / `initial_artifact` snapshots) to receive a `watch_id` and `probe_guide` (`required_fields`, `process_cmd_hint`, `log_stat_hint`, `artifact_stat_hint`, `check_interval_sec`).
+2. **Probe on Host**: After `check_interval_sec`, run the host inspection commands indicated by `probe_guide` (e.g. `ps -o state=,pcpu=,rss= -p <pid>` and `stat` on the log/artifact).
+3. **Evaluate (`pace_liveness`)**: Submit `watch_id` together with the required `process`, `log`, and/or `artifact` observations. The server classifies the task into one of four states:
+   - **`ACTIVE`**: Healthy CPU or monotonic log/artifact progress; returns `next_probe` for the next interval.
+   - **`STALLED`**: No progress and CPU ≤ 0.1% for ≥ `check_interval_sec`; returns a formatted `stall_report` for user intervention.
+   - **`ZOMBIE`**: Watched process is in zombie (`Z`) state; returns a `stall_report`.
+   - **`EXITED`**: Watched process has terminated (`alive: false`).
+
 ---
 
 ## 4. Dynamic Halt Criteria

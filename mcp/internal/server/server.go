@@ -5,14 +5,13 @@ import (
 	"io"
 	"log/slog"
 	"os"
-	"runtime/debug"
 	"strings"
 
+	"github.com/berquerant/agent-skills/mcp/internal/buildinfo"
 	"github.com/berquerant/agent-skills/mcp/internal/cache"
 	"github.com/berquerant/agent-skills/mcp/internal/checkpoint"
 	"github.com/berquerant/agent-skills/mcp/internal/feature"
 	"github.com/berquerant/agent-skills/mcp/internal/pace"
-	"github.com/berquerant/agent-skills/mcp/internal/skilllint"
 	"github.com/berquerant/agent-skills/mcp/internal/snippet"
 	"github.com/berquerant/agent-skills/mcp/internal/snippetmgr"
 	"github.com/berquerant/agent-skills/mcp/internal/taskdag"
@@ -23,28 +22,9 @@ import (
 // ServerName is the canonical MCP server implementation name.
 const ServerName = "agent-skills-mcp"
 
-// version is optionally set at build time via -ldflags "-X ...server.version=v1.2.3".
-var version string
-
-// BuildVersion returns the build version stamped at link time or extracted from
-// runtime/debug.ReadBuildInfo, falling back to "dev" when built from a local workspace without version stamping.
+// BuildVersion returns the build version stamped at link time or derived from Go build metadata.
 func BuildVersion() string {
-	if version != "" {
-		return version
-	}
-	info, ok := debug.ReadBuildInfo()
-	if !ok {
-		return "dev"
-	}
-	if info.Main.Version != "" && info.Main.Version != "(devel)" {
-		return info.Main.Version
-	}
-	for _, s := range info.Settings {
-		if s.Key == "vcs.revision" && len(s.Value) >= 7 {
-			return "dev-" + s.Value[:7]
-		}
-	}
-	return "dev"
+	return buildinfo.Version()
 }
 
 // Instance bundles a configured MCP server and its active features.
@@ -72,7 +52,7 @@ func (inst *Instance) Close() error {
 }
 
 // New constructs and validates a server Instance from Config, registering all enabled features
-// from reg (or feature.DefaultFeatures if reg is nil) and writing a single startup summary line to errOut.
+// from reg (or the default feature set wired by ensureRegistry if reg is nil) and writing a single startup summary line to errOut.
 func New(cfg *feature.Config, reg *feature.Registry, clock feature.Clock, errOut io.Writer) (*Instance, error) {
 	if errOut == nil {
 		errOut = os.Stderr
@@ -169,7 +149,6 @@ func ensureRegistry(reg *feature.Registry) (*feature.Registry, error) {
 	byName := map[string]feature.Feature{
 		"cache":            cache.NewFeature(),
 		"task-dag":         taskdag.NewFeature(),
-		"skill-lint":       skilllint.NewFeature(),
 		"snippet-analyzer": snippet.NewFeature(),
 		"snippet-manager":  snippetmgr.NewFeature(),
 		"checkpoint":       checkpoint.NewFeature(),

@@ -1,8 +1,6 @@
 package snippet_test
 
 import (
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -143,93 +141,15 @@ func assertHasHazard(t *testing.T, rep snippet.AuditReport, want snippet.HazardK
 	assert.Contains(t, kinds, want)
 }
 
-func TestAnalyzeFile(t *testing.T) {
-	tmp := t.TempDir()
-	path := filepath.Join(tmp, "sample.sh")
-	content := strings.Repeat("echo line\n", 12)
-	require.NoError(t, os.WriteFile(path, []byte(content), 0o600))
-
-	rep, err := snippet.AnalyzeFile(path, "bash")
-	require.NoError(t, err)
-	assert.Equal(t, 2, rep.Level)
-	assert.Equal(t, 12, rep.Metrics.SLOC)
-}
-
-func TestAnalyzePythonAST(t *testing.T) {
-	tests := []struct {
-		name       string
-		code       string
-		wantLevel  int
-		wantRating string
-		wantStatus string
-		wantHazard snippet.HazardKind
-	}{
-		{
-			name:       "Python Level 1: linear script with docstring and comment",
-			code:       "\"\"\"Module docstring.\nspanning two lines.\"\"\"\n# load config\nimport json\nimport sys\nprint(json.dumps({\"ok\": True}))\n",
-			wantLevel:  1,
-			wantRating: "Transparent",
-			wantStatus: "approved",
-		},
-		{
-			name:       "Python Level 2: 1 helper function and 1 if/elif branch",
-			code:       "def greet(name):\n    return f\"hello {name}\"\n\nif True:\n    print(greet(\"world\"))\nelif False:\n    print(\"none\")\n",
-			wantLevel:  2,
-			wantRating: "Moderate",
-			wantStatus: "approved",
-		},
-		{
-			name:       "Python Level 3: nested loop + if (depth 2) and sys.argv[4]",
-			code:       "import sys\narg = sys.argv[4]\nfor item in [1, 2, 3]:\n    if item > 1:\n        print(item, arg)\n",
-			wantLevel:  3,
-			wantRating: "Complex",
-			wantStatus: "simplify_or_consult",
-		},
-		{
-			name:       "Python Level 4: eval hazard elevates to Opaque",
-			code:       "user_expr = \"1 + 2\"\nres = eval(user_expr)\n",
-			wantLevel:  4,
-			wantRating: "Opaque",
-			wantStatus: "halt_and_decompose",
-			wantHazard: snippet.HazardEval,
-		},
-		{
-			name:       "Python Level 4: subprocess.run with shell=True",
-			code:       "from subprocess import run\nrun(\"ls -la\", shell=True)\n",
-			wantLevel:  4,
-			wantRating: "Opaque",
-			wantStatus: "halt_and_decompose",
-			wantHazard: snippet.HazardPipeToShell,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			rep := snippet.Analyze(tt.code, "python")
-			require.True(t, rep.OK, "expected OK=true, got error: %s", rep.ParseError)
-			assert.Equal(t, "python", rep.Language)
-			assert.Equal(t, snippet.ConfidenceAST, rep.Confidence)
-			assert.Equal(t, tt.wantLevel, rep.Level)
-			assert.Equal(t, tt.wantRating, rep.Rating)
-			assert.Equal(t, tt.wantStatus, rep.Status)
-			if tt.wantHazard != "" {
-				assertHasHazard(t, rep, tt.wantHazard)
-			}
+func TestAnalyzeUnsupportedLanguages(t *testing.T) {
+	for _, lang := range []string{"python", "python3", "py", "ruby"} {
+		t.Run(lang, func(t *testing.T) {
+			rep := snippet.Analyze("print('hello')", lang)
+			assert.False(t, rep.OK)
+			assert.Equal(t, "analysis_failed", rep.Status)
+			assert.Contains(t, rep.ParseError, "unsupported language")
 		})
 	}
-}
-
-func TestAnalyzePythonSyntaxErrorAndUnsupportedLang(t *testing.T) {
-	pyErrRep := snippet.Analyze("def broken(\n    print(1)\n", "python")
-	assert.False(t, pyErrRep.OK)
-	assert.Equal(t, "analysis_failed", pyErrRep.Status)
-	assert.Equal(t, "python", pyErrRep.Language)
-	assert.Contains(t, pyErrRep.ParseError, "SyntaxError")
-
-	unsupportedRep := snippet.Analyze("puts 'hello'", "ruby")
-	assert.False(t, unsupportedRep.OK)
-	assert.Equal(t, "analysis_failed", unsupportedRep.Status)
-	assert.Contains(t, unsupportedRep.ParseError, "unsupported language")
 }
 
 func TestAnalyzeDynamicCommandHazardDetected(t *testing.T) {

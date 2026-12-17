@@ -21,6 +21,11 @@ func checkELinksAndPortability(skillDirAbs string, mdContents map[string]string)
 	var findings []Finding
 	relFiles := sortedMapKeys(mdContents)
 
+	root, openErr := os.OpenRoot(skillDirAbs)
+	if openErr == nil {
+		defer func() { _ = root.Close() }()
+	}
+
 	for _, rel := range relFiles {
 		lines := splitLines(mdContents[rel])
 		mdAbsDir := filepath.Dir(filepath.Join(skillDirAbs, rel))
@@ -45,7 +50,13 @@ func checkELinksAndPortability(skillDirAbs string, mdContents map[string]string)
 				})
 				continue
 			}
-			if _, err := os.Stat(resolved); err != nil {
+			var statErr error
+			if root != nil {
+				_, statErr = root.Stat(relToSkill)
+			} else {
+				statErr = openErr
+			}
+			if statErr != nil {
 				findings = append(findings, Finding{
 					Check:    CheckE,
 					Severity: SeverityError,

@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 
 	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 	"github.com/berquerant/agent-skills/mcp/internal/store"
@@ -20,7 +19,6 @@ type targetRefInput struct {
 	Scope   Scope
 	Project string
 	Branch  string
-	WorkDir string
 }
 
 type snippetTarget struct {
@@ -99,72 +97,11 @@ func (meta *SnippetMeta) markVersionsDeprecated(targetVersion int, ts string) []
 	return deprecated
 }
 
-// chmodDeprecatedFiles strips execute permissions (mode 0400) from the specified versions on disk.
-func (m *Manager) chmodDeprecatedFiles(meta SnippetMeta, versions []int) error {
-	for _, verNum := range versions {
-		v := selectVersion(&meta, verNum)
-		if v == nil {
-			continue
-		}
-		relPath := filepath.Join(meta.Project, meta.Branch, string(meta.Scope), v.Filename)
-		if err := m.chmodWithinRoot(relPath, deprecatedFilePerm); err != nil && !os.IsNotExist(err) {
-			return err
-		}
+func (m *Manager) writeImmutableFile(relPath string, data []byte) error {
+	if err := store.WriteAtomicRoot(m.rootDir, relPath, data, snippetFilePerm); err != nil {
+		return fmt.Errorf("write immutable snippet %s: %w", relPath, err)
 	}
 	return nil
-}
-
-func (m *Manager) writeImmutableFile(relPath string, data []byte) (uint64, error) {
-	if err := os.MkdirAll(m.rootDir, dirPerm); err != nil {
-		return 0, fmt.Errorf("create snippet root directory: %w", err)
-	}
-
-	var inode uint64
-	err := m.withRoot(func(root *os.Root) error {
-		if parentRel := filepath.Dir(relPath); parentRel != "." && parentRel != "" {
-			if err := root.MkdirAll(parentRel, dirPerm); err != nil {
-				return fmt.Errorf("create snippet directory: %w", err)
-			}
-		}
-		f, err := root.OpenFile(relPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, activeFilePerm)
-		if err != nil {
-			return fmt.Errorf("create immutable snippet %s: %w", relPath, err)
-		}
-		cleanup := func() {
-			_ = f.Close()
-			_ = root.Remove(relPath)
-		}
-		if _, err := f.Write(data); err != nil {
-			cleanup()
-			return fmt.Errorf("write snippet %s: %w", relPath, err)
-		}
-		if err := f.Chmod(activeFilePerm); err != nil {
-			cleanup()
-			return fmt.Errorf("chmod snippet %s: %w", relPath, err)
-		}
-		if info, err := f.Stat(); err == nil {
-			if ino, ok := fileInode(info); ok {
-				inode = ino
-			}
-		}
-		if err := f.Sync(); err != nil {
-			cleanup()
-			return fmt.Errorf("sync snippet %s: %w", relPath, err)
-		}
-		return f.Close()
-	})
-	return inode, err
-}
-
-func (m *Manager) chmodWithinRoot(relPath string, perm os.FileMode) error {
-	return m.withRoot(func(root *os.Root) error {
-		f, err := root.Open(relPath)
-		if err != nil {
-			return err
-		}
-		defer func() { _ = f.Close() }()
-		return f.Chmod(perm)
-	})
 }
 
 func (m *Manager) removeWithinRoot(relPath string) error {
@@ -188,7 +125,6 @@ func (m *Manager) loadMeta(t snippetTarget) (*SnippetMeta, error) {
 		}
 		return nil, err
 	}
-	normalizeMetaMarkdownLinks(&meta)
 	return &meta, nil
 }
 
@@ -221,10 +157,6 @@ func (m *Manager) saveMeta(meta SnippetMeta) error {
 	return nil
 }
 
-func (m *Manager) metaAbsPath(t snippetTarget) string {
-	return filepath.Join(m.rootDir, t.metaRelPath())
-}
-
 const (
 	// GlobalProject is the reserved project slug for cross-repository shared snippets.
 	GlobalProject = "global"
@@ -250,7 +182,6 @@ func resolveSnippetTarget(in targetRefInput) (snippetTarget, error) {
 	pb, err := pathutil.ResolveProjectBranch(pathutil.ProjectBranchInput{
 		Project: project,
 		Branch:  branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return snippetTarget{}, err
@@ -286,15 +217,4 @@ func selectVersion(meta *SnippetMeta, version int) *VersionRecord {
 func sha256Hex(data []byte) string {
 	sum := sha256.Sum256(data)
 	return hex.EncodeToString(sum[:])
-}
-
-func fileInode(info fs.FileInfo) (uint64, bool) {
-	if info == nil {
-		return 0, false
-	}
-	st, ok := info.Sys().(*syscall.Stat_t)
-	if !ok || st == nil {
-		return 0, false
-	}
-	return st.Ino, true
 }

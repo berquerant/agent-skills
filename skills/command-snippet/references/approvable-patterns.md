@@ -1,6 +1,6 @@
 # Approvable Snippet Patterns: Logical Atomic Scope, Execution Idioms & Approvable Architecture
 
-This reference details design patterns for creating shell and interpreter execution snippets optimized for **approval ease, whitelist predictability, high execution efficiency, and minimal cognitive friction**.
+This reference details design patterns for creating shell execution snippets optimized for **approval ease, whitelist predictability, high execution efficiency, and minimal cognitive friction**.
 
 Direct execution of long commands with variable parameters embedded in the middle of command lines (e.g. `git -C <dir> status`), multi-step pipelines split into dozens of micro-scripts, or inefficient execution workflows (such as compound `chmod +x ... && exec ...` lines or generic interpreter prefixes like `bash <script>`) breaks approval rules, multiplies execution latency, and causes severe approval fatigue. Approvable snippet patterns eliminate this friction by currying fixed actions, scoping logical atomic transactions, currying target collections into zero-argument batch monitors, using self-descriptive filenames, and executing snippets directly as standalone command binaries (`./script.sh` or `/path/to/script.sh`).
 
@@ -44,16 +44,15 @@ However, standard CLI syntax places the target `<file>` at the very end of the c
 Two prevalent execution anti-patterns disrupt snippet whitelisting and trigger repetitive approval friction:
 
 1. **The Generic Interpreter Prefix Trap (`bash script.sh`)**:
-   Invoking snippets through an interpreter prefix (e.g. `bash path/to/script.sh` or `python3 path/to/script.py`) places `bash` or `python3` as the command binary (`argv[0]`). In whitelist and approval engines, this prompts the user to grant execution permission to `bash` or `python3` itself. Granting blanket permission to an interpreter is a dangerous security hole (allowing arbitrary one-liners like `bash -c "rm -rf ..."`), while denying blanket permission forces the user to re-approve every single invocation.
+   Invoking snippets through an interpreter prefix (e.g. `bash /tmp/agent-skills-snippets/script.sh`) places `bash` as the command binary (`argv[0]`). In whitelist and approval engines, this prompts the user to grant execution permission to `bash` itself. Granting blanket permission to a shell interpreter is a dangerous security hole (allowing arbitrary one-liners like `bash -c "rm -rf ..."`), while denying blanket permission forces the user to re-approve every single invocation.
 2. **The Compound Chmod Trap (`chmod +x ... && exec ...`)**:
    Chaining `chmod` and execution into a compound line makes `chmod` the leading command verb and creates compound syntax (`&&`) that whitelist engines cannot match to stable script prefixes. Furthermore, because script paths vary, this triggers a fresh approval prompt on every execution.
 3. **The Solution (Direct Script-Binary Invocation)**:
-   Invoke the snippet directly using its own script path:
+   `agent-skills-mcp` persists snippets as immutable read-only (`0400`) files in opaque storage and returns a deterministic host staging path (`temp_script_path`) under `/tmp/agent-skills-snippets/`. Stage the verified body atomically with mode `0500` and invoke the staged script path directly:
    ```sh
-   ./script.sh [args...]
-   /path/to/script.sh [args...]
+   /tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.sh [args...]
    ```
-   Ensure execute permissions (`+x`) are set upon saving the file. In the execution turn, run **only** the script path itself without `bash` or `chmod` compound lines. This places the specific, immutable snippet file as `argv[0]`, enabling exact, pinpointed script authorization without blanket interpreter permissions or repetitive approval prompts.
+   In the execution turn, run **only** the staged script path itself without `bash` or `chmod` compound lines. This places the specific, immutable snippet file as `argv[0]`, enabling exact, pinpointed script authorization without blanket interpreter permissions or repetitive approval prompts.
 
 ### The Granularity Dilemma: Single Command Wrapping vs. Atomic Task Workflows
 When applying single responsibility, a frequent mistake is extreme micro-fragmentation: creating a separate snippet for every single command (e.g., separate snippets for `fetch_prs.sh`, `setup_worktree.sh`, `rebase.sh`, `test.sh`, `lint.sh`, `commit.sh`, `push.sh`, `merge.sh`, `cleanup.sh`).
@@ -112,11 +111,10 @@ This guarantees that subsequent commands (`gh`, `go`, `make`, `npm`, `cargo`) ex
 
 ### Principle 4: Direct Script-Binary Invocation (Zero Interpreter / Chmod Compound)
 To ensure the command line cleanly represents the snippet itself and eliminates repetitive approval prompts:
-- Execute snippets directly as standalone command binaries:
-  - `./script.sh "$@"` or `/path/to/script.sh "$@"`
-  - `./script.py "$@"` or `/path/to/script.py "$@"` (relying on shebang `#!/usr/bin/env python3`)
-- **Prohibit Generic Interpreter Prefixes**: Do not prepend `bash` or `python3` to the execution command, which would request permission for the interpreter rather than the script.
-- **Prohibit Compound `chmod +x ... && exec ...` Lines**: Set file execute permissions upon saving. Keep the execution turn clean and unchained so whitelist engines can match the script path prefix cleanly.
+- Retrieve and verify the snippet via `snippet_get` (persisted as read-only `0400` in opaque MCP storage), stage it atomically at `temp_script_path` (`0500`) inside a verified owner-only (`0700`) `/tmp/agent-skills-snippets` directory, and execute it directly:
+  - `/tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.sh "$@"`
+- **Prohibit Generic Interpreter Prefixes**: Do not prepend `bash` or `sh` to the execution command, which would request permission for the interpreter rather than the script.
+- **Prohibit Compound `chmod +x ... && exec ...` Lines**: Set mode `0500` while staging the file. Keep the execution turn clean and unchained so whitelist engines can match the script path prefix cleanly.
 
 ### Principle 5: Context-Dependent Variability Analysis
 What constitutes a "variable argument" is determined by the **task context**:
@@ -158,7 +156,7 @@ When operating across multiple repositories, combine shared cross-repository sni
 | Layer | Storage Scope (`agent-skills-mcp`) | Ideal Responsibilities | Approval Posture |
 |---|---|---|---|
 | **1. Shared Cross-Repo** | `project: "global"` (`branch` enforced to `"main"`) | Homogeneous, toolchain-independent VCS/platform operations (`git`, `gh`, `glab`, worktree inspection/setup) accepting trailing `<target_dir>` (`$1`) with `cd "${target_dir:?}"`. | Persistent prefix approval recommended **only for `readonly` (`ro_*`)** snippets. `write`/`destructive` (`rw_*`/`rm_*`) snippets may still live in `global` for reuse, but should be reviewed per invocation rather than blanket-whitelisted. |
-| **2. Per-Repository** | Default `project` (auto-derived from git) | Repo-specific build, test, lint, codegen, migration, or curried single-file read snippets (`search_app_log.sh`). | Scoped naturally to one repository; avoids branching on language/toolchain inside shared scripts. |
+| **2. Per-Repository** | Explicit `project` and `branch` slugs | Repo-specific build, test, lint, codegen, migration, or curried single-file read snippets (`search_app_log.sh`). | Scoped naturally to one repository; avoids branching on language/toolchain inside shared scripts. |
 | **3. Task-Scoped Batch** | Current anchor project (Level 3, zero-argument) | Fixed-target monitoring or multi-repo mutations pinned to an explicit `TARGET_REPOS=(...)` array for the active task. | Zero dynamic target drift; single invariant command line. |
 
 - **Never generalize via dynamic action verbs**: Even in `project: "global"`, each snippet must bind one fixed command and subcommand. Passing action verbs as arguments (e.g., `git -C "$1" "$2"`) is flagged as a high-severity `dynamic_command` hazard (Level 4) by `snippet_audit` for syntax-level dispatch and known multi-subcommand CLIs, and blocked from saving by `snippet_create` by default. Because automated denylists cannot cover every CLI or custom binary, treat fixed-action binding as a mandatory design rule across all tools regardless of whether `snippet_audit` flags a given CLI.
@@ -336,63 +334,39 @@ exec grep "$@" -e "${pattern}" "${TARGET_FILE}"
 
 ---
 
-### Example E: Self-Contained Structured Data Pipeline (Python / JSON)
-Fetches and processes structured data (e.g. GitHub PRs or container statuses) in a single self-contained script with a self-descriptive filename, avoiding multi-file pipeline fragmentation (`list.sh` -> `temp.json` -> `parse.py`).
+### Example E: Self-Contained Structured Data Pipeline (Bash + `jq`)
+Fetches and filters structured JSON data (e.g. GitHub PRs) in a single self-contained shell snippet with a self-descriptive filename, avoiding multi-file pipeline fragmentation (`list.sh` -> `temp.json` -> `parse.sh`).
 
-```python
-#!/usr/bin/env python3
-"""
-Description:
-  Fetches open pull requests matching dependency labels and filters candidate PRs
-  ready for automated verification and merge. Outputs structured summary to stdout.
+```bash
+#!/usr/bin/env bash
+#
+# Description:
+#   Fetches open pull requests matching dependency labels and outputs candidate PRs as JSON.
+#
+# Arguments:
+#   $1 - repo_dir (path to local repository root)
+#
+# Usage:
+#   /tmp/agent-skills-snippets/<project>--<branch>--reusable--filter_candidate_prs-v1-<id8>.sh /path/to/repo
+#
+# Prerequisites:
+#   gh CLI (authenticated), jq
+set -euo pipefail
 
-Arguments:
-  sys.argv[1] - repo_dir (path to local repository root)
+repo_dir="${1:?Error: target repository directory required}"
+if [[ ! -d "${repo_dir}" ]]; then
+  echo "Error: directory not found: ${repo_dir}" >&2
+  exit 1
+fi
 
-Usage:
-  ./filter_candidate_prs.py /path/to/repo
-
-Prerequisites:
-  gh CLI (authenticated), python3
-"""
-
-import json
-import subprocess
-import sys
-
-def main():
-    if len(sys.argv) < 2:
-        print("Error: Target repository directory required", file=sys.stderr)
-        sys.exit(1)
-
-    repo_dir = sys.argv[1]
-    cmd = [
-        "gh", "pr", "list",
-        "--state", "open",
-        "--json", "number,title,headRefName,labels,statusCheckRollup"
-    ]
-
-    try:
-        res = subprocess.run(cmd, cwd=repo_dir, capture_output=True, text=True, check=True)
-        prs = json.loads(res.stdout)
-    except subprocess.CalledProcessError as e:
-        print(f"Error executing gh: {e.stderr}", file=sys.stderr)
-        sys.exit(e.returncode)
-
-    candidates = []
-    for pr in prs:
-        labels = [l.get("name", "") for l in pr.get("labels", [])]
-        if any("dependencies" in l.lower() or "renovate" in l.lower() for l in labels):
-            candidates.append({
-                "number": pr["number"],
-                "title": pr["title"],
-                "branch": pr["headRefName"]
-            })
-
-    print(json.dumps(candidates, indent=2))
-
-if __name__ == "__main__":
-    main()
+cd "${repo_dir}"
+jq_filter='[.[] | select(.labels | map(.name | ascii_downcase)'
+jq_filter+=' | any(contains("dependencies") or contains("renovate")))'
+jq_filter+=' | {number, title, branch: .headRefName}]'
+gh pr list \
+  --state open \
+  --json number,title,headRefName,labels \
+  --jq "${jq_filter}"
 ```
 
 ---
@@ -508,7 +482,7 @@ Before presenting an approvable snippet for user execution:
 - [ ] Does the snippet represent a **single logical atomic task stage** (no interactive branching or dynamic subcommand wrappers)?
 - [ ] Is the snippet named **self-descriptively** (e.g., `rebase_and_test_worktree.sh` or `check_active_prs_status.sh`), avoiding vague or generic names?
 - [ ] For repetitive polling over multi-target batches, are targets curried internally into a **zero-argument snippet** (Principle 7)?
-- [ ] Is the invocation executed **directly as a standalone binary** (`./script.sh` or `/path/to/script.sh`) without generic interpreter prefixes (`bash`, `python3`) or compound `chmod` lines?
+- [ ] Is the invocation executed **directly as a standalone binary** (`/tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.sh`) without generic interpreter prefixes (`bash`, `sh`) or compound `chmod` lines?
 - [ ] Has any `chmod +x ... && exec ...` or interpreter prefix been eliminated from the command line?
 - [ ] Is the scope granularity tier (Level 1–3) chosen appropriately to minimize review friction without causing approval fatigue?
 - [ ] Are omnipotent tools (e.g., `gh`, `aws`, `kubectl`) constrained to explicit, minimal subcommands?

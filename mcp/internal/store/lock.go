@@ -65,7 +65,7 @@ func (l *FileLock) Lock() error {
 		}
 		l.mu.Unlock()
 		if time.Now().After(deadline) {
-			return fmt.Errorf("%w: in-process lock on %s", ErrLockTimeout, l.path)
+			return fmt.Errorf("%w: in-process lock on %s", ErrLockTimeout, filepath.Base(l.path))
 		}
 		time.Sleep(poll)
 	}
@@ -106,7 +106,7 @@ func (l *FileLock) RLock() error {
 		}
 		l.mu.Unlock()
 		if time.Now().After(deadline) {
-			return fmt.Errorf("%w: in-process lock on %s", ErrLockTimeout, l.path)
+			return fmt.Errorf("%w: in-process lock on %s", ErrLockTimeout, filepath.Base(l.path))
 		}
 		time.Sleep(poll)
 	}
@@ -127,17 +127,24 @@ func (l *FileLock) RLock() error {
 	return nil
 }
 
+func unwrapPathErr(err error) error {
+	if pe, ok := errors.AsType[*os.PathError](err); ok {
+		return pe.Err
+	}
+	return err
+}
+
 func (l *FileLock) acquireOSFlock(
 	deadline time.Time,
 	poll time.Duration,
 	flockFn func(fd int) error,
 ) (*os.File, error) {
 	if err := os.MkdirAll(filepath.Dir(l.path), 0o700); err != nil {
-		return nil, fmt.Errorf("create lock dir: %w", err)
+		return nil, fmt.Errorf("create lock dir for %s: %w", filepath.Base(l.path), unwrapPathErr(err))
 	}
 	f, err := os.OpenFile(l.path, os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
-		return nil, fmt.Errorf("open lock file: %w", err)
+		return nil, fmt.Errorf("open lock file %s: %w", filepath.Base(l.path), unwrapPathErr(err))
 	}
 
 	for {
@@ -147,11 +154,11 @@ func (l *FileLock) acquireOSFlock(
 		}
 		if !isWouldBlock(err) {
 			_ = f.Close()
-			return nil, fmt.Errorf("flock %s: %w", l.path, err)
+			return nil, fmt.Errorf("flock %s: %w", filepath.Base(l.path), err)
 		}
 		if time.Now().After(deadline) {
 			_ = f.Close()
-			return nil, fmt.Errorf("%w: flock on %s", ErrLockTimeout, l.path)
+			return nil, fmt.Errorf("%w: flock on %s", ErrLockTimeout, filepath.Base(l.path))
 		}
 		time.Sleep(poll)
 	}

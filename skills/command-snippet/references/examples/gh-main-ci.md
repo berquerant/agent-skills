@@ -72,8 +72,8 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [check_main_ci.sh](path/to/scratch/check_main_ci.sh) (Audit: Level 2 Moderate)
-- **Invocation**: `./check_main_ci.sh "/path/to/repo"`
+- **Script**: `global/main/reusable/check_main_ci v1` (Audit: Level 2 Moderate)
+- **Invocation**: `/tmp/agent-skills-snippets/global--main--reusable--check_main_ci-v1-<id8>.sh "/path/to/repo"`
 - **Purpose**: Verify the latest GitHub Actions workflow runs on the `main` branch.
 - **Arguments**: `$1` (`repo_dir`): `/path/to/repo` (repository root directory)
 - **Side-Effects & Safety**: Read-only GitHub Actions API query. No repository changes.

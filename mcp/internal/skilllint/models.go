@@ -95,15 +95,3 @@ func BuildBatchReport(reports []SkillReport, rootDir string, strict bool) BatchR
 		Reports:       reports,
 	}
 }
-
-// LintSkillInput defines MCP tool parameters for lint_skill.
-type LintSkillInput struct {
-	Path   string `json:"path" jsonschema:"Path to the target skill directory containing SKILL.md"`
-	Strict bool   `json:"strict,omitempty" jsonschema:"When true, warnings also cause passed=false"`
-}
-
-// LintAllInput defines MCP tool parameters for lint_all.
-type LintAllInput struct {
-	Root   string `json:"root" jsonschema:"Path to the repository root or skills parent directory"`
-	Strict bool   `json:"strict,omitempty" jsonschema:"When true, warnings also cause passed=false"`
-}

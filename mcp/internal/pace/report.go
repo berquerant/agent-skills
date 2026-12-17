@@ -18,8 +18,8 @@ func evaluateSession(sess Session, now time.Time) PaceEvaluation {
 	if sess.NonEditCalls >= sess.CallLimit {
 		reasons = append(reasons, fmt.Sprintf("non-edit tool calls (%d) reached call limit (%d)", sess.NonEditCalls, sess.CallLimit))
 	}
-	if sess.ConsecutiveFailures >= cyclicFailureLimit {
-		reasons = append(reasons, fmt.Sprintf("cyclic failure loop detected (%d consecutive failures >= %d)", sess.ConsecutiveFailures, cyclicFailureLimit))
+	if sess.ConsecutiveFailures >= maxCyclicFailureCount {
+		reasons = append(reasons, fmt.Sprintf("cyclic failure loop detected (%d consecutive failures >= %d)", sess.ConsecutiveFailures, maxCyclicFailureCount))
 	}
 
 	status := PaceStatusOK
@@ -47,7 +47,7 @@ func evaluateSession(sess Session, now time.Time) PaceEvaluation {
 }
 
 func renderCheckpointReport(sess Session, elapsedSec int, reasons []string) string {
-	lastFile := sess.LastEditedFile
+	lastFile := sanitizeSingleLine(sess.LastEditedFile)
 	if lastFile == "" {
 		lastFile = "None yet"
 	}

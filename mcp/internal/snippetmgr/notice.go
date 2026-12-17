@@ -1,38 +1,59 @@
 package snippetmgr
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"strings"
-
-	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 )
 
-// NextActionExecuteSnippet instructs the caller to emit the notice and execute without yielding the turn.
-const NextActionExecuteSnippet = "Emit pre_execution_notice in assistant text and invoke the shell execution tool (or emit pre_execution_notice together with user-notification first, then invoke the shell execution tool on the next turn) WITHOUT yielding a plain-text turn to the user."
+// TempScriptPrefix is the fixed host directory prefix used for staging verified snippets prior to execution.
+const TempScriptPrefix = "/tmp/agent-skills-snippets"
+
+// NextActionExecuteSnippet instructs the caller to stage the snippet atomically under TempScriptPrefix and execute it.
+const NextActionExecuteSnippet = "Verify /tmp/agent-skills-snippets is a non-symlink directory owned by the current user (mode 0700), stage the verified snippet body atomically at temp_script_path (mode 0500), emit pre_execution_notice in assistant text, and execute temp_script_path (or emit pre_execution_notice together with user-notification first, then execute on the next turn) WITHOUT yielding a plain-text turn to the user."
+
+// TempScriptPathParams identifies a snippet version for formatting its deterministic host staging path.
+type TempScriptPathParams struct {
+	Project string
+	Branch  string
+	Scope   Scope
+	Name    string
+	Version int
+	SHA256  string
+}
+
+// FormatTempScriptPath returns the deterministic fixed-prefix host execution path for a snippet version.
+// It includes project, branch, scope, name, version, and an 8-hex-char collision-resistant digest suffix.
+func FormatTempScriptPath(p TempScriptPathParams) string {
+	sum := sha256.Sum256([]byte(fmt.Sprintf("%s\x00%s\x00%s\x00%s\x00%s", p.Project, p.Branch, p.Scope, p.Name, p.SHA256)))
+	shortID := hex.EncodeToString(sum[:4])
+	return fmt.Sprintf("%s/%s--%s--%s--%s-v%d-%s.sh", TempScriptPrefix, p.Project, p.Branch, p.Scope, p.Name, p.Version, shortID)
+}
 
 // NoticeParams holds inputs for formatting a compact Snippet Pre-Execution Notice skeleton.
 type NoticeParams struct {
-	MarkdownLink string
-	AbsPath      string
-	Purpose      string
-	AuditLevel   int
-	AuditRating  string
-	AccessMode   AccessMode
-	Args         []ArgSpec
+	ScriptLabel    string
+	TempScriptPath string
+	Purpose        string
+	AuditLevel     int
+	AuditRating    string
+	AccessMode     AccessMode
+	Args           []ArgSpec
 }
 
 // BuildPreExecutionNotice formats the mandatory compact 5-line Pre-Execution Notice
-// conforming to command-snippet conventions.
+// conforming to command-snippet conventions without exposing server storage paths.
 func BuildPreExecutionNotice(p NoticeParams) string {
-	purposeText := strings.TrimSpace(p.Purpose)
+	purposeText := sanitizeNoticeLine(p.Purpose)
 	if purposeText == "" {
 		purposeText = "<Explain what the script does and why a snippet was necessary>"
 	}
 
 	var b strings.Builder
 	b.WriteString("### 📋 Snippet Pre-Execution Notice\n\n")
-	fmt.Fprintf(&b, "- **Script**: %s (Audit: Level %d %s)\n", p.MarkdownLink, p.AuditLevel, p.AuditRating)
-	fmt.Fprintf(&b, "- **Invocation**: `%s [arguments...]`\n", p.AbsPath)
+	fmt.Fprintf(&b, "- **Script**: `%s` (Audit: Level %d %s)\n", p.ScriptLabel, p.AuditLevel, p.AuditRating)
+	fmt.Fprintf(&b, "- **Invocation**: `%s [arguments...]`\n", p.TempScriptPath)
 	fmt.Fprintf(&b, "- **Purpose**: %s\n", purposeText)
 	fmt.Fprintf(&b, "- **Arguments**: %s\n", formatNoticeArgs(p.Args))
 	fmt.Fprintf(&b, "- **Side-Effects & Safety**: %s\n", formatNoticeSafety(p.AccessMode))
@@ -49,7 +70,7 @@ func formatNoticeArgs(args []ArgSpec) string {
 		if a.Required {
 			req = ", required"
 		}
-		desc := strings.TrimSpace(a.Description)
+		desc := sanitizeNoticeLine(a.Description)
 		if desc != "" {
 			parts = append(parts, fmt.Sprintf("`$%d` (`%s`%s): %s", i+1, a.Name, req, desc))
 		} else {
@@ -57,6 +78,13 @@ func formatNoticeArgs(args []ArgSpec) string {
 		}
 	}
 	return strings.Join(parts, "; ")
+}
+
+func sanitizeNoticeLine(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", " ")
+	s = strings.ReplaceAll(s, "\r", " ")
+	s = strings.ReplaceAll(s, "\n", " ")
+	return strings.TrimSpace(s)
 }
 
 func formatNoticeSafety(mode AccessMode) string {
@@ -70,20 +98,4 @@ func formatNoticeSafety(mode AccessMode) string {
 	default:
 		return "<Read-only / Write / Destructive; specify affected targets and reversibility>"
 	}
-}
-
-func normalizeMetaMarkdownLinks(meta *SnippetMeta) {
-	for i := range meta.Versions {
-		meta.Versions[i].MarkdownLink = resolveVersionMarkdownLink(meta.Versions[i])
-	}
-}
-
-func resolveVersionMarkdownLink(ver VersionRecord) string {
-	if ver.MarkdownLink != "" {
-		return ver.MarkdownLink
-	}
-	if ver.Path != "" {
-		return pathutil.FormatMarkdownLink(ver.Path)
-	}
-	return ""
 }

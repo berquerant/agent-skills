@@ -3,7 +3,6 @@ package server_test
 import (
 	"bytes"
 	"context"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -50,30 +49,30 @@ func TestServerFeatureToggles(t *testing.T) {
 	}{
 		{
 			name:            "all features enabled by default",
-			wantSummarySub:  "features=[cache,task-dag,skill-lint,snippet-analyzer,snippet-manager,checkpoint,pace-guard,worktree]",
-			wantTools:       []string{"cache_get", "dag_create", "dag_next", "lint_skill", "lint_all", "snippet_audit", "snippet_check_inline", "snippet_create", "checkpoint_init", "checkpoint_append", "pace_start", "pace_tick", "worktree_resolve_path", "worktree_plan_commands", "worktree_parse_list"},
-			wantAbsentTools: nil,
+			wantSummarySub:  "features=[cache,task-dag,snippet-analyzer,snippet-manager,checkpoint,pace-guard,worktree]",
+			wantTools:       []string{"cache_get", "dag_create", "dag_next", "snippet_audit", "snippet_check_inline", "snippet_create", "checkpoint_init", "checkpoint_append", "pace_start", "pace_tick", "worktree_resolve_path", "worktree_plan_commands", "worktree_parse_list"},
+			wantAbsentTools: []string{"lint_skill", "lint_all"},
 		},
 		{
 			name:            "disabling pace-guard and worktree omits their tools",
 			extraArgs:       []string{"--pace-guard=false", "--worktree=false"},
-			wantSummarySub:  "features=[cache,task-dag,skill-lint,snippet-analyzer,snippet-manager,checkpoint]",
-			wantTools:       []string{"cache_get", "cache_set", "dag_create", "lint_skill", "snippet_audit", "snippet_create", "checkpoint_init"},
+			wantSummarySub:  "features=[cache,task-dag,snippet-analyzer,snippet-manager,checkpoint]",
+			wantTools:       []string{"cache_get", "cache_set", "dag_create", "snippet_audit", "snippet_create", "checkpoint_init"},
 			wantAbsentTools: []string{"pace_start", "pace_tick", "worktree_resolve_path", "worktree_plan_commands", "worktree_parse_list"},
 		},
 		{
 			name:            "disabling cache omits cache_* tools",
 			extraArgs:       []string{"--cache=false"},
-			wantSummarySub:  "features=[task-dag,skill-lint,snippet-analyzer,snippet-manager,checkpoint,pace-guard,worktree]",
-			wantTools:       []string{"dag_create", "lint_skill", "snippet_audit", "snippet_create", "checkpoint_init", "pace_start", "worktree_resolve_path"},
+			wantSummarySub:  "features=[task-dag,snippet-analyzer,snippet-manager,checkpoint,pace-guard,worktree]",
+			wantTools:       []string{"dag_create", "snippet_audit", "snippet_create", "checkpoint_init", "pace_start", "worktree_resolve_path"},
 			wantAbsentTools: []string{"cache_get", "cache_set", "cache_exist", "cache_delete", "cache_version", "cache_purge"},
 		},
 		{
 			name:            "disabling snippet-manager omits snippet-manager tools while keeping snippet_audit",
 			extraArgs:       []string{"--snippet-manager=false"},
-			wantSummarySub:  "features=[cache,task-dag,skill-lint,snippet-analyzer,checkpoint,pace-guard,worktree]",
+			wantSummarySub:  "features=[cache,task-dag,snippet-analyzer,checkpoint,pace-guard,worktree]",
 			wantTools:       []string{"snippet_audit", "checkpoint_init", "worktree_resolve_path"},
-			wantAbsentTools: []string{"snippet_check_inline", "snippet_create", "snippet_get", "snippet_list", "snippet_verify", "snippet_record_invocation", "snippet_deprecate", "snippet_cleanup"},
+			wantAbsentTools: []string{"snippet_check_inline", "snippet_create", "snippet_get", "snippet_list", "snippet_record_invocation", "snippet_deprecate", "snippet_cleanup"},
 		},
 	}
 
@@ -129,17 +128,30 @@ func verifyCheckpointClock(ctx context.Context, t *testing.T, session *mcp.Clien
 	callRes, err := session.CallTool(ctx, &mcp.CallToolParams{
 		Name: "checkpoint_init",
 		Arguments: map[string]any{
-			"project":      "test-proj",
-			"branch":       "main",
-			"context":      "clock-check",
-			"title":        "Clock Check",
-			"objective":    "Verify injected clock timestamp",
-			"propose_only": true,
+			"project":   "test-proj",
+			"branch":    "main",
+			"context":   "clock-check",
+			"title":     "Clock Check",
+			"objective": "Verify injected clock timestamp",
 		},
 	})
 	require.NoError(t, err)
 	assert.False(t, callRes.IsError)
-	assert.Contains(t, testutil.FirstTextContent(t, callRes), "checkpoint-20261115-020000.md")
+	initText := testutil.FirstTextContent(t, callRes)
+	assert.Contains(t, initText, `"checkpoint_id"`)
+	assert.NotContains(t, initText, "file://")
+
+	resumeRes, err := session.CallTool(ctx, &mcp.CallToolParams{
+		Name: "checkpoint_resume",
+		Arguments: map[string]any{
+			"project": "test-proj",
+			"branch":  "main",
+			"context": "clock-check",
+		},
+	})
+	require.NoError(t, err)
+	assert.False(t, resumeRes.IsError)
+	assert.Contains(t, testutil.FirstTextContent(t, resumeRes), "2026-11-15 02:00:00")
 }
 
 func TestSafeToolFaults(t *testing.T) {
@@ -250,37 +262,11 @@ func TestServerCacheEndToEnd(t *testing.T) {
 	assert.Contains(t, getText, `"hit":true`)
 	assert.Contains(t, getText, largeStdout)
 
-	verifyLintAndSnippetTools(ctx, t, session)
+	verifySnippetAndDAGTools(ctx, t, session)
 }
 
-func verifyLintAndSnippetTools(ctx context.Context, t *testing.T, session *mcp.ClientSession) {
+func verifySnippetAndDAGTools(ctx context.Context, t *testing.T, session *mcp.ClientSession) {
 	t.Helper()
-	skillDir, err := filepath.Abs(filepath.Join("..", "..", "..", "skills", "skill-review"))
-	require.NoError(t, err)
-	lintRes, err := session.CallTool(ctx, &mcp.CallToolParams{
-		Name: "lint_skill",
-		Arguments: map[string]any{
-			"path":   skillDir,
-			"strict": true,
-		},
-	})
-	require.NoError(t, err)
-	assert.False(t, lintRes.IsError)
-	lintText := testutil.FirstTextContent(t, lintRes)
-	assert.Contains(t, lintText, `"passed":true`)
-	assert.Contains(t, lintText, `"skill_name":"skill-review"`)
-
-	lintAllRes, err := session.CallTool(ctx, &mcp.CallToolParams{
-		Name: "lint_all",
-		Arguments: map[string]any{
-			"root":   skillDir,
-			"strict": true,
-		},
-	})
-	require.NoError(t, err)
-	assert.False(t, lintAllRes.IsError)
-	assert.Contains(t, testutil.FirstTextContent(t, lintAllRes), `"total_skills":1`)
-
 	snipRes, err := session.CallTool(ctx, &mcp.CallToolParams{
 		Name: "snippet_audit",
 		Arguments: map[string]any{

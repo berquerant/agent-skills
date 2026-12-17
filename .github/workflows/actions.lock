@@ -5,16 +5,49 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
+        - 'berquerant/reusable-workflows@v0.11.1'
         - 'jdx/mise-action@v5.6.0'
-    '.github/workflows/release.yml': []
+    '.github/workflows/release.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'berquerant/reusable-workflows@v0.11.1'
+        - 'docker/bake-action@v7.5.0'
+        - 'docker/login-action@v4.8.0'
+        - 'sigstore/cosign-installer@v4.1.4'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
+    'berquerant/reusable-workflows@v0.11.1':
+        ref: 'v0.11.1'
+        commit: 'sha1-0024f89b28c90899745c808861d55b0bb9ef8f70'
+        owner_id: 41062858
+        repo_id: 1467715772
+        uses:
+            - 'docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069'
+    'docker/bake-action@v7.5.0':
+        ref: 'v7.5.0'
+        commit: 'sha1-59cb1203cd42bcefd40a1b6d73b589e48c86040e'
+        owner_id: 5429470
+        repo_id: 301684204
+    'docker/login-action@v4.8.0':
+        ref: 'v4.8.0'
+        commit: 'sha1-8aa5831fb8d48d8f76594c7ddde61ae58019f550'
+        owner_id: 5429470
+        repo_id: 287743349
+    'docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069':
+        ref: 'v4.4.1'
+        commit: 'sha1-f87e5991a6d7451dcb8d9637bfbc97413f497069'
+        owner_id: 5429470
+        repo_id: 288485773
     'jdx/mise-action@v5.6.0':
         ref: 'v5.6.0'
         commit: 'sha1-138657d3802327733c2c415677eb495ff96a46ca'
         owner_id: 216188
         repo_id: 738284564
+    'sigstore/cosign-installer@v4.1.4':
+        ref: 'v4.1.4'
+        commit: 'sha1-881c63bd87e38389154debd8331404ce7ca8a3ab'
+        owner_id: 71096353
+        repo_id: 351211695

@@ -15,7 +15,7 @@ flowchart TD
     end
 
     subgraph Skills ["Agent Skills Layer (skills/)"]
-        SK_REQ["Required MCP Skills<br/>(command-snippet, cli-command-splitter, snippet-review,<br/>skill-review, checkpoint-log, task-dependency-pipeline,<br/>edit-paced-execution, explore-plan-execute cache)"]
+        SK_REQ["Required MCP Skills<br/>(command-snippet, cli-command-splitter, snippet-review,<br/>checkpoint-log, task-dependency-pipeline,<br/>edit-paced-execution, explore-plan-execute cache)"]
         SK_WT["Optional CLI Wrapper Skills<br/>(git-worktree, cross-repo-worktree)"]
     end
 
@@ -28,7 +28,7 @@ flowchart TD
     end
 
     subgraph References ["Domain References & Standard CLI"]
-        REF_DOMAIN["Domain Policies, Rubrics & Templates<br/>(approvable-patterns, intelligibility-rubric,<br/>command-cache-protocol, dag-scheduling-guide,<br/>pace-monitoring-guide, path-conventions, log-format, automated-checks)"]
+        REF_DOMAIN["Domain Policies, Rubrics & Templates<br/>(approvable-patterns, intelligibility-rubric,<br/>command-cache-protocol, dag-scheduling-guide,<br/>pace-monitoring-guide, path-conventions, log-format)"]
         CLI_WT["Standard git CLI Fallback<br/>(git-worktree-commands.md, staging-modes.md)"]
     end
 
@@ -42,7 +42,7 @@ flowchart TD
 ```
 
 ### Operational Principles
-1. **Required MCP (Fail-Fast)**: Stateful, atomic, and deterministic skills (`cache`, `task-dag`, `skill-lint`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`) call `agent-skills-mcp` directly and do not maintain parallel manual fallback procedures. If the required toolset is unavailable, the agent halts and directs the user to install or connect `agent-skills-mcp`.
+1. **Required MCP (Fail-Fast)**: Stateful, atomic, and deterministic skills (`cache`, `task-dag`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`) call `agent-skills-mcp` directly and do not maintain parallel manual fallback procedures. Static skill linting (`skill-review`) is separated into the standalone `agent-skills-lint` CLI binary so `agent-skills-mcp` requires zero workspace access and zero external binaries.
 2. **Domain References as Specifications**: `references/` files for Required MCP skills document domain policies, scoring rubrics, reporting templates, and conceptual schemas rather than manual file/shell re-implementations.
 3. **Optional Standard-CLI Fallback (`worktree`)**: `git-worktree` and `cross-repo-worktree` are thin planners over standard `git` commands; they prefer `worktree_*` MCP tools when available and retain concise `git` CLI fallbacks.
 
@@ -55,7 +55,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     subgraph L1 ["1. Transport & CLI Entrypoint (cmd/agent-skills-mcp)"]
-        CLI["CLI Command Parser<br/>(serve, skill-lint, version, help)"]
+        CLI["CLI Command Parser<br/>(serve, version, help)"]
         Signals["Signal Handler<br/>(SIGINT / SIGTERM graceful shutdown)"]
         StdioTransport["Stdio Transport Layer<br/>(stdout = protocol only, stderr = diagnostics)"]
     end
@@ -69,7 +69,6 @@ flowchart TD
     subgraph L3 ["3. Modular Feature Domain (internal/*)"]
         F_Cache["cache<br/>(cache_*)"]
         F_TaskDAG["task-dag<br/>(dag_*)"]
-        F_SkillLint["skill-lint<br/>(lint_*)"]
         F_Snippet["snippet-analyzer<br/>(snippet_audit)"]
         F_SnippetMgr["snippet-manager<br/>(snippet_check_inline, snippet_create, ...)"]
         F_Checkpoint["checkpoint<br/>(checkpoint_*)"]
@@ -80,7 +79,7 @@ flowchart TD
     subgraph L4 ["4. Shared Infrastructure & Guardrails (internal/guard, internal/store, internal/pathutil, internal/set)"]
         Guard["Security Guard<br/>(CheckPathAllowed, CheckNoSecrets)"]
         Store["Atomic Storage<br/>(WriteAtomic, FileLock, LockPool)"]
-        PathUtil["Path Utilities<br/>(FormatMarkdownLink, SanitizeSlug, ResolveProjectBranch)"]
+        PathUtil["Path Utilities<br/>(SanitizeSlug, ResolveProjectBranch)"]
         SetUtil["Generic Set<br/>(Set[T], Sorted)"]
         Containment["Directory Containment<br/>(os.OpenRoot boundary enforcement)"]
         Compression["Safe Compression<br/>(zstd with decoder memory limits)"]
@@ -91,7 +90,6 @@ flowchart TD
         CheckpointStorage["$XDG_CACHE_HOME/agent-skills-mcp/checkpoints"]
         SnippetStorage["$XDG_STATE_HOME/agent-skills-mcp/snippets"]
         StateStorage["$XDG_STATE_HOME/agent-skills-mcp"]
-        WorkDir["Local Repository / Workspace"]
     end
 
     %% Data Flow
@@ -108,10 +106,10 @@ flowchart TD
 
 | Layer | Go Packages | Primary Responsibilities |
 |---|---|---|
-| **1. Transport & CLI** | [`cmd/agent-skills-mcp`](../cmd/agent-skills-mcp/README.md) | Parses CLI flags/subcommands, isolates `stdout` for JSON-RPC, routes logs to `stderr`, and coordinates graceful process shutdown. |
+| **1. Transport & CLI** | [`cmd/agent-skills-mcp`](../cmd/agent-skills-mcp/README.md), [`cmd/agent-skills-lint`](../cmd/agent-skills-lint/README.md), [`internal/buildinfo`](../internal/buildinfo/README.md) | Parses CLI flags/subcommands, resolves build version metadata without coupling CLIs to the server, isolates `stdout` for JSON-RPC, routes logs to `stderr`, coordinates graceful shutdown, and provides standalone skill linting CLI. |
 | **2. Server Core** | [`internal/server`](../internal/server/README.md), [`internal/feature`](../internal/feature/README.md) | Instantiates MCP server instance, validates storage directories, registers enabled capabilities, and wraps tool handlers in safety guards. |
-| **3. Feature Domain** | [`internal/cache`](../internal/cache/README.md), [`internal/taskdag`](../internal/taskdag/README.md), [`internal/skilllint`](../internal/skilllint/README.md), [`internal/snippet`](../internal/snippet/README.md), [`internal/snippetmgr`](../internal/snippetmgr/README.md), [`internal/checkpoint`](../internal/checkpoint/README.md), [`internal/pace`](../internal/pace/README.md), [`internal/worktree`](../internal/worktree/README.md) | Implements discrete domain logic without network calls. Each module exposes zero or more tools conforming to the `feature.Feature` interface. |
-| **4. Guardrails & Store** | [`internal/guard`](../internal/guard/README.md), [`internal/store`](../internal/store/README.md), [`internal/pathutil`](../internal/pathutil/README.md) | Blocks access to forbidden system paths, prevents credential leaks, formats clickable Markdown file links, manages atomic file swaps, cross-process and in-process file locks, and directory root containment (`os.OpenRoot`). |
+| **3. Feature Domain** | [`internal/cache`](../internal/cache/README.md), [`internal/taskdag`](../internal/taskdag/README.md), [`internal/snippet`](../internal/snippet/README.md), [`internal/snippetmgr`](../internal/snippetmgr/README.md), [`internal/checkpoint`](../internal/checkpoint/README.md), [`internal/pace`](../internal/pace/README.md), [`internal/worktree`](../internal/worktree/README.md) | Implements discrete domain logic with zero network calls and zero `os/exec` subprocesses. Each module exposes tools conforming to the `feature.Feature` interface. ([`internal/skilllint`](../internal/skilllint/README.md) backs `cmd/agent-skills-lint`.) |
+| **4. Guardrails & Store** | [`internal/guard`](../internal/guard/README.md), [`internal/store`](../internal/store/README.md), [`internal/pathutil`](../internal/pathutil/README.md), [`internal/set`](../internal/set/README.md) | Blocks access to forbidden system paths, prevents credential leaks, sanitizes slugs, provides deterministic generic sets, manages atomic file swaps, cross-process and in-process file locks, and directory root containment (`os.OpenRoot`). |
 | **5. Storage & Test Helpers** | Standard Library (`os`, `io`), [`internal/testutil`](../internal/testutil/README.md) | Local non-volatile state and caches adhering to XDG base directory specifications, plus shared in-memory transport and clock test doubles. |
 
 ---
@@ -197,11 +195,6 @@ classDiagram
         +dag_delete
     }
 
-    class SkillLintFeature {
-        +lint_skill
-        +lint_all
-    }
-
     class SnippetAnalyzerFeature {
         +snippet_audit
     }
@@ -211,7 +204,6 @@ classDiagram
         +snippet_create
         +snippet_get
         +snippet_list
-        +snippet_verify
         +snippet_record_invocation
         +snippet_deprecate
         +snippet_cleanup
@@ -220,6 +212,7 @@ classDiagram
     class CheckpointFeature {
         +checkpoint_init
         +checkpoint_append
+        +checkpoint_read
         +checkpoint_resume
         +checkpoint_set_status
         +checkpoint_list
@@ -242,7 +235,6 @@ classDiagram
 
     Feature <|.. CacheFeature
     Feature <|.. TaskDAGFeature
-    Feature <|.. SkillLintFeature
     Feature <|.. SnippetAnalyzerFeature
     Feature <|.. SnippetManagerFeature
     Feature <|.. CheckpointFeature
@@ -256,11 +248,10 @@ classDiagram
 |---|---|---|---|
 | `cache` | `cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version` | High-efficiency local key-value caching with zstd compression and TTL evictions. | [`explore-plan-execute`](../../skills/explore-plan-execute/SKILL.md) |
 | `task-dag` | `dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete` | Directed Acyclic Graph state tracking, topological scheduling, and Mermaid rendering. | [`task-dependency-pipeline`](../../skills/task-dependency-pipeline/SKILL.md) |
-| `skill-lint` | `lint_skill`, `lint_all` | Automated Agent Skills Specification conformance checks (checks A through K). | [`skill-review`](../../skills/skill-review/SKILL.md) |
-| `snippet-analyzer` | `snippet_audit` | Structural Python/Shell AST inspection and cognitive complexity scoring. | [`snippet-review`](../../skills/snippet-review/SKILL.md) |
-| `snippet-manager` | `snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_verify`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup` | Inline-command extraction check, immutable versioned snippet storage (`0500`), SHA-256 and inode verification, zstd-compressed listing index (`index.json.zst`), invocation logging, and lifecycle cleanup under XDG state. | [`command-snippet`](../../skills/command-snippet/SKILL.md), [`cli-command-splitter`](../../skills/cli-command-splitter/SKILL.md) |
-| `checkpoint` | `checkpoint_init`, `checkpoint_append`, `checkpoint_resume`, `checkpoint_set_status`, `checkpoint_list` | Structured task milestone logging, state resumption, and step verification. | [`checkpoint-log`](../../skills/checkpoint-log/SKILL.md) |
-| `pace-guard` | `pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness` | Pacing threshold tracker to prevent non-edit tool loops and silent agent stalls. | [`edit-paced-execution`](../../skills/edit-paced-execution/SKILL.md) |
+| `snippet-analyzer` | `snippet_audit` | Inline Shell AST inspection (`mvdan.cc/sh/v3`) and cognitive complexity scoring. | [`snippet-review`](../../skills/snippet-review/SKILL.md) |
+| `snippet-manager` | `snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup` | Inline-command extraction check, opaque immutable `0400` versioned shell snippet storage, SHA-256 verification on `snippet_get` with fixed-prefix host staging path, zstd-compressed listing index, and lifecycle cleanup. | [`command-snippet`](../../skills/command-snippet/SKILL.md), [`cli-command-splitter`](../../skills/cli-command-splitter/SKILL.md) |
+| `checkpoint` | `checkpoint_init`, `checkpoint_append`, `checkpoint_read`, `checkpoint_resume`, `checkpoint_set_status`, `checkpoint_list` | Opaque UUIDv7-keyed task milestone logging, full Markdown reading, state resumption, and step verification. | [`checkpoint-log`](../../skills/checkpoint-log/SKILL.md) |
+| `pace-guard` | `pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness` | Pacing threshold tracker and 2-round-trip agent-delegated command liveness state machine. | [`edit-paced-execution`](../../skills/edit-paced-execution/SKILL.md) |
 | `worktree` | `worktree_resolve_path`, `worktree_plan_commands`, `worktree_parse_list` | Pure path resolution and shell-safe command planning for worktree staging (never executes git). | [`git-worktree`](../../skills/git-worktree/SKILL.md), [`cross-repo-worktree`](../../skills/cross-repo-worktree/SKILL.md) |
 
 ---

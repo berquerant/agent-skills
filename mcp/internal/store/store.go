@@ -78,6 +78,10 @@ func writeAndSyncTempFile(root *os.Root, tmpRel string, data []byte, perm os.Fil
 		cleanup()
 		return fmt.Errorf("write temp file: %w", err)
 	}
+	if err := f.Chmod(perm); err != nil {
+		cleanup()
+		return fmt.Errorf("chmod temp file: %w", err)
+	}
 	if err := f.Sync(); err != nil {
 		cleanup()
 		return fmt.Errorf("sync temp file: %w", err)

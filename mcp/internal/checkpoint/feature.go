@@ -15,6 +15,7 @@ const (
 var toolNames = []string{
 	"checkpoint_init",
 	"checkpoint_append",
+	"checkpoint_read",
 	"checkpoint_resume",
 	"checkpoint_set_status",
 	"checkpoint_list",
@@ -47,7 +48,7 @@ func (f *Feature) Tools() []string {
 	return toolNames
 }
 
-// Register initializes the checkpoint Manager under env.CheckpointDir and registers the 5 checkpoint tools.
+// Register initializes the checkpoint Manager under env.CheckpointDir and registers the 6 checkpoint tools.
 func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	clock := env.Clock
 	if clock == nil {
@@ -65,7 +66,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	f.clock = clock
 
 	f.registerInitAndAppend(s, env)
-	f.registerResumeSetStatusList(s, env)
+	f.registerReadResumeSetStatusList(s, env)
 	return nil
 }
 
@@ -75,7 +76,7 @@ func (f *Feature) registerInitAndAppend(s *mcp.Server, env feature.Env) {
 		env,
 		&mcp.Tool{
 			Name:        "checkpoint_init",
-			Description: "Resolve a context-scoped checkpoint log path and initialize its Markdown header block (set propose_only=true to preview path before user confirmation).",
+			Description: "Initialize a new UUIDv7-keyed checkpoint log in opaque server storage with its Markdown header block.",
 			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in InitInput) (InitOutput, error) {
@@ -88,7 +89,7 @@ func (f *Feature) registerInitAndAppend(s *mcp.Server, env feature.Env) {
 		env,
 		&mcp.Tool{
 			Name:        "checkpoint_append",
-			Description: "Append a numbered milestone step entry to an existing checkpoint log file using append-only file operations.",
+			Description: "Append a numbered milestone step entry to an existing checkpoint log identified by UUIDv7.",
 			Annotations: feature.WriteAnnotations(false),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in AppendInput) (AppendOutput, error) {
@@ -97,15 +98,33 @@ func (f *Feature) registerInitAndAppend(s *mcp.Server, env feature.Env) {
 	)
 }
 
-func (f *Feature) registerResumeSetStatusList(s *mcp.Server, env feature.Env) {
+func (f *Feature) registerReadResumeSetStatusList(s *mcp.Server, env feature.Env) {
+	maxReadBytes := max(env.MaxOutputSize, resumeMaxOutputBytes)
+
 	feature.AddSafeToolWithMax(
 		s,
 		feature.SafeToolOptions{
 			Env:      env,
-			MaxBytes: max(env.MaxOutputSize, resumeMaxOutputBytes),
+			MaxBytes: maxReadBytes,
+			Tool: &mcp.Tool{
+				Name:        "checkpoint_read",
+				Description: "Read the full Markdown body and parsed header of a checkpoint log identified by UUIDv7.",
+				Annotations: feature.ReadOnlyAnnotations(),
+			},
+		},
+		func(_ context.Context, _ *mcp.CallToolRequest, in ReadInput) (ReadOutput, error) {
+			return f.mgr.Read(in)
+		},
+	)
+
+	feature.AddSafeToolWithMax(
+		s,
+		feature.SafeToolOptions{
+			Env:      env,
+			MaxBytes: maxReadBytes,
 			Tool: &mcp.Tool{
 				Name:        "checkpoint_resume",
-				Description: "Locate and parse a checkpoint log (by path or latest generation for context) to recover completed milestones, unresolved steps, and next actions (set include_entries=true or include_body=true for full history or raw Markdown).",
+				Description: "Locate and parse a checkpoint log (by UUIDv7 or latest for project/branch/context) to recover completed milestones, unresolved steps, and next actions.",
 				Annotations: feature.ReadOnlyAnnotations(),
 			},
 		},
@@ -132,7 +151,7 @@ func (f *Feature) registerResumeSetStatusList(s *mcp.Server, env feature.Env) {
 		env,
 		&mcp.Tool{
 			Name:        "checkpoint_list",
-			Description: "List checkpoint, runbook, and report files under the checkpoint root with optional project, branch, context, and doc_type filters.",
+			Description: "List UUIDv7 checkpoint, runbook, and report logs under the checkpoint root with optional project, branch, context, and doc_type filters.",
 			Annotations: feature.ReadOnlyAnnotations(),
 		},
 		func(_ context.Context, _ *mcp.CallToolRequest, in ListInput) (ListOutput, error) {

@@ -81,9 +81,6 @@ func NormalizeLanguage(raw string) (LanguageSpec, error) {
 	if err != nil {
 		return LanguageSpec{}, err
 	}
-	if lang == "python" {
-		return LanguageSpec{Name: lang, Extension: ".py"}, nil
-	}
 	return LanguageSpec{Name: lang, Extension: ".sh"}, nil
 }
 
@@ -104,7 +101,7 @@ func ValidateContent(code, lang string) error {
 
 	lines := strings.Split(code, "\n")
 	if !strings.HasPrefix(lines[0], "#!") {
-		return fmt.Errorf("snippet must start with a shebang (e.g. #!/usr/bin/env bash or #!/usr/bin/env python3)")
+		return fmt.Errorf("snippet must start with a shebang (e.g. #!/usr/bin/env bash)")
 	}
 
 	if err := checkDocumentationHeader(code); err != nil {
@@ -127,9 +124,6 @@ func checkDocumentationHeader(code string) error {
 }
 
 func checkShellHardening(code, lang string) error {
-	if lang == "python" {
-		return nil
-	}
 	target := "set -euo pipefail"
 	if lang == "sh" {
 		target = "set -eu"

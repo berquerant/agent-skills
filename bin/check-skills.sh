@@ -4,16 +4,18 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "${script_dir}/.." && pwd)"
 readonly script_dir repo_root
-readonly mcp_bin="${repo_root}/mcp/bin/agent-skills-mcp"
+readonly lint_bin="${repo_root}/mcp/bin/agent-skills-lint"
 
 cd "${repo_root}"
 
-if command -v agent-skills-mcp >/dev/null 2>&1; then
-  exec agent-skills-mcp skill-lint --strict "$@"
+if [ -d "${repo_root}/mcp/cmd/agent-skills-lint" ] && command -v go >/dev/null 2>&1; then
+  (cd "${repo_root}/mcp" && go build -o "${lint_bin}" ./cmd/agent-skills-lint)
+  exec "${lint_bin}" --strict "$@"
 fi
 
-if [ ! -x "${mcp_bin}" ]; then
-  (cd "${repo_root}/mcp" && go build -o "${mcp_bin}" ./cmd/agent-skills-mcp)
+if command -v agent-skills-lint >/dev/null 2>&1; then
+  exec agent-skills-lint --strict "$@"
 fi
 
-exec "${mcp_bin}" skill-lint --strict "$@"
+printf 'agent-skills-lint binary not found\n' >&2
+exit 1

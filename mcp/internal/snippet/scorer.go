@@ -2,14 +2,10 @@ package snippet
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
-
-	"github.com/berquerant/agent-skills/mcp/internal/guard"
 )
 
-const maxSnippetFileBytes = 1024 * 1024
+const maxSnippetCodeBytes = 1024 * 1024
 
 type scoreRule struct {
 	level  int
@@ -140,26 +136,19 @@ func NormalizeLanguage(raw string) (string, error) {
 		return lang, nil
 	case "posix":
 		return "sh", nil
-	case "python", "python3", "py":
-		return "python", nil
 	default:
-		return "", fmt.Errorf("unsupported language %q (supported: bash, sh, zsh, mksh, python)", lang)
+		return "", fmt.Errorf("unsupported language %q (supported: bash, sh, zsh, mksh)", lang)
 	}
 }
 
-// Analyze evaluates snippet source code and returns a deterministic 4-tier AuditReport.
-// For Python snippets, AST parsing uses Python's built-in ast module and fails immediately on syntax errors without heuristic fallback.
+// Analyze evaluates inline shell snippet source code and returns a deterministic 4-tier AuditReport.
 func Analyze(code, language string) AuditReport {
 	lang, err := NormalizeLanguage(language)
 	if err != nil {
 		return failedReport(strings.ToLower(strings.TrimSpace(language)), err.Error())
 	}
-	if len(code) > maxSnippetFileBytes {
-		return failedReport(lang, fmt.Sprintf("snippet code exceeds %d bytes: %d", maxSnippetFileBytes, len(code)))
-	}
-
-	if isPythonLanguage(lang) {
-		return analyzePythonSnippet(code)
+	if len(code) > maxSnippetCodeBytes {
+		return failedReport(lang, fmt.Sprintf("snippet code exceeds %d bytes: %d", maxSnippetCodeBytes, len(code)))
 	}
 
 	counts := countSLOCAndComments(code)
@@ -177,18 +166,6 @@ func Analyze(code, language string) AuditReport {
 		conf:     conf,
 		parseErr: parseErrStr,
 		res:      res,
-	})
-}
-
-func analyzePythonSnippet(code string) AuditReport {
-	res, err := analyzePythonAST(code)
-	if err != nil {
-		return failedReport("python", err.Error())
-	}
-	return buildReport(reportParams{
-		lang: "python",
-		conf: ConfidenceAST,
-		res:  res,
 	})
 }
 
@@ -233,46 +210,6 @@ func buildReport(p reportParams) AuditReport {
 		Hazards:    hazards,
 		Drivers:    drivers,
 	}
-}
-
-// AnalyzeFile reads a snippet file from disk safely and evaluates its intelligibility.
-func AnalyzeFile(path, language string) (AuditReport, error) {
-	if err := guard.CheckPathAllowed(path); err != nil {
-		return AuditReport{}, err
-	}
-	absPath, err := filepath.Abs(path)
-	if err != nil {
-		return AuditReport{}, fmt.Errorf("resolve snippet path: %w", err)
-	}
-	dir := filepath.Dir(absPath)
-	base := filepath.Base(absPath)
-
-	root, err := os.OpenRoot(dir)
-	if err != nil {
-		return AuditReport{}, fmt.Errorf("open snippet parent dir: %w", err)
-	}
-	defer func() { _ = root.Close() }()
-
-	info, err := root.Stat(base)
-	if err != nil {
-		return AuditReport{}, fmt.Errorf("stat snippet file: %w", err)
-	}
-	if !info.Mode().IsRegular() {
-		return AuditReport{}, fmt.Errorf("snippet path is not a regular file: %s", path)
-	}
-	if info.Size() > maxSnippetFileBytes {
-		return AuditReport{}, fmt.Errorf("snippet file exceeds %d bytes: %d", maxSnippetFileBytes, info.Size())
-	}
-
-	raw, err := root.ReadFile(base)
-	if err != nil {
-		return AuditReport{}, fmt.Errorf("read snippet file: %w", err)
-	}
-	rep := Analyze(string(raw), language)
-	if !rep.OK {
-		return rep, fmt.Errorf("snippet analysis failed: %s", rep.ParseError)
-	}
-	return rep, nil
 }
 
 func scoreMetricsAndHazards(m Metrics, hazards []Hazard) (int, []string) {

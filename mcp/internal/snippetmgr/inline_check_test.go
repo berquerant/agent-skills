@@ -50,11 +50,11 @@ func checkInlineTestCases() []checkInlineTestCase {
 			wantLang:      "bash",
 		},
 		{
-			name:          "inline python3 -c with import triggers extraction via snippet.Analyze and suggests python",
+			name:          "inline python3 -c triggers extraction via snippet.Analyze",
 			cmd:           `python3 -c "import json; print(json.dumps({'ok': True}))"`,
 			wantExtract:   true,
 			wantReasonSub: "inline_interpreter",
-			wantLang:      "python",
+			wantLang:      "bash",
 		},
 		{
 			name:          "short complex &&/|| branching triggers extraction via snippet.Analyze",
@@ -69,14 +69,6 @@ func checkInlineTestCases() []checkInlineTestCase {
 			wantExtract:   true,
 			wantReasonSub: "complexity Level 4",
 			wantLang:      "bash",
-		},
-		{
-			name:          "python code delegates complexity check to Python AST analyzer",
-			cmd:           `res = eval("1+2")`,
-			lang:          "python",
-			wantExtract:   true,
-			wantReasonSub: "complexity Level 4",
-			wantLang:      "python",
 		},
 	}
 }
@@ -150,7 +142,6 @@ func TestValidateContent(t *testing.T) {
 		wantErr string
 	}{
 		{name: "valid bash snippet", code: sampleBashV1, lang: "bash"},
-		{name: "valid python snippet", code: samplePythonSnippet, lang: "python"},
 		{name: "missing shebang", code: "echo hi", lang: "bash", wantErr: "shebang"},
 		{name: "CRLF line endings rejected", code: "#!/usr/bin/env bash\r\n# Description: test\r\n# Usage: ./x.sh\r\nset -euo pipefail\r\n", lang: "bash", wantErr: "LF"},
 		{name: "missing documentation header", code: "#!/usr/bin/env bash\nset -euo pipefail\necho hi", lang: "bash", wantErr: "documentation header"},

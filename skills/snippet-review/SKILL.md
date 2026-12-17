@@ -11,7 +11,7 @@ license: MIT
 
 # Snippet Review
 
-Audit ad-hoc, temporary, or task-generated execution snippets (such as shell scripts or interpreter one-offs) for on-the-fly cognitive intelligibility and safety before execution.
+Audit ad-hoc, temporary, or task-generated shell execution snippets for on-the-fly cognitive intelligibility and safety before execution.
 
 This skill is a specialized branch of code review, specifically tailored for code generated on the fly during agent workflows. Unlike standard codebase reviews that focus on long-term maintainability, this skill ensures that human users and reviewers can immediately understand the snippet's intent, control flow, and side-effects without cognitive friction.
 
@@ -27,7 +27,7 @@ This skill is a specialized branch of code review, specifically tailored for cod
 
 ## Step 1: Inventory Snippet Structure & Metrics
 
-Audit the candidate snippet by invoking the `snippet_audit` MCP tool, passing the raw `code` or file `path` (and optional `language`). The tool automatically analyzes the five structural dimensions (SLOC, interface, control flow, concurrency, and hazards) and evaluates the complexity tier.
+Audit the candidate shell snippet by invoking the `snippet_audit` MCP tool with the inline `code` (and optional shell `language`: `bash`, `sh`, `zsh`, or `mksh`). The tool automatically analyzes the five structural dimensions (SLOC, interface, control flow, concurrency, and hazards) and evaluates the complexity tier.
 
 Verify: All five structural metrics are measured and recorded for the candidate snippet.
 
@@ -55,7 +55,7 @@ The snippet is sufficiently intelligible and **auto-cleared for execution** (no 
 The snippet requires intervention to prevent black-box execution:
 1. **Attempt Simplification under Immutability Rule**:
    - Apply simplification strategies from [intelligibility-rubric.md](references/intelligibility-rubric.md) (inlining single-use helpers, breaking dense pipes into temporary variables, adding explanatory comments).
-   - **Snippet Immutability**: NEVER edit an existing snippet file in place. Save the simplified logic to a **new versioned file** (e.g. `<name>_v2.sh`). Any prior audit rating or user notice for the previous version is void; re-evaluate the new file from Step 1.
+   - **Snippet Immutability**: NEVER edit an existing snippet in place. Save the simplified logic via `snippet_create` using the **same base `name`** (never manually appending `_vN`; the server auto-increments to `v2`, `v3`, ...). Any prior audit rating or user notice for the previous version is void; re-evaluate the new version from Step 1.
    - If the score drops to Level 1 or Level 2, transition to Path A.
 2. **Open User Consultation Gate (If Simplification Fails)**:
    - If the task's inherent nature prevents reducing complexity to Level 1 or 2, do NOT execute silently.
@@ -76,7 +76,7 @@ Verify: The snippet is either confirmed intelligible (Level 1/2) with pre-execut
 
 1. Present the audit summary in the conversation:
    ```markdown
-   ### Snippet Intelligibility Audit: [<script-name>](<accessible-target>)
+   ### Snippet Intelligibility Audit: `<project>/<branch>/<scope>/<name>` (or `<script-name>`)
    - **Complexity Tier**: Level 1 (Transparent) / Level 2 (Moderate) / Level 3 (Complex) / Level 4 (Opaque)
    - **Key Metrics**: <SLOC>, <functions count>, <max nesting depth>, <branching points>
    - **Intelligibility Status**: Auto-cleared for execution / Simplified / Awaiting consultation
@@ -91,6 +91,6 @@ Verify: The intelligibility evaluation report is communicated clearly to the use
 ## Guidelines
 
 - **Audit intelligibility before execution**: Evaluate every generated execution snippet against the 4-tier rubric so human reviewers can verify its intent and side-effects without black-box friction.
-- **Preserve snippet immutability**: Write any simplification or revision to a new versioned file (`_v2`) and re-audit it rather than editing in place, preventing TOCTOU approval discrepancies.
+- **Preserve snippet immutability**: Submit any simplification or revision via `snippet_create` with the same base `name` (auto-versioned to `v2`) and re-audit it rather than editing in place, preventing TOCTOU approval discrepancies.
 - **Simplify before escalating to consultation**: Refactor Level 3/4 snippets toward Level 1/2 first, and open the 3-choice consultation gate only when complexity cannot be reduced further.
 - **Require the compact Pre-Execution Notice without yielding**: Ensure every snippet execution is preceded by the 5-line `### 📋 Snippet Pre-Execution Notice` (with all navigable paths formatted as clickable Markdown links) and proceeds to execution without yielding a plain-text turn for Level 1/2 snippets.

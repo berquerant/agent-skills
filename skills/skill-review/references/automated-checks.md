@@ -2,21 +2,21 @@
 
 Reference documentation for the reproducible, mechanical checks used during skill review.
 
-All checks are implemented in Go within the `agent-skills-mcp` companion module (`skill-lint` subcommand and `lint_skill`/`lint_all` tools).
-`agent-skills-mcp` is required to run these checks; if it is unavailable, halt and prompt the user to install or connect it rather than re-implementing checks manually.
+All checks are implemented in Go within the `mcp/` companion module and executed via the standalone `agent-skills-lint` CLI binary (`mcp/cmd/agent-skills-lint`).
+`agent-skills-lint` is required to run these checks; if it is unavailable, halt and prompt the user to install or build it rather than re-implementing checks manually.
 
 ---
 
 ## Running the Automated Checks
 
-Run `agent-skills-mcp skill-lint` (or invoke the MCP tools `lint_skill` / `lint_all`):
+Run `agent-skills-lint`:
 
 ```sh
 # Run checks on a skill directory
-agent-skills-mcp skill-lint skills/<target-skill>
+agent-skills-lint skills/<target-skill>
 
 # Run checks in strict mode
-agent-skills-mcp skill-lint --strict skills/<target-skill>
+agent-skills-lint --strict skills/<target-skill>
 ```
 
 The linter runs read-only inspection commands and prints a structured report covering checks A through K:

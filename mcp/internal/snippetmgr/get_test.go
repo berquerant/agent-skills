@@ -1,6 +1,7 @@
 package snippetmgr_test
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,35 +13,29 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestManagerGetBody(t *testing.T) {
-	mgr, err := snippetmgr.NewManager(t.TempDir())
+func seedThreeSnippetVersions(t *testing.T, mgr *snippetmgr.Manager, t0 time.Time) {
+	t.Helper()
+	for idx, code := range []string{sampleBashV1, sampleBashV2} {
+		_, err := mgr.Create(snippetmgr.CreateInput{
+			Name: "inspect_repo_status", Code: code, Scope: snippetmgr.ScopeReusable,
+			Project: "agent-skills", Branch: "feat/snippet-get-body",
+		}, t0.Add(time.Duration(idx)*time.Minute))
+		require.NoError(t, err)
+	}
+	_, err := mgr.Cleanup(snippetmgr.CleanupInput{Project: "agent-skills"}, t0.Add(2*time.Minute))
 	require.NoError(t, err)
-	t0 := time.Date(2026, 12, 3, 1, 0, 0, 0, time.UTC)
-
-	_, err = mgr.Create(snippetmgr.CreateInput{
-		Name: "inspect_repo_status", Code: sampleBashV1, Scope: snippetmgr.ScopeReusable,
-		Project: "agent-skills", Branch: "feat/snippet-get-body",
-	}, t0)
-	require.NoError(t, err)
-
-	_, err = mgr.Create(snippetmgr.CreateInput{
-		Name: "inspect_repo_status", Code: sampleBashV2, Scope: snippetmgr.ScopeReusable,
-		Project: "agent-skills", Branch: "feat/snippet-get-body",
-	}, t0.Add(time.Minute))
-	require.NoError(t, err)
-
-	// Clean up deprecated v1 so v1 becomes StatusCleaned while v2 remains StatusActive.
-	_, err = mgr.Cleanup(snippetmgr.CleanupInput{
-		Project: "agent-skills",
-	}, t0.Add(2*time.Minute))
-	require.NoError(t, err)
-
-	// Create a third version so v2 becomes StatusDeprecated (file still exists as 0400).
 	_, err = mgr.Create(snippetmgr.CreateInput{
 		Name: "inspect_repo_status", Code: sampleBashV1, Scope: snippetmgr.ScopeReusable,
 		Project: "agent-skills", Branch: "feat/snippet-get-body",
 	}, t0.Add(3*time.Minute))
 	require.NoError(t, err)
+}
+
+func TestManagerGetBodyAndVerification(t *testing.T) {
+	root := t.TempDir()
+	mgr, err := snippetmgr.NewManager(root)
+	require.NoError(t, err)
+	seedThreeSnippetVersions(t, mgr, time.Date(2026, 12, 3, 1, 0, 0, 0, time.UTC))
 
 	tests := []struct {
 		name              string
@@ -49,9 +44,10 @@ func TestManagerGetBody(t *testing.T) {
 		wantStatus        snippetmgr.VersionStatus
 		wantBody          string
 		wantBodyAvailable bool
+		wantValid         bool
 	}{
 		{
-			name: "latest active version returns body by default",
+			name: "latest active version returns verified body by default",
 			in: snippetmgr.GetInput{
 				Name: "inspect_repo_status", Scope: snippetmgr.ScopeReusable,
 				Project: "agent-skills", Branch: "feat/snippet-get-body",
@@ -60,9 +56,10 @@ func TestManagerGetBody(t *testing.T) {
 			wantStatus:        snippetmgr.StatusActive,
 			wantBody:          sampleBashV1,
 			wantBodyAvailable: true,
+			wantValid:         true,
 		},
 		{
-			name: "deprecated version still returns body by default",
+			name: "deprecated version returns body but valid is false",
 			in: snippetmgr.GetInput{
 				Name: "inspect_repo_status", Scope: snippetmgr.ScopeReusable, Version: 2,
 				Project: "agent-skills", Branch: "feat/snippet-get-body",
@@ -71,9 +68,10 @@ func TestManagerGetBody(t *testing.T) {
 			wantStatus:        snippetmgr.StatusDeprecated,
 			wantBody:          sampleBashV2,
 			wantBodyAvailable: true,
+			wantValid:         false,
 		},
 		{
-			name: "exclude_body omits body",
+			name: "exclude_body omits body while preserving verification",
 			in: snippetmgr.GetInput{
 				Name: "inspect_repo_status", Scope: snippetmgr.ScopeReusable, ExcludeBody: true,
 				Project: "agent-skills", Branch: "feat/snippet-get-body",
@@ -81,10 +79,11 @@ func TestManagerGetBody(t *testing.T) {
 			wantVersion:       3,
 			wantStatus:        snippetmgr.StatusActive,
 			wantBody:          "",
-			wantBodyAvailable: false,
+			wantBodyAvailable: true,
+			wantValid:         true,
 		},
 		{
-			name: "cleaned version marks body_available false",
+			name: "cleaned version marks body_available false and valid false",
 			in: snippetmgr.GetInput{
 				Name: "inspect_repo_status", Scope: snippetmgr.ScopeReusable, Version: 1,
 				Project: "agent-skills", Branch: "feat/snippet-get-body",
@@ -93,6 +92,7 @@ func TestManagerGetBody(t *testing.T) {
 			wantStatus:        snippetmgr.StatusCleaned,
 			wantBody:          "",
 			wantBodyAvailable: false,
+			wantValid:         false,
 		},
 	}
 
@@ -105,59 +105,123 @@ func TestManagerGetBody(t *testing.T) {
 			assert.Equal(t, tt.wantStatus, got.SelectedVersion.Status)
 			assert.Equal(t, tt.wantBody, got.Body)
 			assert.Equal(t, tt.wantBodyAvailable, got.BodyAvailable)
+			assert.Equal(t, tt.wantValid, got.Valid)
+			if !tt.wantValid {
+				assert.Empty(t, got.TempScriptPath)
+			} else {
+				assert.NotEmpty(t, got.TempScriptPath)
+			}
+			rawJSON, err := json.Marshal(got)
+			require.NoError(t, err)
+			assert.NotContains(t, string(rawJSON), root)
+			assert.NotContains(t, string(rawJSON), "file://")
 		})
 	}
 }
 
-func TestManagerLegacyMetaMarkdownLinkFallback(t *testing.T) {
+func TestManagerLegacyMetaAndPythonTolerance(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	mgr, err := snippetmgr.NewManager(root)
 	require.NoError(t, err)
 
 	now := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
-	created, err := mgr.Create(snippetmgr.CreateInput{
-		Name:     "legacy_link_check",
+	_, err = mgr.Create(snippetmgr.CreateInput{
+		Name:     "legacy_meta_check",
 		Scope:    snippetmgr.ScopeReusable,
 		Language: "bash",
 		Project:  "demo",
 		Branch:   "main",
-		Purpose:  "Verify legacy metadata fallback",
+		Purpose:  "Verify legacy metadata tolerance",
 		Code:     sampleBashV1,
 	}, now)
 	require.NoError(t, err)
 
-	// Simulate pre-migration meta.json that used "dual_path" instead of "markdown_link".
-	metaPath := filepath.Join(root, "demo", "main", "reusable", "legacy_link_check.meta.json")
+	// Inject legacy fields (path, markdown_link, inode) and verify Get/List ignore them without leaking paths.
+	metaPath := filepath.Join(root, "demo", "main", "reusable", "legacy_meta_check.meta.json")
 	raw, err := os.ReadFile(metaPath)
 	require.NoError(t, err)
-	legacy := strings.ReplaceAll(string(raw), `"markdown_link"`, `"dual_path"`)
-	require.NoError(t, os.WriteFile(metaPath, []byte(legacy), 0o600))
+	injected := strings.Replace(string(raw), `"filename":`, `"path":"/legacy/abs/path","markdown_link":"[a](file:///a)","inode":999,"filename":`, 1)
+	require.NoError(t, os.WriteFile(metaPath, []byte(injected), 0o600))
 
 	got, err := mgr.Get(snippetmgr.GetInput{
-		Name:    "legacy_link_check",
+		Name:    "legacy_meta_check",
 		Scope:   snippetmgr.ScopeReusable,
 		Project: "demo",
 		Branch:  "main",
 	})
 	require.NoError(t, err)
-	require.NotNil(t, got.SelectedVersion)
-	assert.Equal(t, created.MarkdownLink, got.SelectedVersion.MarkdownLink)
-	require.Len(t, got.Meta.Versions, 1)
-	assert.Equal(t, created.MarkdownLink, got.Meta.Versions[0].MarkdownLink)
+	assert.True(t, got.Valid)
+	gotJSON, err := json.Marshal(got)
+	require.NoError(t, err)
+	assert.NotContains(t, string(gotJSON), "/legacy/abs/path")
+	assert.NotContains(t, string(gotJSON), "file://")
 
-	verOut, err := mgr.Verify(snippetmgr.VerifyInput{
-		Name:    "legacy_link_check",
-		Scope:   snippetmgr.ScopeReusable,
-		Project: "demo",
-		Branch:  "main",
-	})
-	require.NoError(t, err)
-	assert.True(t, verOut.Valid)
-	assert.Equal(t, created.MarkdownLink, verOut.MarkdownLink)
+	// Simulate legacy python snippet metadata on disk: List stays healthy, Get marks invalid.
+	pyDir := filepath.Join(root, "demo", "main", "one-off")
+	require.NoError(t, os.MkdirAll(pyDir, 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(pyDir, "old_py_v1.py"), []byte("#!/usr/bin/env python3\nprint(1)\n"), 0o400))
+	pyMeta := `{"name":"old_py","project":"demo","branch":"main","scope":"one-off","language":"python","extension":".py","latest_version":1,"versions":[{"version":1,"filename":"old_py_v1.py","sha256":"abc","status":"active"}]}`
+	require.NoError(t, os.WriteFile(filepath.Join(pyDir, "old_py.meta.json"), []byte(pyMeta), 0o600))
+	_ = os.Remove(filepath.Join(root, "index.json.zst"))
 
 	listOut, err := mgr.List(snippetmgr.ListInput{Project: "demo"})
 	require.NoError(t, err)
-	require.Len(t, listOut.Snippets, 1)
-	assert.Equal(t, created.MarkdownLink, listOut.Snippets[0].LatestMarkdownLink)
+	assert.Equal(t, 2, listOut.Total)
+
+	pyGot, err := mgr.Get(snippetmgr.GetInput{
+		Name:    "old_py",
+		Scope:   snippetmgr.ScopeOneOff,
+		Project: "demo",
+		Branch:  "main",
+	})
+	require.NoError(t, err)
+	assert.False(t, pyGot.Valid)
+	assert.Empty(t, pyGot.TempScriptPath)
+	assert.Contains(t, strings.Join(pyGot.Issues, " "), "unsupported language")
+}
+
+func TestManagerTamperedAndSecretGuards(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mgr, err := snippetmgr.NewManager(root)
+	require.NoError(t, err)
+	now := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
+
+	_, err = mgr.Create(snippetmgr.CreateInput{
+		Name: "tamper_check", Code: sampleBashV1, Scope: snippetmgr.ScopeReusable,
+		Project: "demo", Branch: "main",
+	}, now)
+	require.NoError(t, err)
+
+	diskPath := filepath.Join(root, "demo", "main", "reusable", "tamper_check_v1.sh")
+	require.NoError(t, os.Chmod(diskPath, 0o600))
+	require.NoError(t, os.WriteFile(diskPath, []byte(sampleBashV1+"\necho tampered\n"), 0o600))
+
+	got, err := mgr.Get(snippetmgr.GetInput{
+		Name: "tamper_check", Scope: snippetmgr.ScopeReusable, Project: "demo", Branch: "main",
+	})
+	require.NoError(t, err)
+	assert.False(t, got.Valid)
+	assert.False(t, got.BodyAvailable)
+	assert.Empty(t, got.Body)
+	assert.Empty(t, got.TempScriptPath)
+
+	secretToken := "gh" + "p_123456789012345678901234567890123456"
+	for _, tc := range []struct {
+		name string
+		in   snippetmgr.CreateInput
+	}{
+		{name: "tool secret", in: snippetmgr.CreateInput{Name: "s1", Code: sampleBashV1, Project: "demo", Branch: "main", Tools: []string{secretToken}}},
+		{name: "tag value secret", in: snippetmgr.CreateInput{Name: "s2", Code: sampleBashV1, Project: "demo", Branch: "main", Tags: []snippetmgr.Tag{{Key: "k", Value: secretToken}}}},
+		{name: "arg name secret", in: snippetmgr.CreateInput{Name: "s3", Code: sampleBashV1, Project: "demo", Branch: "main", Args: []snippetmgr.ArgSpec{{Name: secretToken}}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, createErr := mgr.Create(tc.in, now)
+			require.ErrorContains(t, createErr, "secret")
+		})
+	}
+
+	_, err = mgr.Cleanup(snippetmgr.CleanupInput{AllProjects: true, Project: "demo"}, now)
+	require.ErrorContains(t, err, "all_projects")
 }

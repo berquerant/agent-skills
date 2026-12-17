@@ -1,8 +1,6 @@
 package pace_test
 
 import (
-	"os"
-	"path/filepath"
 	"testing"
 	"time"
 
@@ -20,7 +18,7 @@ func TestPaceSessionLifecycle(t *testing.T) {
 
 	startOut, err := tr.Start(pace.StartInput{
 		PaceID:   "feat-work",
-		Profile:  pace.ProfileQuick, // 120s / 10 calls
+		Profile:  pace.ProfileQuick,
 		Mode:     pace.ExecModeStandard,
 		TaskNote: "Implement pace-guard package",
 	}, t0)
@@ -29,7 +27,6 @@ func TestPaceSessionLifecycle(t *testing.T) {
 	assert.Equal(t, 10, startOut.Session.CallLimit)
 	assert.Contains(t, startOut.ProposalTemplate, "120 seconds")
 
-	// Parallel read batch counts as 1 non-edit step
 	ev1, err := tr.Tick(pace.TickInput{
 		PaceID: "feat-work",
 		Kind:   pace.TickKindParallelBatch,
@@ -41,13 +38,11 @@ func TestPaceSessionLifecycle(t *testing.T) {
 	assert.Equal(t, 9, ev1.RemainingCalls)
 	assert.Equal(t, 90, ev1.RemainingSec)
 
-	// Exceeding time threshold triggers EXCEEDED and checkpoint report
 	ev2, err := tr.Status(pace.StatusInput{PaceID: "feat-work"}, t0.Add(125*time.Second))
 	require.NoError(t, err)
 	assert.Equal(t, pace.PaceStatusExceeded, ev2.Status)
 	assert.Contains(t, ev2.CheckpointReport, "### ⏸️ Paced Execution Checkpoint")
 
-	// Edit step resets non-edit counter and elapsed timer
 	ev3, err := tr.Tick(pace.TickInput{
 		PaceID:   "feat-work",
 		Kind:     pace.TickKindEdit,
@@ -60,7 +55,6 @@ func TestPaceSessionLifecycle(t *testing.T) {
 	assert.Equal(t, 0, ev3.ElapsedSec)
 	assert.Equal(t, "mcp/internal/pace/tracker.go", ev3.LastEditedFile)
 
-	// 3 consecutive cyclic failures trigger EXCEEDED even before time/call limits
 	t1 := t0.Add(140 * time.Second)
 	for i := range 3 {
 		ev, tickErr := tr.Tick(pace.TickInput{
@@ -78,7 +72,6 @@ func TestPaceSessionLifecycle(t *testing.T) {
 		}
 	}
 
-	// Reset clears counters and updates profile
 	evReset, err := tr.Reset(pace.ResetInput{
 		PaceID:  "feat-work",
 		Profile: pace.ProfileDeep,
@@ -91,65 +84,115 @@ func TestPaceSessionLifecycle(t *testing.T) {
 	assert.Equal(t, 30, evReset.CallLimit)
 }
 
-func TestPaceWatchAndGuards(t *testing.T) {
+func TestPaceWatchDelegatedProbes(t *testing.T) {
 	tmp := t.TempDir()
 	tr, err := pace.NewTracker(tmp)
 	require.NoError(t, err)
 
 	t0 := time.Date(2026, 11, 15, 5, 30, 0, 0, time.UTC)
-	logPath := filepath.Join(tmp, "build.log")
-	require.NoError(t, os.WriteFile(logPath, []byte("line 1\n"), 0o600))
 
 	wOut, err := tr.Watch(pace.WatchInput{
 		WatchID: "build-watch",
 		Command: "make build",
-		Mode:    pace.ExecModeCritical, // 60s check interval
-		LogPath: logPath,
+		Mode:    pace.ExecModeCritical,
+		LogPath: "/tmp/build.log",
+		InitialLog: &pace.FileObservation{
+			Exists:    true,
+			SizeBytes: 100,
+			ModTime:   "2026-11-15T05:30:00Z",
+		},
 	}, t0)
 	require.NoError(t, err)
 	assert.Equal(t, 60, wOut.Watch.CheckIntervalSec)
+	assert.Equal(t, "pace_liveness", wOut.ProbeGuide.NextTool)
+	assert.Equal(t, []string{"log"}, wOut.ProbeGuide.RequiredFields)
+	assert.NotEmpty(t, wOut.ProbeGuide.LogStatHint)
 
-	// Before check interval: ACTIVE even with no new log lines
-	live1, err := tr.CheckLiveness(pace.LivenessInput{WatchID: "build-watch"}, t0.Add(20*time.Second))
+	// Before check interval: ACTIVE with NextProbe
+	live1, err := tr.CheckLiveness(pace.LivenessInput{
+		WatchID: "build-watch",
+		Log:     &pace.FileObservation{Exists: true, SizeBytes: 100, ModTime: "2026-11-15T05:30:00Z"},
+	}, t0.Add(20*time.Second))
 	require.NoError(t, err)
 	assert.Equal(t, pace.LivenessActive, live1.State)
+	require.NotNil(t, live1.NextProbe)
 
 	// After check interval (65s) with no log change: STALLED
-	live2, err := tr.CheckLiveness(pace.LivenessInput{WatchID: "build-watch"}, t0.Add(65*time.Second))
+	live2, err := tr.CheckLiveness(pace.LivenessInput{
+		WatchID: "build-watch",
+		Log:     &pace.FileObservation{Exists: true, SizeBytes: 100, ModTime: "2026-11-15T05:30:00Z"},
+	}, t0.Add(65*time.Second))
 	require.NoError(t, err)
 	assert.Equal(t, pace.LivenessStalled, live2.State)
 	assert.Contains(t, live2.StallReport, "### ⚠️ Command Execution Stall Report")
+	assert.Nil(t, live2.NextProbe)
 
-	// Appending to log restores ACTIVE state
-	require.NoError(t, os.WriteFile(logPath, []byte("line 1\nline 2\n"), 0o600))
-	live3, err := tr.CheckLiveness(pace.LivenessInput{WatchID: "build-watch"}, t0.Add(70*time.Second))
+	// Log growth restores ACTIVE state
+	live3, err := tr.CheckLiveness(pace.LivenessInput{
+		WatchID: "build-watch",
+		Log:     &pace.FileObservation{Exists: true, SizeBytes: 240, ModTime: "2026-11-15T05:31:10Z"},
+	}, t0.Add(70*time.Second))
 	require.NoError(t, err)
 	assert.Equal(t, pace.LivenessActive, live3.State)
 	assert.True(t, live3.LogAdvanced)
+}
 
-	// Verify guard rejects sensitive file path and embedded secrets
-	_, err = tr.Tick(pace.TickInput{
-		Kind:     pace.TickKindEdit,
-		FilePath: ".env.production",
+func TestPaceWatchPIDStatesAndGuards(t *testing.T) {
+	tmp := t.TempDir()
+	tr, err := pace.NewTracker(tmp)
+	require.NoError(t, err)
+	t0 := time.Date(2026, 11, 15, 6, 0, 0, 0, time.UTC)
+
+	wOut, err := tr.Watch(pace.WatchInput{
+		WatchID: "pid-watch",
+		PID:     4242,
+		Command: "go test ./...",
+		Mode:    pace.ExecModeCritical,
 	}, t0)
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "access to sensitive path")
+	require.NoError(t, err)
+	assert.Equal(t, []string{"process"}, wOut.ProbeGuide.RequiredFields)
+	assert.Contains(t, wOut.ProbeGuide.ProcessCmdHint, "4242")
+
+	// Missing ProcessObservation fails fast
+	_, err = tr.CheckLiveness(pace.LivenessInput{WatchID: "pid-watch"}, t0.Add(10*time.Second))
+	require.ErrorContains(t, err, "process observation is required")
+
+	// Zombie state detected
+	zOut, err := tr.CheckLiveness(pace.LivenessInput{
+		WatchID: "pid-watch",
+		Process: &pace.ProcessObservation{Alive: true, Zombie: true},
+	}, t0.Add(15*time.Second))
+	require.NoError(t, err)
+	assert.Equal(t, pace.LivenessZombie, zOut.State)
+	assert.Contains(t, zOut.StallReport, "zombie")
+
+	// Exited state detected
+	eOut, err := tr.CheckLiveness(pace.LivenessInput{
+		WatchID: "pid-watch",
+		Process: &pace.ProcessObservation{Alive: false},
+	}, t0.Add(20*time.Second))
+	require.NoError(t, err)
+	assert.Equal(t, pace.LivenessExited, eOut.State)
+
+	// Guard rejects sensitive paths and secrets
+	_, err = tr.Watch(pace.WatchInput{
+		WatchID: "bad-path",
+		LogPath: "/home/user/.ssh/id_ed25519",
+	}, t0)
+	require.ErrorContains(t, err, "access to sensitive path")
 
 	_, err = tr.Start(pace.StartInput{
 		TaskNote: "token=" + "gh" + "p_1234567890abcdefghijklmnopqrstuv",
 	}, t0)
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "sensitive secret pattern detected")
+	require.ErrorContains(t, err, "sensitive secret pattern detected")
 }
 
-func TestPaceReportSanitizationAndLogMod(t *testing.T) {
+func TestPaceReportSanitization(t *testing.T) {
 	tmp := t.TempDir()
 	tr, err := pace.NewTracker(tmp)
 	require.NoError(t, err)
-
 	t0 := time.Date(2026, 11, 15, 6, 0, 0, 0, time.UTC)
 
-	// Note with embedded newlines should be sanitized to single line in report
 	_, err = tr.Start(pace.StartInput{
 		PaceID:       "sanitize-test",
 		TimeLimitSec: 10,
@@ -162,72 +205,4 @@ func TestPaceReportSanitizationAndLogMod(t *testing.T) {
 	assert.Equal(t, pace.PaceStatusExceeded, ev.Status)
 	assert.NotContains(t, ev.CheckpointReport, "\n## Injected Section")
 	assert.Contains(t, ev.CheckpointReport, "Heading injection ## Injected Section - **Status**: BAD")
-
-	// Empty log file modification timestamp change is detected even if size is 0
-	emptyLog := filepath.Join(tmp, "empty.log")
-	require.NoError(t, os.WriteFile(emptyLog, []byte(""), 0o600))
-
-	wOut, err := tr.Watch(pace.WatchInput{
-		WatchID: "empty-log-watch",
-		LogPath: emptyLog,
-		Mode:    pace.ExecModeCritical,
-	}, t0)
-	require.NoError(t, err)
-	assert.Equal(t, int64(0), wOut.Watch.LastLogSize)
-
-	// Touch empty file without changing size
-	require.NoError(t, os.Chtimes(emptyLog, t0.Add(10*time.Second), t0.Add(10*time.Second)))
-	live, err := tr.CheckLiveness(pace.LivenessInput{WatchID: "empty-log-watch"}, t0.Add(15*time.Second))
-	require.NoError(t, err)
-	assert.True(t, live.LogAdvanced)
-	assert.Equal(t, pace.LivenessActive, live.State)
-}
-
-func TestPaceWatchTOCTOUAndPIDOwnership(t *testing.T) {
-	tmp := t.TempDir()
-	tr, err := pace.NewTracker(tmp)
-	require.NoError(t, err)
-
-	t0 := time.Date(2026, 11, 15, 7, 0, 0, 0, time.UTC)
-
-	// 1. Register benign log file, then swap it to a symlink pointing to a sensitive file
-	logPath := filepath.Join(tmp, "app.log")
-	require.NoError(t, os.WriteFile(logPath, []byte("ok\n"), 0o600))
-	_, err = tr.Watch(pace.WatchInput{
-		WatchID: "toctou-watch",
-		LogPath: logPath,
-		Mode:    pace.ExecModeCritical,
-	}, t0)
-	require.NoError(t, err)
-
-	sshDir := filepath.Join(tmp, ".ssh")
-	require.NoError(t, os.MkdirAll(sshDir, 0o700))
-	secretKey := filepath.Join(sshDir, "id_ed25519")
-	require.NoError(t, os.WriteFile(secretKey, []byte("dummy"), 0o600))
-
-	require.NoError(t, os.Remove(logPath))
-	require.NoError(t, os.Symlink(secretKey, logPath))
-
-	_, err = tr.CheckLiveness(pace.LivenessInput{WatchID: "toctou-watch"}, t0.Add(5*time.Second))
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "access to sensitive")
-
-	// 2. Current process PID is allowed; PID 1 (owned by root/uid 0) is rejected when non-root
-	wSelf, err := tr.Watch(pace.WatchInput{
-		WatchID: "self-pid",
-		PID:     os.Getpid(),
-		Mode:    pace.ExecModeCritical,
-	}, t0)
-	require.NoError(t, err)
-	assert.Equal(t, os.Getpid(), wSelf.Watch.PID)
-
-	if os.Getuid() != 0 {
-		_, err = tr.Watch(pace.WatchInput{
-			WatchID: "foreign-pid",
-			PID:     1,
-			Mode:    pace.ExecModeCritical,
-		}, t0)
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "monitoring foreign processes is denied")
-	}
 }

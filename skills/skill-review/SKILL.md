@@ -16,7 +16,7 @@ This skill evaluates skills as skills: their structure, triggers, context effici
 
 This skill is strictly read-only and directly references three reference documents:
 - [skill-review-checklist.md](references/skill-review-checklist.md): evaluation criteria and verdict rules (single source of truth).
-- [automated-checks.md](references/automated-checks.md): specification for automated checks A through K implemented in `agent-skills-mcp skill-lint`.
+- [automated-checks.md](references/automated-checks.md): specification for automated checks A through K implemented in the standalone `agent-skills-lint` CLI.
 - [report-template.md](references/report-template.md): per-skill and batch report templates.
 
 ---
@@ -24,7 +24,7 @@ This skill is strictly read-only and directly references three reference documen
 ## Prerequisites
 
 - Read access to the target skill directories (each containing `SKILL.md`) and their sibling skills.
-- **Required**: Access to the companion CLI or MCP server (`agent-skills-mcp`) providing the `skill-lint` subcommand or `lint_skill` and `lint_all` tools. If neither is available, halt and prompt the user to install or connect `agent-skills-mcp` rather than attempting manual lint re-implementation.
+- **Required**: Access to the standalone `agent-skills-lint` CLI (`mcp/cmd/agent-skills-lint`, via either the standalone binary or container image). If unavailable, halt and prompt the user to install, pull, or build `agent-skills-lint` rather than attempting manual lint re-implementation.
 
 ---
 
@@ -45,10 +45,10 @@ Verify: Target skill directories (each containing `SKILL.md`) and their file inv
 
 ## Step 2: Run Automated Checks
 
-Execute automated checks A through K against each target skill using the CLI `agent-skills-mcp skill-lint` (or MCP tools `lint_skill` / `lint_all`) per [automated-checks.md](references/automated-checks.md). If `agent-skills-mcp` is unavailable, halt and ask the user to install or connect it before proceeding:
+Execute automated checks A through K against each target skill using the standalone `agent-skills-lint` CLI per [automated-checks.md](references/automated-checks.md). If `agent-skills-lint` is unavailable, halt and ask the user to install or build it before proceeding:
 
 ```sh
-agent-skills-mcp skill-lint skills/<target-skill>
+agent-skills-lint skills/<target-skill>
 ```
 
 - **A–D**: File inventory, `SKILL.md` line count (80–250 `[W]`, < 500 `[F]`), direct reference coverage (zero orphan files `[W]`), `name` rules (3–30 chars `[W]`), `description` Layer 1 budget (100–350 chars `[W]`, ≤ 1024 `[F]`) and trigger opener, top-loaded `## Step 1` (≤ line 100 `[W]`), section order ending with `## Guidelines`, and `Verify:` checkpoints.

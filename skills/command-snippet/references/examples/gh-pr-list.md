@@ -74,8 +74,8 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: [fetch_repo_prs.sh](path/to/scratch/fetch_repo_prs.sh) (Audit: Level 2 Moderate)
-- **Invocation**: `./fetch_repo_prs.sh "/path/to/target-repo"`
+- **Script**: `global/main/reusable/fetch_repo_prs v1` (Audit: Level 2 Moderate)
+- **Invocation**: `/tmp/agent-skills-snippets/global--main--reusable--fetch_repo_prs-v1-<id8>.sh "/path/to/target-repo"`
 - **Purpose**: Fetch open pull requests with detailed metadata in structured JSON format.
 - **Arguments**: `$1` (`repo_dir`): Target local repository directory path.
 - **Side-Effects & Safety**: Read-only GitHub API query via `gh`. No local or remote modifications.

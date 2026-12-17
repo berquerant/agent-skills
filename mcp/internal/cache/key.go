@@ -142,12 +142,12 @@ type KeyInput struct {
 	Stdin       *string
 }
 
-// ResolveKey returns in.ExplicitKey if non-empty, or computes the SHA-256 cache key when Type, Name, and Dir are non-empty.
+// ResolveKey returns in.ExplicitKey if non-empty, or computes the SHA-256 cache key when Type, Name, and an absolute Dir are provided.
 func ResolveKey(in KeyInput) (string, bool) {
 	if in.ExplicitKey != "" {
 		return in.ExplicitKey, true
 	}
-	if in.Type != "" && in.Name != "" && in.Dir != "" {
+	if in.Type != "" && in.Name != "" && filepath.IsAbs(in.Dir) {
 		return ComputeCacheKey(in), true
 	}
 	return "", false

@@ -24,7 +24,7 @@ plans and post-execution reports with explicit user path confirmation.
 Investigate the user's request and inspect relevant files, environment context,
 and constraints.
 
-1. **Confirm Checkpoint Path Up Front**: Before starting exploration, propose a context-scoped path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`) and obtain user confirmation so findings, scrutinized plans, and execution progress are saved without a post-report round-trip (skip only if the user explicitly opts out).
+1. **Initialize Checkpoint Ledger Up Front**: Before starting exploration, initialize a UUIDv7 checkpoint log via `checkpoint-log` (`checkpoint_init` with explicit `project`, `branch`, `context`, `title`, and `objective`) so findings, scrutinized plans, and execution progress are persisted in opaque MCP storage (skip only if the user explicitly opts out).
 2. **Investigate Context**: Read relevant files, configurations, documentation,
    and git history. Do not modify files in this step. Check existing project and `project: "global"` snippets via `snippet_list` (per `command-snippet`) to reuse read-only helpers, and batch repetitive inspections into atomic read-only snippets. When using high-cost
    methods (such as APIs or remote queries), minimize total cost across time,
@@ -38,7 +38,7 @@ and constraints.
    - **Proposed Steps**: Sequenced actions to accomplish the goal.
    - **Success Criteria**: Observable conditions that define task completion. By default (opt-out), include zero **actionable findings** (required fixes; minor/info notes may be reported without blocking) from the matching review skill(s) (`code-review` for code/config/scripts, `doc-review` for docs/READMEs/comments, `skill-review` for skills) and include a final review-and-fix verification step.
 
-Verify: The `checkpoint-log` path is confirmed (or explicitly opted out), and the draft plan outlines the objective, scope, steps, and success criteria based on contextual exploration.
+Verify: The opaque UUIDv7 `checkpoint-log` ledger is initialized (or explicitly opted out), and the draft plan outlines the objective, scope, steps, and success criteria based on contextual exploration.
 
 ---
 
@@ -112,9 +112,9 @@ Before starting execution, complete the following gates:
 ### 1. Plan Archiving Check (if plan is extensive)
 Evaluate whether the plan is extensive (e.g. substantial length, detailed
 architecture, or multi-phase steps):
-- If the plan is already being persisted to the `checkpoint-log` confirmed in Step 1, record the finalized plan there.
+- If the plan is already being persisted to the `checkpoint-log` ledger initialized in Step 1, record the finalized plan there via `checkpoint_append`.
 - Otherwise, if the plan is long or substantial:
-  - Ask the user if they would like to save the plan to a file before execution, proposing a structured candidate path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`) or asking for their preferred path.
+  - Ask the user if they would like to save the plan to a workspace file before execution and ask for their preferred path (or record it in the opaque `checkpoint-log` ledger via `checkpoint_append`).
   - **Explicit confirmation required**: Never write to an unconfirmed file path.
   - Once confirmed, write the plan to that exact file.
 
@@ -123,7 +123,7 @@ Select the execution mode and companion guardrails (following the same companion
 
 - **Execution Mode (`step-gate` vs. `standard`)**: Use `step-gate` mode for destructive/low-reversibility operations, high blast-radius refactors, multi-step dependencies, or explicit user preference; use `standard` mode when actions are easily reversible and safe to execute as a continuous batch with internal verification. State the mode explicitly (`Execution mode: step-gate / standard`).
 - **Pacing Guard (`edit-paced-execution`)**: Recommend `edit-paced-execution` when unexpected investigation delays or trial-and-error loops risk stalling between file edits.
-- **Milestone Logging (`checkpoint-log`)**: Continue recording to the `checkpoint-log` path confirmed in Step 1 (or propose and confirm a candidate path here if it was deferred).
+- **Milestone Logging (`checkpoint-log`)**: Continue recording to the `checkpoint-log` ledger (`checkpoint_id`) initialized in Step 1 (or initialize it here via `checkpoint_init` if it was deferred).
 - **Execution Safeguards**: Pre-confirm commit identity/SSH/assignee, isolate work in a worktree per `git-worktree`, and route complex commands through `command-snippet` (see `explore-plan-execute` for environment safeguard details).
 
 ### 3. Explicit Execution Permission
@@ -150,7 +150,7 @@ Follow the `step-gate` skill protocol:
 Execute the plan step by step with internal verification checks:
 1. Follow the sequenced steps agreed upon in Step 4.
 2. Apply verification checks after each step to ensure expected behavior.
-3. If `checkpoint-log` is enabled, append a checkpoint entry to the user-confirmed log file after each step.
+3. If `checkpoint-log` is enabled, append a checkpoint entry via `checkpoint_append` (by `checkpoint_id`) after each step.
 4. If an unforeseen error or roadblock arises, stop execution, diagnose the
    cause, and consult the user rather than making unilateral assumptions.
 
@@ -175,7 +175,7 @@ Present the results to the user (notifying via `user-notification` when appropri
 Evaluate whether the post-execution report is extensive:
 - If `checkpoint-log` is active, append the completion summary there.
 - Otherwise, if the report is long or detailed:
-  - Ask the user if they would like to save the report to a file, proposing a structured candidate path via `checkpoint-log` (`checkpoint_init` with `propose_only: true`) or asking for their preferred path.
+  - Ask the user if they would like to save the report to a workspace file and ask for their preferred path (or record it in the opaque `checkpoint-log` ledger via `checkpoint_append`).
   - **Explicit confirmation required**: Never write to an unconfirmed file path.
   - Once confirmed, write the report to that exact file.
 
@@ -195,7 +195,7 @@ report is saved to the user-specified file path.
 - **Scrutinize plans proactively for obstacles**: Audit every draft plan for ambiguous assumptions, untestable conditions, and hidden edge cases in Step 2 so failure modes are resolved before execution.
 - **Obtain explicit approval in Step 5 before mutating state**: Present scrutinized findings and remedies first so the user controls high-risk trade-offs.
 - **Prefer `step-gate` mode for high-risk work**: Recommend and apply `step-gate` whenever the plan involves low reversibility, critical dependencies, or destructive operations.
-- **Confirm checkpoint and archiving paths explicitly**: Propose a `checkpoint-log` path in Step 1 before exploring (unless the user opts out) and never write archived plans or reports to an unconfirmed path.
+- **Initialize opaque checkpoints up front and confirm workspace export paths**: Initialize a UUIDv7 `checkpoint-log` entry in Step 1 before exploring (unless the user opts out) and never write exported plans or reports to an unconfirmed workspace path.
 - **Include artifact-matched review criteria by default**: Add zero actionable findings from `code-review`, `doc-review`, and/or `skill-review` to the plan's success criteria based on changed artifact types (opt-out) so quality and accuracy issues are caught before completion.
 - **Align iteratively in Step 4**: Resolve every open question with the user before locking the plan for execution.
 - **Report deviations transparently**: Document any unexpected findings or adjustments encountered during execution.

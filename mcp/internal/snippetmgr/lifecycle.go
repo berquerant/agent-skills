@@ -9,105 +9,119 @@ import (
 	"time"
 
 	"github.com/berquerant/agent-skills/mcp/internal/guard"
-	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 	"github.com/berquerant/agent-skills/mcp/internal/store"
 )
 
 const maxInvocationHistoryEntries = 200
 
-// Verify checks that a snippet version is active, executable, write-protected, and matches its SHA-256 digest and inode.
-func (m *Manager) Verify(in VerifyInput) (VerifyOutput, error) {
+// Get retrieves metadata, verifies integrity (status, read-only immutability, SHA-256),
+// and by default returns the snippet body with a fixed-prefix temp_script_path.
+func (m *Manager) Get(in GetInput) (GetOutput, error) {
 	target, err := resolveSnippetTarget(targetRefInput{
 		Name:    in.Name,
 		Scope:   in.Scope,
 		Project: in.Project,
 		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
-		return VerifyOutput{}, err
+		return GetOutput{}, err
 	}
 
-	var out VerifyOutput
+	var out GetOutput
 	err = m.locks.WithRLock(target.lockKey(), func() error {
 		res, err := m.loadTargetVersion(target, in.Version)
 		if err != nil {
 			return err
 		}
-		out = m.verifyVersionFile(res.Meta, *res.Version)
+		out = m.buildVerifiedGetOutput(res.Meta, *res.Version, in.ExcludeBody)
 		return nil
 	})
 	return out, err
 }
 
-func (m *Manager) verifyVersionFile(meta SnippetMeta, ver VersionRecord) VerifyOutput {
-	mdLink := resolveVersionMarkdownLink(ver)
-	out := VerifyOutput{
-		Name:           meta.Name,
-		Version:        ver.Version,
-		Status:         ver.Status,
-		Path:           ver.Path,
-		MarkdownLink:   mdLink,
-		ExpectedSHA256: ver.SHA256,
-		ExpectedInode:  ver.Inode,
-		Issues:         []string{},
+func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, excludeBody bool) GetOutput {
+	verCopy := ver
+	out := GetOutput{
+		Meta:            meta,
+		SelectedVersion: &verCopy,
+		ExpectedSHA256:  ver.SHA256,
+		Issues:          []string{},
+	}
+	if _, langErr := NormalizeLanguage(meta.Language); langErr != nil {
+		out.Issues = append(out.Issues, fmt.Sprintf("unsupported language %q (only shell snippets are supported)", meta.Language))
 	}
 	if ver.Status != StatusActive {
 		out.Issues = append(out.Issues, fmt.Sprintf("version %d status is %q (expected active)", ver.Version, ver.Status))
 	}
 
-	relPath := filepath.Join(meta.Project, meta.Branch, string(meta.Scope), ver.Filename)
-	if err := m.withRoot(func(root *os.Root) error {
-		info, statErr := root.Stat(relPath)
-		if statErr != nil {
-			out.Issues = append(out.Issues, fmt.Sprintf("snippet file missing or unreadable: %v", statErr))
-			return nil
-		}
-		mode := info.Mode().Perm()
-		out.Executable = mode&ownerExecBit != 0
-		out.Immutable = mode&anyWriteBits == 0
-		if !out.Executable {
-			out.Issues = append(out.Issues, fmt.Sprintf("snippet file is not executable (mode %04o)", mode))
-		}
-		if !out.Immutable {
-			out.Issues = append(out.Issues, fmt.Sprintf("snippet file is writable (mode %04o; expected write-protected 0500)", mode))
-		}
-		if ino, ok := fileInode(info); ok {
-			out.ActualInode = ino
-			if ver.Inode > 0 && ino != ver.Inode {
-				out.Issues = append(out.Issues, fmt.Sprintf("inode mismatch (expected %d, got %d; file replaced or moved)", ver.Inode, ino))
-			}
-		}
-
-		raw, readErr := root.ReadFile(relPath)
-		if readErr != nil {
-			out.Issues = append(out.Issues, fmt.Sprintf("read snippet file failed: %v", readErr))
-			return nil
-		}
-		out.ActualSHA256 = sha256Hex(raw)
-		if out.ActualSHA256 != ver.SHA256 {
-			out.Issues = append(out.Issues, "SHA-256 digest mismatch (file modified outside snippet-manager)")
-		}
-		return nil
-	}); err != nil {
-		out.Issues = append(out.Issues, fmt.Sprintf("open snippet root failed: %v", err))
+	if ver.Status != StatusCleaned {
+		m.verifyStoredSnippetFile(&out, meta, ver, excludeBody)
 	}
 
 	out.Valid = len(out.Issues) == 0
 	if out.Valid {
-		out.PreExecutionNotice = BuildPreExecutionNotice(NoticeParams{
-			MarkdownLink: mdLink,
-			AbsPath:      ver.Path,
-			Purpose:      meta.Purpose,
-			AuditLevel:   ver.AuditLevel,
-			AuditRating:  ver.AuditRating,
-			AccessMode:   meta.AccessMode,
-			Args:         meta.Args,
+		tempPath := FormatTempScriptPath(TempScriptPathParams{
+			Project: meta.Project,
+			Branch:  meta.Branch,
+			Scope:   meta.Scope,
+			Name:    meta.Name,
+			Version: ver.Version,
+			SHA256:  ver.SHA256,
 		})
-		out.DirectInvocationHint = ver.Path
+		out.TempScriptPath = tempPath
+		scriptLabel := fmt.Sprintf("%s/%s/%s/%s v%d", meta.Project, meta.Branch, meta.Scope, meta.Name, ver.Version)
+		out.PreExecutionNotice = BuildPreExecutionNotice(NoticeParams{
+			ScriptLabel:    scriptLabel,
+			TempScriptPath: tempPath,
+			Purpose:        meta.Purpose,
+			AuditLevel:     ver.AuditLevel,
+			AuditRating:    ver.AuditRating,
+			AccessMode:     meta.AccessMode,
+			Args:           meta.Args,
+		})
 		out.NextAction = NextActionExecuteSnippet
 	}
 	return out
+}
+
+func (m *Manager) verifyStoredSnippetFile(out *GetOutput, meta SnippetMeta, ver VersionRecord, excludeBody bool) {
+	relPath := filepath.Join(meta.Project, meta.Branch, string(meta.Scope), filepath.Base(ver.Filename))
+	err := m.withRoot(func(root *os.Root) error {
+		info, statErr := root.Lstat(relPath)
+		if statErr != nil {
+			out.Issues = append(out.Issues, "snippet file missing or unreadable")
+			return nil
+		}
+		if !info.Mode().IsRegular() {
+			out.Issues = append(out.Issues, "snippet file is not a regular file")
+			return nil
+		}
+		integrityOK := true
+		if mode := info.Mode().Perm(); mode&anyWriteBits != 0 {
+			integrityOK = false
+			out.Issues = append(out.Issues, fmt.Sprintf("snippet file is writable (mode %04o; expected read-only 0400)", mode))
+		}
+		raw, readErr := root.ReadFile(relPath)
+		if readErr != nil {
+			out.Issues = append(out.Issues, "read snippet file failed")
+			return nil
+		}
+		out.ActualSHA256 = sha256Hex(raw)
+		if out.ActualSHA256 != ver.SHA256 {
+			integrityOK = false
+			out.Issues = append(out.Issues, "SHA-256 digest mismatch (file modified outside snippet-manager)")
+		}
+		if integrityOK {
+			out.BodyAvailable = true
+			if !excludeBody {
+				out.Body = string(raw)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		out.Issues = append(out.Issues, "open snippet root failed")
+	}
 }
 
 // RecordInvocation appends an execution record to the snippet metadata ledger.
@@ -120,7 +134,6 @@ func (m *Manager) RecordInvocation(in RecordInvocationInput, now time.Time) (Rec
 		Scope:   in.Scope,
 		Project: in.Project,
 		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return RecordInvocationOutput{}, err
@@ -162,26 +175,24 @@ func (m *Manager) RecordInvocation(in RecordInvocationInput, now time.Time) (Rec
 			return err
 		}
 		out = RecordInvocationOutput{
-			Recorded:        true,
-			Name:            meta.Name,
-			Version:         ver.Version,
-			TotalRecorded:   len(meta.Invocations),
-			LastInvocation:  rec,
-			MetaStoragePath: m.metaAbsPath(target),
+			Recorded:       true,
+			Name:           meta.Name,
+			Version:        ver.Version,
+			TotalRecorded:  len(meta.Invocations),
+			LastInvocation: rec,
 		}
 		return nil
 	})
 	return out, err
 }
 
-// Deprecate marks one or all active versions of a snippet as deprecated and strips execute permissions.
+// Deprecate marks one or all active versions of a snippet as deprecated in opaque read-only (0400) storage.
 func (m *Manager) Deprecate(in DeprecateInput, now time.Time) (DeprecateOutput, error) {
 	target, err := resolveSnippetTarget(targetRefInput{
 		Name:    in.Name,
 		Scope:   in.Scope,
 		Project: in.Project,
 		Branch:  in.Branch,
-		WorkDir: in.WorkDir,
 	})
 	if err != nil {
 		return DeprecateOutput{}, err
@@ -207,9 +218,6 @@ func (m *Manager) Deprecate(in DeprecateInput, now time.Time) (DeprecateOutput, 
 			if err := m.saveMeta(meta); err != nil {
 				return err
 			}
-			if err := m.chmodDeprecatedFiles(meta, deprecated); err != nil {
-				return err
-			}
 		}
 		if deprecated == nil {
 			deprecated = []int{}
@@ -225,16 +233,12 @@ func (m *Manager) Deprecate(in DeprecateInput, now time.Time) (DeprecateOutput, 
 
 // Cleanup removes deprecated snippet files (and optionally active one-off files) while preserving metadata history.
 func (m *Manager) Cleanup(in CleanupInput, now time.Time) (CleanupOutput, error) {
-	proj := in.Project
-	if !in.AllProjects && strings.TrimSpace(proj) == "" {
-		pb, err := pathutil.ResolveProjectBranch(pathutil.ProjectBranchInput{
-			Branch:  "placeholder",
-			WorkDir: in.WorkDir,
-		})
-		if err != nil {
-			return CleanupOutput{}, err
-		}
-		proj = pb.Project
+	proj := strings.TrimSpace(in.Project)
+	if in.AllProjects && proj != "" {
+		return CleanupOutput{}, fmt.Errorf("project cannot be specified when all_projects is true")
+	}
+	if !in.AllProjects && proj == "" {
+		return CleanupOutput{}, fmt.Errorf("project is required unless all_projects is true")
 	}
 	flt, err := newSnippetFilter(snippetFilterInput{
 		Project: proj,
@@ -306,8 +310,8 @@ func (m *Manager) cleanupSingleSnippet(meta SnippetMeta, opts cleanupOpts) ([]st
 			if !shouldRemove {
 				continue
 			}
-			relPath := filepath.Join(cur.Project, cur.Branch, string(cur.Scope), v.Filename)
-			removed = append(removed, v.Path)
+			relPath := filepath.Join(cur.Project, cur.Branch, string(cur.Scope), filepath.Base(v.Filename))
+			removed = append(removed, filepath.ToSlash(relPath))
 			if opts.DryRun {
 				continue
 			}

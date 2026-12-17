@@ -59,7 +59,7 @@ For each classified operation, design a dedicated snippet and delegate creation 
    - Include `set -euo pipefail` and a documentation header (`Description`, `Usage`).
 3. **Delegate Storage with Structured Metadata**:
    - Hand off to `command-snippet` (`scope: "reusable"`).
-   - Pass `tools`, `access_mode`, `categories`, `args`, `output`, and `tags` to `snippet_create`.
+   - Pass explicit `project` and `branch` (defaulting cross-repository reusable splits to `project: "global"`, `branch: "main"`), plus `tools`, `access_mode`, `categories`, `args`, `output`, and `tags` to `snippet_create`.
 
 Verify: Each snippet is saved as an immutable `reusable` snippet with strict argument validation and structured metadata.
 
@@ -68,7 +68,7 @@ Verify: Each snippet is saved as an immutable `reusable` snippet with strict arg
 ## Step 4: Verify Discoverability
 
 1. **Query by Metadata**: Run `snippet_list` with an `expr-lang` `filter` combining `tools`, `access_mode`, `categories`, or `tags` (e.g., `access_mode == "readonly" && "gh" in tools`).
-2. **Confirm Summary Completeness**: Verify that the returned `SnippetSummary` entries expose `purpose`, `tools`, `access_mode`, `categories`, `args`, `output`, and `tags` clearly enough for agents to invoke the snippet without reading its source file.
+2. **Confirm Summary Completeness**: Verify that the returned `SnippetSummary` entries expose `purpose`, `tools`, `access_mode`, `categories`, `args`, `output`, and `tags` clearly enough for agents to discover and select the right snippet before retrieving and staging it via `snippet_get`.
 3. **Verify Nature Prefixes**: Confirm that every returned snippet name follows the nature prefix convention (`ro_*`, `rw_*`, `rm_*`) matching its `access_mode` so approval prefixes stay unambiguous.
 
 Verify: All newly created snippets are discoverable via `snippet_list` filters and expose complete, prefix-aligned metadata.

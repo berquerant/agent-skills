@@ -24,7 +24,7 @@ const (
 // CheckInlineInput defines parameters for snippet_check_inline.
 type CheckInlineInput struct {
 	Command  string `json:"command" jsonschema:"Inline shell or interpreter command string to evaluate against command-snippet extraction thresholds"`
-	Language string `json:"language,omitempty" jsonschema:"Language for AST complexity analysis ('bash', 'sh', 'zsh', 'mksh', 'python'; default 'bash')"`
+	Language string `json:"language,omitempty" jsonschema:"Shell dialect for AST complexity analysis ('bash', 'sh', 'zsh', 'mksh'; default 'bash')"`
 }
 
 // CheckInlineOutput reports whether an inline command should be extracted into a snippet file.
@@ -43,10 +43,7 @@ type CheckInlineOutput struct {
 type VersionRecord struct {
 	Version      int                 `json:"version"`
 	Filename     string              `json:"filename"`
-	Path         string              `json:"path"`
-	MarkdownLink string              `json:"markdown_link"`
 	SHA256       string              `json:"sha256"`
-	Inode        uint64              `json:"inode,omitempty"`
 	Status       VersionStatus       `json:"status"`
 	AuditLevel   int                 `json:"audit_level"`
 	AuditRating  string              `json:"audit_rating"`
@@ -154,7 +151,7 @@ type SnippetMeta struct {
 type CreateInput struct {
 	Name         string     `json:"name" jsonschema:"Self-descriptive snippet name (lowercase alphanumeric with _ or -, no extension or _vN suffix)"`
 	Code         string     `json:"code" jsonschema:"Complete snippet source code including shebang, documentation header, and shell safety flags"`
-	Language     string     `json:"language,omitempty" jsonschema:"Snippet language ('bash', 'sh', 'zsh', 'mksh', 'python'; default 'bash')"`
+	Language     string     `json:"language,omitempty" jsonschema:"Shell dialect ('bash', 'sh', 'zsh', 'mksh'; default 'bash')"`
 	Scope        Scope      `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
 	Purpose      string     `json:"purpose,omitempty" jsonschema:"Concise human-readable purpose used in metadata and the Pre-Execution Notice"`
 	Tools        []string   `json:"tools,omitempty" jsonschema:"CLI binaries or tools invoked by this snippet (e.g. ['gh', 'jq']; allowed chars: [a-zA-Z0-9_:/-])"`
@@ -163,31 +160,27 @@ type CreateInput struct {
 	Args         []ArgSpec  `json:"args,omitempty" jsonschema:"Positional argument specifications accepted by the snippet (name must match [a-zA-Z0-9_:/-])"`
 	Output       string     `json:"output,omitempty" jsonschema:"Description of the snippet output format or content (max 1024 bytes)"`
 	Tags         []Tag      `json:"tags,omitempty" jsonschema:"Key-value tag pairs for flexible classification (e.g. {key:'subcommand', value:'pr-view'}; allowed chars: [a-zA-Z0-9_:/-])"`
-	Project      string     `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git top-level directory if omitted; use 'global' for cross-repository shared snippets)"`
-	Branch       string     `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git branch or HEAD SHA if omitted; forced to 'main' when project is 'global')"`
-	WorkDir      string     `json:"work_dir,omitempty" jsonschema:"Working directory used for git project/branch auto-derivation"`
+	Project      string     `json:"project" jsonschema:"Project slug (use 'global' for cross-repository shared snippets)"`
+	Branch       string     `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
 	AllowComplex bool       `json:"allow_complex,omitempty" jsonschema:"Set true only after explicit user consultation to allow saving Level 3/4 snippets"`
 }
 
 // CreateOutput reports the result of snippet_create.
 type CreateOutput struct {
-	Saved                bool                `json:"saved"`
-	ActionRequired       string              `json:"action_required,omitempty"`
-	Name                 string              `json:"name"`
-	Project              string              `json:"project"`
-	Branch               string              `json:"branch"`
-	Scope                Scope               `json:"scope"`
-	Language             string              `json:"language"`
-	Version              int                 `json:"version,omitempty"`
-	Path                 string              `json:"path,omitempty"`
-	MarkdownLink         string              `json:"markdown_link,omitempty"`
-	SHA256               string              `json:"sha256,omitempty"`
-	Inode                uint64              `json:"inode,omitempty"`
-	DeprecatedVersions   []int               `json:"deprecated_versions,omitempty"`
-	Audit                snippet.AuditReport `json:"audit"`
-	PreExecutionNotice   string              `json:"pre_execution_notice,omitempty"`
-	DirectInvocationHint string              `json:"direct_invocation_hint,omitempty"`
-	NextAction           string              `json:"next_action,omitempty"`
+	Saved              bool                `json:"saved"`
+	ActionRequired     string              `json:"action_required,omitempty"`
+	Name               string              `json:"name"`
+	Project            string              `json:"project"`
+	Branch             string              `json:"branch"`
+	Scope              Scope               `json:"scope"`
+	Language           string              `json:"language"`
+	Version            int                 `json:"version,omitempty"`
+	SHA256             string              `json:"sha256,omitempty"`
+	DeprecatedVersions []int               `json:"deprecated_versions,omitempty"`
+	Audit              snippet.AuditReport `json:"audit"`
+	TempScriptPath     string              `json:"temp_script_path,omitempty"`
+	PreExecutionNotice string              `json:"pre_execution_notice,omitempty"`
+	NextAction         string              `json:"next_action,omitempty"`
 }
 
 // GetInput defines parameters for snippet_get.
@@ -195,18 +188,24 @@ type GetInput struct {
 	Name        string `json:"name" jsonschema:"Snippet name"`
 	Scope       Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
 	Version     int    `json:"version,omitempty" jsonschema:"Optional version number to inspect (defaults to latest version)"`
-	Project     string `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git if omitted; use 'global' for shared snippets)"`
-	Branch      string `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git if omitted; forced to 'main' when project is 'global')"`
-	WorkDir     string `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
+	Project     string `json:"project" jsonschema:"Project slug (use 'global' for shared snippets)"`
+	Branch      string `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
 	ExcludeBody bool   `json:"exclude_body,omitempty" jsonschema:"Omit snippet source code body from the response (default false)"`
 }
 
-// GetOutput returns metadata, the selected version record, and the snippet source code body.
+// GetOutput returns verified metadata, the selected version record, integrity checks, and snippet body.
 type GetOutput struct {
-	Meta            SnippetMeta    `json:"meta"`
-	SelectedVersion *VersionRecord `json:"selected_version,omitempty"`
-	Body            string         `json:"body,omitempty"`
-	BodyAvailable   bool           `json:"body_available"`
+	Meta               SnippetMeta    `json:"meta"`
+	SelectedVersion    *VersionRecord `json:"selected_version,omitempty"`
+	Body               string         `json:"body,omitempty"`
+	BodyAvailable      bool           `json:"body_available"`
+	Valid              bool           `json:"valid"`
+	ExpectedSHA256     string         `json:"expected_sha256,omitempty"`
+	ActualSHA256       string         `json:"actual_sha256,omitempty"`
+	Issues             []string       `json:"issues"`
+	TempScriptPath     string         `json:"temp_script_path,omitempty"`
+	PreExecutionNotice string         `json:"pre_execution_notice,omitempty"`
+	NextAction         string         `json:"next_action,omitempty"`
 }
 
 // ListInput defines parameters for snippet_list.
@@ -221,25 +220,24 @@ type ListInput struct {
 
 // SnippetSummary is a compact entry returned by snippet_list.
 type SnippetSummary struct {
-	Name               string        `json:"name"`
-	Project            string        `json:"project"`
-	Branch             string        `json:"branch"`
-	Scope              Scope         `json:"scope"`
-	Language           string        `json:"language"`
-	Purpose            string        `json:"purpose,omitempty"`
-	Tools              []string      `json:"tools,omitempty"`
-	AccessMode         AccessMode    `json:"access_mode,omitempty"`
-	Categories         []Category    `json:"categories,omitempty"`
-	Args               []ArgSpec     `json:"args,omitempty"`
-	Output             string        `json:"output,omitempty"`
-	Tags               []Tag         `json:"tags,omitempty"`
-	LatestVersion      int           `json:"latest_version"`
-	LatestStatus       VersionStatus `json:"latest_status"`
-	LatestPath         string        `json:"latest_path"`
-	LatestMarkdownLink string        `json:"latest_markdown_link"`
-	LatestAuditLvl     int           `json:"latest_audit_level"`
-	InvocationCount    int           `json:"invocation_count"`
-	UpdatedAt          string        `json:"updated_at"`
+	Name            string        `json:"name"`
+	Project         string        `json:"project"`
+	Branch          string        `json:"branch"`
+	Scope           Scope         `json:"scope"`
+	Language        string        `json:"language"`
+	Purpose         string        `json:"purpose,omitempty"`
+	Tools           []string      `json:"tools,omitempty"`
+	AccessMode      AccessMode    `json:"access_mode,omitempty"`
+	Categories      []Category    `json:"categories,omitempty"`
+	Args            []ArgSpec     `json:"args,omitempty"`
+	Output          string        `json:"output,omitempty"`
+	Tags            []Tag         `json:"tags,omitempty"`
+	LatestVersion   int           `json:"latest_version"`
+	LatestStatus    VersionStatus `json:"latest_status"`
+	LatestFilename  string        `json:"latest_filename,omitempty"`
+	LatestAuditLvl  int           `json:"latest_audit_level"`
+	InvocationCount int           `json:"invocation_count"`
+	UpdatedAt       string        `json:"updated_at"`
 }
 
 // ListOutput returns matching managed snippets.
@@ -251,36 +249,6 @@ type ListOutput struct {
 	Truncated bool             `json:"truncated,omitempty"`
 }
 
-// VerifyInput defines parameters for snippet_verify.
-type VerifyInput struct {
-	Name    string `json:"name" jsonschema:"Snippet name"`
-	Scope   Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
-	Version int    `json:"version,omitempty" jsonschema:"Version number to verify (defaults to latest version)"`
-	Project string `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git if omitted; use 'global' for shared snippets)"`
-	Branch  string `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git if omitted; forced to 'main' when project is 'global')"`
-	WorkDir string `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
-}
-
-// VerifyOutput reports integrity and executability status prior to host execution.
-type VerifyOutput struct {
-	Valid                bool          `json:"valid"`
-	Name                 string        `json:"name"`
-	Version              int           `json:"version"`
-	Status               VersionStatus `json:"status"`
-	Path                 string        `json:"path"`
-	MarkdownLink         string        `json:"markdown_link"`
-	ExpectedSHA256       string        `json:"expected_sha256"`
-	ActualSHA256         string        `json:"actual_sha256,omitempty"`
-	ExpectedInode        uint64        `json:"expected_inode,omitempty"`
-	ActualInode          uint64        `json:"actual_inode,omitempty"`
-	Executable           bool          `json:"executable"`
-	Immutable            bool          `json:"immutable"`
-	Issues               []string      `json:"issues"`
-	PreExecutionNotice   string        `json:"pre_execution_notice,omitempty"`
-	DirectInvocationHint string        `json:"direct_invocation_hint,omitempty"`
-	NextAction           string        `json:"next_action,omitempty"`
-}
-
 // RecordInvocationInput defines parameters for snippet_record_invocation.
 type RecordInvocationInput struct {
 	Name       string   `json:"name" jsonschema:"Snippet name"`
@@ -290,19 +258,17 @@ type RecordInvocationInput struct {
 	ExitCode   int      `json:"exit_code" jsonschema:"Process exit code returned by host execution"`
 	DurationMs int64    `json:"duration_ms,omitempty" jsonschema:"Execution duration in milliseconds"`
 	Note       string   `json:"note,omitempty" jsonschema:"Optional concise outcome note"`
-	Project    string   `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git if omitted; use 'global' for shared snippets)"`
-	Branch     string   `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git if omitted; forced to 'main' when project is 'global')"`
-	WorkDir    string   `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
+	Project    string   `json:"project" jsonschema:"Project slug (use 'global' for shared snippets)"`
+	Branch     string   `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
 }
 
 // RecordInvocationOutput confirms an invocation entry was recorded.
 type RecordInvocationOutput struct {
-	Recorded        bool             `json:"recorded"`
-	Name            string           `json:"name"`
-	Version         int              `json:"version"`
-	TotalRecorded   int              `json:"total_recorded"`
-	LastInvocation  InvocationRecord `json:"last_invocation"`
-	MetaStoragePath string           `json:"meta_storage_path"`
+	Recorded       bool             `json:"recorded"`
+	Name           string           `json:"name"`
+	Version        int              `json:"version"`
+	TotalRecorded  int              `json:"total_recorded"`
+	LastInvocation InvocationRecord `json:"last_invocation"`
 }
 
 // DeprecateInput defines parameters for snippet_deprecate.
@@ -310,12 +276,11 @@ type DeprecateInput struct {
 	Name    string `json:"name" jsonschema:"Snippet name"`
 	Scope   Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
 	Version int    `json:"version,omitempty" jsonschema:"Version number to deprecate (0 deprecates all active versions)"`
-	Project string `json:"project,omitempty" jsonschema:"Project slug (auto-derived from git if omitted; use 'global' for shared snippets)"`
-	Branch  string `json:"branch,omitempty" jsonschema:"Branch slug (auto-derived from git if omitted; forced to 'main' when project is 'global')"`
-	WorkDir string `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
+	Project string `json:"project" jsonschema:"Project slug (use 'global' for shared snippets)"`
+	Branch  string `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
 }
 
-// DeprecateOutput reports which versions were marked deprecated and stripped of execute permission.
+// DeprecateOutput reports which versions were marked deprecated in opaque read-only (0400) storage.
 type DeprecateOutput struct {
 	Name               string `json:"name"`
 	DeprecatedVersions []int  `json:"deprecated_versions"`
@@ -323,14 +288,13 @@ type DeprecateOutput struct {
 
 // CleanupInput defines parameters for snippet_cleanup.
 type CleanupInput struct {
-	Project             string `json:"project,omitempty" jsonschema:"Filter by project slug (auto-derived if empty and all_projects is false; use 'global' for shared snippets)"`
+	Project             string `json:"project,omitempty" jsonschema:"Filter by project slug (required when all_projects is false; use 'global' for shared snippets)"`
 	Branch              string `json:"branch,omitempty" jsonschema:"Filter by branch slug (empty cleans all branches in project; forced to 'main' when project is 'global' and branch is non-empty)"`
 	Scope               Scope  `json:"scope,omitempty" jsonschema:"Filter by scope ('one-off' or 'reusable')"`
 	Name                string `json:"name,omitempty" jsonschema:"Optional specific snippet name to clean"`
 	IncludeActiveOneOff bool   `json:"include_active_one_off,omitempty" jsonschema:"When true, also remove active one-off snippet files (reusable active files are never removed)"`
 	DryRun              bool   `json:"dry_run,omitempty" jsonschema:"When true, report files that would be removed without deleting them"`
 	AllProjects         bool   `json:"all_projects,omitempty" jsonschema:"When true, clean across all projects under snippet root"`
-	WorkDir             string `json:"work_dir,omitempty" jsonschema:"Working directory for git auto-derivation"`
 }
 
 // CleanupOutput reports files removed (or slated for removal in dry_run mode).

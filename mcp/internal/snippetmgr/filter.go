@@ -101,8 +101,7 @@ func buildSnippetSummary(meta SnippetMeta) SnippetSummary {
 	}
 	if latest := selectVersion(&meta, 0); latest != nil {
 		s.LatestStatus = latest.Status
-		s.LatestPath = latest.Path
-		s.LatestMarkdownLink = resolveVersionMarkdownLink(*latest)
+		s.LatestFilename = latest.Filename
 		s.LatestAuditLvl = latest.AuditLevel
 	}
 	return s

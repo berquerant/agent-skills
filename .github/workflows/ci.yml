@@ -56,6 +56,35 @@ jobs:
       - name: Run MCP lint
         run: mise run mcp:lint
 
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup buildx
+        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.11.1
+
+      - name: Build images with docker bake
+        env:
+          IMAGE_REGISTRY: local
+          IMAGE_TAG: ci
+          VERSION: ci
+        run: docker buildx bake --load
+
+      - name: Smoke test distroless containers
+        env:
+          IMAGE_REGISTRY: local
+          IMAGE_TAG: ci
+          VERSION: ci
+        run: ./bin/smoke-test-docker.sh
+
   actions-lock:
     name: Verify actions.lock
     permissions:

@@ -184,7 +184,6 @@ func parseConfigTestCases(home string) []parseConfigTestCase {
 				assert.Equal(t, filepath.Join(home, ".cache", "agent-skills-mcp", "cache"), cfg.CacheDir)
 				assert.Equal(t, filepath.Join(home, ".cache", "agent-skills-mcp", "checkpoints"), cfg.CheckpointRoot)
 				assert.Equal(t, filepath.Join(home, ".local", "state", "agent-skills-mcp", "snippets"), cfg.SnippetRoot)
-				assert.True(t, cfg.CheckpointDefault)
 				assert.Equal(t, 3600, cfg.CacheMaxTTL)
 			},
 		},
@@ -198,7 +197,6 @@ func parseConfigTestCases(home string) []parseConfigTestCase {
 				assert.Equal(t, "/custom/xdg/state/agent-skills-mcp", cfg.StateDir)
 				assert.Equal(t, "/custom/xdg/cache/agent-skills-mcp/cache", cfg.CacheDir)
 				assert.Equal(t, "/custom/xdg/cache/agent-skills-mcp/checkpoints", cfg.CheckpointRoot)
-				assert.True(t, cfg.CheckpointDefault)
 			},
 		},
 		{
@@ -225,18 +223,17 @@ func parseConfigTestCases(home string) []parseConfigTestCase {
 			},
 			args: []string{
 				"--task-dag=true",
-				"--skill-lint=false",
+				"--worktree=false",
 				"--log-level=warn",
 				"--checkpoint-root=/explicit/checkpoints",
 			},
 			check: func(t *testing.T, cfg *feature.Config) {
 				assert.True(t, cfg.Enabled["task-dag"], "CLI flag should override env")
 				assert.False(t, cfg.Enabled["pace-guard"], "env should override default")
-				assert.False(t, cfg.Enabled["skill-lint"], "CLI flag should disable skill-lint")
+				assert.False(t, cfg.Enabled["worktree"], "CLI flag should disable worktree")
 				assert.Equal(t, "warn", cfg.LogLevel, "CLI flag matching default should override env")
 				assert.Equal(t, "/from/env_cache_dir", cfg.CacheDir)
 				assert.Equal(t, "/explicit/checkpoints", cfg.CheckpointRoot)
-				assert.False(t, cfg.CheckpointDefault)
 
 				cfg.TaskDAG = false
 				cfg.SyncEnabledMap()
