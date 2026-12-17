@@ -100,13 +100,13 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 ├── bin/                          # Helper scripts for linting, skill checks, and doc generation
 ├── docs/
 │   └── skill-interoperability.md # Skill workflow architecture & category hand-off diagrams
-├── docker-bake.hcl               # Docker Buildx Bake config for distroless MCP container images
+├── docker-bake.hcl               # Docker Buildx Bake config for distroless MCP and lint container images
 ├── mcp/
 │   ├── cmd/agent-skills-lint/    # Standalone CLI linter for Agent Skills Specification checks
 │   ├── cmd/agent-skills-mcp/     # Single-binary MCP server entrypoint
 │   ├── internal/                 # Feature registry, store, and MCP server packages
 │   ├── references/               # Architecture diagrams and component specifications
-│   └── Dockerfile                # Multi-stage distroless/static-debian12:nonroot image definition
+│   └── Dockerfile                # Multi-target digest-pinned distroless image definitions (MCP & lint)
 ├── skills/                       # Distributable skills (each with SKILL.md and optional references/scripts)
 ├── AGENTS.md                     # Operational guidelines & conventions for AI agents in this repo
 ├── .gitignore
@@ -159,13 +159,34 @@ gh skill update --all --unpin
 > [!NOTE]
 > Installing an individual skill alone, mixing `--scope user` and `--scope project`, or updating/pinning skills to mismatched versions can cause missing hand-off targets or inconsistent protocol behavior across skills. If you pin all skills to a release tag with `--pin`, switch versions across all skills together using `gh skill install berquerant/agent-skills --all --pin <new-version> --force` (or clear pins with `gh skill update --all --unpin`).
 
-### Companion MCP Server (`agent-skills-mcp`)
+### Companion MCP Server (`agent-skills-mcp`) & Linter (`agent-skills-lint`)
 
-[`mcp/`](mcp/README.md) provides a single-binary Go MCP server (`agent-skills-mcp`) that exposes deterministic tools for `cache`, `task-dag`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`, and `worktree`, plus a standalone `agent-skills-lint` CLI binary for static skill conformance checks.
+[`mcp/`](mcp/README.md) provides a single-binary Go MCP server (`agent-skills-mcp`) that exposes deterministic tools for `cache`, `task-dag`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`, and `worktree`, plus a standalone `agent-skills-lint` CLI for static skill conformance checks.
+
+- **`agent-skills-mcp`**: Running via the **rootless distroless container image is recommended** for data-only isolation, though the standalone binary is also supported.
+- **`agent-skills-lint`**: **Either** the rootless distroless container image or the standalone binary works equally well.
 
 Install the **same release version (`<version>`, e.g. `v0.21.0`) as your installed skills** so tool schemas and skill instructions stay aligned.
 
-#### Option 1: Download from GitHub Releases
+#### Option 1: Run as a Rootless Distroless Container (GHCR — Recommended for `agent-skills-mcp`)
+
+Multi-architecture (`linux/amd64`, `linux/arm64`) Cosign-signed distroless images (`gcr.io/distroless/static-debian12:nonroot`, digest-pinned) are published to GHCR for both `agent-skills-mcp` and `agent-skills-lint`:
+
+```bash
+# agent-skills-mcp (recommended: data-only volume mount, no network, read-only rootfs)
+docker pull ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
+docker run -i --rm --pull=never --network=none --read-only --cap-drop=ALL \
+  --security-opt=no-new-privileges -v agent-skills-mcp-data:/data \
+  ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
+
+# agent-skills-lint (mount target workspace read-only at /workspace)
+docker pull ghcr.io/berquerant/agent-skills/agent-skills-lint:<version>
+docker run --rm --pull=never --network=none --read-only --cap-drop=ALL \
+  --security-opt=no-new-privileges -v "$PWD:/workspace:ro" \
+  ghcr.io/berquerant/agent-skills/agent-skills-lint:<version> --strict skills/
+```
+
+#### Option 2: Download Standalone Binaries from GitHub Releases
 
 Pre-compiled standalone binaries (`agent-skills-mcp` and `agent-skills-lint`) for Linux and macOS (`amd64` and `arm64`) are published on [GitHub Releases](https://github.com/berquerant/agent-skills/releases).
 
@@ -181,17 +202,6 @@ chmod +x agent-skills-mcp agent-skills-lint
 mv agent-skills-mcp agent-skills-lint /usr/local/bin/
 ```
 
-#### Option 2: Run as a Rootless Distroless Container (GHCR)
-
-Multi-architecture (`linux/amd64`, `linux/arm64`) Cosign-signed distroless images (`gcr.io/distroless/static-debian12:nonroot`) are published to GHCR for data-only container isolation:
-
-```bash
-docker pull ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
-docker run -i --rm --pull=never --network=none --read-only --cap-drop=ALL \
-  --security-opt=no-new-privileges -v agent-skills-mcp-data:/data \
-  ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
-```
-
 #### Option 3: Build from Source
 
 Check out the matching release tag and build from source using Go (`1.27.5` or later):
@@ -202,7 +212,7 @@ git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skill
 ```
 
 - **Skills requiring `agent-skills-mcp`**: `command-snippet`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, `edit-paced-execution`, and command caching in `explore-plan-execute`. If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
-- **Skill requiring `agent-skills-lint` CLI**: `skill-review` invokes the standalone `agent-skills-lint` binary for static checks A through K.
+- **Skill requiring `agent-skills-lint`**: `skill-review` runs `agent-skills-lint` (either standalone binary or container image) for static checks A through K.
 - **Optional MCP (`git` CLI fallback)**: `git-worktree` and `cross-repo-worktree` prefer `worktree_*` tools when available and fall back to standard `git` commands otherwise. All other skills in `skills/` remain standalone without MCP. See [`mcp/README.md`](mcp/README.md) for flags, host configuration, and architecture details.
 
 ## Development

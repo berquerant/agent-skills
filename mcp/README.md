@@ -54,18 +54,48 @@ e.g. `--snippet-analyzer` -> `AGENT_SKILLS_MCP_SNIPPET_ANALYZER`
 
 ## Installation
 
-Install the **same release version (`<version>`, e.g. `v0.15.0`) as your installed skills**:
+Install the **same release version (`<version>`, e.g. `v0.21.0`) as your installed skills**.
+
+- **`agent-skills-mcp`**: Running the **rootless distroless container image is recommended** for data-only isolation, though the standalone binary is also supported.
+- **`agent-skills-lint`**: **Either** the rootless distroless container image or the standalone binary is fine.
 
 ```bash
-# Download the pre-compiled binary from GitHub Releases
+# Recommended for agent-skills-mcp: pull the multi-arch Cosign-signed distroless image
+docker pull ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
+
+# Optional: pull the distroless image for agent-skills-lint
+docker pull ghcr.io/berquerant/agent-skills/agent-skills-lint:<version>
+
+# Or download the pre-compiled standalone binaries from GitHub Releases
 gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/')" --output agent-skills-mcp
+gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-lint_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/')" --output agent-skills-lint
 
 # Or build from source at the matching release tag
 git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skills.git
-(cd agent-skills/mcp && go install ./cmd/agent-skills-mcp)
+(cd agent-skills/mcp && go install ./cmd/agent-skills-mcp ./cmd/agent-skills-lint)
 ```
 
-## Host Configuration Example
+## Host Configuration Examples
+
+### Container (Recommended)
+
+```json
+{
+  "mcpServers": {
+    "agent-skills": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm", "--pull=never", "--network=none", "--read-only",
+        "--cap-drop=ALL", "--security-opt=no-new-privileges",
+        "-v", "agent-skills-mcp-data:/data",
+        "ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>"
+      ]
+    }
+  }
+}
+```
+
+### Standalone Binary
 
 ```json
 {
@@ -80,4 +110,4 @@ git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skill
 
 ## Architecture & Tools Reference
 
-For internal system architecture, security guardrails, and the complete catalog of tools registered across all 7 features, see [references/architecture.md](references/architecture.md). For standalone skill specification linting, build or install `agent-skills-lint` (`./cmd/agent-skills-lint`).
+For internal system architecture, security guardrails, and the complete catalog of tools registered across all 7 features, see [references/architecture.md](references/architecture.md). For standalone skill specification linting, use `agent-skills-lint` (either via `ghcr.io/berquerant/agent-skills/agent-skills-lint:<version>` or `./cmd/agent-skills-lint`).

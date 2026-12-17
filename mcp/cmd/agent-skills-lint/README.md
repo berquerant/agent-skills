@@ -1,6 +1,6 @@
 # `cmd/agent-skills-lint`
 
-Standalone CLI binary for automated Agent Skills Specification conformance checks (A through K), decoupled from the `agent-skills-mcp` server.
+Standalone CLI binary (and rootless distroless container image) for automated Agent Skills Specification conformance checks (A through K), decoupled from the `agent-skills-mcp` server. Either the standalone binary or the container image (`ghcr.io/berquerant/agent-skills/agent-skills-lint:<version>`) may be used interchangeably.
 
 ## Responsibilities
 

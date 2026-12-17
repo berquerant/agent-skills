@@ -50,7 +50,7 @@ func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, ex
 		TempScriptPath:  tempPath,
 	}
 	if _, langErr := NormalizeLanguage(meta.Language); langErr != nil {
-		out.Issues = append(out.Issues, fmt.Sprintf("unsupported legacy language %q (only shell snippets are supported)", meta.Language))
+		out.Issues = append(out.Issues, fmt.Sprintf("unsupported language %q (only shell snippets are supported)", meta.Language))
 	}
 	if ver.Status != StatusActive {
 		out.Issues = append(out.Issues, fmt.Sprintf("version %d status is %q (expected active)", ver.Version, ver.Status))

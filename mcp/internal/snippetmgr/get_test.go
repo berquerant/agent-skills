@@ -172,5 +172,5 @@ func TestManagerLegacyMetaAndPythonTolerance(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.False(t, pyGot.Valid)
-	assert.Contains(t, strings.Join(pyGot.Issues, " "), "unsupported legacy language")
+	assert.Contains(t, strings.Join(pyGot.Issues, " "), "unsupported language")
 }

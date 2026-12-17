@@ -89,7 +89,7 @@ jobs:
           cosign sign --yes $(cat "${images}")
 
   merge-images:
-    name: Merge & Sign Multi-Arch Image
+    name: Merge & Sign Multi-Arch Image (${{ matrix.name }})
     needs:
       - publish-image
     timeout-minutes: 30
@@ -97,6 +97,11 @@ jobs:
       contents: read
       packages: write # push merged manifest list to ghcr.io
       id-token: write # sign merged manifest digest with GitHub OIDC token
+    strategy:
+      matrix:
+        name:
+          - agent-skills-mcp
+          - agent-skills-lint
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -119,7 +124,7 @@ jobs:
 
       - name: Create and sign multi-arch manifest
         env:
-          IMAGE_NAME: ${{ env.IMAGE_REGISTRY }}/agent-skills-mcp
+          IMAGE_NAME: ${{ env.IMAGE_REGISTRY }}/${{ matrix.name }}
         run: |
           set -eo pipefail
           tag="${GITHUB_REF_NAME#mcp/}"
