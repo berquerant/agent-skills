@@ -8,7 +8,7 @@ readonly lint_bin="${repo_root}/mcp/bin/agent-skills-lint"
 
 cd "${repo_root}"
 
-if [ -d "${repo_root}/mcp/cmd/agent-skills-lint" ]; then
+if [ -d "${repo_root}/mcp/cmd/agent-skills-lint" ] && command -v go >/dev/null 2>&1; then
   (cd "${repo_root}/mcp" && go build -o "${lint_bin}" ./cmd/agent-skills-lint)
   exec "${lint_bin}" --strict "$@"
 fi

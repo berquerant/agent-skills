@@ -19,22 +19,22 @@ group "default" {
   targets = ["agent-skills-mcp", "agent-skills-lint"]
 }
 
-target "agent-skills-mcp" {
+target "_common" {
   context    = "mcp"
   dockerfile = "Dockerfile"
-  target     = "agent-skills-mcp"
   args = {
     VERSION = "${VERSION}"
   }
-  tags = gentags("agent-skills-mcp")
+}
+
+target "agent-skills-mcp" {
+  inherits = ["_common"]
+  target   = "agent-skills-mcp"
+  tags     = gentags("agent-skills-mcp")
 }
 
 target "agent-skills-lint" {
-  context    = "mcp"
-  dockerfile = "Dockerfile"
-  target     = "agent-skills-lint"
-  args = {
-    VERSION = "${VERSION}"
-  }
-  tags = gentags("agent-skills-lint")
+  inherits = ["_common"]
+  target   = "agent-skills-lint"
+  tags     = gentags("agent-skills-lint")
 }

@@ -5,9 +5,9 @@ import (
 	"io"
 	"log/slog"
 	"os"
-	"runtime/debug"
 	"strings"
 
+	"github.com/berquerant/agent-skills/mcp/internal/buildinfo"
 	"github.com/berquerant/agent-skills/mcp/internal/cache"
 	"github.com/berquerant/agent-skills/mcp/internal/checkpoint"
 	"github.com/berquerant/agent-skills/mcp/internal/feature"
@@ -22,28 +22,9 @@ import (
 // ServerName is the canonical MCP server implementation name.
 const ServerName = "agent-skills-mcp"
 
-// version is optionally set at build time via -ldflags "-X ...server.version=v1.2.3".
-var version string
-
-// BuildVersion returns the build version stamped at link time or extracted from
-// runtime/debug.ReadBuildInfo, falling back to "dev" when built from a local workspace without version stamping.
+// BuildVersion returns the build version stamped at link time or derived from Go build metadata.
 func BuildVersion() string {
-	if version != "" {
-		return version
-	}
-	info, ok := debug.ReadBuildInfo()
-	if !ok {
-		return "dev"
-	}
-	if info.Main.Version != "" && info.Main.Version != "(devel)" {
-		return info.Main.Version
-	}
-	for _, s := range info.Settings {
-		if s.Key == "vcs.revision" && len(s.Value) >= 7 {
-			return "dev-" + s.Value[:7]
-		}
-	}
-	return "dev"
+	return buildinfo.Version()
 }
 
 // Instance bundles a configured MCP server and its active features.

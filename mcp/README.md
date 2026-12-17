@@ -67,8 +67,8 @@ docker pull ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
 docker pull ghcr.io/berquerant/agent-skills/agent-skills-lint:<version>
 
 # Or download the pre-compiled standalone binaries from GitHub Releases
-gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/')" --output agent-skills-mcp
-gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-lint_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/')" --output agent-skills-lint
+gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" --output agent-skills-mcp
+gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-lint_*_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" --output agent-skills-lint
 
 # Or build from source at the matching release tag
 git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skills.git

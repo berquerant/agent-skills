@@ -10,7 +10,7 @@ readonly mcp_bin="${mcp_dir}/bin/agent-skills-mcp"
 generate() {
   (cd "${mcp_dir}" && go build -o "${mcp_bin}" ./cmd/agent-skills-mcp)
   local help_out go_version
-  help_out="$("${mcp_bin}" --help 2>&1)"
+  help_out="$("${mcp_bin}" --help)"
   go_version="$(awk '/^go[[:space:]]+/ { print $2; exit }' "${mcp_dir}/go.mod")"
 
   cat <<README_EOF
@@ -37,8 +37,8 @@ docker pull ghcr.io/berquerant/agent-skills/agent-skills-mcp:<version>
 docker pull ghcr.io/berquerant/agent-skills/agent-skills-lint:<version>
 
 # Or download the pre-compiled standalone binaries from GitHub Releases
-gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_\$(uname -s | tr '[:upper:]' '[:lower:]')_\$(uname -m | sed 's/x86_64/amd64/')" --output agent-skills-mcp
-gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-lint_*_\$(uname -s | tr '[:upper:]' '[:lower:]')_\$(uname -m | sed 's/x86_64/amd64/')" --output agent-skills-lint
+gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_\$(uname -s | tr '[:upper:]' '[:lower:]')_\$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" --output agent-skills-mcp
+gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-lint_*_\$(uname -s | tr '[:upper:]' '[:lower:]')_\$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" --output agent-skills-lint
 
 # Or build from source at the matching release tag
 git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skills.git

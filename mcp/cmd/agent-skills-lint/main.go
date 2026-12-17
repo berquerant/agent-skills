@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/berquerant/agent-skills/mcp/internal/server"
+	"github.com/berquerant/agent-skills/mcp/internal/buildinfo"
 	"github.com/berquerant/agent-skills/mcp/internal/skilllint"
 	"github.com/spf13/pflag"
 )
@@ -35,7 +35,7 @@ func run(args []string, out, _ io.Writer) error {
 	if len(args) > 0 {
 		switch args[0] {
 		case "version":
-			_, err := fmt.Fprintf(out, "%s %s\n", cliName, server.BuildVersion())
+			_, err := fmt.Fprintf(out, "%s %s\n", cliName, buildinfo.Version())
 			return err
 		case "help":
 			return printUsage(out)

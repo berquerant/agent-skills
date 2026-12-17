@@ -1,8 +1,12 @@
+.git
 .git/
 bin/
 references/
-*.md
-*_test.go
-.env*
-*.pem
-*.key
+internal/testutil/
+**/*.md
+**/*_test.go
+**/.env*
+**/*.pem
+**/*.key
+Dockerfile
+.dockerignore

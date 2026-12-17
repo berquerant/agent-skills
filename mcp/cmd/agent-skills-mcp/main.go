@@ -10,6 +10,7 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/berquerant/agent-skills/mcp/internal/buildinfo"
 	"github.com/berquerant/agent-skills/mcp/internal/feature"
 	"github.com/berquerant/agent-skills/mcp/internal/server"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -58,7 +59,7 @@ func run(ctx context.Context, opts runOptions) error {
 
 	switch sub {
 	case "version":
-		_, err := fmt.Fprintf(opts.out, "%s %s\n", server.ServerName, server.BuildVersion())
+		_, err := fmt.Fprintf(opts.out, "%s %s\n", server.ServerName, buildinfo.Version())
 		return err
 
 	case "help":

@@ -18,7 +18,7 @@ builds:
       - -trimpath
     ldflags:
       - -s -w
-      - -X github.com/berquerant/agent-skills/mcp/internal/server.version={{.Tag}}
+      - -X github.com/berquerant/agent-skills/mcp/internal/buildinfo.version=v{{.Version}}
   - id: agent-skills-lint
     dir: mcp
     main: ./cmd/agent-skills-lint
@@ -36,7 +36,7 @@ builds:
       - -trimpath
     ldflags:
       - -s -w
-      - -X github.com/berquerant/agent-skills/mcp/internal/server.version={{.Tag}}
+      - -X github.com/berquerant/agent-skills/mcp/internal/buildinfo.version=v{{.Version}}
 
 archives:
   - formats: binary
