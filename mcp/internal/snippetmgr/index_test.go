@@ -98,17 +98,35 @@ func TestSnippetIndexLifecycleAndRebuild(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, out.Snippets, 1)
 	assert.Equal(t, "beta_branch", out.Snippets[0].Name)
+}
 
-	// Body expression filter works with parallel body loading.
-	out, err = mgr.List(snippetmgr.ListInput{
+func TestSnippetIndexBodyFilterAndCorruptRebuild(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mgr, err := snippetmgr.NewManager(root)
+	require.NoError(t, err)
+	now := time.Date(2026, 12, 2, 10, 0, 0, 0, time.UTC)
+
+	_, err = mgr.Create(snippetmgr.CreateInput{
+		Name: "alpha_status", Scope: snippetmgr.ScopeReusable, Language: "bash",
+		Project: "demo", Branch: "main", Purpose: "Check alpha status", Code: sampleBashV1,
+	}, now)
+	require.NoError(t, err)
+	_, err = mgr.Create(snippetmgr.CreateInput{
+		Name: "beta_branch", Scope: snippetmgr.ScopeOneOff, Language: "bash",
+		Project: "demo", Branch: "main", Purpose: "Check beta branch", Code: sampleBashV2,
+	}, now.Add(time.Minute))
+	require.NoError(t, err)
+
+	out, err := mgr.List(snippetmgr.ListInput{
 		Project: "demo",
-		Filter:  `body contains "git status -sb"`,
+		Filter:  `body contains "git branch"`,
 	})
 	require.NoError(t, err)
 	require.Len(t, out.Snippets, 1)
-	assert.Equal(t, "alpha_status", out.Snippets[0].Name)
+	assert.Equal(t, "beta_branch", out.Snippets[0].Name)
 
-	// Corrupted index triggers automatic rebuild from *.meta.json.
+	indexPath := filepath.Join(root, "index.json.zst")
 	require.NoError(t, os.WriteFile(indexPath, []byte("corrupted-zstd-payload"), 0o600))
 	out, err = mgr.List(snippetmgr.ListInput{Project: "demo"})
 	require.NoError(t, err)

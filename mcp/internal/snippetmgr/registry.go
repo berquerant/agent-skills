@@ -110,23 +110,45 @@ func checkMetadataSecrets(in CreateInput) error {
 		name  string
 		value string
 	}{
+		{name: "project", value: in.Project},
+		{name: "branch", value: in.Branch},
 		{name: "purpose", value: in.Purpose},
 		{name: "output", value: in.Output},
 	} {
-		if field.value == "" {
-			continue
+		if err := checkFieldNoSecret(field.name, field.value); err != nil {
+			return err
 		}
-		if err := guard.CheckNoSecrets(field.value); err != nil {
-			return fmt.Errorf("%s failed secret check: %w", field.name, err)
+	}
+	for i, tool := range in.Tools {
+		if err := checkFieldNoSecret(fmt.Sprintf("tools[%d]", i), tool); err != nil {
+			return err
+		}
+	}
+	for i, tag := range in.Tags {
+		if err := checkFieldNoSecret(fmt.Sprintf("tags[%d].key", i), tag.Key); err != nil {
+			return err
+		}
+		if err := checkFieldNoSecret(fmt.Sprintf("tags[%d].value", i), tag.Value); err != nil {
+			return err
 		}
 	}
 	for i, a := range in.Args {
-		if a.Description == "" {
-			continue
+		if err := checkFieldNoSecret(fmt.Sprintf("args[%d].name", i), a.Name); err != nil {
+			return err
 		}
-		if err := guard.CheckNoSecrets(a.Description); err != nil {
-			return fmt.Errorf("args[%d].description failed secret check: %w", i, err)
+		if err := checkFieldNoSecret(fmt.Sprintf("args[%d].description", i), a.Description); err != nil {
+			return err
 		}
+	}
+	return nil
+}
+
+func checkFieldNoSecret(name, value string) error {
+	if value == "" {
+		return nil
+	}
+	if err := guard.CheckNoSecrets(value); err != nil {
+		return fmt.Errorf("%s failed secret check: %w", name, err)
 	}
 	return nil
 }
@@ -231,7 +253,14 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 			return err
 		}
 
-		tempPath := FormatTempScriptPath(p.target.Project, p.target.Name, nextVer, p.langSpec.Extension)
+		tempPath := FormatTempScriptPath(TempScriptPathParams{
+			Project: p.target.Project,
+			Branch:  p.target.Branch,
+			Scope:   p.target.Scope,
+			Name:    p.target.Name,
+			Version: nextVer,
+			SHA256:  digest,
+		})
 		scriptLabel := fmt.Sprintf("%s/%s/%s/%s v%d", p.target.Project, p.target.Branch, p.target.Scope, p.target.Name, nextVer)
 		out = CreateOutput{
 			Saved:              true,

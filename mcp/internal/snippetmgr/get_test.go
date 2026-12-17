@@ -106,6 +106,11 @@ func TestManagerGetBodyAndVerification(t *testing.T) {
 			assert.Equal(t, tt.wantBody, got.Body)
 			assert.Equal(t, tt.wantBodyAvailable, got.BodyAvailable)
 			assert.Equal(t, tt.wantValid, got.Valid)
+			if !tt.wantValid {
+				assert.Empty(t, got.TempScriptPath)
+			} else {
+				assert.NotEmpty(t, got.TempScriptPath)
+			}
 			rawJSON, err := json.Marshal(got)
 			require.NoError(t, err)
 			assert.NotContains(t, string(rawJSON), root)
@@ -172,5 +177,51 @@ func TestManagerLegacyMetaAndPythonTolerance(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.False(t, pyGot.Valid)
+	assert.Empty(t, pyGot.TempScriptPath)
 	assert.Contains(t, strings.Join(pyGot.Issues, " "), "unsupported language")
+}
+
+func TestManagerTamperedAndSecretGuards(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mgr, err := snippetmgr.NewManager(root)
+	require.NoError(t, err)
+	now := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
+
+	_, err = mgr.Create(snippetmgr.CreateInput{
+		Name: "tamper_check", Code: sampleBashV1, Scope: snippetmgr.ScopeReusable,
+		Project: "demo", Branch: "main",
+	}, now)
+	require.NoError(t, err)
+
+	diskPath := filepath.Join(root, "demo", "main", "reusable", "tamper_check_v1.sh")
+	require.NoError(t, os.Chmod(diskPath, 0o600))
+	require.NoError(t, os.WriteFile(diskPath, []byte(sampleBashV1+"\necho tampered\n"), 0o600))
+
+	got, err := mgr.Get(snippetmgr.GetInput{
+		Name: "tamper_check", Scope: snippetmgr.ScopeReusable, Project: "demo", Branch: "main",
+	})
+	require.NoError(t, err)
+	assert.False(t, got.Valid)
+	assert.False(t, got.BodyAvailable)
+	assert.Empty(t, got.Body)
+	assert.Empty(t, got.TempScriptPath)
+
+	secretToken := "ghp_123456789012345678901234567890123456"
+	for _, tc := range []struct {
+		name string
+		in   snippetmgr.CreateInput
+	}{
+		{name: "tool secret", in: snippetmgr.CreateInput{Name: "s1", Code: sampleBashV1, Project: "demo", Branch: "main", Tools: []string{secretToken}}},
+		{name: "tag value secret", in: snippetmgr.CreateInput{Name: "s2", Code: sampleBashV1, Project: "demo", Branch: "main", Tags: []snippetmgr.Tag{{Key: "k", Value: secretToken}}}},
+		{name: "arg name secret", in: snippetmgr.CreateInput{Name: "s3", Code: sampleBashV1, Project: "demo", Branch: "main", Args: []snippetmgr.ArgSpec{{Name: secretToken}}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, createErr := mgr.Create(tc.in, now)
+			require.ErrorContains(t, createErr, "secret")
+		})
+	}
+
+	_, err = mgr.Cleanup(snippetmgr.CleanupInput{AllProjects: true, Project: "demo"}, now)
+	require.ErrorContains(t, err, "all_projects")
 }

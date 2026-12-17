@@ -98,38 +98,10 @@ func (meta *SnippetMeta) markVersionsDeprecated(targetVersion int, ts string) []
 }
 
 func (m *Manager) writeImmutableFile(relPath string, data []byte) error {
-	if err := os.MkdirAll(m.rootDir, dirPerm); err != nil {
-		return fmt.Errorf("create snippet root directory: %w", err)
+	if err := store.WriteAtomicRoot(m.rootDir, relPath, data, snippetFilePerm); err != nil {
+		return fmt.Errorf("write immutable snippet %s: %w", relPath, err)
 	}
-
-	return m.withRoot(func(root *os.Root) error {
-		if parentRel := filepath.Dir(relPath); parentRel != "." && parentRel != "" {
-			if err := root.MkdirAll(parentRel, dirPerm); err != nil {
-				return fmt.Errorf("create snippet directory: %w", err)
-			}
-		}
-		f, err := root.OpenFile(relPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, snippetFilePerm)
-		if err != nil {
-			return fmt.Errorf("create immutable snippet %s: %w", relPath, err)
-		}
-		cleanup := func() {
-			_ = f.Close()
-			_ = root.Remove(relPath)
-		}
-		if _, err := f.Write(data); err != nil {
-			cleanup()
-			return fmt.Errorf("write snippet %s: %w", relPath, err)
-		}
-		if err := f.Chmod(snippetFilePerm); err != nil {
-			cleanup()
-			return fmt.Errorf("chmod snippet %s: %w", relPath, err)
-		}
-		if err := f.Sync(); err != nil {
-			cleanup()
-			return fmt.Errorf("sync snippet %s: %w", relPath, err)
-		}
-		return f.Close()
-	})
+	return nil
 }
 
 func (m *Manager) removeWithinRoot(relPath string) error {

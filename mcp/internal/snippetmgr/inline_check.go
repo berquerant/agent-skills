@@ -97,11 +97,9 @@ func countNonEmptyLines(s string) int {
 }
 
 func countHeuristicChains(cmd string) int {
-	count := 1
-	for _, op := range []string{"&&", "||", "|", ";"} {
-		count += strings.Count(cmd, op)
-	}
-	return count
+	orCount := strings.Count(cmd, "||")
+	pipeCount := strings.Count(cmd, "|") - 2*orCount
+	return 1 + strings.Count(cmd, "&&") + orCount + pipeCount + strings.Count(cmd, ";")
 }
 
 func appendUnique(dst []string, item string) []string {

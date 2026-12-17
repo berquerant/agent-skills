@@ -41,7 +41,14 @@ func TestGlobalProjectEnforcesMainBranch(t *testing.T) {
 	require.True(t, created.Saved)
 	assert.Equal(t, snippetmgr.GlobalProject, created.Project)
 	assert.Equal(t, snippetmgr.GlobalBranch, created.Branch)
-	assert.Equal(t, "/tmp/agent-skills-snippets/global--ro_git_status_shared-v1.sh", created.TempScriptPath)
+	assert.Equal(t, snippetmgr.FormatTempScriptPath(snippetmgr.TempScriptPathParams{
+		Project: snippetmgr.GlobalProject,
+		Branch:  snippetmgr.GlobalBranch,
+		Scope:   snippetmgr.ScopeReusable,
+		Name:    "ro_git_status_shared",
+		Version: 1,
+		SHA256:  created.SHA256,
+	}), created.TempScriptPath)
 
 	// Subsequent operations with a different or omitted branch resolve to global/main.
 	got, err := mgr.Get(snippetmgr.GetInput{

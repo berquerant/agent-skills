@@ -41,13 +41,11 @@ func (m *Manager) Get(in GetInput) (GetOutput, error) {
 
 func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, excludeBody bool) GetOutput {
 	verCopy := ver
-	tempPath := FormatTempScriptPath(meta.Project, meta.Name, ver.Version, meta.Extension)
 	out := GetOutput{
 		Meta:            meta,
 		SelectedVersion: &verCopy,
 		ExpectedSHA256:  ver.SHA256,
 		Issues:          []string{},
-		TempScriptPath:  tempPath,
 	}
 	if _, langErr := NormalizeLanguage(meta.Language); langErr != nil {
 		out.Issues = append(out.Issues, fmt.Sprintf("unsupported language %q (only shell snippets are supported)", meta.Language))
@@ -62,6 +60,15 @@ func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, ex
 
 	out.Valid = len(out.Issues) == 0
 	if out.Valid {
+		tempPath := FormatTempScriptPath(TempScriptPathParams{
+			Project: meta.Project,
+			Branch:  meta.Branch,
+			Scope:   meta.Scope,
+			Name:    meta.Name,
+			Version: ver.Version,
+			SHA256:  ver.SHA256,
+		})
+		out.TempScriptPath = tempPath
 		scriptLabel := fmt.Sprintf("%s/%s/%s/%s v%d", meta.Project, meta.Branch, meta.Scope, meta.Name, ver.Version)
 		out.PreExecutionNotice = BuildPreExecutionNotice(NoticeParams{
 			ScriptLabel:    scriptLabel,
@@ -78,33 +85,42 @@ func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, ex
 }
 
 func (m *Manager) verifyStoredSnippetFile(out *GetOutput, meta SnippetMeta, ver VersionRecord, excludeBody bool) {
-	relPath := filepath.Join(meta.Project, meta.Branch, string(meta.Scope), ver.Filename)
+	relPath := filepath.Join(meta.Project, meta.Branch, string(meta.Scope), filepath.Base(ver.Filename))
 	err := m.withRoot(func(root *os.Root) error {
-		info, statErr := root.Stat(relPath)
+		info, statErr := root.Lstat(relPath)
 		if statErr != nil {
-			out.Issues = append(out.Issues, fmt.Sprintf("snippet file missing or unreadable: %v", statErr))
+			out.Issues = append(out.Issues, "snippet file missing or unreadable")
 			return nil
 		}
+		if !info.Mode().IsRegular() {
+			out.Issues = append(out.Issues, "snippet file is not a regular file")
+			return nil
+		}
+		integrityOK := true
 		if mode := info.Mode().Perm(); mode&anyWriteBits != 0 {
+			integrityOK = false
 			out.Issues = append(out.Issues, fmt.Sprintf("snippet file is writable (mode %04o; expected read-only 0400)", mode))
 		}
 		raw, readErr := root.ReadFile(relPath)
 		if readErr != nil {
-			out.Issues = append(out.Issues, fmt.Sprintf("read snippet file failed: %v", readErr))
+			out.Issues = append(out.Issues, "read snippet file failed")
 			return nil
 		}
 		out.ActualSHA256 = sha256Hex(raw)
 		if out.ActualSHA256 != ver.SHA256 {
+			integrityOK = false
 			out.Issues = append(out.Issues, "SHA-256 digest mismatch (file modified outside snippet-manager)")
 		}
-		out.BodyAvailable = true
-		if !excludeBody {
-			out.Body = string(raw)
+		if integrityOK {
+			out.BodyAvailable = true
+			if !excludeBody {
+				out.Body = string(raw)
+			}
 		}
 		return nil
 	})
 	if err != nil {
-		out.Issues = append(out.Issues, fmt.Sprintf("open snippet root failed: %v", err))
+		out.Issues = append(out.Issues, "open snippet root failed")
 	}
 }
 
@@ -170,7 +186,7 @@ func (m *Manager) RecordInvocation(in RecordInvocationInput, now time.Time) (Rec
 	return out, err
 }
 
-// Deprecate marks one or all active versions of a snippet as deprecated and strips execute permissions.
+// Deprecate marks one or all active versions of a snippet as deprecated in opaque read-only (0400) storage.
 func (m *Manager) Deprecate(in DeprecateInput, now time.Time) (DeprecateOutput, error) {
 	target, err := resolveSnippetTarget(targetRefInput{
 		Name:    in.Name,
@@ -217,8 +233,11 @@ func (m *Manager) Deprecate(in DeprecateInput, now time.Time) (DeprecateOutput, 
 
 // Cleanup removes deprecated snippet files (and optionally active one-off files) while preserving metadata history.
 func (m *Manager) Cleanup(in CleanupInput, now time.Time) (CleanupOutput, error) {
-	proj := in.Project
-	if !in.AllProjects && strings.TrimSpace(proj) == "" {
+	proj := strings.TrimSpace(in.Project)
+	if in.AllProjects && proj != "" {
+		return CleanupOutput{}, fmt.Errorf("project cannot be specified when all_projects is true")
+	}
+	if !in.AllProjects && proj == "" {
 		return CleanupOutput{}, fmt.Errorf("project is required unless all_projects is true")
 	}
 	flt, err := newSnippetFilter(snippetFilterInput{
@@ -291,7 +310,7 @@ func (m *Manager) cleanupSingleSnippet(meta SnippetMeta, opts cleanupOpts) ([]st
 			if !shouldRemove {
 				continue
 			}
-			relPath := filepath.Join(cur.Project, cur.Branch, string(cur.Scope), v.Filename)
+			relPath := filepath.Join(cur.Project, cur.Branch, string(cur.Scope), filepath.Base(v.Filename))
 			removed = append(removed, filepath.ToSlash(relPath))
 			if opts.DryRun {
 				continue

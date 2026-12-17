@@ -280,7 +280,7 @@ type DeprecateInput struct {
 	Branch  string `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
 }
 
-// DeprecateOutput reports which versions were marked deprecated and stripped of execute permission.
+// DeprecateOutput reports which versions were marked deprecated in opaque read-only (0400) storage.
 type DeprecateOutput struct {
 	Name               string `json:"name"`
 	DeprecatedVersions []int  `json:"deprecated_versions"`

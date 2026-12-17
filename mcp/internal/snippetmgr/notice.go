@@ -1,6 +1,8 @@
 package snippetmgr
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"strings"
 )
@@ -9,14 +11,24 @@ import (
 const TempScriptPrefix = "/tmp/agent-skills-snippets"
 
 // NextActionExecuteSnippet instructs the caller to stage the snippet atomically under TempScriptPrefix and execute it.
-const NextActionExecuteSnippet = "Stage the verified snippet body atomically into an owner-only (0700) /tmp/agent-skills-snippets directory at temp_script_path (mode 0500), emit pre_execution_notice in assistant text, and execute temp_script_path (or emit pre_execution_notice together with user-notification first, then execute on the next turn) WITHOUT yielding a plain-text turn to the user."
+const NextActionExecuteSnippet = "Verify /tmp/agent-skills-snippets is a non-symlink directory owned by the current user (mode 0700), stage the verified snippet body atomically at temp_script_path (mode 0500), emit pre_execution_notice in assistant text, and execute temp_script_path (or emit pre_execution_notice together with user-notification first, then execute on the next turn) WITHOUT yielding a plain-text turn to the user."
+
+// TempScriptPathParams identifies a snippet version for formatting its deterministic host staging path.
+type TempScriptPathParams struct {
+	Project string
+	Branch  string
+	Scope   Scope
+	Name    string
+	Version int
+	SHA256  string
+}
 
 // FormatTempScriptPath returns the deterministic fixed-prefix host execution path for a snippet version.
-func FormatTempScriptPath(project, name string, version int, ext string) string {
-	if ext == "" {
-		ext = ".sh"
-	}
-	return fmt.Sprintf("%s/%s--%s-v%d%s", TempScriptPrefix, project, name, version, ext)
+// It includes project, branch, scope, name, version, and an 8-hex-char collision-resistant digest suffix.
+func FormatTempScriptPath(p TempScriptPathParams) string {
+	sum := sha256.Sum256([]byte(fmt.Sprintf("%s\x00%s\x00%s\x00%s\x00%s", p.Project, p.Branch, p.Scope, p.Name, p.SHA256)))
+	shortID := hex.EncodeToString(sum[:4])
+	return fmt.Sprintf("%s/%s--%s--%s--%s-v%d-%s.sh", TempScriptPrefix, p.Project, p.Branch, p.Scope, p.Name, p.Version, shortID)
 }
 
 // NoticeParams holds inputs for formatting a compact Snippet Pre-Execution Notice skeleton.
@@ -33,7 +45,7 @@ type NoticeParams struct {
 // BuildPreExecutionNotice formats the mandatory compact 5-line Pre-Execution Notice
 // conforming to command-snippet conventions without exposing server storage paths.
 func BuildPreExecutionNotice(p NoticeParams) string {
-	purposeText := strings.TrimSpace(p.Purpose)
+	purposeText := sanitizeNoticeLine(p.Purpose)
 	if purposeText == "" {
 		purposeText = "<Explain what the script does and why a snippet was necessary>"
 	}
@@ -58,7 +70,7 @@ func formatNoticeArgs(args []ArgSpec) string {
 		if a.Required {
 			req = ", required"
 		}
-		desc := strings.TrimSpace(a.Description)
+		desc := sanitizeNoticeLine(a.Description)
 		if desc != "" {
 			parts = append(parts, fmt.Sprintf("`$%d` (`%s`%s): %s", i+1, a.Name, req, desc))
 		} else {
@@ -66,6 +78,13 @@ func formatNoticeArgs(args []ArgSpec) string {
 		}
 	}
 	return strings.Join(parts, "; ")
+}
+
+func sanitizeNoticeLine(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", " ")
+	s = strings.ReplaceAll(s, "\r", " ")
+	s = strings.ReplaceAll(s, "\n", " ")
+	return strings.TrimSpace(s)
 }
 
 func formatNoticeSafety(mode AccessMode) string {

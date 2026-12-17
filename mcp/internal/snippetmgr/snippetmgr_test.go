@@ -134,7 +134,8 @@ func TestManagerVersioningAndGetVerify(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, v1.Saved)
 	assert.Equal(t, 1, v1.Version)
-	assert.Equal(t, "/tmp/agent-skills-snippets/agent-skills--inspect_repo_status-v1.sh", v1.TempScriptPath)
+	wantV1Path := snippetmgr.FormatTempScriptPath(snippetmgr.TempScriptPathParams{Project: "agent-skills", Branch: "feat-snippet-mgr", Scope: snippetmgr.ScopeReusable, Name: "inspect_repo_status", Version: 1, SHA256: v1.SHA256})
+	assert.Equal(t, wantV1Path, v1.TempScriptPath)
 	assert.Contains(t, v1.PreExecutionNotice, "### 📋 Snippet Pre-Execution Notice")
 	assert.Contains(t, v1.PreExecutionNotice, "- **Script**:")
 	assert.NotContains(t, v1.PreExecutionNotice, "file://")
@@ -167,7 +168,8 @@ func TestManagerVersioningAndGetVerify(t *testing.T) {
 	assert.True(t, got2.Valid)
 	assert.Equal(t, sampleBashV2, got2.Body)
 	assert.Contains(t, got2.PreExecutionNotice, "### 📋 Snippet Pre-Execution Notice")
-	assert.Equal(t, "/tmp/agent-skills-snippets/agent-skills--inspect_repo_status-v2.sh", got2.TempScriptPath)
+	wantV2Path := snippetmgr.FormatTempScriptPath(snippetmgr.TempScriptPathParams{Project: "agent-skills", Branch: "feat-snippet-mgr", Scope: snippetmgr.ScopeReusable, Name: "inspect_repo_status", Version: 2, SHA256: v2.SHA256})
+	assert.Equal(t, wantV2Path, got2.TempScriptPath)
 	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, got2.NextAction)
 
 	got1, err := mgr.Get(snippetmgr.GetInput{
@@ -380,5 +382,6 @@ func TestFeatureMCPIntegration(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(rawCreate), &createOut))
 	assert.True(t, createOut.Saved)
 	assert.Equal(t, "bash", createOut.Language)
-	assert.Equal(t, "/tmp/agent-skills-snippets/agent-skills--summarize_args-v1.sh", createOut.TempScriptPath)
+	wantOutPath := snippetmgr.FormatTempScriptPath(snippetmgr.TempScriptPathParams{Project: "agent-skills", Branch: "main", Scope: snippetmgr.ScopeOneOff, Name: "summarize_args", Version: 1, SHA256: createOut.SHA256})
+	assert.Equal(t, wantOutPath, createOut.TempScriptPath)
 }

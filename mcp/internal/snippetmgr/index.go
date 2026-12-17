@@ -215,7 +215,7 @@ func (m *Manager) upsertIndexEntry(meta SnippetMeta) {
 		Branch:  meta.Branch,
 	}).metaRelPath()
 
-	if err := m.locks.WithLock(indexLockKey, func() error {
+	_ = m.locks.WithLock(indexLockKey, func() error {
 		idx, err := m.loadIndex()
 		if err != nil {
 			if !errors.Is(err, os.ErrNotExist) {
@@ -228,9 +228,7 @@ func (m *Manager) upsertIndexEntry(meta SnippetMeta) {
 			m.removeIndex()
 		}
 		return nil
-	}); err != nil {
-		m.removeIndex()
-	}
+	})
 }
 
 func (m *Manager) filterEntriesParallel(entries []indexEntry, exprFlt *exprFilter) []SnippetSummary {

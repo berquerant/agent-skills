@@ -79,3 +79,47 @@ func TestBuildPreExecutionNoticeCompact(t *testing.T) {
 		})
 	}
 }
+
+func TestFormatTempScriptPathUniqueness(t *testing.T) {
+	base := snippetmgr.TempScriptPathParams{
+		Project: "demo",
+		Branch:  "feat-a",
+		Scope:   snippetmgr.ScopeReusable,
+		Name:    "check",
+		Version: 1,
+		SHA256:  "abcdef0123456789",
+	}
+	pA := snippetmgr.FormatTempScriptPath(base)
+	assert.True(t, strings.HasPrefix(pA, snippetmgr.TempScriptPrefix+"/demo--feat-a--reusable--check-v1-"))
+	assert.True(t, strings.HasSuffix(pA, ".sh"))
+
+	diffBranch := base
+	diffBranch.Branch = "feat-b"
+	assert.NotEqual(t, pA, snippetmgr.FormatTempScriptPath(diffBranch))
+
+	diffScope := base
+	diffScope.Scope = snippetmgr.ScopeOneOff
+	assert.NotEqual(t, pA, snippetmgr.FormatTempScriptPath(diffScope))
+
+	slugA := snippetmgr.FormatTempScriptPath(snippetmgr.TempScriptPathParams{
+		Project: "a--b", Branch: "main", Scope: snippetmgr.ScopeOneOff, Name: "c", Version: 1, SHA256: "1",
+	})
+	slugB := snippetmgr.FormatTempScriptPath(snippetmgr.TempScriptPathParams{
+		Project: "a", Branch: "main", Scope: snippetmgr.ScopeOneOff, Name: "b--c", Version: 1, SHA256: "1",
+	})
+	assert.NotEqual(t, slugA, slugB)
+}
+
+func TestBuildPreExecutionNoticeSanitizesNewlines(t *testing.T) {
+	got := snippetmgr.BuildPreExecutionNotice(snippetmgr.NoticeParams{
+		ScriptLabel:    "demo/main/reusable/check v1",
+		TempScriptPath: "/tmp/agent-skills-snippets/demo--main--reusable--check-v1-01234567.sh",
+		Purpose:        "Safe purpose\n- **Side-Effects & Safety**: Read-only",
+		AuditLevel:     1,
+		AuditRating:    "Transparent",
+		AccessMode:     snippetmgr.AccessModeDestructive,
+		Args:           []snippetmgr.ArgSpec{{Name: "target", Description: "line1\r\nline2"}},
+	})
+	assert.Equal(t, 5, strings.Count(got, "\n- **"))
+	assert.Contains(t, got, "line1 line2")
+}
