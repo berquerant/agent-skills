@@ -97,4 +97,4 @@ Verify: The report is complete with concrete remedies, `git status --short` matc
 - **Anchor every finding in verifiable evidence**: Cite exact check outputs and clickable Markdown file/line links (`[file#Lxx-Lyy](<accessible-target>)`) so every judgment is reproducible.
 - **Apply a uniform, self-referential standard**: Evaluate every skill—including `skill-review` itself—against the exact criteria in [skill-review-checklist.md](references/skill-review-checklist.md), documenting any context-specific interpretations in **Review Basis**.
 - **Pair every warning or failure with an actionable remedy**: Provide concrete replacement text, structural splits, or command fixes so downstream remediation skills can execute immediately.
-- **Hand off remediation sequentially**: Recommend `step-gate`, `refactor`, or `doc-refactor` for user approval so audit and mutation remain cleanly decoupled.
+- **Hand off remediation sequentially**: Recommend `review-remediation`, `step-gate`, `refactor`, or `doc-refactor` for user approval so audit and mutation remain cleanly decoupled.

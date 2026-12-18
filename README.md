@@ -60,14 +60,14 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 | High-risk, ambiguous, or irreversible changes | [`scrutinize-plan-execute`](skills/scrutinize-plan-execute/SKILL.md) | `step-gate` → `change-message` |
 | Stepwise incremental execution with gates | [`step-gate`](skills/step-gate/SKILL.md) | `checkpoint-log` → `change-message` |
 | Task DAG execution with idle wait interleaving | [`task-dependency-pipeline`](skills/task-dependency-pipeline/SKILL.md) | `step-gate` → `change-message` |
-| One-shot whole-project health check & plan | [`doctor`](skills/doctor/SKILL.md) | `refactor` / `doc-refactor` / `step-gate` |
-| PR / commit code & security review | [`code-review`](skills/code-review/SKILL.md) | `review-discussion` / `refactor` / `doc-refactor` / `explore-plan-execute` |
-| Macro repository health & maintainability audit | [`project-audit`](skills/project-audit/SKILL.md) | `refactor` / `step-gate` |
+| One-shot whole-project health check & plan | [`doctor`](skills/doctor/SKILL.md) | `review-remediation` / `refactor` / `doc-refactor` / `step-gate` |
+| PR / commit code & security review | [`code-review`](skills/code-review/SKILL.md) | `review-remediation` / `review-discussion` / `refactor` / `doc-refactor` / `explore-plan-execute` |
+| Macro repository health & maintainability audit | [`project-audit`](skills/project-audit/SKILL.md) | `review-remediation` / `refactor` / `step-gate` |
 | Working-tree status & diff drift check | [`project-status`](skills/project-status/SKILL.md) | `refactor` / `change-message` |
 | Behavior-preserving code cleanup / DRY | [`refactor`](skills/refactor/SKILL.md) | `project-status` → `change-message` |
 | Pure documentation & comment refinement | [`doc-refactor`](skills/doc-refactor/SKILL.md) | `project-status` → `change-message` |
-| Technical documentation & specification review | [`doc-review`](skills/doc-review/SKILL.md) | `doc-refactor` / `review-discussion` / `change-message` |
-| Sandbox / harness policy audit & violation triage | [`sandbox-review`](skills/sandbox-review/SKILL.md) | `explore-plan-execute` / `step-gate` / `doc-refactor` / `code-review` |
+| Technical documentation & specification review | [`doc-review`](skills/doc-review/SKILL.md) | `review-remediation` / `doc-refactor` / `review-discussion` / `change-message` |
+| Sandbox / harness policy audit & violation triage | [`sandbox-review`](skills/sandbox-review/SKILL.md) | `review-remediation` / `explore-plan-execute` / `step-gate` / `doc-refactor` / `code-review` |
 | Drafting new docs, RFCs, ADRs, or structured proposals | [`structured-writing`](skills/structured-writing/SKILL.md) | `doc-review` / `doc-refactor` / `change-message` |
 | Apply in-progress diff pattern to other files | [`diff-continue`](skills/diff-continue/SKILL.md) | `refactor` → `change-message` |
 | Parallel branch work in isolated worktree | [`git-worktree`](skills/git-worktree/SKILL.md) | `explore-plan-execute` / `multi-repo-change` |
@@ -80,7 +80,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 | Phased remediation of review findings | [`review-remediation`](skills/review-remediation/SKILL.md) | `project-status` / `change-message` / `review-discussion` |
 | Fact-checking, version & source scoping investigation | [`evidentiary-inquiry`](skills/evidentiary-inquiry/SKILL.md) | `explore-plan-execute` / `scrutinize-plan-execute` / `refactor` |
 | Scaffold new agent skill | [`skill-creator`](skills/skill-creator/SKILL.md) | `skill-review` |
-| Audit existing agent skills against spec | [`skill-review`](skills/skill-review/SKILL.md) | `step-gate` / `refactor` |
+| Audit existing agent skills against spec | [`skill-review`](skills/skill-review/SKILL.md) | `review-remediation` / `step-gate` / `refactor` |
 | Evolve skills & criteria for new models, harnesses, or SDKs (repo-local) | [`skill-modernize`](.agent/skills/skill-modernize/SKILL.md) | `skill-review` → `step-gate` → `refactor` → `doc-refactor` |
 | Scaffold new Model Context Protocol server | [`mcp-creator`](skills/mcp-creator/SKILL.md) | `explore-plan-execute` |
 | Convert long or complex command to snippet | [`command-snippet`](skills/command-snippet/SKILL.md) | `snippet-review` → `step-gate` / `explore-plan-execute` |

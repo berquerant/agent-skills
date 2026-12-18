@@ -12,7 +12,7 @@ license: MIT
 
 Use this skill to turn review findings—whether from structured audit skills (`code-review`, `doc-review`, `skill-review`, `sandbox-review`, `doctor`, `project-audit`) or free-form human and external tool feedback—into a structured, phased remediation workflow.
 
-Findings are triaged with the user, grouped by priority and implementation efficiency into ordered phases, executed and re-reviewed per phase until zero blocking findings remain in scope, and closed with a holistic review across all phases.
+Findings are triaged with the user, grouped by priority and implementation efficiency into ordered phases, executed and re-reviewed per phase until zero blocking findings remain in scope, and closed with a holistic review across all phases. For replying to PR/MR review threads without phased local remediation, use `review-discussion`; for general step-gated execution without review-finding convergence loops, use `step-gate`.
 
 For grouping heuristics, blocking criteria, convergence limits, and report templates, refer to [triage-and-phasing.md](references/triage-and-phasing.md).
 
@@ -114,7 +114,7 @@ Verify: All approved final checks/actions pass and all approved holistic reviews
 Present a concise remediation summary using the template in [triage-and-phasing.md](references/triage-and-phasing.md):
 
 1. **Outcome Ledger**: List all finding IDs grouped by final status (`Resolved`, `Won't Fix`, `Deferred`, `Unselected`).
-2. **Phase & Verification Log**: Summarize each phase, convergence iteration count, verification commands passed, and any commits created.
+2. **Phase & Verification Log**: Summarize each phase, convergence iteration count, approved reviews run, approved tests/linters/actions passed, and any commits created.
 3. **Non-Blocking Notes**: Surface any newly observed minor suggestions recorded during re-reviews so the user can decide whether to address them later.
 4. **Recommend Sequential Hand-Off**:
    - **To verify working-tree state and diff drift**: Recommend `project-status`.

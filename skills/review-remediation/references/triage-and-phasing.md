@@ -113,8 +113,8 @@ Use this map during each phase's in-scope review to inspect only the current pha
 | S2 | Suggestion | Unselected | — | Out of scope per Step 1 |
 
 ### Phase Execution & Verification
-- **Phase 1**: Converged in 1 iteration — `<verification command>` passed — Commit: `<sha or N/A>`
-- **Final Phase (Holistic Review)**: Converged in 1 iteration — `<full checks>` passed
+- **Phase 1**: Converged in 1 iteration — Reviews: `<e.g. code-review>` (0 blockers) — Checks/Actions: `<verification command>` passed — Commit: `<sha or N/A>`
+- **Final Phase (Holistic Review)**: Converged in 1 iteration — Reviews: `<e.g. code-review, doc-review>` (0 blockers) — Checks/Actions: `<full checks>` passed
 
 ### Non-Blocking Notes
 - `<Optional minor suggestions noted during re-reviews, or "None">`

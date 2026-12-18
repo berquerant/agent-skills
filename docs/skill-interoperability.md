@@ -131,6 +131,7 @@ flowchart TD
     DOC -->|"Security / quality standards"| CR
     DOC -->|"Documentation & comment standards"| DCR
     DOC -->|"Maintainability standards"| PA
+    DOC -->|"Phased multi-finding fixes"| RR
     DOC -->|"Proposes bug/security fix plan"| EPE
     DOC -->|"Proposes focused refactor"| RF
     DOC -->|"Proposes doc polish"| DR
@@ -150,6 +151,7 @@ flowchart TD
     DCR -->|"Drafts missing doc from scratch"| SW
     DCR -->|"Suggests comment discussions"| RD
 
+    SBR -->|"Phased multi-finding fixes"| RR
     SBR -->|"Plans policy/config fixes"| EPE
     SBR -->|"Step-gated policy remediation"| SG
     SBR -->|"Refines declarative policy docs"| DR
@@ -215,7 +217,8 @@ flowchart TD
     end
 
     subgraph FixHandoff ["Remediation Hand-offs"]
-        SG["step-gate<br/>(Phased skill fixes)"]
+        RR["review-remediation<br/>(Phased review-finding fixes)"]
+        SG["step-gate<br/>(Step-gated skill fixes)"]
         RF["refactor<br/>(Structural skill refactoring)"]
         DR["doc-refactor<br/>(Skill documentation & rubric polish)"]
         CS["command-snippet<br/>(Parameterize repeated commands)"]
@@ -224,7 +227,8 @@ flowchart TD
     %% Connections
     SC -->|"New skill validated by"| SR
     SR -.->|"Shares skill spec & checks"| SC
-    SR -->|"Suggests phased fixes"| SG
+    SR -->|"Phased multi-finding fixes"| RR
+    SR -->|"Suggests step-gated fixes"| SG
     SR -->|"Suggests structure cleanups"| RF
     SR -->|"Suggests doc refinement"| DR
 
