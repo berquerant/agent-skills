@@ -87,11 +87,11 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: `global/main/reusable/setup_pr_worktree v1` (Audit: Level 2 Moderate)
+- **Script**: [global/main/reusable/setup_pr_worktree v1](<file:///tmp/agent-skills-snippets/global--main--reusable--setup_pr_worktree-v1-<id8>.sh>) (Audit: Level 2 Moderate)
 - **Invocation**: `/tmp/agent-skills-snippets/global--main--reusable--setup_pr_worktree-v1-<id8>.sh "feature/sample-update" "/path/to/repo"`
 - **Purpose**: Fetch branch `feature/sample-update` and create an isolated worktree under `.git-worktree/feature/sample-update`.
-- **Arguments**: `$1` (`branch_name`): `feature/sample-update`; `$2` (`repo_dir`): `/path/to/repo`
-- **Side-Effects & Safety**: Write (fetches remote ref from `origin` and adds local worktree directory under `.git-worktree/`; no impact on `main`).
+- **Arguments**: `$1` (`branch_name`): `feature/sample-update`; `$2` (`repo_dir`): [repo](<file:///path/to/repo>)
+- **Side-Effects & Safety**: Write (fetches remote ref from `origin` and adds local worktree directory under [feature/sample-update](<file:///path/to/repo/.git-worktree/feature/sample-update>); no impact on `main`).
 ```
 
 ---

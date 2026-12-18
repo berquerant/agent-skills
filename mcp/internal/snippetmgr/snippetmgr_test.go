@@ -137,8 +137,8 @@ func TestManagerVersioningAndGetVerify(t *testing.T) {
 	wantV1Path := snippetmgr.FormatTempScriptPath(snippetmgr.TempScriptPathParams{Project: "agent-skills", Branch: "feat-snippet-mgr", Scope: snippetmgr.ScopeReusable, Name: "inspect_repo_status", Version: 1, SHA256: v1.SHA256})
 	assert.Equal(t, wantV1Path, v1.TempScriptPath)
 	assert.Contains(t, v1.PreExecutionNotice, "### 📋 Snippet Pre-Execution Notice")
-	assert.Contains(t, v1.PreExecutionNotice, "- **Script**:")
-	assert.NotContains(t, v1.PreExecutionNotice, "file://")
+	assert.Contains(t, v1.PreExecutionNotice, "- **Script**: [agent-skills/feat-snippet-mgr/reusable/inspect_repo_status v1](file://"+wantV1Path+")")
+	assert.NotContains(t, v1.PreExecutionNotice, root)
 	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, v1.NextAction)
 
 	v1DiskPath := filepath.Join(root, "agent-skills", "feat-snippet-mgr", "reusable", "inspect_repo_status_v1.sh")
@@ -377,11 +377,11 @@ func TestFeatureMCPIntegration(t *testing.T) {
 	require.False(t, createRes.IsError)
 	rawCreate := createRes.Content[0].(*mcp.TextContent).Text
 	assert.NotContains(t, rawCreate, tmp)
-	assert.NotContains(t, rawCreate, "file://")
 	var createOut snippetmgr.CreateOutput
 	require.NoError(t, json.Unmarshal([]byte(rawCreate), &createOut))
 	assert.True(t, createOut.Saved)
 	assert.Equal(t, "bash", createOut.Language)
 	wantOutPath := snippetmgr.FormatTempScriptPath(snippetmgr.TempScriptPathParams{Project: "agent-skills", Branch: "main", Scope: snippetmgr.ScopeOneOff, Name: "summarize_args", Version: 1, SHA256: createOut.SHA256})
 	assert.Equal(t, wantOutPath, createOut.TempScriptPath)
+	assert.Contains(t, createOut.PreExecutionNotice, "file://"+wantOutPath)
 }

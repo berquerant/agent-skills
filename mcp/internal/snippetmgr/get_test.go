@@ -108,13 +108,14 @@ func TestManagerGetBodyAndVerification(t *testing.T) {
 			assert.Equal(t, tt.wantValid, got.Valid)
 			if !tt.wantValid {
 				assert.Empty(t, got.TempScriptPath)
+				assert.NotContains(t, got.PreExecutionNotice, "file://")
 			} else {
 				assert.NotEmpty(t, got.TempScriptPath)
+				assert.Contains(t, got.PreExecutionNotice, "file://"+got.TempScriptPath)
 			}
 			rawJSON, err := json.Marshal(got)
 			require.NoError(t, err)
 			assert.NotContains(t, string(rawJSON), root)
-			assert.NotContains(t, string(rawJSON), "file://")
 		})
 	}
 }
@@ -155,7 +156,8 @@ func TestManagerLegacyMetaAndPythonTolerance(t *testing.T) {
 	gotJSON, err := json.Marshal(got)
 	require.NoError(t, err)
 	assert.NotContains(t, string(gotJSON), "/legacy/abs/path")
-	assert.NotContains(t, string(gotJSON), "file://")
+	assert.NotContains(t, string(gotJSON), "file:///a")
+	assert.Contains(t, got.PreExecutionNotice, "file://"+got.TempScriptPath)
 
 	// Simulate legacy python snippet metadata on disk: List stays healthy, Get marks invalid.
 	pyDir := filepath.Join(root, "demo", "main", "one-off")

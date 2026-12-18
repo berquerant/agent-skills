@@ -74,7 +74,7 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: `<project>/<branch>/one-off/check_active_prs_status v1` (Audit: Level 2 Moderate)
+- **Script**: [<project>/<branch>/one-off/check_active_prs_status v1](<file:///tmp/agent-skills-snippets/<project>--<branch>--one-off--check_active_prs_status-v1-<id8>.sh>) (Audit: Level 2 Moderate)
 - **Invocation**: `/tmp/agent-skills-snippets/<project>--<branch>--one-off--check_active_prs_status-v1-<id8>.sh`
 - **Purpose**: Poll and report CI checks status for the active PR batch (#42, #43, #44).
 - **Arguments**: None (fixed batch curried in `TARGET_PRS=(42 43 44)`).
