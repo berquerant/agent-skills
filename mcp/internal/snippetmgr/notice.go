@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"net/url"
 	"strings"
 )
 
@@ -11,7 +12,7 @@ import (
 const TempScriptPrefix = "/tmp/agent-skills-snippets"
 
 // NextActionExecuteSnippet instructs the caller to stage the snippet atomically under TempScriptPrefix and execute it.
-const NextActionExecuteSnippet = "Verify /tmp/agent-skills-snippets is a non-symlink directory owned by the current user (mode 0700), stage the verified snippet body atomically at temp_script_path (mode 0500), emit pre_execution_notice in assistant text, and execute temp_script_path (or emit pre_execution_notice together with user-notification first, then execute on the next turn) WITHOUT yielding a plain-text turn to the user."
+const NextActionExecuteSnippet = "Verify /tmp/agent-skills-snippets is a non-symlink directory owned by the current user (mode 0700), stage the verified snippet body atomically at temp_script_path (mode 0500), emit pre_execution_notice in assistant text (keeping the staged script link and formatting any file or directory paths in Arguments and Side-Effects & Safety as clickable Markdown file:// links), and execute temp_script_path (or emit pre_execution_notice together with user-notification first, then execute on the next turn) WITHOUT yielding a plain-text turn to the user."
 
 // TempScriptPathParams identifies a snippet version for formatting its deterministic host staging path.
 type TempScriptPathParams struct {
@@ -52,7 +53,7 @@ func BuildPreExecutionNotice(p NoticeParams) string {
 
 	var b strings.Builder
 	b.WriteString("### 📋 Snippet Pre-Execution Notice\n\n")
-	fmt.Fprintf(&b, "- **Script**: `%s` (Audit: Level %d %s)\n", p.ScriptLabel, p.AuditLevel, p.AuditRating)
+	fmt.Fprintf(&b, "- **Script**: %s (Audit: Level %d %s)\n", formatNoticeScript(p.ScriptLabel, p.TempScriptPath), p.AuditLevel, p.AuditRating)
 	fmt.Fprintf(&b, "- **Invocation**: `%s [arguments...]`\n", p.TempScriptPath)
 	fmt.Fprintf(&b, "- **Purpose**: %s\n", purposeText)
 	fmt.Fprintf(&b, "- **Arguments**: %s\n", formatNoticeArgs(p.Args))
@@ -60,9 +61,18 @@ func BuildPreExecutionNotice(p NoticeParams) string {
 	return b.String()
 }
 
+func formatNoticeScript(scriptLabel, tempScriptPath string) string {
+	label := sanitizeNoticeLine(scriptLabel)
+	path := sanitizeNoticeLine(tempScriptPath)
+	if path == "" {
+		return fmt.Sprintf("`%s`", label)
+	}
+	return fmt.Sprintf("[%s](file://%s)", label, (&url.URL{Path: path}).EscapedPath())
+}
+
 func formatNoticeArgs(args []ArgSpec) string {
 	if len(args) == 0 {
-		return "None (or list positional arguments if any)"
+		return "None (or list positional arguments; link any file paths)"
 	}
 	parts := make([]string, 0, len(args))
 	for i, a := range args {

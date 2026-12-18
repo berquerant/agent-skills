@@ -86,11 +86,11 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: `global/main/reusable/cleanup_pr_worktree v1` (Audit: Level 2 Moderate)
+- **Script**: [global/main/reusable/cleanup_pr_worktree v1](<file:///tmp/agent-skills-snippets/global--main--reusable--cleanup_pr_worktree-v1-<id8>.sh>) (Audit: Level 2 Moderate)
 - **Invocation**: `/tmp/agent-skills-snippets/global--main--reusable--cleanup_pr_worktree-v1-<id8>.sh "feature/sample-update" "/path/to/repo"`
 - **Purpose**: Remove isolated worktree `.git-worktree/feature/sample-update` and delete local branch `feature/sample-update`.
-- **Arguments**: `$1` (`branch_name`): `feature/sample-update`; `$2` (`repo_dir`): `/path/to/repo`
-- **Side-Effects & Safety**: Destructive (removes `.git-worktree/feature/sample-update` from local filesystem and deletes local branch `feature/sample-update`; remote branches are untouched).
+- **Arguments**: `$1` (`branch_name`): `feature/sample-update`; `$2` (`repo_dir`): [repo](<file:///path/to/repo>)
+- **Side-Effects & Safety**: Destructive (removes [feature/sample-update](<file:///path/to/repo/.git-worktree/feature/sample-update>) from local filesystem and deletes local branch `feature/sample-update`; remote branches are untouched).
 ```
 
 ---

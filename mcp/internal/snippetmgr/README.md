@@ -35,7 +35,7 @@ stateDiagram-v2
 
 ## Invariants & Security Boundaries
 
-- **Opaque server storage**: Server absolute paths and `file://` links are never returned to callers; agents retrieve verified snippet bodies via `snippet_get` and stage them atomically into `/tmp/agent-skills-snippets/`.
+- **Opaque server storage**: Server storage absolute paths (and `file://` links to server storage) are never returned to callers; agents retrieve verified snippet bodies via `snippet_get` and stage them atomically into `/tmp/agent-skills-snippets/`, and `pre_execution_notice` links only to that host-staged fixed-prefix `temp_script_path`.
 - **Write-once read-only storage**: Saved snippet files use mode `0400`; modifying a snippet always produces a new incremented version.
 - **Integrated SHA-256 verification**: `snippet_get` verifies active status, read-only permissions, and SHA-256 digest before returning `valid: true` and `pre_execution_notice`.
 - **Secret & path guarding**: Code and metadata are screened with [`internal/guard`](../guard/README.md) (`CheckNoSecrets`, `CheckPathAllowed`); disk mutations use [`internal/store`](../store/README.md) atomic writes and locks.

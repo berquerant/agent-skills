@@ -30,7 +30,7 @@ func TestBuildPreExecutionNoticeCompact(t *testing.T) {
 			},
 			wantContains: []string{
 				"### 📋 Snippet Pre-Execution Notice",
-				"- **Script**: `demo/main/reusable/check v1` (Audit: Level 1 Transparent)",
+				"- **Script**: [demo/main/reusable/check v1](file:///tmp/agent-skills-snippets/demo--check-v1.sh) (Audit: Level 1 Transparent)",
 				"- **Invocation**: `/tmp/agent-skills-snippets/demo--check-v1.sh [arguments...]`",
 				"- **Purpose**: Inspect pull request checks",
 				"- **Arguments**: `$1` (`pr_num`, required): Pull request number; `$2` (`repo_dir`): Target repository",
@@ -48,7 +48,8 @@ func TestBuildPreExecutionNoticeCompact(t *testing.T) {
 				AccessMode:     snippetmgr.AccessModeWrite,
 			},
 			wantContains: []string{
-				"- **Arguments**: None (or list positional arguments if any)",
+				"- **Script**: [demo/main/one-off/update v1](file:///tmp/agent-skills-snippets/demo--update-v1.sh) (Audit: Level 2 Moderate)",
+				"- **Arguments**: None (or list positional arguments; link any file paths)",
 				"- **Side-Effects & Safety**: Write (creates or modifies state; specify affected targets & reversibility)",
 			},
 		},
@@ -62,8 +63,22 @@ func TestBuildPreExecutionNoticeCompact(t *testing.T) {
 				AccessMode:     snippetmgr.AccessModeDestructive,
 			},
 			wantContains: []string{
+				"- **Script**: [demo/main/one-off/clean v1](file:///tmp/agent-skills-snippets/demo--clean-v1.sh) (Audit: Level 1 Transparent)",
 				"- **Purpose**: <Explain what the script does and why a snippet was necessary>",
 				"- **Side-Effects & Safety**: Destructive (deletes or irreversibly modifies state; specify affected targets)",
+			},
+		},
+		{
+			name: "empty temp script path falls back to inline code",
+			params: snippetmgr.NoticeParams{
+				ScriptLabel: "demo/main/one-off/fallback v1",
+				Purpose:     "Fallback label rendering",
+				AuditLevel:  1,
+				AuditRating: "Transparent",
+				AccessMode:  snippetmgr.AccessModeReadOnly,
+			},
+			wantContains: []string{
+				"- **Script**: `demo/main/one-off/fallback v1` (Audit: Level 1 Transparent)",
 			},
 		},
 	}
@@ -74,7 +89,9 @@ func TestBuildPreExecutionNoticeCompact(t *testing.T) {
 			for _, want := range tt.wantContains {
 				assert.Contains(t, got, want)
 			}
-			assert.NotContains(t, got, "file://")
+			if tt.params.TempScriptPath == "" {
+				assert.NotContains(t, got, "file://")
+			}
 			assert.Equal(t, 5, strings.Count(got, "\n- **"))
 		})
 	}

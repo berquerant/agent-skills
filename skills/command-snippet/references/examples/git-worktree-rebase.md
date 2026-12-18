@@ -85,10 +85,10 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: `global/main/reusable/rebase_worktree v1` (Audit: Level 2 Moderate)
+- **Script**: [global/main/reusable/rebase_worktree v1](<file:///tmp/agent-skills-snippets/global--main--reusable--rebase_worktree-v1-<id8>.sh>) (Audit: Level 2 Moderate)
 - **Invocation**: `/tmp/agent-skills-snippets/global--main--reusable--rebase_worktree-v1-<id8>.sh "/path/to/worktree"`
 - **Purpose**: Check and rebase local worktree branch onto `origin/main`.
-- **Arguments**: `$1` (`worktree_dir`): `/path/to/worktree` (target git worktree path)
+- **Arguments**: `$1` (`worktree_dir`): [worktree](<file:///path/to/worktree>) (target git worktree path)
 - **Side-Effects & Safety**: Write (rewrites local commit history on the worktree branch; skips safely if already up to date; halts cleanly on conflicts).
 ```
 

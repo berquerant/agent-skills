@@ -84,11 +84,11 @@ Present this notice to the user before running the snippet:
 ```markdown
 ### 📋 Snippet Pre-Execution Notice
 
-- **Script**: `<project>/<branch>/reusable/run_mise_test v1` (Audit: Level 2 Moderate)
+- **Script**: [<project>/<branch>/reusable/run_mise_test v1](<file:///tmp/agent-skills-snippets/<project>--<branch>--reusable--run_mise_test-v1-<id8>.sh>) (Audit: Level 2 Moderate)
 - **Invocation**: `/tmp/agent-skills-snippets/<project>--<branch>--reusable--run_mise_test-v1-<id8>.sh "/path/to/repo"`
-- **Purpose**: Run the pinned `test` task defined in `mise.toml` for `/path/to/repo`.
-- **Arguments**: `$1` (`repo_dir`): `/path/to/repo` (repository root directory)
-- **Side-Effects & Safety**: Read-only verification task (`mise run test`; constrained strictly to the `test` task defined in `mise.toml`).
+- **Purpose**: Run the pinned `test` task defined in [mise.toml](<file:///path/to/repo/mise.toml>) for [repo](<file:///path/to/repo>).
+- **Arguments**: `$1` (`repo_dir`): [repo](<file:///path/to/repo>) (repository root directory)
+- **Side-Effects & Safety**: Read-only verification task (`mise run test`; constrained strictly to the `test` task defined in [mise.toml](<file:///path/to/repo/mise.toml>)).
 ```
 
 ---

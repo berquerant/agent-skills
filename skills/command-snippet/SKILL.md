@@ -136,19 +136,20 @@ Verify: The snippet is saved or verified (`valid: true`, `0400` opaque storage),
 
 Output the mandatory notice and invoke the snippet atomically—never run silently and never yield a plain-text turn between notice and execution:
 
-1. **Emit Compact Pre-Execution Notice (Mandatory)**:
-   Immediately before invoking execution (or notification + execution), output the compact 5-line notice block in the conversation (using `pre_execution_notice` from `snippet_create` / `snippet_get`, filling any remaining placeholders):
+1. **Stage & Emit Compact Pre-Execution Notice (Mandatory)**:
+   First stage the verified snippet body atomically into `/tmp/agent-skills-snippets/` (verifying the directory is owner-only `0700` and not a symlink, writing via a temp file + `chmod 0500` + atomic `mv` to `temp_script_path`) so the staged script link is immediately navigable. Then, immediately before invoking execution (or notification + execution), output the compact 5-line notice block in the conversation (using `pre_execution_notice` from `snippet_create` / `snippet_get`, keeping the `- **Script**` link to `temp_script_path`, and filling any remaining placeholders):
 
    ```markdown
    ### 📋 Snippet Pre-Execution Notice
 
-   - **Script**: `<project>/<branch>/<scope>/<name> v<version>` (Audit: Level <N> <Rating>)
+   - **Script**: [<project>/<branch>/<scope>/<name> v<version>](<file:///tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.sh>) (Audit: Level <N> <Rating>)
    - **Invocation**: `/tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.sh [arguments...]`
    - **Purpose**: <Clear, concrete explanation of what the script does and why a snippet was necessary>
-   - **Arguments**: <`$1` (`name`): value — meaning; or "None">
-   - **Side-Effects & Safety**: <Read-only / Write / Destructive; affected targets and reversibility>
+   - **Arguments**: <`$1` (`name`): [basename](<file:///path/to/target>) — meaning; or "None">
+   - **Side-Effects & Safety**: <Read-only / Write / Destructive; affected targets as clickable links ([file](<file:///path/to/file>)) and reversibility>
    ```
 
+   - **Link the staged script and all invocation files**: Keep `- **Script**` linked to the host-staged `temp_script_path` (`file://` URI, never server storage paths), and format every navigable file or directory path used in the invocation (positional/flag arguments, curried input/config files, or created/modified/deleted targets in `- **Arguments**` and `- **Side-Effects & Safety**`) as a clickable Markdown `file://` link (`[label](target)`). Keep `- **Invocation**` as the verbatim command line in backticks so it matches the approval prompt.
    - Informal, single-sentence mentions (e.g., "Running script now to check files.") are strictly prohibited.
 2. **Execute Without Yielding the Turn**:
    Choose the topology matching your environment's notification setup:
@@ -158,7 +159,7 @@ Output the mandatory notice and invoke the snippet atomically—never run silent
      - **Good**: `[Notice text] + [shell tool call]` (or `[Notice text] + [notification tool call]` → next turn `[shell tool call]`).
      - **Bad A (Silent execution)**: `[shell tool call]` with no Pre-Execution Notice.
      - **Bad B (Premature turn yield)**: `[Notice text]` followed by ending the turn with no tool call.
-   - **Atomic Fixed-Prefix Staging & Direct Invocation**: Stage the verified snippet body into `/tmp/agent-skills-snippets/` (verifying the directory is owner-only `0700` and not a symlink, writing via a temp file + `chmod 0500` + atomic `mv` to `temp_script_path`), then execute `temp_script_path [args...]` directly so approval engines bind permissions to the fixed `/tmp/agent-skills-snippets/` prefix (`argv[0]`).
+   - **Direct Invocation**: Execute `temp_script_path [args...]` directly so approval engines bind permissions to the fixed `/tmp/agent-skills-snippets/` prefix (`argv[0]`).
    - **Prohibit Generic Interpreter Prefixes & Compound Chmod Lines**: Do **not** prepend `bash` or `sh` (which requests blanket interpreter permission), and do **not** chain `chmod +x ... && exec ...` in the invocation line.
 3. **Verify Outcome & Record Invocation**:
    - Check the command exit code and output against expectations.
@@ -192,7 +193,7 @@ Verify: Unneeded temporary files and superseded snippet versions are disposed of
 - **Include a complete documentation header**: Document purpose, arguments, usage, and prerequisites at the top of every snippet file.
 - **Treat saved snippets as write-once (immutable)**: Submit any revision, bug fix, or simplification via `snippet_create` with the same base `name` (auto-versioned to `v2`, never appending `_vN`) rather than editing in place to prevent TOCTOU approval discrepancies.
 - **Audit intelligibility before execution**: Evaluate every snippet with `snippet-review` prior to execution.
-- **Output Pre-Execution Notice without yielding the turn**: Present the compact 5-line `### 📋 Snippet Pre-Execution Notice` block and either invoke the execution tool in the same turn, or pair Notice + `user-notification` in Turn N and invoke the execution tool in Turn N+1; strictly prohibit ending a plain-text turn between notice output and tool execution.
+- **Output Pre-Execution Notice with clickable links and without yielding the turn**: Stage the script at `temp_script_path` first, present the compact 5-line `### 📋 Snippet Pre-Execution Notice` block linking the staged script (`- **Script**`) and all file/directory paths used or affected by the invocation (`- **Arguments**` and `- **Side-Effects & Safety**`), and either invoke the execution tool in the same turn, or pair Notice + `user-notification` in Turn N and invoke the execution tool in Turn N+1; strictly prohibit ending a plain-text turn between notice output and tool execution.
 - **Encapsulate atomic task stages rather than single command wrapping**: Group deterministic sequences of commands forming a single logical milestone (e.g., resolve -> commit -> verify) into an atomic snippet per [approvable-patterns.md](references/approvable-patterns.md) to prevent script proliferation and approval fatigue, while keeping dynamic subcommands strictly forbidden.
 - **Curry multi-target batches into zero-argument monitor snippets**: For repetitive polling across a fixed batch of items (e.g. active PR CI checks), curry the target list into a zero-argument snippet (e.g. `./check_active_prs_status.sh`) to enable invariant, friction-free re-execution under approval rules without argument drift.
 - **Universal directory context encapsulation**: Validate target paths and enter the target directory via `cd "${target_dir:?}"` inside the script per [approvable-patterns.md](references/approvable-patterns.md) instead of relying on tool-specific options (`git -C` vs `gh`).
