@@ -71,19 +71,11 @@ jobs:
       - name: Setup buildx
         uses: berquerant/reusable-workflows/actions/setup-buildx@v0.11.1
 
-      - name: Build images with docker bake
-        env:
-          IMAGE_REGISTRY: local
-          IMAGE_TAG: ci
-          VERSION: ci
-        run: docker buildx bake --load
+      - name: Setup mise
+        uses: jdx/mise-action@v5.6.0
 
-      - name: Smoke test distroless containers
-        env:
-          IMAGE_REGISTRY: local
-          IMAGE_TAG: ci
-          VERSION: ci
-        run: ./bin/smoke-test-docker.sh
+      - name: Build and run container E2E tests
+        run: mise run docker:e2e-test
 
   actions-lock:
     name: Verify actions.lock
