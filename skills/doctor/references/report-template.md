@@ -38,9 +38,9 @@ For axis B, apply an impact-versus-effort matrix (`P0`–`P3`); findings marked 
 ```markdown
 # 🩺 Doctor Report
 
-**Mode**: <project|recent> × <quick|thorough>
-**Scope**: <what was examined, and the rule that selected it>
-**Limits**: <files not read, tools not run or unavailable>
+**Mode**: <recent|scoped|project> × <full|surface|dir-depth=N|call-depth=N> × <quick|standard|thorough>
+**Scope**: <selected files/paths, applied range/paths options, and the rule that selected them>
+**Limits**: <Reach cutoffs (excluded deeper dirs/callees/dynamic calls), files not read, tools not run or unavailable>
 
 ## Diagnostic Summary
 | Axis | Status | Findings (🔴/🟡/🟢) |

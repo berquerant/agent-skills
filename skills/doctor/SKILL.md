@@ -1,7 +1,7 @@
 ---
 name: doctor
 description: >-
-  Use this skill for focused, mode-selectable (quick/thorough, project/recent changes) health checkups across documentation, maintainability, latent bugs, and security risks. Produces an evidence-backed remediation plan; for full-repo letter-grade baseline audits, prefer project-audit.
+  Use this skill for focused, mode-selectable (Target: recent/scoped/project, Reach: full/surface/dir-depth/call-depth, Depth: quick/standard/thorough) health checkups across documentation, maintainability, latent bugs, and security risks. Produces an evidence-backed remediation plan; for full-repo letter-grade baseline audits, prefer project-audit.
 license: MIT
 ---
 
@@ -15,7 +15,7 @@ This skill is **read-only**. It covers the Explore and Plan phases and the appro
 The Execute phase belongs to the mutation skills that the user approves in Step 5.
 
 It reuses the criteria of sibling skills instead of restating them:
-- [modes.md](references/modes.md): the two mode axes, their defaults, and the scope rules.
+- [modes.md](references/modes.md): the three mode axes (Target, Reach, Depth), their options and defaults, presets, and scope rules.
 - [diagnostic-axes.md](references/diagnostic-axes.md): the four diagnostic axes, each linked to the sibling criteria that define its checks.
 - [report-template.md](references/report-template.md): the finding format and the report and plan template.
 
@@ -23,27 +23,28 @@ It reuses the criteria of sibling skills instead of restating them:
 
 ## Prerequisites
 
-- Read access to the target project. A git repository is needed for the `recent` target; for `project` in a non-git directory, the baseline uses a file listing instead.
-- The project's own lint, test, and vulnerability tools are optional and used only in `thorough` depth. Without them, perform the same checks by reading the code.
+- Read access to the target project. A git repository is needed for `recent` (or `scoped` with `range`); for `project` or path-only `scoped` in a non-git directory, the baseline uses a file listing instead.
+- The project's own lint, type-check, test, and vulnerability tools are optional and used in `standard` (cheap checks) and `thorough` (full checks). Without them, perform the same checks by reading the code.
 
 ---
 
 ## Step 1: Select Mode & Fix the Scope
 
-1. Pick one value per axis, as defined in [modes.md](references/modes.md):
-   - **Target**: `project` (whole project) or `recent` (recent changes).
-   - **Depth**: `quick` (fast and rough) or `thorough` (careful and exhaustive).
-2. If the user gave no preference, propose `recent` × `quick` and ask for confirmation.
-3. List the files in scope, following the scope rules in [modes.md](references/modes.md).
+1. Pick one value per axis (plus any Target options), as defined in [modes.md](references/modes.md):
+   - **Target**: `recent` (recent changes, optional `range`/`paths`), `scoped` (required `paths`, optional `range`), or `project` (whole project).
+   - **Reach**: `full` (leaf internals), `surface` (entry points and public boundaries), `dir-depth=<N>` (default `2`), or `call-depth=<N>` (default `2`).
+   - **Depth**: `quick` (static sampling, no tool runs), `standard` (broad reading plus cheap lint/type-check/targeted tests), or `thorough` (exhaustive reading, full tests, vulnerability and history scans).
+2. If the user gave no preference, propose `recent` × `full` × `quick` and ask for confirmation.
+3. List the files (and entry points, when using `surface` or `call-depth`) in scope, following the scope and reach rules in [modes.md](references/modes.md).
 4. Record a baseline: `git status --short` in a git repository, or a file listing with modification times otherwise.
 
-Verify: The target, the depth, the file list in scope, and the baseline state are all stated.
+Verify: The target (and any options), reach, depth, in-scope file/entry-point list, and baseline state are all stated.
 
 ---
 
 ## Step 2: Explore (Diagnose)
 
-Examine the scope along the four axes in [diagnostic-axes.md](references/diagnostic-axes.md), using the depth chosen in Step 1:
+Examine the scope along the four axes in [diagnostic-axes.md](references/diagnostic-axes.md), using the `Reach` and `Depth` chosen in Step 1:
 
 - **A. Documentation & comments**
 - **B. Maintainability**
@@ -113,4 +114,4 @@ Verify: Each approved item has a named next skill, and the order is stated when 
 - **Ground findings in observed evidence**: Report only directly observed locations and tool outputs, keeping facts separate from interpretations per `evidentiary-inquiry`.
 - **Reuse sibling checklists by reference**: Link to `code-review` and `project-audit` criteria rather than duplicating them.
 - **Hand off remediation sequentially**: Recommend owner skills (`review-remediation`, `doc-refactor`, `refactor`, `explore-plan-execute`, `step-gate`) for user approval rather than invoking them as hidden subroutines.
-- **State scope limits transparently**: Document what `quick` mode or missing tools did not cover so a clean quick checkup is not mistaken for an exhaustive audit.
+- **State scope limits transparently**: Document what `quick` mode, limited `Reach` (`surface`, `dir-depth`, `call-depth`), or missing tools did not cover so a bounded checkup is not mistaken for an exhaustive audit.
