@@ -29,7 +29,7 @@ flowchart TD
     end
 
     subgraph Remediation ["5. Remediation & PR Lifecycle"]
-        REM["Code & Doc Authoring<br/>(refactor, doc-refactor, structured-writing, diff-continue, resolve-dependency-prs, resolve-recent-dependency-prs, multi-repo-change, change-message, review-discussion)"]
+        REM["Code & Doc Authoring<br/>(refactor, doc-refactor, structured-writing, diff-continue, review-remediation, resolve-dependency-prs, resolve-recent-dependency-prs, multi-repo-change, change-message, review-discussion)"]
     end
 
     subgraph Meta ["6. Meta & Lifecycle"]
@@ -117,6 +117,7 @@ flowchart TD
         DR["doc-refactor<br/>(Doc refinement, zero code change)"]
         SW["structured-writing<br/>(New docs, RFCs & proposals)"]
         DC["diff-continue<br/>(Complete work-in-progress diffs)"]
+        RR["review-remediation<br/>(Phased review-finding fixes & holistic review)"]
         RD["review-discussion<br/>(Resolve PR/MR review comments)"]
     end
 
@@ -130,6 +131,7 @@ flowchart TD
     DOC -->|"Security / quality standards"| CR
     DOC -->|"Documentation & comment standards"| DCR
     DOC -->|"Maintainability standards"| PA
+    DOC -->|"Phased multi-finding fixes"| RR
     DOC -->|"Proposes bug/security fix plan"| EPE
     DOC -->|"Proposes focused refactor"| RF
     DOC -->|"Proposes doc polish"| DR
@@ -138,20 +140,24 @@ flowchart TD
     EI -->|"Recommends doc remediation"| DR
     EI -->|"Recommends planned fix"| SG
 
+    CR -->|"Phased multi-finding fixes"| RR
     CR -->|"Dedicated documentation audit"| DCR
     CR -->|"Suggests comment resolutions"| RD
     CR -->|"Suggests documentation clarity"| DR
     CR -->|"Suggests refactoring"| RF
 
+    DCR -->|"Phased multi-finding fixes"| RR
     DCR -->|"Proposes document refinement"| DR
     DCR -->|"Drafts missing doc from scratch"| SW
     DCR -->|"Suggests comment discussions"| RD
 
+    SBR -->|"Phased multi-finding fixes"| RR
     SBR -->|"Plans policy/config fixes"| EPE
     SBR -->|"Step-gated policy remediation"| SG
     SBR -->|"Refines declarative policy docs"| DR
     SBR -->|"App code & release security audit"| CR
 
+    PA -->|"Phased multi-finding fixes"| RR
     PA -->|"Prioritized debt remediation"| RF
     PA -->|"Phased multi-step fixes"| SG
 
@@ -211,7 +217,8 @@ flowchart TD
     end
 
     subgraph FixHandoff ["Remediation Hand-offs"]
-        SG["step-gate<br/>(Phased skill fixes)"]
+        RR["review-remediation<br/>(Phased review-finding fixes)"]
+        SG["step-gate<br/>(Step-gated skill fixes)"]
         RF["refactor<br/>(Structural skill refactoring)"]
         DR["doc-refactor<br/>(Skill documentation & rubric polish)"]
         CS["command-snippet<br/>(Parameterize repeated commands)"]
@@ -220,7 +227,8 @@ flowchart TD
     %% Connections
     SC -->|"New skill validated by"| SR
     SR -.->|"Shares skill spec & checks"| SC
-    SR -->|"Suggests phased fixes"| SG
+    SR -->|"Phased multi-finding fixes"| RR
+    SR -->|"Suggests step-gated fixes"| SG
     SR -->|"Suggests structure cleanups"| RF
     SR -->|"Suggests doc refinement"| DR
 

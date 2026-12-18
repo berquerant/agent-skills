@@ -86,6 +86,7 @@ Present the structured report to the user.
 - If any public exposure or security risk is detected, highlight a clear warning upfront before other findings.
 - When posting feedback as inline review comments or notes on a PR/MR, format and discuss them following `review-discussion`.
 - Provide an executive summary and recommend sequential hand-off options based on findings:
+  - **For phased multi-finding remediation with per-phase convergence and holistic review**: Recommend `review-remediation`.
   - **For behavior-preserving cleanup & refactoring**: Recommend `refactor`.
   - **For dedicated documentation, specification, or guide audit**: Recommend `doc-review`.
   - **For pure documentation & comment clarifications**: Recommend `doc-refactor`.

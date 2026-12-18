@@ -11,14 +11,14 @@ This reference provides the intent classification criteria, recommended entry sk
 | **Feature Work & Non-Trivial Implementation** | "Add a new feature...", "Implement XYZ", "Create new component" | `explore-plan-execute` | `step-gate` (if complex) → `change-message` |
 | **High-Risk / Ambiguous Tasks** | "Redesign architecture", "Major migration", unclear trade-offs | `scrutinize-plan-execute` | `step-gate` → `checkpoint-log` → `change-message` |
 | **Stepwise Critical Execution** | "Execute this plan step by step", destructive operations, DB changes | `step-gate` | `checkpoint-log` → `project-status` → `change-message` |
-| **Holistic Health Check & Triage** | "Check the project", "Diagnose repository", "Find issues" | `doctor` | `refactor` / `doc-refactor` / `step-gate` |
-| **Code Review & Security Audit** | "Review this PR", "Review recent commits", "Security check" | `code-review` | `review-discussion` / `refactor` / `doc-refactor` |
-| **Deep Project & Debt Audit** | "Analyze maintainability", "Audit tech debt & exposure" | `project-audit` | `refactor` / `step-gate` |
+| **Holistic Health Check & Triage** | "Check the project", "Diagnose repository", "Find issues" | `doctor` | `review-remediation` / `refactor` / `doc-refactor` / `step-gate` |
+| **Code Review & Security Audit** | "Review this PR", "Review recent commits", "Security check" | `code-review` | `review-remediation` / `review-discussion` / `refactor` / `doc-refactor` |
+| **Deep Project & Debt Audit** | "Analyze maintainability", "Audit tech debt & exposure" | `project-audit` | `review-remediation` / `refactor` / `step-gate` |
 | **Working Tree & Diff Drift** | "Check current git status", "Did tests pass?", "Any uncommitted changes?" | `project-status` | `diff-continue` / `refactor` |
 | **Behavior-Preserving Refactoring** | "Clean up this module without changing behavior", "DRY this code" | `refactor` | `code-review` → `change-message` |
 | **Documentation & Comment Clarification** | "Improve docstrings", "Clarify comments without touching code" | `doc-refactor` | `project-status` → `change-message` |
-| **Technical Documentation Review** | "Review this documentation", "Review README/docs", "Check doc accuracy", "Audit doc drift" | `doc-review` | `doc-refactor` / `review-discussion` / `change-message` |
-| **Sandbox & Harness Policy Review** | "Audit sandbox config", "Review harness policy", "Triage sandbox violation logs", "Check agent isolation boundaries" | `sandbox-review` | `explore-plan-execute` / `step-gate` / `doc-refactor` / `code-review` |
+| **Technical Documentation Review** | "Review this documentation", "Review README/docs", "Check doc accuracy", "Audit doc drift" | `doc-review` | `review-remediation` / `doc-refactor` / `review-discussion` / `change-message` |
+| **Sandbox & Harness Policy Review** | "Audit sandbox config", "Review harness policy", "Triage sandbox violation logs", "Check agent isolation boundaries" | `sandbox-review` | `review-remediation` / `explore-plan-execute` / `step-gate` / `doc-refactor` / `code-review` |
 | **Structured Document & Proposal Drafting** | "Write an RFC/ADR/design doc", "Draft a proposal or report", "Structure this explanation" | `structured-writing` | `doc-review` / `doc-refactor` / `change-message` |
 | **Continuing Partial Diffs** | "Apply this WIP pattern to the rest of the codebase" | `diff-continue` | `refactor` → `change-message` |
 | **Parallel Branch / Isolated Work** | "Work in a separate branch/worktree", "Isolate changes" | `git-worktree` | `explore-plan-execute` / `multi-repo-change` |
@@ -28,9 +28,10 @@ This reference provides the intent classification criteria, recommended entry sk
 | **Cross-Repo Dependency Discovery** | "Check open dependency PRs across all repositories" | `resolve-recent-dependency-prs` | `resolve-dependency-prs` |
 | **Commit & PR Message Crafting** | "Write a commit message", "Describe this PR" | `change-message` | — |
 | **PR Comment Discussion & Resolution** | "Reply to review comments", "Resolve PR discussion" | `review-discussion` | `refactor` / `change-message` |
+| **Phased Review-Finding Remediation** | "Fix review findings", "Address critical/warning/suggestion items in phases", "Plan and apply review fixes" | `review-remediation` | `project-status` / `change-message` / `review-discussion` |
 | **Evidence-Backed Investigation** | "Investigate root cause with evidence", "Verify facts across versions", "Evaluate tool/library capabilities" | `evidentiary-inquiry` | `explore-plan-execute` / `scrutinize-plan-execute` / `refactor` |
 | **Creating New Skills** | "Create a new agent skill", "Add a skill for XYZ" | `skill-creator` | `skill-review` |
-| **Auditing Skills** | "Review this skill against specs", "Check skills consistency" | `skill-review` | `step-gate` / `refactor` / `doc-refactor` |
+| **Auditing Skills** | "Review this skill against specs", "Check skills consistency" | `skill-review` | `review-remediation` / `step-gate` / `refactor` / `doc-refactor` |
 | **Modernizing Skills for New Models / SDKs** | "Update skills for new model capabilities", "Align skill criteria with harness/SDK changes" | `skill-modernize` | `skill-review` → `step-gate` → `refactor` → `doc-refactor` |
 | **Task Dependency & Idle Wait Scheduling** | "Schedule dependent tasks as DAG", "Parallel tasks with CI wait", "Interleave tasks when waiting" | `task-dependency-pipeline` | `step-gate` → `change-message` |
 | **Creating MCP Servers** | "Build an MCP server", "Scaffold MCP tools" | `mcp-creator` | `explore-plan-execute` |
@@ -74,6 +75,7 @@ Is the request clear and targeted at a single skill?
 ### Pattern A: Diagnostic & Remediation
 1. Entry: `doctor` (or `project-audit` / `code-review` / `doc-review` / `sandbox-review`)
 2. Remediation Gate:
+   - For phased multi-finding remediation with convergence & holistic review: `review-remediation`
    - For code cleanup: `refactor`
    - For doc/comment polish: `doc-refactor`
    - For architecture/bug fixes: `explore-plan-execute` + `step-gate`

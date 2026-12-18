@@ -100,6 +100,7 @@ Present the structured review report using [report-template.md](references/repor
 3. **Confirm Workspace Baseline**:
    - Run `git status --short` to verify zero file modifications occurred during the review.
 4. **Recommend Sequential Hand-Off Options**:
+   - **For phased multi-finding remediation with per-phase convergence and holistic review**: Recommend `review-remediation`.
    - **For applying text updates, comment additions, or structural rewrites**: Recommend `doc-refactor`.
    - **For drafting missing documentation, RFCs, or ADRs from scratch**: Recommend `structured-writing`.
    - **For posting review comments or conducting interactive PR discussions**: Recommend `review-discussion`.
