@@ -42,15 +42,20 @@ description = "Run go fix -diff on mcp module"
 dir = "mcp"
 run = "go fix -diff ./..."
 
+# Default 'go vet ./...' skips //go:build e2e files; vet ./e2e/... explicitly with -tags=e2e.
 [tasks."mcp:vet"]
 description = "Run go vet on mcp module"
 dir = "mcp"
-run = "go vet ./..."
+run = """
+go vet ./...
+go vet -tags=e2e ./e2e/...
+"""
 
+# --build-tags=e2e includes //go:build e2e files in addition to all default (untagged) Go files.
 [tasks."mcp:golangci-lint"]
 description = "Run golangci-lint on mcp module"
 dir = "mcp"
-run = "golangci-lint run --no-config"
+run = "golangci-lint run --no-config --build-tags=e2e"
 
 [tasks."mcp:readme-gen"]
 description = "Generate mcp/README.md from CLI help output"
@@ -95,9 +100,15 @@ go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp
 go build -o bin/agent-skills-lint ./cmd/agent-skills-lint
 """
 
-[tasks."docker:smoke-test"]
-description = "Build distroless container images and run smoke tests locally"
-run = "./bin/smoke-test-docker.sh --build"
+[tasks."docker:build"]
+description = "Build distroless container images locally with docker buildx bake"
+run = 'IMAGE_REGISTRY="${IMAGE_REGISTRY:-local}" IMAGE_TAG="${IMAGE_TAG:-ci}" VERSION="${VERSION:-${IMAGE_TAG:-ci}}" docker buildx bake --load'
+
+[tasks."docker:e2e-test"]
+description = "Build distroless container images and run container E2E tests"
+depends = ["docker:build"]
+dir = "mcp"
+run = "go test -tags=e2e -v -count=1 ./e2e/..."
 
 [tasks.check]
 description = "Run all checks"
