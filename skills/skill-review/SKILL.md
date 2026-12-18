@@ -85,7 +85,7 @@ Verify: Every checklist item in dimensions 4–6 has an explicit Pass, Warn, or 
 1. Compute each dimension status and the overall verdict using the **Verdict Rules** in [skill-review-checklist.md](references/skill-review-checklist.md).
 2. Format the report using [report-template.md](references/report-template.md) (including the cross-skill summary in batch mode), formatting all paths and locations as clickable Markdown links and providing a concrete remedy for every `[F]` or `[W]`.
 3. Re-run `git status --short` to confirm the workspace matches the Step 1 baseline.
-4. Recommend the appropriate follow-up mutation skill for user approval: `step-gate` for phased fixes, `refactor` for structural changes, or `doc-refactor` for documentation refinements.
+4. Recommend the appropriate follow-up mutation skill for user approval: `review-remediation` for phased multi-finding remediation with per-phase convergence and holistic review, `step-gate` for step-gated fixes, `refactor` for structural changes, or `doc-refactor` for documentation refinements.
 
 Verify: The report is complete with concrete remedies, `git status --short` matches the Step 1 baseline, and next-step hand-off options are presented.
 

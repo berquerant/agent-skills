@@ -29,7 +29,7 @@ flowchart TD
     end
 
     subgraph Remediation ["5. Remediation & PR Lifecycle"]
-        REM["Code & Doc Authoring<br/>(refactor, doc-refactor, structured-writing, diff-continue, resolve-dependency-prs, resolve-recent-dependency-prs, multi-repo-change, change-message, review-discussion)"]
+        REM["Code & Doc Authoring<br/>(refactor, doc-refactor, structured-writing, diff-continue, review-remediation, resolve-dependency-prs, resolve-recent-dependency-prs, multi-repo-change, change-message, review-discussion)"]
     end
 
     subgraph Meta ["6. Meta & Lifecycle"]
@@ -117,6 +117,7 @@ flowchart TD
         DR["doc-refactor<br/>(Doc refinement, zero code change)"]
         SW["structured-writing<br/>(New docs, RFCs & proposals)"]
         DC["diff-continue<br/>(Complete work-in-progress diffs)"]
+        RR["review-remediation<br/>(Phased review-finding fixes & holistic review)"]
         RD["review-discussion<br/>(Resolve PR/MR review comments)"]
     end
 
@@ -138,11 +139,13 @@ flowchart TD
     EI -->|"Recommends doc remediation"| DR
     EI -->|"Recommends planned fix"| SG
 
+    CR -->|"Phased multi-finding fixes"| RR
     CR -->|"Dedicated documentation audit"| DCR
     CR -->|"Suggests comment resolutions"| RD
     CR -->|"Suggests documentation clarity"| DR
     CR -->|"Suggests refactoring"| RF
 
+    DCR -->|"Phased multi-finding fixes"| RR
     DCR -->|"Proposes document refinement"| DR
     DCR -->|"Drafts missing doc from scratch"| SW
     DCR -->|"Suggests comment discussions"| RD
@@ -152,6 +155,7 @@ flowchart TD
     SBR -->|"Refines declarative policy docs"| DR
     SBR -->|"App code & release security audit"| CR
 
+    PA -->|"Phased multi-finding fixes"| RR
     PA -->|"Prioritized debt remediation"| RF
     PA -->|"Phased multi-step fixes"| SG
 

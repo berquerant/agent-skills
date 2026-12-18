@@ -28,6 +28,7 @@ This reference provides the intent classification criteria, recommended entry sk
 | **Cross-Repo Dependency Discovery** | "Check open dependency PRs across all repositories" | `resolve-recent-dependency-prs` | `resolve-dependency-prs` |
 | **Commit & PR Message Crafting** | "Write a commit message", "Describe this PR" | `change-message` | — |
 | **PR Comment Discussion & Resolution** | "Reply to review comments", "Resolve PR discussion" | `review-discussion` | `refactor` / `change-message` |
+| **Phased Review-Finding Remediation** | "Fix review findings", "Address critical/warning/suggestion items in phases", "Plan and apply review fixes" | `review-remediation` | `project-status` / `change-message` / `review-discussion` |
 | **Evidence-Backed Investigation** | "Investigate root cause with evidence", "Verify facts across versions", "Evaluate tool/library capabilities" | `evidentiary-inquiry` | `explore-plan-execute` / `scrutinize-plan-execute` / `refactor` |
 | **Creating New Skills** | "Create a new agent skill", "Add a skill for XYZ" | `skill-creator` | `skill-review` |
 | **Auditing Skills** | "Review this skill against specs", "Check skills consistency" | `skill-review` | `step-gate` / `refactor` / `doc-refactor` |
@@ -74,6 +75,7 @@ Is the request clear and targeted at a single skill?
 ### Pattern A: Diagnostic & Remediation
 1. Entry: `doctor` (or `project-audit` / `code-review` / `doc-review` / `sandbox-review`)
 2. Remediation Gate:
+   - For phased multi-finding remediation with convergence & holistic review: `review-remediation`
    - For code cleanup: `refactor`
    - For doc/comment polish: `doc-refactor`
    - For architecture/bug fixes: `explore-plan-execute` + `step-gate`

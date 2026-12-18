@@ -168,6 +168,7 @@ Verify: The report assigns clear ratings, cites specific files and line numbers 
 
 Do not edit files within this skill. Present the report to the user and recommend the appropriate follow-up:
 
+- **For phased multi-finding remediation with per-phase convergence and holistic review**: Recommend `review-remediation`.
 - **For structural refactoring & debt remediation**: Recommend delegating to the `refactor` skill.
 - **For multi-step fixes or critical blocker resolution**: Recommend structuring changes with the `step-gate` skill.
 - **For post-remediation verification**: Use `project-status` to confirm clean working-tree diffs.

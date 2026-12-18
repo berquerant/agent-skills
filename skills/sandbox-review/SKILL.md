@@ -89,6 +89,7 @@ Verify: All findings carry explicit severity, Where/Requirement/Why/How fields, 
 2. **Deliver Structured Summary**: Present an executive summary (target, mode, baseline profile, and the Domain Compliance Matrix from [harness-security-spec.md](references/harness-security-spec.md)), prioritized findings, and positive controls worth preserving.
 3. **Confirm Read-Only Integrity**: Re-run `git status --short` (when in a repository) to confirm the workspace matches the Step 1 baseline.
 4. **Recommend Sequential Hand-Off**:
+   - **For phased multi-finding remediation with per-phase convergence and holistic review**: Recommend `review-remediation`.
    - **To plan and apply policy or harness configuration fixes**: Recommend `explore-plan-execute` or `step-gate`.
    - **For high-risk architecture or boundary redesign**: Recommend `scrutinize-plan-execute`.
    - **To refine declarative policy documents without changing runtime configs**: Recommend `doc-refactor`.

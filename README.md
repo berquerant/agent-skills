@@ -35,6 +35,7 @@ All skills are maintained under `skills/`.
 | [`multi-repo-change`](skills/multi-repo-change/SKILL.md) | Coordinates multi-repository changes with approval gates and linked PRs/MRs. | Isolated worktrees, pre-flight clean checks, approval gates, draft PR/MR cross-linking. |
 | [`change-message`](skills/change-message/SKILL.md) | Writes concise commit messages and PR/MR descriptions. | Repository convention detection, Conventional Commits default, 3-tier PR description verbosity (`minimal`/`compact`/`detailed`), self-check list. |
 | [`review-discussion`](skills/review-discussion/SKILL.md) | Guides PR/MR review comments, discussions, and thread resolutions. | Conventional Comments, constructive ethos, actionable replies, resolution ownership rules. |
+| [`review-remediation`](skills/review-remediation/SKILL.md) | Plans and executes phased remediation of review findings with per-phase convergence and holistic review. | Severity normalization & selection, priority × efficiency phasing, continuous default (halt on anomaly), optional per-phase commits, final holistic review. |
 | [`edit-paced-execution`](skills/edit-paced-execution/SKILL.md) | Paces execution intervals between file edits with dynamic pauses. | Adaptive thresholds, non-edit tool call tracking, obstacle reporting, user check-in. |
 | [`evidentiary-inquiry`](skills/evidentiary-inquiry/SKILL.md) | Conducts evidence-backed investigations with premise clarification, source scoping, and version-pinned fact verification. | Premise clarification, pre-exploration source scoping, version delta & surrounding issue analysis, pre-report fact checks, deductive explanations. |
 | [`resolve-dependency-prs`](skills/resolve-dependency-prs/SKILL.md) | Triages, audits, verifies, remediates, and merges dependency and security PRs/MRs. | Manifest filter, cost-aware batching, security/legitimacy audit, safety halt on doubts, idle-wait multi-repo scheduling. |
@@ -76,6 +77,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 | Cross-repo dependency PR discovery | [`resolve-recent-dependency-prs`](skills/resolve-recent-dependency-prs/SKILL.md) | `resolve-dependency-prs` |
 | Commit message or PR description drafting | [`change-message`](skills/change-message/SKILL.md) | — |
 | Interactive PR review comment resolution | [`review-discussion`](skills/review-discussion/SKILL.md) | `refactor` / `change-message` |
+| Phased remediation of review findings | [`review-remediation`](skills/review-remediation/SKILL.md) | `project-status` / `change-message` / `review-discussion` |
 | Fact-checking, version & source scoping investigation | [`evidentiary-inquiry`](skills/evidentiary-inquiry/SKILL.md) | `explore-plan-execute` / `scrutinize-plan-execute` / `refactor` |
 | Scaffold new agent skill | [`skill-creator`](skills/skill-creator/SKILL.md) | `skill-review` |
 | Audit existing agent skills against spec | [`skill-review`](skills/skill-review/SKILL.md) | `step-gate` / `refactor` |
