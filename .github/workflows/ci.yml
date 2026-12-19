@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@v5.6.0
+        uses: jdx/mise-action@v5.6.2
 
       - name: Run shell lint
         run: mise run lint
@@ -72,7 +72,7 @@ jobs:
         uses: berquerant/reusable-workflows/actions/setup-buildx@v0.11.1
 
       - name: Setup mise
-        uses: jdx/mise-action@v5.6.0
+        uses: jdx/mise-action@v5.6.2
 
       - name: Build and run container E2E tests
         run: mise run docker:e2e-test
