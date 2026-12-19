@@ -19,7 +19,7 @@ jobs:
   release:
     permissions:
       contents: write # create GitHub releases and upload release assets
-    uses: berquerant/reusable-workflows/.github/workflows/goreleaser-mise-release.yml@v0.11.0
+    uses: berquerant/reusable-workflows/.github/workflows/goreleaser-mise-release.yml@v0.11.1
     with:
       pre-release-command: mise run
       timeout-minutes: 10
