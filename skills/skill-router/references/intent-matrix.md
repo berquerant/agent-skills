@@ -29,7 +29,8 @@ This reference provides the intent classification criteria, recommended entry sk
 | **Commit & PR Message Crafting** | "Write a commit message", "Describe this PR" | `change-message` | — |
 | **PR Comment Discussion & Resolution** | "Reply to review comments", "Resolve PR discussion" | `review-discussion` | `refactor` / `change-message` |
 | **Phased Review-Finding Remediation** | "Fix review findings", "Address critical/warning/suggestion items in phases", "Plan and apply review fixes" | `review-remediation` | `project-status` / `change-message` / `review-discussion` |
-| **Evidence-Backed Investigation** | "Investigate root cause with evidence", "Verify facts across versions", "Evaluate tool/library capabilities" | `evidentiary-inquiry` | `explore-plan-execute` / `scrutinize-plan-execute` / `refactor` |
+| **Evidence-Backed Investigation** | "Investigate root cause with evidence", "Verify facts across versions", "Diagnose internal behavior" | `evidentiary-inquiry` | `explore-plan-execute` / `scrutinize-plan-execute` / `refactor` |
+| **External Tool & OSS Evaluation** | "Evaluate OSS/library before adoption", "Compare tool versions & breaking changes", "Audit external tool safety & health" | `oss-evaluation` | `explore-plan-execute` / `scrutinize-plan-execute` / `structured-writing` / `code-review` |
 | **Creating New Skills** | "Create a new agent skill", "Add a skill for XYZ" | `skill-creator` | `skill-review` |
 | **Auditing Skills** | "Review this skill against specs", "Check skills consistency" | `skill-review` | `review-remediation` / `step-gate` / `refactor` / `doc-refactor` |
 | **Modernizing Skills for New Models / SDKs** | "Update skills for new model capabilities", "Align skill criteria with harness/SDK changes" | `skill-modernize` | `skill-review` → `step-gate` → `refactor` → `doc-refactor` |
