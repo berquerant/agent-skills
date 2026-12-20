@@ -35,9 +35,8 @@ func TestCLIUtilitySubcommands(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			var out, errOut bytes.Buffer
-			require.NoError(t, run(tt.args, &out, &errOut))
-			assert.Empty(t, errOut.String())
+			var out bytes.Buffer
+			require.NoError(t, run(tt.args, &out))
 			for _, sub := range tt.wantOutContain {
 				assert.Contains(t, out.String(), sub)
 			}
@@ -47,8 +46,8 @@ func TestCLIUtilitySubcommands(t *testing.T) {
 
 func TestLintExecution(t *testing.T) {
 	t.Run("markdown output for repository skill", func(t *testing.T) {
-		var out, errOut bytes.Buffer
-		err := run([]string{"--strict", "../../../skills/skill-review"}, &out, &errOut)
+		var out bytes.Buffer
+		err := run([]string{"--strict", "../../../skills/skill-review"}, &out)
 		require.NoError(t, err)
 		assert.Contains(t, out.String(), "# Skill Lint Report")
 		assert.Contains(t, out.String(), "skill-review")
@@ -56,8 +55,8 @@ func TestLintExecution(t *testing.T) {
 	})
 
 	t.Run("json output format", func(t *testing.T) {
-		var out, errOut bytes.Buffer
-		err := run([]string{"--format=json", "../../../skills/skill-review"}, &out, &errOut)
+		var out bytes.Buffer
+		err := run([]string{"--format=json", "../../../skills/skill-review"}, &out)
 		require.NoError(t, err)
 		assert.Contains(t, out.String(), `"ok": true`)
 		assert.Contains(t, out.String(), `"passed": true`)
@@ -65,14 +64,14 @@ func TestLintExecution(t *testing.T) {
 	})
 
 	t.Run("invalid format option returns error", func(t *testing.T) {
-		var out, errOut bytes.Buffer
-		err := run([]string{"--format=yaml"}, &out, &errOut)
+		var out bytes.Buffer
+		err := run([]string{"--format=yaml"}, &out)
 		require.ErrorContains(t, err, "invalid format")
 	})
 
 	t.Run("nonexistent target returns error", func(t *testing.T) {
-		var out, errOut bytes.Buffer
-		err := run([]string{"/nonexistent/target/dir"}, &out, &errOut)
+		var out bytes.Buffer
+		err := run([]string{"/nonexistent/target/dir"}, &out)
 		require.Error(t, err)
 	})
 
@@ -82,8 +81,8 @@ func TestLintExecution(t *testing.T) {
 		require.NoError(t, os.MkdirAll(invalidSkillDir, 0o750))
 		require.NoError(t, os.WriteFile(filepath.Join(invalidSkillDir, "SKILL.md"), []byte("invalid content\n"), 0o600))
 
-		var out, errOut bytes.Buffer
-		err := run([]string{"--strict", invalidSkillDir}, &out, &errOut)
+		var out bytes.Buffer
+		err := run([]string{"--strict", invalidSkillDir}, &out)
 		require.Error(t, err)
 		assert.Contains(t, out.String(), "FAIL")
 		assert.Contains(t, out.String(), "## Findings")

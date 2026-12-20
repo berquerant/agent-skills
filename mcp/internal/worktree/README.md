@@ -32,7 +32,7 @@ Implements the stateless `worktree` MCP feature providing deterministic path res
 | [`path.go`](path.go) | `ResolvePath`, remote URL parsing, and branch/ref slug normalization. |
 | [`plan.go`](plan.go) | `PlanCommands` for `git-worktree` and `cross-repo-worktree` (`worktree_detach`, `worktree_branch`, `local_clone`). |
 | [`parse.go`](parse.go) | `ParseWorktreeList` parser for `git worktree list --porcelain` output. |
-| [`worktree_test.go`](worktree_test.go) | Table-driven tests covering URL parsing, path layouts, shell quoting, staging modes, and porcelain parsing. |
+| [`worktree_test.go`](worktree_test.go) / [`hardening_test.go`](hardening_test.go) | Table-driven tests covering URL parsing, path layouts, shell quoting, staging mode validation, table cell sanitization, and porcelain parsing. |
 
 ## Testing
 

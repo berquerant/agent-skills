@@ -11,10 +11,11 @@ Implements the stateless static linter for automated Agent Skills Specification 
 
 ## Key Exported API
 
-- `func LintSkill(path string, strict bool) (SkillReport, error)` — Run checks A through K on a single skill directory and return a `SkillReport`.
+- `type Options struct` — Configures `Strict` mode and optional repo-relative `RegistrationDocs` checked by Check H alongside `README.md` and `AGENTS.md`.
+- `func LintSkill(path string, strict bool) (SkillReport, error)` / `func LintSkillWithOptions(path string, opts Options) (SkillReport, error)` — Run checks A through K on a single skill directory and return a `SkillReport`.
 - `func LintAll(root string, strict bool) (BatchReport, error)` — Discover and lint all skills under a repository or skills directory and return a `BatchReport`.
-- `func LintTargets(targets []string, strict bool) (BatchReport, error)` — Lint one or more skill directories or repository roots and return a deduplicated `BatchReport`.
-- `func BuildBatchReport(reports []SkillReport, strict bool) BatchReport` — Aggregate per-skill reports into a `BatchReport`.
+- `func LintTargets(targets []string, strict bool) (BatchReport, error)` / `func LintTargetsWithOptions(targets []string, opts Options) (BatchReport, error)` — Lint one or more skill directories or repository roots and return a deduplicated `BatchReport`.
+- `func BuildBatchReport(reports []SkillReport, rootDir string, strict bool) BatchReport` — Aggregate per-skill reports into a `BatchReport`.
 - `func RenderOutput(w io.Writer, batch BatchReport, format, cwd string) error` — Render a `BatchReport` as Markdown or JSON (delegating to `RenderMarkdown` / `RenderJSON`).
 
 ## Invariants & Security Boundaries
@@ -31,9 +32,10 @@ Implements the stateless static linter for automated Agent Skills Specification 
 | [`models.go`](models.go) | `Severity`, `CheckID` (`A`–`K`), `Finding`, `SkillReport`, `BatchReport`, and `BuildBatchReport`. |
 | [`parser.go`](parser.go) | Frontmatter, heading, link, and file inventory parsing for skill directories. |
 | [`linter.go`](linter.go) | Entry points (`LintSkill`, `LintAll`, `LintTargets`) orchestrating check execution and deterministic sorting. |
-| [`checks_meta.go`](checks_meta.go) | Frontmatter, naming, description, and structural section checks. |
-| [`checks_links.go`](checks_links.go) | Relative link integrity, cross-skill link detection, and reference self-containment checks. |
-| [`checks_repo.go`](checks_repo.go) | Repository-level skill catalog synchronization and security/hygiene checks. |
+| [`repo_index.go`](repo_index.go) | Shared per-repository cache of sibling names/regexes, repo registration docs, and reference headings for multi-skill lint runs. |
+| [`checks_meta.go`](checks_meta.go) | Frontmatter, naming, description, and structural section checks (`Checks A–D`). |
+| [`checks_links.go`](checks_links.go) | Relative link integrity, portability/secret scanning, script permissions, external URL inventory, and command/prompt hygiene (`Checks E, F, J, K`). |
+| [`checks_repo.go`](checks_repo.go) | Sibling references, cross-skill link detection, repository catalog registration, and duplicate reference headings (`Checks G, H, I`). |
 | [`render.go`](render.go) | `RenderOutput` for Markdown and JSON CLI report formatting. |
 | [`skilllint_test.go`](skilllint_test.go), [`render_test.go`](render_test.go) | Table-driven tests covering checks A–K, strict mode, and Markdown/JSON rendering. |
 

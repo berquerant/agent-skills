@@ -21,15 +21,11 @@ func (s *Storage) Delete(key string, version *int) (DeleteResult, error) {
 	err := s.withLockedRoot(func(root *os.Root) {
 		files := s.findFilesByKey(root, baseKey)
 		if len(files) == 0 {
-			var verOut *int
-			if targetVer.Kind == VersionSpecific {
-				verOut = &targetVer.Number
-			}
 			out = DeleteResult{
 				Hit:          false,
 				Deleted:      false,
 				Key:          FormatVersionedKey(baseKey, targetVer),
-				Version:      verOut,
+				Version:      targetVer.IntPtr(),
 				DeletedCount: 0,
 			}
 			return
@@ -162,25 +158,25 @@ type shardPurgeStats struct {
 func (s *Storage) purgeShard(root *os.Root, shard string, all bool, now int64) shardPurgeStats {
 	var stats shardPurgeStats
 
-	forEachShardZstEntry(root, shard, func(rel, name string, info os.FileInfo) {
-		sz := info.Size()
-		if isTmpFile(name) {
-			if isStaleTmpFile(info, now, all) && root.Remove(rel) == nil {
+	forEachShardZstEntry(root, shard, func(e shardZstEntry) {
+		sz := e.info.Size()
+		if isTmpFile(e.fileName) {
+			if isStaleTmpFile(e.info, now, all) && root.Remove(e.relPath) == nil {
 				stats.deletedCount++
 				stats.freedBytes += sz
 			}
 			return
 		}
 		if all {
-			if root.Remove(rel) == nil {
+			if root.Remove(e.relPath) == nil {
 				stats.deletedCount++
 				stats.freedBytes += sz
 				stats.trackedFreedBytes += sz
 			}
 			return
 		}
-		if rec, ok := parseCacheFileInfo(rel, name, sz); ok && rec.ttlTS <= now {
-			if s.unlinkAndDeduct(root, rel, sz) {
+		if rec, ok := parseCacheFileInfo(e.relPath, e.fileName, sz); ok && rec.ttlTS <= now {
+			if s.unlinkAndDeduct(root, e.relPath, sz) {
 				stats.deletedCount++
 				stats.freedBytes += sz
 			}
@@ -215,19 +211,19 @@ func (s *Storage) evictExpiredAcrossShards(root *os.Root, now int64) []cacheFile
 	var valid []cacheFileRecord
 	var currentTotalSize int64
 	for _, shard := range listShardDirs(root) {
-		forEachShardZstEntry(root, shard, func(rel, name string, info os.FileInfo) {
-			if isTmpFile(name) {
-				if isStaleTmpFile(info, now, false) {
-					_ = root.Remove(rel)
+		forEachShardZstEntry(root, shard, func(e shardZstEntry) {
+			if isTmpFile(e.fileName) {
+				if isStaleTmpFile(e.info, now, false) {
+					_ = root.Remove(e.relPath)
 				}
 				return
 			}
-			rec, ok := parseCacheFileInfo(rel, name, info.Size())
+			rec, ok := parseCacheFileInfo(e.relPath, e.fileName, e.info.Size())
 			if !ok {
 				return
 			}
 			if rec.ttlTS <= now {
-				_ = root.Remove(rel)
+				_ = root.Remove(e.relPath)
 			} else {
 				valid = append(valid, rec)
 				currentTotalSize += rec.size

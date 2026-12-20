@@ -39,8 +39,7 @@ func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 
 	charCount := len(cmd)
 	lineCount := countNonEmptyLines(cmd)
-	var reasons []string
-
+	reasons := []string{}
 	if charCount >= maxInlineChars {
 		reasons = append(reasons, fmt.Sprintf("character length %d >= %d", charCount, maxInlineChars))
 	}
@@ -48,29 +47,7 @@ func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 		reasons = append(reasons, fmt.Sprintf("line count %d >= %d (multi-line)", lineCount, maxInlineLines))
 	}
 
-	audit := snippet.Analyze(cmd, lang)
-	if !audit.OK {
-		reasons = appendUnique(reasons, fmt.Sprintf("syntax analysis failed: %s", audit.ParseError))
-	} else if audit.Level >= snippet.LevelComplex {
-		for _, d := range audit.Drivers {
-			reasons = appendUnique(reasons, fmt.Sprintf("complexity Level %d (%s): %s", audit.Level, audit.Rating, d))
-		}
-	}
-
-	chained := 0
-	if audit.Confidence == snippet.ConfidenceAST {
-		chained = audit.Metrics.CommandCount
-	} else {
-		chained = countHeuristicChains(cmd)
-	}
-	if chained >= maxInlineChainedCmds {
-		reasons = appendUnique(reasons, fmt.Sprintf("chained commands %d >= %d", chained, maxInlineChainedCmds))
-	}
-
-	if reasons == nil {
-		reasons = []string{}
-	}
-
+	audit, chained, reasons := evaluateInlineAudit(cmd, lang, reasons)
 	out := CheckInlineOutput{
 		ShouldExtract:     len(reasons) > 0,
 		Reasons:           reasons,
@@ -84,6 +61,26 @@ func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 		out.LightweightHint = "If strictly read-only and local, consider splitting into simple <120-char commands first; otherwise create a snippet."
 	}
 	return out, nil
+}
+
+func evaluateInlineAudit(cmd, lang string, reasons []string) (snippet.AuditReport, int, []string) {
+	audit := snippet.Analyze(cmd, lang)
+	if !audit.OK {
+		reasons = appendUnique(reasons, fmt.Sprintf("syntax analysis failed: %s", audit.ParseError))
+	} else if audit.Level >= snippet.LevelComplex {
+		for _, d := range audit.Drivers {
+			reasons = appendUnique(reasons, fmt.Sprintf("complexity Level %d (%s): %s", audit.Level, audit.Rating, d))
+		}
+	}
+
+	chained := countHeuristicChains(cmd)
+	if audit.Confidence == snippet.ConfidenceAST {
+		chained = audit.Metrics.CommandCount
+	}
+	if chained >= maxInlineChainedCmds {
+		reasons = appendUnique(reasons, fmt.Sprintf("chained commands %d >= %d", chained, maxInlineChainedCmds))
+	}
+	return audit, chained, reasons
 }
 
 func countNonEmptyLines(s string) int {

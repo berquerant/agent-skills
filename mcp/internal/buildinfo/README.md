@@ -1,4 +1,4 @@
-# buildinfo
+# `internal/buildinfo`
 
 Zero-dependency package exposing the link-time or VCS-derived build version shared by `agent-skills-mcp` and `agent-skills-lint`.
 

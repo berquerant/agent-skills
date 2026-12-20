@@ -75,7 +75,7 @@ func run(ctx context.Context, opts runOptions) error {
 		if err != nil {
 			return err
 		}
-		inst, err := server.New(cfg, nil, nil, opts.errOut)
+		inst, err := server.New(cfg, server.Options{ErrOut: opts.errOut})
 		if err != nil {
 			return err
 		}

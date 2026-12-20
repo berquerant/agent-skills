@@ -92,7 +92,10 @@ func TestServerFeatureToggles(t *testing.T) {
 			require.NoError(t, err)
 
 			var stderrBuf bytes.Buffer
-			inst, err := server.New(cfg, nil, testutil.NewManualClock(fixedNow), &stderrBuf)
+			inst, err := server.New(cfg, server.Options{
+				Clock:  testutil.NewManualClock(fixedNow),
+				ErrOut: &stderrBuf,
+			})
 			require.NoError(t, err)
 			t.Cleanup(func() { _ = inst.Close() })
 
@@ -170,7 +173,10 @@ func TestSafeToolFaults(t *testing.T) {
 	}
 
 	var stderrBuf bytes.Buffer
-	inst, err := server.New(cfg, reg, nil, &stderrBuf)
+	inst, err := server.New(cfg, server.Options{
+		Registry: reg,
+		ErrOut:   &stderrBuf,
+	})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = inst.Close() })
 
@@ -223,7 +229,10 @@ func TestServerCacheEndToEnd(t *testing.T) {
 	require.NoError(t, err)
 
 	var stderrBuf bytes.Buffer
-	inst, err := server.New(cfg, nil, testutil.NewManualClock(fixedNow), &stderrBuf)
+	inst, err := server.New(cfg, server.Options{
+		Clock:  testutil.NewManualClock(fixedNow),
+		ErrOut: &stderrBuf,
+	})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = inst.Close() })
 

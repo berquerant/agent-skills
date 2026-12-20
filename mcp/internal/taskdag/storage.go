@@ -6,14 +6,14 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
-	"time"
 
+	"github.com/berquerant/agent-skills/mcp/internal/guard"
+	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 	"github.com/berquerant/agent-skills/mcp/internal/store"
 )
-
-const lockTimeout = 10 * time.Second
 
 // Storage manages persistent DAG snapshots and append-only journals under baseDir.
 type Storage struct {
@@ -23,17 +23,28 @@ type Storage struct {
 
 // NewStorage creates a task-dag Storage rooted at baseDir.
 func NewStorage(baseDir string) (*Storage, error) {
-	if err := os.MkdirAll(baseDir, 0o700); err != nil {
+	dir := strings.TrimSpace(baseDir)
+	if dir == "" {
+		return nil, fmt.Errorf("task-dag dir is required")
+	}
+	if err := guard.CheckPathAllowed(dir); err != nil {
+		return nil, fmt.Errorf("task-dag dir: %w", err)
+	}
+	absDir, err := filepath.Abs(dir)
+	if err != nil {
+		return nil, fmt.Errorf("resolve task-dag dir: %w", err)
+	}
+	if err := os.MkdirAll(absDir, 0o700); err != nil {
 		return nil, fmt.Errorf("create task-dag dir: %w", err)
 	}
 	return &Storage{
-		baseDir: baseDir,
-		locks:   store.NewLockPool(baseDir, lockTimeout),
+		baseDir: absDir,
+		locks:   store.NewLockPool(absDir, store.DefaultLockTimeout),
 	}, nil
 }
 
 func validateDAGID(dagID string) error {
-	if !safeIDRegex.MatchString(dagID) {
+	if !pathutil.IsSafeID(dagID) {
 		return fmt.Errorf("invalid dag_id %q", dagID)
 	}
 	return nil
@@ -209,7 +220,10 @@ func (s *Storage) appendJournalUnlocked(dagID string, entry JournalEntry) error 
 	if err != nil {
 		return err
 	}
-	defer func() { _ = f.Close() }()
-	_, err = f.Write(line)
-	return err
+	_, writeErr := f.Write(line)
+	closeErr := f.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	return closeErr
 }

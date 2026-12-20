@@ -5,12 +5,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 )
 
 const (
-	defaultLockTimeout = 10 * time.Second
+	// DefaultLockTimeout is the default timeout used when a non-positive duration is supplied.
+	DefaultLockTimeout = 10 * time.Second
 	defaultLockPoll    = 10 * time.Millisecond
 )
 
@@ -23,6 +25,7 @@ type FileLock struct {
 	path         string
 	timeout      time.Duration
 	pollInterval time.Duration
+	initErr      error
 
 	mu              sync.Mutex
 	readers         int
@@ -34,7 +37,7 @@ type FileLock struct {
 // NewFileLock creates a FileLock on lockPath with the given timeout.
 func NewFileLock(lockPath string, timeout time.Duration) *FileLock {
 	if timeout <= 0 {
-		timeout = defaultLockTimeout
+		timeout = DefaultLockTimeout
 	}
 	return &FileLock{
 		path:         lockPath,
@@ -52,6 +55,9 @@ func (l *FileLock) effectivePoll() time.Duration {
 
 // Lock acquires an exclusive lock (`LOCK_EX`), blocking up to timeout.
 func (l *FileLock) Lock() error {
+	if l.initErr != nil {
+		return l.initErr
+	}
 	deadline := time.Now().Add(l.timeout)
 	poll := l.effectivePoll()
 
@@ -86,6 +92,9 @@ func (l *FileLock) Lock() error {
 
 // RLock acquires a shared lock (`LOCK_SH`), blocking up to timeout.
 func (l *FileLock) RLock() error {
+	if l.initErr != nil {
+		return l.initErr
+	}
 	deadline := time.Now().Add(l.timeout)
 	poll := l.effectivePoll()
 
@@ -224,7 +233,7 @@ type LockPool struct {
 // NewLockPool creates a LockPool that stores `<key>.lock` files under baseDir.
 func NewLockPool(baseDir string, timeout time.Duration) *LockPool {
 	if timeout <= 0 {
-		timeout = defaultLockTimeout
+		timeout = DefaultLockTimeout
 	}
 	return &LockPool{
 		baseDir: baseDir,
@@ -233,8 +242,21 @@ func NewLockPool(baseDir string, timeout time.Duration) *LockPool {
 	}
 }
 
+func validateLockKey(key string) error {
+	if strings.TrimSpace(key) == "" || strings.ContainsRune(key, '\x00') || !filepath.IsLocal(key) {
+		return fmt.Errorf("invalid lock key %q: must be a local relative path", key)
+	}
+	if filepath.Clean(key) == "." {
+		return fmt.Errorf("invalid lock key %q: must not resolve to current directory", key)
+	}
+	return nil
+}
+
 // LockFor returns the shared in-process FileLock instance for key and pins it in the pool.
 func (p *LockPool) LockFor(key string) *FileLock {
+	if err := validateLockKey(key); err != nil {
+		return &FileLock{initErr: err}
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if e, ok := p.locks[key]; ok {
@@ -273,24 +295,25 @@ func (p *LockPool) releaseEntry(key string, e *poolEntry) {
 	}
 }
 
-// WithLock executes fn while holding an exclusive FileLock for key.
-func (p *LockPool) WithLock(key string, fn func() error) error {
+func (p *LockPool) withLock(key string, acquire func(*FileLock) error, fn func() error) error {
+	if err := validateLockKey(key); err != nil {
+		return err
+	}
 	entry := p.acquireEntry(key)
 	defer p.releaseEntry(key, entry)
-	if err := entry.lock.Lock(); err != nil {
+	if err := acquire(entry.lock); err != nil {
 		return err
 	}
 	defer func() { _ = entry.lock.Unlock() }()
 	return fn()
 }
 
+// WithLock executes fn while holding an exclusive FileLock for key.
+func (p *LockPool) WithLock(key string, fn func() error) error {
+	return p.withLock(key, (*FileLock).Lock, fn)
+}
+
 // WithRLock executes fn while holding a shared FileLock for key.
 func (p *LockPool) WithRLock(key string, fn func() error) error {
-	entry := p.acquireEntry(key)
-	defer p.releaseEntry(key, entry)
-	if err := entry.lock.RLock(); err != nil {
-		return err
-	}
-	defer func() { _ = entry.lock.Unlock() }()
-	return fn()
+	return p.withLock(key, (*FileLock).RLock, fn)
 }

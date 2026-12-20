@@ -38,10 +38,6 @@ func setupTestRepo(t *testing.T, skillName, skillMD string) (string, string) {
 	require.NoError(t, os.WriteFile(filepath.Join(repoRoot, "README.md"), []byte(skillName+"\n"), 0o600))
 	require.NoError(t, os.WriteFile(filepath.Join(repoRoot, "AGENTS.md"), []byte(skillName+"\n"), 0o600))
 
-	routerRefDir := filepath.Join(repoRoot, "skills", "skill-router", "references")
-	require.NoError(t, os.MkdirAll(routerRefDir, 0o750))
-	require.NoError(t, os.WriteFile(filepath.Join(routerRefDir, "intent-matrix.md"), []byte(skillName+"\n"), 0o600))
-
 	skillDir := filepath.Join(repoRoot, "skills", skillName)
 	require.NoError(t, os.MkdirAll(filepath.Join(skillDir, "references"), 0o750))
 	require.NoError(t, os.MkdirAll(filepath.Join(skillDir, "scripts"), 0o750))
@@ -151,13 +147,46 @@ func TestRepositorySkillsParity(t *testing.T) {
 	repoRoot, err := filepath.Abs(filepath.Join("..", "..", ".."))
 	require.NoError(t, err)
 
-	batch, err := skilllint.LintAll(repoRoot, true)
+	batch, err := skilllint.LintTargetsWithOptions([]string{repoRoot}, skilllint.Options{
+		Strict:           true,
+		RegistrationDocs: []string{"skills/skill-router/references/intent-matrix.md"},
+	})
 	require.NoError(t, err)
 	assert.True(t, batch.OK)
 	assert.True(t, batch.Passed, "all repository skills should pass strict lint")
 	assert.GreaterOrEqual(t, batch.TotalSkills, 25)
 	assert.Equal(t, 0, batch.TotalErrors)
 	assert.Equal(t, 0, batch.TotalWarnings)
+}
+
+func TestRegistrationDocsOption(t *testing.T) {
+	repoRoot, skillDir := setupTestRepo(t, "custom-skill", validSkillMarkdown("custom-skill"))
+	extraDoc := filepath.Join("docs", "catalog.md")
+	require.NoError(t, os.MkdirAll(filepath.Join(repoRoot, "docs"), 0o750))
+	require.NoError(t, os.WriteFile(filepath.Join(repoRoot, extraDoc), []byte("# Catalog\n"), 0o600))
+
+	rep, err := skilllint.LintSkillWithOptions(skillDir, skilllint.Options{
+		Strict:           true,
+		RegistrationDocs: []string{extraDoc},
+	})
+	require.NoError(t, err)
+	assert.False(t, rep.Passed)
+	assert.Equal(t, 1, rep.Warnings)
+
+	// Registration doc inside the skill's own directory is skipped for that skill.
+	ownDoc := filepath.Join("skills", "custom-skill", "references", "ref.md")
+	repOwn, err := skilllint.LintSkillWithOptions(skillDir, skilllint.Options{
+		Strict:           true,
+		RegistrationDocs: []string{ownDoc},
+	})
+	require.NoError(t, err)
+	assert.True(t, repOwn.Passed)
+
+	// Path traversal in registration_doc is rejected.
+	_, err = skilllint.LintSkillWithOptions(skillDir, skilllint.Options{
+		RegistrationDocs: []string{"../outside.md"},
+	})
+	require.Error(t, err)
 }
 
 func TestLintTargets(t *testing.T) {

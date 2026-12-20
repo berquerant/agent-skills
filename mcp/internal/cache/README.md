@@ -5,7 +5,7 @@ Implements the `cache` MCP feature for local, zstd-compressed, versioned, TTL-bo
 ## Responsibilities
 
 - Derive deterministic cache keys either from explicit identifiers (`[0-9a-zA-Z_-]{2,64}`) or canonical SHA-256 digests of invocation parameters (`type`, `name`, `dir`, `args`, `stdin`).
-- Store immutable, versioned cache records compressed with `zstd` inside 256 two-character shard subdirectories (`00/`–`ff/`).
+- Store immutable, versioned cache records compressed with `zstd` inside two-character shard subdirectories (`baseKey[:2]`, accepting `[0-9a-zA-Z_-]{2}`).
 - Enforce per-entry uncompressed size caps, total compressed storage budgets with eviction, TTL bounds, and stale temporary file cleanup.
 - Guard all reads and writes with [`internal/guard`](../guard/README.md) (secret scanning and path checks) and [`internal/store`](../store/README.md) (`FileLock`, `os.OpenRoot`, atomic writes).
 - Expose 6 MCP tools backing the [`explore-plan-execute`](../../../skills/explore-plan-execute/SKILL.md) skill's command caching workflow.
@@ -27,8 +27,8 @@ Implements the `cache` MCP feature for local, zstd-compressed, versioned, TTL-bo
 <cache-dir>/                      # default: $XDG_CACHE_HOME/agent-skills-mcp/cache
 ├── locks/
 │   └── lockfile                  # cross-process store.FileLock
-├── 00/ ... ff/                   # 256 two-character shard directories
-│   └── <key>__v<N>__<exp>.zst    # immutable zstd-compressed JSON record
+├── <shard>/                              # two-character shard directories (baseKey[:2])
+│   └── <baseKey>_<created>_<ttl>_<ver>.zst  # immutable zstd-compressed JSON record
 ```
 
 ## Invariants & Security Boundaries
@@ -50,8 +50,8 @@ Implements the `cache` MCP feature for local, zstd-compressed, versioned, TTL-bo
 | [`storage.go`](storage.go) | `Storage` lifecycle, zstd encoder/decoder setup (with bounded decoder memory), and locked `*os.Root` access. |
 | [`storage_scan.go`](storage_scan.go) | Initial total-size ledger scanning and shard directory inspection. |
 | [`storage_evict.go`](storage_evict.go) | Expired-entry pruning and capacity-based eviction when exceeding `MaxTotalCompressedCacheSize`. |
-| [`key_test.go`](key_test.go), [`storage_test.go`](storage_test.go), [`service_test.go`](service_test.go) | Unit and integration tests for key derivation, storage eviction, zstd limits, and service handlers. |
+| [`key_test.go`](key_test.go), [`storage_test.go`](storage_test.go), [`service_test.go`](service_test.go), [`feature_test.go`](feature_test.go) | Unit and integration tests for key derivation, storage eviction, corrupt zstd handling, stale temp cleanup, MCP tool registration, and service handlers. |
 
 ## Testing
 
-Table-driven tests ([`key_test.go`](key_test.go), [`storage_test.go`](storage_test.go), [`service_test.go`](service_test.go)) use [`internal/testutil`](../testutil/README.md) (`ManualClock`) to verify TTL expiration, version selection, eviction order, secret rejection, and concurrent access under `-race`.
+Table-driven tests ([`key_test.go`](key_test.go), [`storage_test.go`](storage_test.go), [`service_test.go`](service_test.go), [`feature_test.go`](feature_test.go)) use [`internal/testutil`](../testutil/README.md) (`ManualClock`) to verify TTL expiration, version selection, eviction order, secret rejection, corrupt zstd handling, and concurrent access under `-race`.

@@ -200,23 +200,21 @@ func (c *Config) validateLimits() error {
 func (c *Config) ValidateDirs() error {
 	c.SyncEnabledMap()
 
-	if c.Enabled["task-dag"] || c.Enabled["pace-guard"] {
-		if err := ensureWritableDir(c.StateDir); err != nil {
-			return fmt.Errorf("state-dir (%s): %w", c.StateDir, err)
-		}
+	checks := []struct {
+		enabled  bool
+		flagName string
+		dir      string
+	}{
+		{c.Enabled["task-dag"] || c.Enabled["pace-guard"], "state-dir", c.StateDir},
+		{c.Enabled["cache"], "cache-dir", c.CacheDir},
+		{c.Enabled["checkpoint"], "checkpoint-root", c.CheckpointRoot},
+		{c.Enabled["snippet-manager"], "snippet-root", c.SnippetRoot},
 	}
-	if c.Enabled["cache"] {
-		if err := ensureWritableDir(c.CacheDir); err != nil {
-			return fmt.Errorf("cache-dir (%s): %w", c.CacheDir, err)
+	for _, chk := range checks {
+		if !chk.enabled {
+			continue
 		}
-	}
-	if c.Enabled["checkpoint"] {
-		if err := ensureNamedDir("checkpoint-root", c.CheckpointRoot); err != nil {
-			return err
-		}
-	}
-	if c.Enabled["snippet-manager"] {
-		if err := ensureNamedDir("snippet-root", c.SnippetRoot); err != nil {
+		if err := ensureNamedDir(chk.flagName, chk.dir); err != nil {
 			return err
 		}
 	}

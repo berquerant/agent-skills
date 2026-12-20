@@ -7,15 +7,16 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"time"
+	"strings"
 
+	"github.com/berquerant/agent-skills/mcp/internal/guard"
 	"github.com/berquerant/agent-skills/mcp/internal/store"
 	"github.com/klauspost/compress/zstd"
 )
 
 const (
-	defaultLockTimeout = 10 * time.Second
-	staleTmpAgeSeconds = 60
+	staleTmpAgeSec           = 60
+	minDecoderMaxMemoryBytes = 16 * 1024 * 1024
 )
 
 // Storage manages zstd-compressed immutable cache files on disk.
@@ -29,6 +30,19 @@ type Storage struct {
 
 // NewStorage creates a Storage instance and initializes the in-memory compressed size ledger.
 func NewStorage(cfg Config) (*Storage, error) {
+	dir := strings.TrimSpace(cfg.Dir)
+	if dir == "" {
+		return nil, fmt.Errorf("cache dir is required")
+	}
+	if err := guard.CheckPathAllowed(dir); err != nil {
+		return nil, fmt.Errorf("cache dir: %w", err)
+	}
+	absDir, err := filepath.Abs(dir)
+	if err != nil {
+		return nil, fmt.Errorf("resolve cache dir: %w", err)
+	}
+	cfg.Dir = absDir
+
 	if err := os.MkdirAll(cfg.Dir, 0o700); err != nil {
 		return nil, fmt.Errorf("create cache dir: %w", err)
 	}
@@ -40,7 +54,7 @@ func NewStorage(cfg Config) (*Storage, error) {
 	}
 	// Cap zstd decoder memory consumption to prevent decompression bomb attacks (zip bombs)
 	// from consuming unbounded host memory.
-	maxDecodeMem := uint64(max(cfg.MaxCacheSize*2, 16*1024*1024)) //nolint:gosec // G115: max() guarantees positive int64
+	maxDecodeMem := uint64(max(cfg.MaxCacheSize*2, minDecoderMaxMemoryBytes)) //nolint:gosec // G115: max() guarantees positive int64
 	dec, err := zstd.NewReader(nil, zstd.WithDecoderMaxMemory(maxDecodeMem))
 	if err != nil {
 		_ = enc.Close()
@@ -49,7 +63,7 @@ func NewStorage(cfg Config) (*Storage, error) {
 
 	s := &Storage{
 		config: cfg,
-		lock:   store.NewFileLock(filepath.Join(cfg.Dir, "locks", "lockfile"), defaultLockTimeout),
+		lock:   store.NewFileLock(filepath.Join(cfg.Dir, "locks", "lockfile"), store.DefaultLockTimeout),
 		enc:    enc,
 		dec:    dec,
 	}
@@ -73,24 +87,16 @@ func (s *Storage) TotalCompressedSize() int64 {
 	return s.totalCompressedSize
 }
 
-func (s *Storage) openRoot() (*os.Root, error) {
-	return os.OpenRoot(s.config.Dir)
-}
-
 func (s *Storage) withLockedRoot(fn func(root *os.Root)) error {
 	if err := s.lock.Lock(); err != nil {
 		return err
 	}
 	defer func() { _ = s.lock.Unlock() }()
 
-	root, err := s.openRoot()
-	if err != nil {
-		return err
-	}
-	defer func() { _ = root.Close() }()
-
-	fn(root)
-	return nil
+	return store.WithRoot(s.config.Dir, func(root *os.Root) error {
+		fn(root)
+		return nil
+	})
 }
 
 func (s *Storage) unlinkAndDeduct(root *os.Root, relPath string, size int64) bool {
@@ -291,6 +297,7 @@ func (s *Storage) Set(key string, entry CacheEntry) (StorageResult, error) {
 			return
 		}
 		out = s.writeEntryFile(entryWriteRequest{
+			root:       root,
 			baseKey:    baseKey,
 			entry:      entry,
 			newVersion: newVersion,
@@ -302,6 +309,7 @@ func (s *Storage) Set(key string, entry CacheEntry) (StorageResult, error) {
 }
 
 type entryWriteRequest struct {
+	root       *os.Root
 	baseKey    string
 	entry      CacheEntry
 	newVersion int
@@ -312,7 +320,7 @@ type entryWriteRequest struct {
 func (s *Storage) writeEntryFile(req entryWriteRequest) StorageResult {
 	fileName := fmt.Sprintf("%s_%d_%d_%d.zst", req.baseKey, req.entry.CreatedTimestamp, req.entry.TTLTimestamp, req.newVersion)
 	relPath := filepath.Join(req.baseKey[:2], fileName)
-	if err := store.WriteAtomicRoot(s.config.Dir, relPath, req.compressed, 0o600); err != nil {
+	if err := store.WriteAtomicInRoot(req.root, relPath, req.compressed, 0o600); err != nil {
 		msg := fmt.Sprintf("Failed to write file: %v", err)
 		return StorageResult{Success: false, Key: &req.baseKey, Version: &req.newVersion, Message: &msg}
 	}

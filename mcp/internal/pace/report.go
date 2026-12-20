@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 )
 
 func evaluateSession(sess Session, now time.Time) PaceEvaluation {
@@ -47,11 +49,11 @@ func evaluateSession(sess Session, now time.Time) PaceEvaluation {
 }
 
 func renderCheckpointReport(sess Session, elapsedSec int, reasons []string) string {
-	lastFile := sanitizeSingleLine(sess.LastEditedFile)
+	lastFile := pathutil.SanitizeSingleLine(sess.LastEditedFile)
 	if lastFile == "" {
 		lastFile = "None yet"
 	}
-	note := sanitizeSingleLine(sess.LastNote)
+	note := pathutil.SanitizeSingleLine(sess.LastNote)
 	if note == "" {
 		note = "Exploratory steps in progress"
 	}
@@ -64,7 +66,7 @@ func renderCheckpointReport(sess Session, elapsedSec int, reasons []string) stri
 	_, _ = fmt.Fprintf(&b, "- %s\n\n", note)
 	b.WriteString("#### 2. Reason for Delay / Obstacle\n")
 	for _, r := range reasons {
-		_, _ = fmt.Fprintf(&b, "- %s\n", sanitizeSingleLine(r))
+		_, _ = fmt.Fprintf(&b, "- %s\n", pathutil.SanitizeSingleLine(r))
 	}
 	b.WriteString("\n#### 3. Proposed Next Actions\n")
 	b.WriteString("- **Option A (Recommended)**: Proceed directly to the target file edit.\n")
@@ -84,7 +86,7 @@ type stallReportInput struct {
 }
 
 func renderStallReport(in stallReportInput) string {
-	cmdDesc := sanitizeSingleLine(in.entry.Command)
+	cmdDesc := pathutil.SanitizeSingleLine(in.entry.Command)
 	if cmdDesc == "" {
 		cmdDesc = fmt.Sprintf("PID %d", in.entry.PID)
 	}
@@ -96,7 +98,7 @@ func renderStallReport(in stallReportInput) string {
 	b.WriteString("#### 1. Observed Liveness Signals\n")
 	_, _ = fmt.Fprintf(&b, "- **Resource Usage**: CPU %.1f%%, RSS %d KB\n", in.cpuPct, in.rssKB)
 	for _, r := range in.reasons {
-		_, _ = fmt.Fprintf(&b, "- **Observation**: %s\n", sanitizeSingleLine(r))
+		_, _ = fmt.Fprintf(&b, "- **Observation**: %s\n", pathutil.SanitizeSingleLine(r))
 	}
 	b.WriteString("\n#### 2. Action Options for User\n")
 	b.WriteString("- **Option A (Abort & Diagnose)**: Terminate the command/task and inspect logs.\n")
@@ -104,11 +106,4 @@ func renderStallReport(in stallReportInput) string {
 	b.WriteString("- **Option C (Manual Inspection)**: Pause for user manual intervention.\n\n")
 	b.WriteString("#### 3. User Judgment Needed\nDo you want to terminate this command/task, or continue waiting?\n")
 	return b.String()
-}
-
-func sanitizeSingleLine(s string) string {
-	s = strings.ReplaceAll(s, "\r\n", " ")
-	s = strings.ReplaceAll(s, "\r", " ")
-	s = strings.ReplaceAll(s, "\n", " ")
-	return strings.TrimSpace(s)
 }

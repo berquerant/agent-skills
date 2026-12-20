@@ -47,17 +47,18 @@ stateDiagram-v2
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`feature.go`](feature.go) | `Feature` implementation (`NewFeature`) and registration of the 7 `snippet_*` tools. |
 | [`models.go`](models.go) | `Scope`, `VersionStatus`, `AccessMode`, `Category`, `VersionRecord`, `InvocationRecord`, and tool input/output types. |
-| [`inline_check.go`](inline_check.go) | `CheckInline` threshold evaluation (length, line count, chained operators, interpreter flags, AST audit). |
+| [`inline_check.go`](inline_check.go) | `CheckInline` threshold evaluation (length, line count, chained commands) and AST audit delegation. |
 | [`naming.go`](naming.go) | Snippet filename validation, shell language normalization, and header verification. |
 | [`metadata_validate.go`](metadata_validate.go) | Validation of structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, `tags`). |
 | [`storage.go`](storage.go) | `Manager` directory layout, `0400` write-once file operations, SHA-256 helper, and atomic metadata persistence. |
 | [`filter.go`](filter.go) | Structured snippet filter matching (`snippetFilter`) and compact summary projection (`buildSnippetSummary`). |
 | [`index.go`](index.go) | Zstd-compressed listing index (`index.json.zst`) maintenance and fast lookup. |
 | [`filter_expr.go`](filter_expr.go) | Safe `expr-lang` expression compilation and evaluation for `snippet_list`. |
-| [`registry.go`](registry.go) | `Create`, `Get` (with integrated verification), and `List` operations. |
+| [`registry.go`](registry.go) | `Create` and `List` operations. |
+| [`get.go`](get.go) | `Get` operation with integrated status, `0400` immutability, and SHA-256 verification. |
 | [`lifecycle.go`](lifecycle.go) | `RecordInvocation`, `Deprecate`, and `Cleanup` operations. |
 | [`notice.go`](notice.go) | Fixed-prefix `TempScriptPrefix`, `FormatTempScriptPath`, Pre-Execution Notice, and `next_action` formatting. |
-| [`snippetmgr_test.go`](snippetmgr_test.go), [`inline_check_test.go`](inline_check_test.go), [`filter_expr_test.go`](filter_expr_test.go), [`get_test.go`](get_test.go), [`global_branch_test.go`](global_branch_test.go), [`index_test.go`](index_test.go), [`notice_test.go`](notice_test.go) | Unit and integration tests covering inline checks, lifecycle transitions, global/branch scoping, filtering, indexing, and notices. |
+| [`snippetmgr_test.go`](snippetmgr_test.go), [`inline_check_test.go`](inline_check_test.go), [`filter_expr_test.go`](filter_expr_test.go), [`filter_hardening_test.go`](filter_hardening_test.go), [`get_test.go`](get_test.go), [`global_branch_test.go`](global_branch_test.go), [`index_test.go`](index_test.go), [`notice_test.go`](notice_test.go) | Unit and integration tests covering inline checks, lifecycle transitions, global/branch scoping, filtering, range-op hardening, indexing, and notices. |
 
 ## Testing
 

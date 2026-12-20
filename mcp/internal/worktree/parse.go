@@ -45,7 +45,7 @@ func ParseWorktreeList(in ParseListInput) (ParseListOutput, error) {
 	}
 
 	raw := strings.ReplaceAll(in.PorcelainOutput, "\r\n", "\n")
-	var out ParseListOutput
+	out := ParseListOutput{Entries: []WorktreeEntry{}}
 	var current *WorktreeEntry
 
 	flush := func() {

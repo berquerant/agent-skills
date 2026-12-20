@@ -4,15 +4,15 @@ Standalone CLI binary (and rootless distroless container image) for automated Ag
 
 ## Responsibilities
 
-- Parse CLI flags (`--strict`, `--format=markdown|json`) and utility subcommands (`version`, `help`).
-- Execute static conformance checks across target skill directories or repository roots via [`internal/skilllint`](../../internal/skilllint/README.md) (`skilllint.LintTargets`).
+- Parse CLI flags (`--strict`, `--format=markdown|json`, repeatable `--registration-doc=<path>`) and utility subcommands (`version`, `help`).
+- Execute static conformance checks across target skill directories or repository roots via [`internal/skilllint`](../../internal/skilllint/README.md) (`skilllint.LintTargetsWithOptions`).
 - Render Markdown or JSON reports to `stdout` via `skilllint.RenderOutput` and exit with status `1` when checks fail.
 
 ## Subcommands & Usage
 
 | Invocation | Behavior |
 |---|---|
-| `agent-skills-lint [--strict] [--format=markdown\|json] [path...]` | Runs static Agent Skills Specification checks (A through K) across target paths (defaulting to current directory) and renders the report to `stdout`. |
+| `agent-skills-lint [--strict] [--format=markdown\|json] [--registration-doc=<path>...] [path...]` | Runs static Agent Skills Specification checks (A through K) across target paths (defaulting to current directory) and renders the report to `stdout`. |
 | `agent-skills-lint version` | Prints `agent-skills-lint <BuildVersion>` to `stdout`. |
 | `agent-skills-lint help` / `--help` | Prints CLI usage and flag documentation to `stdout`. |
 

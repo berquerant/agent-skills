@@ -347,7 +347,7 @@ func TestFeatureMCPIntegration(t *testing.T) {
 	require.NoError(t, f.Register(srv, feature.Env{
 		SnippetDir:    tmp,
 		Clock:         testutil.NewManualClock(now),
-		MaxOutputSize: feature.DefaultMaxOutputSize,
+		MaxOutputSize: feature.DefaultMaxOutputBytes,
 	}))
 	t.Cleanup(func() { _ = f.Close() })
 

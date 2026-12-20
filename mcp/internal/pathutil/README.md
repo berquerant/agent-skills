@@ -10,6 +10,8 @@ Shared identifier slug sanitization and explicit project/branch slug resolution 
 ## Key Exported API
 
 - `func SanitizeSlug(raw string) (string, error)` — Replaces characters outside `[a-zA-Z0-9_-]` with `-`, trims leading/trailing `-` and `_`, rejects empty results, and truncates to `128` bytes (`maxSlugBytes`).
+- `func IsSafeID(id string) bool` — Reports whether `id` matches `^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$`.
+- `func SanitizeSingleLine(raw string) string` — Collapses CR/LF line breaks into single spaces and trims outer whitespace.
 - `type ProjectBranchInput` / `type ProjectBranch` / `func ResolveProjectBranch(in ProjectBranchInput) (ProjectBranch, error)` — Requires non-empty explicit `Project` and `Branch` inputs and returns sanitized slugs.
 
 ## Invariants & Security Boundaries
@@ -22,8 +24,8 @@ Shared identifier slug sanitization and explicit project/branch slug resolution 
 | File | Role |
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
-| [`project.go`](project.go) | `SanitizeSlug`, `ProjectBranchInput`, `ProjectBranch`, and `ResolveProjectBranch`. |
-| [`project_test.go`](project_test.go) | Table-driven tests for slug sanitization limits and explicit project/branch validation. |
+| [`project.go`](project.go) | `SanitizeSlug`, `IsSafeID`, `SanitizeSingleLine`, `ProjectBranchInput`, `ProjectBranch`, and `ResolveProjectBranch`. |
+| [`project_test.go`](project_test.go) / [`safe_id_test.go`](safe_id_test.go) | Table-driven tests for slug sanitization, safe ID validation, single-line sanitization, and explicit project/branch validation. |
 
 ## Testing
 

@@ -36,61 +36,9 @@ func (s *Service) Close() error {
 	return nil
 }
 
-// QueryInput holds parameters for get, exist, and delete operations.
-type QueryInput struct {
-	Key     string   `json:"key,omitempty" jsonschema:"Cache key (optionally including @<version>)"`
-	Version *int     `json:"version,omitempty" jsonschema:"Target version number (integer >= 1)"`
-	Type    string   `json:"type,omitempty" jsonschema:"Invocation type ('command', 'mcp', etc.)"`
-	Name    string   `json:"name,omitempty" jsonschema:"Command or tool name"`
-	Args    []string `json:"args,omitempty" jsonschema:"Ordered list of command or tool arguments"`
-	Dir     string   `json:"dir,omitempty" jsonschema:"Working directory of the invocation"`
-	Stdin   *string  `json:"stdin,omitempty" jsonschema:"Standard input string if provided"`
-}
-
-// VersionInput holds parameters for the version operation.
-type VersionInput struct {
-	Key   string   `json:"key,omitempty" jsonschema:"Cache key (optionally including @<version>)"`
-	Type  string   `json:"type,omitempty" jsonschema:"Invocation type ('command', 'mcp', etc.)"`
-	Name  string   `json:"name,omitempty" jsonschema:"Command or tool name"`
-	Args  []string `json:"args,omitempty" jsonschema:"Ordered list of command or tool arguments"`
-	Dir   string   `json:"dir,omitempty" jsonschema:"Working directory of the invocation"`
-	Stdin *string  `json:"stdin,omitempty" jsonschema:"Standard input string if provided"`
-}
-
-// SetInput holds parameters for the set operation.
-type SetInput struct {
-	Type           string   `json:"type" jsonschema:"Invocation type ('command', 'mcp', etc.)"`
-	Name           string   `json:"name" jsonschema:"Command or tool name"`
-	Dir            string   `json:"dir" jsonschema:"Working directory of the invocation"`
-	TTL            int      `json:"ttl" jsonschema:"Requested TTL in seconds (clamped to max_ttl)"`
-	Stdout         string   `json:"stdout" jsonschema:"Standard output content"`
-	Stderr         string   `json:"stderr" jsonschema:"Standard error content"`
-	Success        bool     `json:"success" jsonschema:"Whether the invocation succeeded"`
-	StartTimestamp *int64   `json:"start_timestamp,omitempty" jsonschema:"Optional start unix timestamp"`
-	EndTimestamp   *int64   `json:"end_timestamp,omitempty" jsonschema:"Optional end unix timestamp"`
-	Args           []string `json:"args,omitempty" jsonschema:"Ordered list of command or tool arguments"`
-	Description    *string  `json:"description,omitempty" jsonschema:"Optional human-readable description"`
-	Stdin          *string  `json:"stdin,omitempty" jsonschema:"Optional standard input"`
-	StatusCode     *int     `json:"status_code,omitempty" jsonschema:"Optional process exit status code"`
-	StatusString   *string  `json:"status_string,omitempty" jsonschema:"Optional status string"`
-	Key            string   `json:"key,omitempty" jsonschema:"Optional explicit cache key"`
-}
-
-// PurgeInput holds parameters for the purge operation.
-type PurgeInput struct {
-	All bool `json:"all,omitempty" jsonschema:"When true, purges all cache files; when false, purges only expired files"`
-}
-
 // Get retrieves a cached entry.
 func (s *Service) Get(in QueryInput) GetOutput {
-	targetKey, kErr := resolveValidatedKey(KeyInput{
-		ExplicitKey: in.Key,
-		Type:        in.Type,
-		Name:        in.Name,
-		Dir:         in.Dir,
-		Args:        in.Args,
-		Stdin:       in.Stdin,
-	})
+	targetKey, kErr := resolveValidatedKey(in.toKeyInput())
 	if kErr != nil {
 		return GetOutput{
 			Hit:     false,
@@ -207,14 +155,7 @@ func (s *Service) Set(in SetInput) SetOutput {
 
 // Exist checks whether a non-expired cache entry exists.
 func (s *Service) Exist(in QueryInput) ExistOutput {
-	targetKey, kErr := resolveValidatedKey(KeyInput{
-		ExplicitKey: in.Key,
-		Type:        in.Type,
-		Name:        in.Name,
-		Dir:         in.Dir,
-		Args:        in.Args,
-		Stdin:       in.Stdin,
-	})
+	targetKey, kErr := resolveValidatedKey(in.toKeyInput())
 	if kErr != nil {
 		return ExistOutput{
 			Hit:     false,
@@ -241,14 +182,7 @@ func (s *Service) Exist(in QueryInput) ExistOutput {
 
 // Delete removes cache entries for a key (all versions or a specific version).
 func (s *Service) Delete(in QueryInput) DeleteOutput {
-	targetKey, kErr := resolveValidatedKey(KeyInput{
-		ExplicitKey: in.Key,
-		Type:        in.Type,
-		Name:        in.Name,
-		Dir:         in.Dir,
-		Args:        in.Args,
-		Stdin:       in.Stdin,
-	})
+	targetKey, kErr := resolveValidatedKey(in.toKeyInput())
 	if kErr != nil {
 		return DeleteOutput{
 			Hit:          false,
@@ -283,14 +217,7 @@ func (s *Service) Delete(in QueryInput) DeleteOutput {
 
 // Version lists all valid, non-expired versions for a key without reading payloads.
 func (s *Service) Version(in VersionInput) VersionOutput {
-	targetKey, kErr := resolveValidatedKey(KeyInput{
-		ExplicitKey: in.Key,
-		Type:        in.Type,
-		Name:        in.Name,
-		Dir:         in.Dir,
-		Args:        in.Args,
-		Stdin:       in.Stdin,
-	})
+	targetKey, kErr := resolveValidatedKey(in.toKeyInput())
 	if kErr != nil {
 		return VersionOutput{
 			Hit:      false,

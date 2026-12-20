@@ -21,24 +21,23 @@ func WriteAtomic(targetPath string, data []byte, perm os.FileMode) error {
 	return WriteAtomicRoot(filepath.Dir(targetPath), filepath.Base(targetPath), data, perm)
 }
 
-// WriteAtomicRoot writes data to relPath inside rootDir atomically using a single
-// os.OpenRoot(rootDir) boundary for intermediate directory creation, temporary file
-// creation, and atomic rename, preventing symlink traversal across all intermediate segments.
-func WriteAtomicRoot(rootDir, relPath string, data []byte, perm os.FileMode) error {
+// WithRoot opens rootDir with os.OpenRoot, invokes fn, and guarantees closure.
+func WithRoot(rootDir string, fn func(root *os.Root) error) error {
+	root, err := os.OpenRoot(rootDir)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = root.Close() }()
+	return fn(root)
+}
+
+// WriteAtomicInRoot writes data to relPath inside an already-open os.Root atomically,
+// creating intermediate directories, writing to a unique temp file, syncing, and renaming.
+func WriteAtomicInRoot(root *os.Root, relPath string, data []byte, perm os.FileMode) error {
 	cleanRel := filepath.Clean(relPath)
 	if cleanRel == "." || !filepath.IsLocal(cleanRel) {
 		return fmt.Errorf("invalid relative path %q", relPath)
 	}
-	if err := os.MkdirAll(rootDir, 0o700); err != nil {
-		return fmt.Errorf("create root dir: %w", err)
-	}
-
-	root, err := os.OpenRoot(rootDir)
-	if err != nil {
-		return fmt.Errorf("open root dir: %w", err)
-	}
-	defer func() { _ = root.Close() }()
-
 	subDir := filepath.Dir(cleanRel)
 	if subDir != "." && subDir != "" {
 		if err := root.MkdirAll(subDir, 0o700); err != nil {
@@ -55,6 +54,23 @@ func WriteAtomicRoot(rootDir, relPath string, data []byte, perm os.FileMode) err
 		return fmt.Errorf("rename temp file to target: %w", err)
 	}
 	return nil
+}
+
+// WriteAtomicRoot writes data to relPath inside rootDir atomically using a single
+// os.OpenRoot(rootDir) boundary for intermediate directory creation, temporary file
+// creation, and atomic rename, preventing symlink traversal across all intermediate segments.
+func WriteAtomicRoot(rootDir, relPath string, data []byte, perm os.FileMode) error {
+	cleanRel := filepath.Clean(relPath)
+	if cleanRel == "." || !filepath.IsLocal(cleanRel) {
+		return fmt.Errorf("invalid relative path %q", relPath)
+	}
+	if err := os.MkdirAll(rootDir, 0o700); err != nil {
+		return fmt.Errorf("create root dir: %w", err)
+	}
+
+	return WithRoot(rootDir, func(root *os.Root) error {
+		return WriteAtomicInRoot(root, cleanRel, data, perm)
+	})
 }
 
 func makeTempRelPath(subDir, base string) string {

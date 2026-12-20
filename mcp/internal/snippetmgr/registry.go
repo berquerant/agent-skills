@@ -14,11 +14,9 @@ import (
 )
 
 const (
-	snippetFilePerm    os.FileMode = 0o400
-	metaFilePerm       os.FileMode = 0o600
-	dirPerm            os.FileMode = 0o700
-	anyWriteBits       os.FileMode = 0o222
-	defaultLockTimeout             = 10 * time.Second
+	snippetFilePerm os.FileMode = 0o400
+	metaFilePerm    os.FileMode = 0o600
+	anyWriteBits    os.FileMode = 0o222
 )
 
 // Manager coordinates immutable snippet storage, versioning, verification, and lifecycle operations.
@@ -42,7 +40,7 @@ func NewManager(rootDir string) (*Manager, error) {
 	}
 	return &Manager{
 		rootDir: absRoot,
-		locks:   store.NewLockPool(filepath.Join(absRoot, ".locks"), defaultLockTimeout),
+		locks:   store.NewLockPool(filepath.Join(absRoot, ".locks"), store.DefaultLockTimeout),
 	}, nil
 }
 
@@ -202,23 +200,7 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 			return err
 		}
 		ts := p.now.UTC().Format(time.RFC3339)
-		var meta SnippetMeta
-		if loaded == nil {
-			meta = SnippetMeta{
-				Name:      p.target.Name,
-				Project:   p.target.Project,
-				Branch:    p.target.Branch,
-				Scope:     p.target.Scope,
-				Language:  p.langSpec.Name,
-				Extension: p.langSpec.Extension,
-				CreatedAt: ts,
-			}
-		} else {
-			meta = *loaded
-			meta.Language = p.langSpec.Name
-			meta.Extension = p.langSpec.Extension
-		}
-		applyCreateMetadata(&meta, p)
+		meta := initOrUpdateMeta(loaded, p, ts)
 
 		nextVer := meta.LatestVersion + 1
 		filename := fmt.Sprintf("%s_v%d%s", p.target.Name, nextVer, p.langSpec.Extension)
@@ -230,7 +212,6 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 		}
 
 		deprecatedVers := meta.markVersionsDeprecated(0, ts)
-
 		digest := sha256Hex(codeBytes)
 		rec := VersionRecord{
 			Version:      nextVer,
@@ -253,15 +234,7 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 			return err
 		}
 
-		tempPath := FormatTempScriptPath(TempScriptPathParams{
-			Project: p.target.Project,
-			Branch:  p.target.Branch,
-			Scope:   p.target.Scope,
-			Name:    p.target.Name,
-			Version: nextVer,
-			SHA256:  digest,
-		})
-		scriptLabel := fmt.Sprintf("%s/%s/%s/%s v%d", p.target.Project, p.target.Branch, p.target.Scope, p.target.Name, nextVer)
+		guidance := buildExecutionGuidance(meta, rec)
 		out = CreateOutput{
 			Saved:              true,
 			Name:               p.target.Name,
@@ -273,21 +246,34 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 			SHA256:             digest,
 			DeprecatedVersions: deprecatedVers,
 			Audit:              p.audit,
-			TempScriptPath:     tempPath,
-			PreExecutionNotice: BuildPreExecutionNotice(NoticeParams{
-				ScriptLabel:    scriptLabel,
-				TempScriptPath: tempPath,
-				Purpose:        meta.Purpose,
-				AuditLevel:     p.audit.Level,
-				AuditRating:    p.audit.Rating,
-				AccessMode:     meta.AccessMode,
-				Args:           meta.Args,
-			}),
-			NextAction: NextActionExecuteSnippet,
+			TempScriptPath:     guidance.tempScriptPath,
+			PreExecutionNotice: guidance.preExecutionNotice,
+			NextAction:         guidance.nextAction,
 		}
 		return nil
 	})
 	return out, err
+}
+
+func initOrUpdateMeta(loaded *SnippetMeta, p createParams, ts string) SnippetMeta {
+	var meta SnippetMeta
+	if loaded == nil {
+		meta = SnippetMeta{
+			Name:      p.target.Name,
+			Project:   p.target.Project,
+			Branch:    p.target.Branch,
+			Scope:     p.target.Scope,
+			Language:  p.langSpec.Name,
+			Extension: p.langSpec.Extension,
+			CreatedAt: ts,
+		}
+	} else {
+		meta = *loaded
+		meta.Language = p.langSpec.Name
+		meta.Extension = p.langSpec.Extension
+	}
+	applyCreateMetadata(&meta, p)
+	return meta
 }
 
 // List scans managed snippets matching optional project, branch, scope, status, and expr filters.

@@ -8,7 +8,21 @@ import (
 
 const maxSlugBytes = 128
 
-var unsafeSlugChars = regexp.MustCompile(`[^a-zA-Z0-9_-]+`)
+var (
+	unsafeSlugChars = regexp.MustCompile(`[^a-zA-Z0-9_-]+`)
+	safeIDRegex     = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$`)
+	singleLineRepl  = strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ")
+)
+
+// IsSafeID reports whether id is a safe local identifier matching ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$.
+func IsSafeID(id string) bool {
+	return safeIDRegex.MatchString(id)
+}
+
+// SanitizeSingleLine collapses CR/LF line breaks into single spaces and trims outer whitespace.
+func SanitizeSingleLine(raw string) string {
+	return strings.TrimSpace(singleLineRepl.Replace(raw))
+}
 
 // SanitizeSlug replaces characters outside [a-zA-Z0-9_-] with '-' and trims leading/trailing hyphens and underscores.
 func SanitizeSlug(raw string) (string, error) {

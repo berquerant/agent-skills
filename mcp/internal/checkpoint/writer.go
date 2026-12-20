@@ -13,10 +13,10 @@ import (
 )
 
 const (
-	maxEntryBytes      = 16 * 1024
-	maxHeaderTextBytes = 2 * 1024
-	maxLogFileBytes    = 256 * 1024
-	fileLockTimeout    = 10 * time.Second
+	maxEntryBytes             = 16 * 1024
+	maxHeaderTextBytes        = 2 * 1024
+	maxLogFileBytes           = 256 * 1024
+	checkpointTimestampLayout = "2006-01-02 15:04:05"
 )
 
 // Manager handles opaque UUIDv7 checkpoint log initialization, append-only milestone entries,
@@ -48,7 +48,7 @@ func NewManager(rootDir string) (*Manager, error) {
 	}
 	return &Manager{
 		rootDir: absRoot,
-		locks:   store.NewLockPool(locksDir, fileLockTimeout),
+		locks:   store.NewLockPool(locksDir, store.DefaultLockTimeout),
 	}, nil
 }
 
@@ -65,12 +65,7 @@ func (m *Manager) withRLockedRoot(id string, fn func(root *os.Root) error) error
 }
 
 func (m *Manager) withRoot(fn func(root *os.Root) error) error {
-	root, err := os.OpenRoot(m.rootDir)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = root.Close() }()
-	return fn(root)
+	return store.WithRoot(m.rootDir, fn)
 }
 
 // Init creates a new UUIDv7-keyed checkpoint log with its Markdown header block.
@@ -100,6 +95,7 @@ func (m *Manager) Init(in InitInput, now time.Time) (InitOutput, error) {
 		return InitOutput{}, err
 	}
 
+	// Best-effort lookup for informational previous_checkpoint_id; non-fatal if no prior logs exist.
 	prevID, _ := m.findLatestID(latestQuery{
 		Project: pb.Project,
 		Branch:  pb.Branch,
@@ -150,17 +146,17 @@ func (m *Manager) writeHeaderFile(p headerWriteParams) error {
 		}
 
 		var b strings.Builder
-		_, _ = fmt.Fprintf(&b, "# Task Checkpoint Log: %s\n\n", sanitizeSingleLine(p.in.Title))
+		_, _ = fmt.Fprintf(&b, "# Task Checkpoint Log: %s\n\n", pathutil.SanitizeSingleLine(p.in.Title))
 		_, _ = fmt.Fprintf(&b, "- **Checkpoint ID**: `%s`\n", p.id)
 		_, _ = fmt.Fprintf(&b, "- **Doc Type**: `%s`\n", p.docType)
-		_, _ = fmt.Fprintf(&b, "- **Created**: %s\n", p.now.UTC().Format("2006-01-02 15:04:05"))
+		_, _ = fmt.Fprintf(&b, "- **Created**: %s\n", p.now.UTC().Format(checkpointTimestampLayout))
 		_, _ = fmt.Fprintf(&b, "- **Project**: `%s`\n", p.projSlug)
 		_, _ = fmt.Fprintf(&b, "- **Branch**: `%s`\n", p.branchSlug)
 		_, _ = fmt.Fprintf(&b, "- **Context**: `%s`\n", p.ctxSlug)
-		_, _ = fmt.Fprintf(&b, "- **Objective**: %s\n", sanitizeSingleLine(p.in.Objective))
+		_, _ = fmt.Fprintf(&b, "- **Objective**: %s\n", pathutil.SanitizeSingleLine(p.in.Objective))
 		_, _ = fmt.Fprintf(&b, "- **Status**: %s\n\n---\n", LogStatusInProgress)
 
-		return store.WriteAtomicRoot(m.rootDir, relPath, []byte(b.String()), 0o600)
+		return store.WriteAtomicInRoot(root, relPath, []byte(b.String()), 0o600)
 	})
 }
 
@@ -193,7 +189,7 @@ func (m *Manager) Append(in AppendInput, now time.Time) (AppendOutput, error) {
 			}
 		}
 
-		tsStr := now.UTC().Format("2006-01-02 15:04:05")
+		tsStr := now.UTC().Format(checkpointTimestampLayout)
 		block := formatStepEntryMarkdown(stepEntryParams{step: stepNum, tsStr: tsStr, in: in})
 		if len(block) > maxEntryBytes {
 			return fmt.Errorf("checkpoint entry size (%d bytes) exceeds maximum (%d bytes)", len(block), maxEntryBytes)
@@ -205,7 +201,7 @@ func (m *Manager) Append(in AppendInput, now time.Time) (AppendOutput, error) {
 		updated := make([]byte, 0, len(existingBytes)+len(block))
 		updated = append(updated, existingBytes...)
 		updated = append(updated, block...)
-		if err := store.WriteAtomicRoot(m.rootDir, relPath, updated, 0o600); err != nil {
+		if err := store.WriteAtomicInRoot(root, relPath, updated, 0o600); err != nil {
 			return fmt.Errorf("write checkpoint log %q: %w", id, err)
 		}
 
@@ -251,7 +247,7 @@ type bulletSection struct {
 
 func formatStepEntryMarkdown(p stepEntryParams) string {
 	var b strings.Builder
-	_, _ = fmt.Fprintf(&b, "\n## [%s] Step %d: %s\n\n", p.tsStr, p.step, sanitizeSingleLine(p.in.Title))
+	_, _ = fmt.Fprintf(&b, "\n## [%s] Step %d: %s\n\n", p.tsStr, p.step, pathutil.SanitizeSingleLine(p.in.Title))
 	_, _ = fmt.Fprintf(&b, "- **Status**: %s\n", p.in.Status)
 	writeBulletSection(&b, bulletSection{heading: "Executed Actions", items: p.in.Actions})
 	writeBulletSection(&b, bulletSection{heading: "Verification & Findings", items: p.in.Findings})
@@ -268,15 +264,8 @@ func writeBulletSection(b *strings.Builder, sec bulletSection) {
 		return
 	}
 	for _, item := range sec.items {
-		_, _ = fmt.Fprintf(b, "  - %s\n", sanitizeSingleLine(item))
+		_, _ = fmt.Fprintf(b, "  - %s\n", pathutil.SanitizeSingleLine(item))
 	}
-}
-
-func sanitizeSingleLine(s string) string {
-	s = strings.ReplaceAll(s, "\r\n", " ")
-	s = strings.ReplaceAll(s, "\r", " ")
-	s = strings.ReplaceAll(s, "\n", " ")
-	return strings.TrimSpace(s)
 }
 
 // SetStatus updates only the - **Status**: line in the header block of an existing checkpoint log.
@@ -302,7 +291,7 @@ func (m *Manager) SetStatus(in SetStatusInput) (SetStatusOutput, error) {
 		if !replaced {
 			return fmt.Errorf("header Status line not found in checkpoint %q", id)
 		}
-		if err := store.WriteAtomicRoot(m.rootDir, relPath, []byte(updated), 0o600); err != nil {
+		if err := store.WriteAtomicInRoot(root, relPath, []byte(updated), 0o600); err != nil {
 			return err
 		}
 		out = SetStatusOutput{
