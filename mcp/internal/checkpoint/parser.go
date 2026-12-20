@@ -164,12 +164,11 @@ func buildResumeOutput(id string, parsed ParsedLog) ResumeOutput {
 func ParseLogMarkdown(content string) ParsedLog {
 	lines := strings.Split(strings.ReplaceAll(content, "\r\n", "\n"), "\n")
 	hdrSec := parseHeaderSection(lines)
-	entries, stepWarnings := parseStepEntries(lines[hdrSec.bodyStart:])
-	warnings := append(hdrSec.warnings, stepWarnings...)
+	entries := parseStepEntries(lines[hdrSec.bodyStart:])
 	return ParsedLog{
 		Header:   hdrSec.header,
 		Entries:  entries,
-		Warnings: warnings,
+		Warnings: hdrSec.warnings,
 	}
 }
 
@@ -236,9 +235,8 @@ func trimHeaderVal(line, prefix string) string {
 	return strings.TrimSpace(strings.TrimPrefix(line, prefix))
 }
 
-func parseStepEntries(lines []string) ([]StepEntry, []string) {
+func parseStepEntries(lines []string) []StepEntry {
 	var entries []StepEntry
-	var warnings []string
 	var curr *StepEntry
 	section := ""
 
@@ -272,7 +270,7 @@ func parseStepEntries(lines []string) ([]StepEntry, []string) {
 		section = parseStepLine(curr, stepLineInput{raw: raw, trimmed: trimmed, section: section})
 	}
 	flush()
-	return entries, warnings
+	return entries
 }
 
 type stepLineInput struct {

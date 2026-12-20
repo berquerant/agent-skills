@@ -11,12 +11,20 @@ import (
 	"mvdan.cc/sh/v3/syntax"
 )
 
+const inlinePayloadMinChars = 50
+
+// Heuristics for detecting non-trivial embedded script strings passed to inline
+// interpreters via -c/-e (e.g. `python3 -c 'import ...'`, `node -e 'require(...)'`),
+// whose inner language syntax is outside the shell AST parser's scope.
+var (
+	inlineScriptComplexTokens   = []string{";", "\n", "import ", "require(", `\"`, `\'`}
+	inlineScriptControlKeywords = []string{" for ", " while ", " if ", " elif ", " else "}
+)
+
 // checkDynamicCommand flags shell calls whose executable, inline script payload,
 // or multi-action CLI subcommand is supplied via parameter expansion or command substitution.
-func (c *astCollector) checkDynamicCommand(call *syntax.CallExpr) {
-	// 1. Unwrap transparent wrappers (sudo, env, exec, etc.) to locate the actual command word.
-	//    Non-executing lookups such as `command -v` return -1 and exit early.
-	cmdIdx := resolveEffectiveCommandIndex(call.Args)
+// cmdIdx is the effective command index resolved by resolveEffectiveCommandIndex(call.Args).
+func (c *astCollector) checkDynamicCommand(call *syntax.CallExpr, cmdIdx int) {
 	if cmdIdx < 0 || cmdIdx >= len(call.Args) {
 		return
 	}
@@ -117,17 +125,16 @@ func resolveEffectiveCommandIndex(args []*syntax.Word) int {
 	return -1
 }
 
+// skipWrapperOptions advances past wrapper flags and assignments.
+// When stop is true, the returned index is the final resolved command index (or -1 to abort).
 func skipWrapperOptions(wrapper string, valueOpts set.Set[string], args []*syntax.Word, idx int) (int, bool) {
 	for idx+1 < len(args) {
 		next := wordToString(args[idx+1])
 		if next == "--" {
 			return idx + 1, false
 		}
-		if wrapper == "command" && isCommandLookupFlag(next) {
-			return -1, true
-		}
-		if wrapper == "env" && isEnvSplitStringFlag(next) {
-			return resolveEnvSplitStringTarget(next, idx+1, len(args)), true
+		if targetIdx, handled := handleWrapperSpecialOption(wrapper, next, idx+1, len(args)); handled {
+			return targetIdx, true
 		}
 		if strings.HasPrefix(next, "-") {
 			idx++
@@ -143,6 +150,16 @@ func skipWrapperOptions(wrapper string, valueOpts set.Set[string], args []*synta
 		break
 	}
 	return idx, false
+}
+
+func handleWrapperSpecialOption(wrapper, opt string, optIdx, total int) (int, bool) {
+	if wrapper == "command" && isCommandLookupFlag(opt) {
+		return -1, true
+	}
+	if wrapper == "env" && isEnvSplitStringFlag(opt) {
+		return resolveEnvSplitStringTarget(opt, optIdx, total), true
+	}
+	return 0, false
 }
 
 func isEnvSplitStringFlag(opt string) bool {
@@ -245,17 +262,16 @@ func (c *astCollector) checkInlineInterpreter(cmdName string, cmdIdx int, call *
 }
 
 func isComplexInlinePayload(payload string) bool {
-	if len(payload) >= inlinePayloadMinChars ||
-		strings.Contains(payload, ";") ||
-		strings.Contains(payload, "\n") ||
-		strings.Contains(payload, "import ") ||
-		strings.Contains(payload, "require(") ||
-		strings.Contains(payload, `\"`) ||
-		strings.Contains(payload, `\'`) {
+	if len(payload) >= inlinePayloadMinChars {
 		return true
 	}
+	for _, tok := range inlineScriptComplexTokens {
+		if strings.Contains(payload, tok) {
+			return true
+		}
+	}
 	padded := " " + payload + " "
-	for _, kw := range []string{" for ", " while ", " if ", " elif ", " else "} {
+	for _, kw := range inlineScriptControlKeywords {
 		if strings.Contains(padded, kw) {
 			return true
 		}

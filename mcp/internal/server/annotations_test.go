@@ -26,7 +26,10 @@ func TestToolAnnotations(t *testing.T) {
 	require.NoError(t, err)
 
 	var stderrBuf bytes.Buffer
-	inst, err := server.New(cfg, nil, testutil.NewManualClock(time.Date(2026, 11, 15, 2, 0, 0, 0, time.UTC)), &stderrBuf)
+	inst, err := server.New(cfg, server.Options{
+		Clock:  testutil.NewManualClock(time.Date(2026, 11, 15, 2, 0, 0, 0, time.UTC)),
+		ErrOut: &stderrBuf,
+	})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = inst.Close() })
 

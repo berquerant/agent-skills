@@ -48,10 +48,6 @@ func (f *Feature) Tools() []string {
 
 // Register initializes the pace Tracker under env.StateDir and registers the 6 pace-guard tools.
 func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
-	clock := env.Clock
-	if clock == nil {
-		clock = feature.SystemClock{}
-	}
 	baseDir := f.stateDir
 	if baseDir == "" {
 		baseDir = filepath.Join(env.StateDir, featureName)
@@ -61,7 +57,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 		return err
 	}
 	f.tracker = tr
-	f.clock = clock
+	f.clock = env.EffectiveClock()
 
 	f.registerSessionTools(s, env)
 	f.registerWatchTools(s, env)

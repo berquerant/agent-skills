@@ -45,21 +45,33 @@ type EvalEnv struct {
 	Body            string        `expr:"body"`
 }
 
+const maxFilterASTNodes = 256
+
 type exprFilter struct {
 	program  *vm.Program
 	usesBody bool
 }
 
-type bodyRefVisitor struct {
-	found bool
+type filterASTVisitor struct {
+	usesBody bool
+	nodes    int
+	hasRange bool
 }
 
-func (v *bodyRefVisitor) Visit(node *ast.Node) {
-	if v.found || node == nil {
+func (v *filterASTVisitor) Visit(node *ast.Node) {
+	if node == nil {
 		return
 	}
-	if id, ok := (*node).(*ast.IdentifierNode); ok && id.Value == "body" {
-		v.found = true
+	v.nodes++
+	switch n := (*node).(type) {
+	case *ast.IdentifierNode:
+		if n.Value == "body" {
+			v.usesBody = true
+		}
+	case *ast.BinaryNode:
+		if n.Operator == ".." {
+			v.hasRange = true
+		}
 	}
 }
 
@@ -76,12 +88,18 @@ func compileExprFilter(raw string) (*exprFilter, error) {
 	if err != nil {
 		return nil, fmt.Errorf("invalid filter expression: %w", err)
 	}
-	visitor := &bodyRefVisitor{}
+	visitor := &filterASTVisitor{}
 	n := program.Node()
 	ast.Walk(&n, visitor)
+	if visitor.hasRange {
+		return nil, fmt.Errorf("range operator '..' is not allowed in filter expressions")
+	}
+	if visitor.nodes > maxFilterASTNodes {
+		return nil, fmt.Errorf("filter expression exceeds max complexity (%d > %d AST nodes)", visitor.nodes, maxFilterASTNodes)
+	}
 	return &exprFilter{
 		program:  program,
-		usesBody: visitor.found,
+		usesBody: visitor.usesBody,
 	}, nil
 }
 

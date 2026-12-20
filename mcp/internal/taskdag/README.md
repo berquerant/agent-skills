@@ -8,7 +8,7 @@ Implements the `task-dag` MCP feature providing persistent Directed Acyclic Grap
 - Manage task lifecycle states (`BLOCKED`, `READY`, `RUNNING`, `WAITING`, `COMPLETED`, `HALTED`) with automatic downstream unblocking when upstream tasks complete.
 - Schedule the next optimal `READY` task (`dag_next`) by prioritizing unblockers, preferring `local` tasks over `async` tasks during external waits, breaking ties by shorter `estimate_sec`, and enforcing resource exclusivity.
 - Guard `WAITING` tasks with `next_poll_at` cooldown timestamps to prevent tight polling loops against external CI/build APIs.
-- Persist DAG state and append-only transition journals under `<state-dir>/task-dag` and render graphs as Mermaid diagrams or text tables.
+- Persist DAG state and append-only transition journals under `<state-dir>/task-dag` and render graphs as Mermaid `flowchart TD` diagrams.
 
 ## Registered MCP Tools
 
@@ -18,7 +18,7 @@ Implements the `task-dag` MCP feature providing persistent Directed Acyclic Grap
 | `dag_next` | Write (non-idempotent) | Select the highest-priority `READY` task using cooperative idle-wait scheduling. |
 | `dag_transition` | Write (non-idempotent) | Transition a task between lifecycle states with resource-lock and cooldown enforcement. |
 | `dag_status` | Read-only | Inspect all task states, counts, critical path, and independent branches for a DAG. |
-| `dag_render` | Read-only | Render the DAG as a Mermaid diagram or structured summary. |
+| `dag_render` | Read-only | Render the DAG as a Mermaid `flowchart TD` diagram. |
 | `dag_list` | Read-only | List persisted DAGs under the state directory. |
 | `dag_delete` | Destructive (idempotent) | Remove a persisted DAG snapshot and its transition journal file. |
 
@@ -32,11 +32,11 @@ stateDiagram-v2
     READY --> RUNNING : dag_transition
     RUNNING --> WAITING : async wait (next_poll_at)
     WAITING --> READY : cooldown elapsed / retry
+    WAITING --> RUNNING : resume poll / execute
     WAITING --> COMPLETED : external check passed
     RUNNING --> COMPLETED : finished
     RUNNING --> HALTED : error / blocker
     WAITING --> HALTED : external failure
-    HALTED --> READY : manual resume
 ```
 
 ## Invariants & Security Boundaries
@@ -51,12 +51,13 @@ stateDiagram-v2
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`feature.go`](feature.go) | `Feature` implementation (`NewFeature`, `NewFeatureWithDir`) and registration of the 7 `dag_*` tools. |
+| [`service.go`](service.go) | Tool handler orchestration (`handleCreate`, `handleNext`, `handleTransition`, `handleStatus`). |
 | [`models.go`](models.go) | `TaskState`, `WaitProfile`, `Task`, `DAG`, `JournalEntry`, and MCP tool input/output structs. |
 | [`graph.go`](graph.go) | Acyclicity validation, topological sorting, critical path computation, and independent stream counting. |
 | [`scheduler.go`](scheduler.go) | State transition validation, resource exclusivity checks, downstream unblocking, and anti-polling cooldowns. |
 | [`selector.go`](selector.go) | Priority selection algorithm for `dag_next` cooperative scheduling. |
 | [`storage.go`](storage.go) | `Storage` atomic JSON persistence, per-DAG file locking via `store.LockPool`, and transition journal writes. |
-| [`render.go`](render.go) | Mermaid flowchart and human-readable status rendering for `dag_render`. |
+| [`render.go`](render.go) | Mermaid `flowchart TD` rendering for `dag_render`. |
 | [`taskdag_test.go`](taskdag_test.go), [`feature_test.go`](feature_test.go) | Unit and MCP integration tests covering cycles, scheduling order, resource collisions, cooldowns, and rendering. |
 
 ## Testing

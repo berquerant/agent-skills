@@ -8,7 +8,7 @@ Generic, zero-overhead set utility backed by `map[T]struct{}` for internal packa
 - Offer deterministic sorted extraction (`Sorted[T cmp.Ordered]`) alongside standard membership and mutation helpers (`New`, `WithCap`, `Add`, `Delete`, `Has`, `Len`, `Slice`).
 - Preserve standard Go map nil-safety for read operations (`Has`, `Len`, `Slice`, `Sorted`) and `Delete`, while requiring initialization via `New` or `WithCap` before calling `Add`.
 
-## Public API
+## Key Exported API
 
 - `type Set[T comparable] map[T]struct{}`
 - `New[T comparable](elems ...T) Set[T]`
@@ -20,10 +20,19 @@ Generic, zero-overhead set utility backed by `map[T]struct{}` for internal packa
 - `(s Set[T]) Slice() []T`
 - `Sorted[T cmp.Ordered](s Set[T]) []T`
 
-## Key Files
+## Invariants & Security Boundaries
 
-| File | Purpose |
+- **Deterministic ordering**: `Sorted` returns a deterministically sorted slice so callers never expose Go map iteration nondeterminism in tool outputs.
+- **Zero external dependencies**: Uses only the Go standard library (`cmp`, `slices`).
+
+## File Layout
+
+| File | Role |
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`set.go`](set.go) | `Set[T]` type definition and operations. |
 | [`set_test.go`](set_test.go) | Unit tests covering creation, mutation, sorted output, and nil-set reads. |
+
+## Testing
+
+[`set_test.go`](set_test.go) verifies creation, insertion, deletion, sorted extraction, and nil-set read safety.

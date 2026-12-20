@@ -41,13 +41,48 @@ type targetVersionResult struct {
 	Version *VersionRecord
 }
 
-func (m *Manager) withRoot(fn func(root *os.Root) error) error {
-	root, err := os.OpenRoot(m.rootDir)
-	if err != nil {
-		return err
+func (meta SnippetMeta) target() snippetTarget {
+	return snippetTarget{
+		Name:    meta.Name,
+		Scope:   meta.Scope,
+		Project: meta.Project,
+		Branch:  meta.Branch,
 	}
-	defer func() { _ = root.Close() }()
-	return fn(root)
+}
+
+type executionGuidance struct {
+	tempScriptPath     string
+	preExecutionNotice string
+	nextAction         string
+}
+
+func buildExecutionGuidance(meta SnippetMeta, ver VersionRecord) executionGuidance {
+	tempPath := FormatTempScriptPath(TempScriptPathParams{
+		Project: meta.Project,
+		Branch:  meta.Branch,
+		Scope:   meta.Scope,
+		Name:    meta.Name,
+		Version: ver.Version,
+		SHA256:  ver.SHA256,
+	})
+	scriptLabel := fmt.Sprintf("%s/%s/%s/%s v%d", meta.Project, meta.Branch, meta.Scope, meta.Name, ver.Version)
+	return executionGuidance{
+		tempScriptPath: tempPath,
+		preExecutionNotice: BuildPreExecutionNotice(NoticeParams{
+			ScriptLabel:    scriptLabel,
+			TempScriptPath: tempPath,
+			Purpose:        meta.Purpose,
+			AuditLevel:     ver.AuditLevel,
+			AuditRating:    ver.AuditRating,
+			AccessMode:     meta.AccessMode,
+			Args:           meta.Args,
+		}),
+		nextAction: NextActionExecuteSnippet,
+	}
+}
+
+func (m *Manager) withRoot(fn func(root *os.Root) error) error {
+	return store.WithRoot(m.rootDir, fn)
 }
 
 func (m *Manager) findMetaFiles() ([]string, error) {
@@ -144,12 +179,7 @@ func (m *Manager) loadTargetVersion(t snippetTarget, version int) (targetVersion
 }
 
 func (m *Manager) saveMeta(meta SnippetMeta) error {
-	relPath := (snippetTarget{
-		Name:    meta.Name,
-		Scope:   meta.Scope,
-		Project: meta.Project,
-		Branch:  meta.Branch,
-	}).metaRelPath()
+	relPath := meta.target().metaRelPath()
 	if err := store.WriteJSONAtomicRoot(m.rootDir, relPath, meta, metaFilePerm); err != nil {
 		return err
 	}

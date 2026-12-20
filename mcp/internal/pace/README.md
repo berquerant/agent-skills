@@ -48,8 +48,9 @@ stateDiagram-v2
 | [`models.go`](models.go) | Enums (`Profile`, `ExecMode`, `TickKind`, `PaceStatus`, `LivenessState`), `Session`, `ProbeGuide`, observation structs, and tool input/output types. |
 | [`tracker.go`](tracker.go) | `Tracker` session persistence, threshold evaluation, cyclic failure tracking, and reset logic. |
 | [`report.go`](report.go) | Proposal template and threshold-exceeded/stall report formatting. |
-| [`watcher.go`](watcher.go) | Watch baseline persistence, `ProbeGuide` generation, and agent-observation liveness state machine. |
-| [`pace_test.go`](pace_test.go) | Unit and integration tests covering profiles, ticks, cyclic failures, resets, and 2-round-trip liveness classification. |
+| [`watcher.go`](watcher.go) | Watch baseline persistence (`Watch`, `CheckLiveness`) and locked JSON storage helpers. |
+| [`liveness.go`](liveness.go) | Input validation, `ProbeGuide` generation, and pure agent-observation liveness state machine. |
+| [`pace_test.go`](pace_test.go) / [`hardening_test.go`](hardening_test.go) | Unit, concurrency, and integration tests covering profiles, ticks, cyclic failures, resets, and 2-round-trip liveness classification. |
 
 ## Testing
 

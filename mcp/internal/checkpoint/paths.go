@@ -113,36 +113,32 @@ func (m *Manager) List(in ListInput) (ListOutput, error) {
 }
 
 func (m *Manager) listAll(in ListInput) ([]LogSummary, error) {
-	root, err := os.OpenRoot(m.rootDir)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return []LogSummary{}, nil
-		}
-		return nil, err
-	}
-	defer func() { _ = root.Close() }()
-
-	entries, err := fs.ReadDir(root.FS(), ".")
-	if err != nil {
-		if os.IsNotExist(err) {
-			return []LogSummary{}, nil
-		}
-		return nil, err
-	}
-
 	logs := []LogSummary{}
-	for _, d := range entries {
-		if d.IsDir() || !strings.HasSuffix(d.Name(), ".md") {
-			continue
+	err := m.withRoot(func(root *os.Root) error {
+		entries, err := fs.ReadDir(root.FS(), ".")
+		if err != nil {
+			return err
 		}
-		id, idErr := ValidateCheckpointID(strings.TrimSuffix(d.Name(), ".md"))
-		if idErr != nil {
-			continue
+		for _, d := range entries {
+			if d.IsDir() || !strings.HasSuffix(d.Name(), ".md") {
+				continue
+			}
+			id, idErr := ValidateCheckpointID(strings.TrimSuffix(d.Name(), ".md"))
+			if idErr != nil {
+				continue
+			}
+			summary, ok := m.inspectLogSummary(logInspectContext{root: root, id: id, entry: d}, in)
+			if ok {
+				logs = append(logs, summary)
+			}
 		}
-		summary, ok := m.inspectLogSummary(logInspectContext{root: root, id: id, entry: d}, in)
-		if ok {
-			logs = append(logs, summary)
+		return nil
+	})
+	if err != nil {
+		if os.IsNotExist(err) {
+			return []LogSummary{}, nil
 		}
+		return nil, err
 	}
 
 	slices.SortFunc(logs, func(a, b LogSummary) int {

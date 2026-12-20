@@ -11,6 +11,7 @@ import (
 	"github.com/berquerant/agent-skills/mcp/internal/cache"
 	"github.com/berquerant/agent-skills/mcp/internal/checkpoint"
 	"github.com/berquerant/agent-skills/mcp/internal/feature"
+	"github.com/berquerant/agent-skills/mcp/internal/guard"
 	"github.com/berquerant/agent-skills/mcp/internal/pace"
 	"github.com/berquerant/agent-skills/mcp/internal/snippet"
 	"github.com/berquerant/agent-skills/mcp/internal/snippetmgr"
@@ -22,9 +23,11 @@ import (
 // ServerName is the canonical MCP server implementation name.
 const ServerName = "agent-skills-mcp"
 
-// BuildVersion returns the build version stamped at link time or derived from Go build metadata.
-func BuildVersion() string {
-	return buildinfo.Version()
+// Options configures optional dependencies for server.New.
+type Options struct {
+	Registry *feature.Registry
+	Clock    feature.Clock
+	ErrOut   io.Writer
 }
 
 // Instance bundles a configured MCP server and its active features.
@@ -52,8 +55,9 @@ func (inst *Instance) Close() error {
 }
 
 // New constructs and validates a server Instance from Config, registering all enabled features
-// from reg (or the default feature set wired by ensureRegistry if reg is nil) and writing a single startup summary line to errOut.
-func New(cfg *feature.Config, reg *feature.Registry, clock feature.Clock, errOut io.Writer) (*Instance, error) {
+// from opts.Registry (or the default feature set wired by ensureRegistry if nil) and writing a single startup summary line to opts.ErrOut.
+func New(cfg *feature.Config, opts Options) (*Instance, error) {
+	errOut := opts.ErrOut
 	if errOut == nil {
 		errOut = os.Stderr
 	}
@@ -67,18 +71,19 @@ func New(cfg *feature.Config, reg *feature.Registry, clock feature.Clock, errOut
 		return nil, err
 	}
 
-	reg, err = ensureRegistry(reg)
+	reg, err := ensureRegistry(opts.Registry)
 	if err != nil {
 		closeLogFile(logSetup.file)
 		return nil, err
 	}
 
+	version := buildinfo.Version()
 	mcpSrv := mcp.NewServer(&mcp.Implementation{
 		Name:    ServerName,
-		Version: BuildVersion(),
+		Version: version,
 	}, nil)
 
-	env := cfg.ToEnv(logSetup.logger, clock)
+	env := cfg.ToEnv(logSetup.logger, opts.Clock)
 	active, err := reg.RegisterEnabled(mcpSrv, env, cfg.Enabled)
 	if err != nil {
 		closeLogFile(logSetup.file)
@@ -95,7 +100,7 @@ func New(cfg *feature.Config, reg *feature.Registry, clock feature.Clock, errOut
 		logSetup.writer,
 		"%s (%s) started: features=[%s] tools=[%s]\n",
 		ServerName,
-		BuildVersion(),
+		version,
 		strings.Join(enabledNames, ","),
 		strings.Join(active.ToolNames, ","),
 	)
@@ -118,7 +123,10 @@ func setupLogger(cfg *feature.Config, errOut io.Writer) (loggerSetup, error) {
 	logWriter := errOut
 	var openedFile *os.File
 	if cfg.LogFile != "" {
-		// #nosec G304 -- user-configured log file path
+		if err := guard.CheckPathAllowed(cfg.LogFile); err != nil {
+			return loggerSetup{}, fmt.Errorf("log file path denied: %w", err)
+		}
+		// #nosec G304 -- user-configured log file path validated by guard.CheckPathAllowed
 		f, err := os.OpenFile(cfg.LogFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
 		if err != nil {
 			return loggerSetup{}, fmt.Errorf("open log file %s: %w", cfg.LogFile, err)

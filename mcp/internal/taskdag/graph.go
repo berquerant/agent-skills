@@ -2,14 +2,12 @@ package taskdag
 
 import (
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 
+	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 	"github.com/berquerant/agent-skills/mcp/internal/set"
 )
-
-var safeIDRegex = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$`)
 
 // ValidateAndInitTasks validates task IDs, dependencies, and acyclicity, and initializes task states.
 func ValidateAndInitTasks(tasks []Task, nowRFC3339 string) ([]Task, error) {
@@ -21,7 +19,7 @@ func ValidateAndInitTasks(tasks []Task, nowRFC3339 string) ([]Task, error) {
 	out := make([]Task, len(tasks))
 	for i, t := range tasks {
 		id := strings.TrimSpace(t.ID)
-		if !safeIDRegex.MatchString(id) {
+		if !pathutil.IsSafeID(id) {
 			return nil, fmt.Errorf("invalid task id %q", t.ID)
 		}
 		if _, exists := byID[id]; exists {

@@ -11,6 +11,8 @@ import (
 	"github.com/berquerant/agent-skills/mcp/internal/guard"
 )
 
+const maxInlineShellCmdChars = 120
+
 var (
 	absMachinePathRegex  = regexp.MustCompile(`\]\((/|file://)|/Users/|/home/[a-z]|[A-Z]:[/\\]`)
 	externalURLRegex     = regexp.MustCompile(`https?://[^\s)>` + "`" + `"]+`)
@@ -18,9 +20,23 @@ var (
 )
 
 func checkELinksAndPortability(skillDirAbs string, mdContents map[string]string) []Finding {
-	var findings []Finding
 	relFiles := sortedMapKeys(mdContents)
+	findings := checkERelativeLinks(skillDirAbs, relFiles, mdContents)
+	findings = append(findings, checkEPortabilityAndSecrets(relFiles, mdContents)...)
+	return findings
+}
 
+type linkCheckContext struct {
+	skillDirAbs string
+	mdAbsDir    string
+	rel         string
+	target      string
+	root        *os.Root
+	openErr     error
+}
+
+func checkERelativeLinks(skillDirAbs string, relFiles []string, mdContents map[string]string) []Finding {
+	var findings []Finding
 	root, openErr := os.OpenRoot(skillDirAbs)
 	if openErr == nil {
 		defer func() { _ = root.Close() }()
@@ -30,43 +46,57 @@ func checkELinksAndPortability(skillDirAbs string, mdContents map[string]string)
 		lines := splitLines(mdContents[rel])
 		mdAbsDir := filepath.Dir(filepath.Join(skillDirAbs, rel))
 		for _, target := range extractRelativeLinkTargets(lines) {
-			resolved := filepath.Join(mdAbsDir, target)
-			if guardErr := guard.CheckPathAllowed(resolved); guardErr != nil {
-				findings = append(findings, Finding{
-					Check:    CheckE,
-					Severity: SeverityError,
-					File:     rel,
-					Message:  fmt.Sprintf("SENSITIVE link target: %s -> %s (%v)", rel, target, guardErr),
-				})
-				continue
-			}
-			relToSkill, relErr := filepath.Rel(skillDirAbs, resolved)
-			if relErr != nil || relToSkill == ".." || strings.HasPrefix(relToSkill, ".."+string(filepath.Separator)) {
-				findings = append(findings, Finding{
-					Check:    CheckE,
-					Severity: SeverityError,
-					File:     rel,
-					Message:  fmt.Sprintf("OUT-OF-SCOPE link target: %s -> %s (escapes skill directory)", rel, target),
-				})
-				continue
-			}
-			var statErr error
-			if root != nil {
-				_, statErr = root.Stat(relToSkill)
-			} else {
-				statErr = openErr
-			}
-			if statErr != nil {
-				findings = append(findings, Finding{
-					Check:    CheckE,
-					Severity: SeverityError,
-					File:     rel,
-					Message:  fmt.Sprintf("BROKEN link: %s -> %s", rel, target),
-				})
+			if f, ok := checkRelativeLinkTarget(linkCheckContext{
+				skillDirAbs: skillDirAbs,
+				mdAbsDir:    mdAbsDir,
+				rel:         rel,
+				target:      target,
+				root:        root,
+				openErr:     openErr,
+			}); ok {
+				findings = append(findings, f)
 			}
 		}
 	}
+	return findings
+}
 
+func checkRelativeLinkTarget(ctx linkCheckContext) (Finding, bool) {
+	resolved := filepath.Join(ctx.mdAbsDir, ctx.target)
+	if guardErr := guard.CheckPathAllowed(resolved); guardErr != nil {
+		return Finding{
+			Check:    CheckE,
+			Severity: SeverityError,
+			File:     ctx.rel,
+			Message:  fmt.Sprintf("SENSITIVE link target: %s -> %s (%v)", ctx.rel, ctx.target, guardErr),
+		}, true
+	}
+	relToSkill, relErr := filepath.Rel(ctx.skillDirAbs, resolved)
+	if relErr != nil || relToSkill == ".." || strings.HasPrefix(relToSkill, ".."+string(filepath.Separator)) {
+		return Finding{
+			Check:    CheckE,
+			Severity: SeverityError,
+			File:     ctx.rel,
+			Message:  fmt.Sprintf("OUT-OF-SCOPE link target: %s -> %s (escapes skill directory)", ctx.rel, ctx.target),
+		}, true
+	}
+	statErr := ctx.openErr
+	if ctx.root != nil {
+		_, statErr = ctx.root.Stat(relToSkill)
+	}
+	if statErr != nil {
+		return Finding{
+			Check:    CheckE,
+			Severity: SeverityError,
+			File:     ctx.rel,
+			Message:  fmt.Sprintf("BROKEN link: %s -> %s", ctx.rel, ctx.target),
+		}, true
+	}
+	return Finding{}, false
+}
+
+func checkEPortabilityAndSecrets(relFiles []string, mdContents map[string]string) []Finding {
+	var findings []Finding
 	for _, rel := range relFiles {
 		if filepath.Base(rel) == "automated-checks.md" {
 			continue
@@ -168,13 +198,13 @@ func inspectFileHygiene(rel string, lines []string) []Finding {
 		}
 		if inSh {
 			trimmed := strings.TrimLeft(line, " \t")
-			if !strings.HasPrefix(trimmed, "#") && len(line) >= 120 {
+			if !strings.HasPrefix(trimmed, "#") && len(line) >= maxInlineShellCmdChars {
 				findings = append(findings, Finding{
 					Check:    CheckK,
 					Severity: SeverityWarning,
 					File:     rel,
 					Line:     lineNum,
-					Message:  fmt.Sprintf("long inline shell command (%d chars >= 120) in %s:%d", len(line), rel, lineNum),
+					Message:  fmt.Sprintf("long inline shell command (%d chars >= %d) in %s:%d", len(line), maxInlineShellCmdChars, rel, lineNum),
 				})
 			}
 			continue

@@ -34,8 +34,16 @@ type Env struct {
 	CacheMaxTotalSize int64
 }
 
-// DefaultMaxOutputSize is the default cap on serialized tool response size in bytes (32 KiB).
-const DefaultMaxOutputSize = 32 * 1024
+// EffectiveClock returns e.Clock when non-nil, falling back to SystemClock.
+func (e Env) EffectiveClock() Clock {
+	if e.Clock != nil {
+		return e.Clock
+	}
+	return SystemClock{}
+}
+
+// DefaultMaxOutputBytes is the default cap on serialized tool response size in bytes (32 KiB).
+const DefaultMaxOutputBytes = 32 * 1024
 
 // Feature represents a toggleable capability in agent-skills-mcp.
 type Feature interface {

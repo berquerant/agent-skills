@@ -64,7 +64,7 @@ func TestToolSchemas(t *testing.T) {
 	require.NoError(t, err)
 
 	var stderrBuf bytes.Buffer
-	inst, err := server.New(cfg, nil, nil, &stderrBuf)
+	inst, err := server.New(cfg, server.Options{ErrOut: &stderrBuf})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = inst.Close() })
 

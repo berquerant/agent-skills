@@ -8,6 +8,22 @@ import (
 	"strings"
 )
 
+const (
+	maxSkillLines            = 500
+	minRecommendedSkillLines = 80
+	maxRecommendedSkillLines = 250
+
+	maxSkillNameChars       = 64
+	minRecommendedNameChars = 3
+	maxRecommendedNameChars = 30
+
+	maxDescChars            = 1024
+	minRecommendedDescChars = 100
+	maxRecommendedDescChars = 350
+
+	maxStep1Line = 100
+)
+
 var (
 	skillNameRegex     = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 	triggerOpenerRegex = regexp.MustCompile(`^Use this skill (when|to|for) `)
@@ -21,19 +37,19 @@ func checkAInventoryAndOrphans(
 	mdContents map[string]string,
 ) []Finding {
 	var findings []Finding
-	if skillLines > 500 {
+	if skillLines > maxSkillLines {
 		findings = append(findings, Finding{
 			Check:    CheckA,
 			Severity: SeverityError,
 			File:     "SKILL.md",
-			Message:  fmt.Sprintf("size: FAIL (%d lines, exceeds 500)", skillLines),
+			Message:  fmt.Sprintf("size: FAIL (%d lines, exceeds %d)", skillLines, maxSkillLines),
 		})
-	} else if skillLines < 80 || skillLines > 250 {
+	} else if skillLines < minRecommendedSkillLines || skillLines > maxRecommendedSkillLines {
 		findings = append(findings, Finding{
 			Check:    CheckA,
 			Severity: SeverityWarning,
 			File:     "SKILL.md",
-			Message:  fmt.Sprintf("size: WARN (%d lines, recommended 80-250)", skillLines),
+			Message:  fmt.Sprintf("size: WARN (%d lines, recommended %d-%d)", skillLines, minRecommendedSkillLines, maxRecommendedSkillLines),
 		})
 	}
 
@@ -88,12 +104,12 @@ func checkBFrontmatterName(fmName, dirName string) []Finding {
 			File:     "SKILL.md",
 			Message:  "pattern: FAIL (missing or empty name)",
 		})
-	} else if nameLen > 64 {
+	} else if nameLen > maxSkillNameChars {
 		findings = append(findings, Finding{
 			Check:    CheckB,
 			Severity: SeverityError,
 			File:     "SKILL.md",
-			Message:  fmt.Sprintf("pattern: FAIL (exceeds 64 chars: %d)", nameLen),
+			Message:  fmt.Sprintf("pattern: FAIL (exceeds %d chars: %d)", maxSkillNameChars, nameLen),
 		})
 	} else if !skillNameRegex.MatchString(fmName) {
 		findings = append(findings, Finding{
@@ -104,12 +120,12 @@ func checkBFrontmatterName(fmName, dirName string) []Finding {
 		})
 	}
 
-	if nameLen < 3 || nameLen > 30 {
+	if nameLen < minRecommendedNameChars || nameLen > maxRecommendedNameChars {
 		findings = append(findings, Finding{
 			Check:    CheckB,
 			Severity: SeverityWarning,
 			File:     "SKILL.md",
-			Message:  fmt.Sprintf("name length: WARN (%d chars, recommended 3-30)", nameLen),
+			Message:  fmt.Sprintf("name length: WARN (%d chars, recommended %d-%d)", nameLen, minRecommendedNameChars, maxRecommendedNameChars),
 		})
 	}
 
@@ -134,19 +150,19 @@ func checkCFrontmatterDesc(desc string) []Finding {
 			File:     "SKILL.md",
 			Message:  "description: FAIL (empty)",
 		})
-	} else if descLen > 1024 {
+	} else if descLen > maxDescChars {
 		findings = append(findings, Finding{
 			Check:    CheckC,
 			Severity: SeverityError,
 			File:     "SKILL.md",
-			Message:  fmt.Sprintf("description: FAIL (exceeds 1024 chars: %d)", descLen),
+			Message:  fmt.Sprintf("description: FAIL (exceeds %d chars: %d)", maxDescChars, descLen),
 		})
-	} else if descLen < 100 || descLen > 350 {
+	} else if descLen < minRecommendedDescChars || descLen > maxRecommendedDescChars {
 		findings = append(findings, Finding{
 			Check:    CheckC,
 			Severity: SeverityWarning,
 			File:     "SKILL.md",
-			Message:  fmt.Sprintf("description: WARN (%d chars, recommended 100-350 for Layer 1 token economy)", descLen),
+			Message:  fmt.Sprintf("description: WARN (%d chars, recommended %d-%d for Layer 1 token economy)", descLen, minRecommendedDescChars, maxRecommendedDescChars),
 		})
 	}
 
@@ -172,13 +188,13 @@ func checkDStructureAndVerify(lines []string) []Finding {
 			Message:  fmt.Sprintf("MISSING Verify: %s", step),
 		})
 	}
-	if structure.step1Line > 100 {
+	if structure.step1Line > maxStep1Line {
 		findings = append(findings, Finding{
 			Check:    CheckD,
 			Severity: SeverityWarning,
 			File:     "SKILL.md",
 			Line:     structure.step1Line,
-			Message:  fmt.Sprintf("top-loaded workflow: WARN (Step 1 at line %d > 100)", structure.step1Line),
+			Message:  fmt.Sprintf("top-loaded workflow: WARN (Step 1 at line %d > %d)", structure.step1Line, maxStep1Line),
 		})
 	}
 	if structure.lastH2 != "## Guidelines" {

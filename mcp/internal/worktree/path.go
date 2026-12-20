@@ -29,12 +29,11 @@ func ParseRemoteURL(rawURL string) (RepoIdentity, error) {
 	}
 
 	var repoPath string
-	switch {
-	case schemePattern.MatchString(u):
-		repoPath = schemePattern.FindStringSubmatch(u)[1]
-	case sshSCPPattern.MatchString(u):
-		repoPath = sshSCPPattern.FindStringSubmatch(u)[1]
-	default:
+	if m := schemePattern.FindStringSubmatch(u); m != nil {
+		repoPath = m[1]
+	} else if m := sshSCPPattern.FindStringSubmatch(u); m != nil {
+		repoPath = m[1]
+	} else {
 		return RepoIdentity{}, fmt.Errorf("unsupported remote_url format %q", rawURL)
 	}
 
@@ -87,38 +86,55 @@ func ResolvePath(in ResolvePathInput) (ResolvePathOutput, error) {
 		return ResolvePathOutput{}, err
 	}
 
-	cleanRoot := filepath.Clean(root)
-	switch in.Mode {
+	return formatModePath(modePathParams{
+		mode:            in.Mode,
+		cleanRoot:       filepath.Clean(root),
+		id:              id,
+		sanitizedBranch: sanitizedBranch,
+		warnings:        warnings,
+	})
+}
+
+type modePathParams struct {
+	mode            PathMode
+	cleanRoot       string
+	id              RepoIdentity
+	sanitizedBranch string
+	warnings        []string
+}
+
+func formatModePath(p modePathParams) (ResolvePathOutput, error) {
+	switch p.mode {
 	case ModeShared:
-		if id.Owner == "" || id.Repo == "" {
+		if p.id.Owner == "" || p.id.Repo == "" {
 			return ResolvePathOutput{}, fmt.Errorf("owner and repo (or remote_url) are required for shared mode")
 		}
 		return ResolvePathOutput{
-			Path:            filepath.Join(cleanRoot, filepath.FromSlash(id.Owner), id.Repo, sanitizedBranch),
-			Owner:           id.Owner,
-			Repo:            id.Repo,
-			SanitizedBranch: sanitizedBranch,
-			Warnings:        warnings,
+			Path:            filepath.Join(p.cleanRoot, filepath.FromSlash(p.id.Owner), p.id.Repo, p.sanitizedBranch),
+			Owner:           p.id.Owner,
+			Repo:            p.id.Repo,
+			SanitizedBranch: p.sanitizedBranch,
+			Warnings:        p.warnings,
 		}, nil
 	case ModeLocal:
 		return ResolvePathOutput{
-			Path:            filepath.Join(cleanRoot, ".git-worktree", sanitizedBranch),
-			SanitizedBranch: sanitizedBranch,
-			Warnings:        warnings,
+			Path:            filepath.Join(p.cleanRoot, ".git-worktree", p.sanitizedBranch),
+			SanitizedBranch: p.sanitizedBranch,
+			Warnings:        p.warnings,
 		}, nil
 	case ModeExternal:
-		if id.Repo == "" {
+		if p.id.Repo == "" {
 			return ResolvePathOutput{}, fmt.Errorf("repo (or remote_url) are required for external mode")
 		}
 		return ResolvePathOutput{
-			Path:            filepath.Join(cleanRoot, ".git-worktree", "_external", id.Repo, sanitizedBranch),
-			Owner:           id.Owner,
-			Repo:            id.Repo,
-			SanitizedBranch: sanitizedBranch,
-			Warnings:        warnings,
+			Path:            filepath.Join(p.cleanRoot, ".git-worktree", "_external", p.id.Repo, p.sanitizedBranch),
+			Owner:           p.id.Owner,
+			Repo:            p.id.Repo,
+			SanitizedBranch: p.sanitizedBranch,
+			Warnings:        p.warnings,
 		}, nil
 	default:
-		return ResolvePathOutput{}, fmt.Errorf("invalid mode %q (expected shared, local, or external)", in.Mode)
+		return ResolvePathOutput{}, fmt.Errorf("invalid mode %q (expected shared, local, or external)", p.mode)
 	}
 }
 

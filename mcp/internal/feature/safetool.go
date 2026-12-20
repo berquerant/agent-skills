@@ -47,7 +47,7 @@ func AddSafeToolWithMax[In, Out any](
 		maxBytes = opts.Env.MaxOutputSize
 	}
 	if maxBytes <= 0 {
-		maxBytes = DefaultMaxOutputSize
+		maxBytes = DefaultMaxOutputBytes
 	}
 
 	wrapper := func(

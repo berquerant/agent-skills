@@ -5,21 +5,44 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/berquerant/agent-skills/mcp/internal/guard"
+	"github.com/berquerant/agent-skills/mcp/internal/pathutil"
 	"github.com/berquerant/agent-skills/mcp/internal/store"
 )
 
 const (
 	defaultPaceID         = "default"
 	maxCyclicFailureCount = 3
-	paceLockTimeout       = 10 * time.Second
+
+	quickProfileTimeLimitSec    = 120
+	quickProfileCallLimit       = 10
+	standardProfileTimeLimitSec = 180
+	standardProfileCallLimit    = 20
+	deepProfileTimeLimitSec     = 300
+	deepProfileCallLimit        = 30
+
+	standardExecIntervalSec    = 180
+	heavyExecIntervalSec       = 300
+	criticalExecIntervalSec    = 60
+	unmonitoredExecIntervalSec = 3600
 )
 
-var safePaceIDRe = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$`)
+var (
+	profilePresets = map[Profile]ResolvedPreset{
+		ProfileQuick:    {Profile: ProfileQuick, TimeLimitSec: quickProfileTimeLimitSec, CallLimit: quickProfileCallLimit},
+		ProfileStandard: {Profile: ProfileStandard, TimeLimitSec: standardProfileTimeLimitSec, CallLimit: standardProfileCallLimit},
+		ProfileDeep:     {Profile: ProfileDeep, TimeLimitSec: deepProfileTimeLimitSec, CallLimit: deepProfileCallLimit},
+	}
+	execModeIntervalsSec = map[ExecMode]int{
+		ExecModeStandard:    standardExecIntervalSec,
+		ExecModeHeavy:       heavyExecIntervalSec,
+		ExecModeCritical:    criticalExecIntervalSec,
+		ExecModeUnmonitored: unmonitoredExecIntervalSec,
+	}
+)
 
 // Tracker manages edit-pacing sessions and process watch entries under stateDir.
 type Tracker struct {
@@ -45,7 +68,7 @@ func NewTracker(stateDir string) (*Tracker, error) {
 	}
 	return &Tracker{
 		stateDir: absDir,
-		locks:    store.NewLockPool(absDir, paceLockTimeout),
+		locks:    store.NewLockPool(absDir, store.DefaultLockTimeout),
 	}, nil
 }
 
@@ -66,7 +89,7 @@ func normalizePaceID(id string) (string, error) {
 	if trimmed == "" {
 		return defaultPaceID, nil
 	}
-	if !safePaceIDRe.MatchString(trimmed) {
+	if !pathutil.IsSafeID(trimmed) {
 		return "", fmt.Errorf("invalid identifier %q", id)
 	}
 	return trimmed, nil
@@ -93,28 +116,17 @@ func ResolvePreset(p Profile, customTimeSec, customCalls int) (ResolvedPreset, e
 	if prof == "" {
 		prof = ProfileStandard
 	}
-	var timeSec, calls int
-	switch prof {
-	case ProfileQuick:
-		timeSec, calls = 120, 10
-	case ProfileStandard:
-		timeSec, calls = 180, 20
-	case ProfileDeep:
-		timeSec, calls = 300, 30
-	default:
+	preset, ok := profilePresets[prof]
+	if !ok {
 		return ResolvedPreset{}, fmt.Errorf("unsupported profile %q (expected quick, standard, or deep)", p)
 	}
 	if customTimeSec > 0 {
-		timeSec = customTimeSec
+		preset.TimeLimitSec = customTimeSec
 	}
 	if customCalls > 0 {
-		calls = customCalls
+		preset.CallLimit = customCalls
 	}
-	return ResolvedPreset{
-		Profile:      prof,
-		TimeLimitSec: timeSec,
-		CallLimit:    calls,
-	}, nil
+	return preset, nil
 }
 
 // ResolveExecMode returns (ExecMode, checkIntervalSec, error).
@@ -123,18 +135,11 @@ func ResolveExecMode(m ExecMode) (ExecMode, int, error) {
 	if mode == "" {
 		mode = ExecModeStandard
 	}
-	switch mode {
-	case ExecModeStandard:
-		return mode, 180, nil
-	case ExecModeHeavy:
-		return mode, 300, nil
-	case ExecModeCritical:
-		return mode, 60, nil
-	case ExecModeUnmonitored:
-		return mode, 3600, nil
-	default:
+	intervalSec, ok := execModeIntervalsSec[mode]
+	if !ok {
 		return "", 0, fmt.Errorf("unsupported mode %q (expected standard, heavy, critical, or unmonitored)", m)
 	}
+	return mode, intervalSec, nil
 }
 
 // Start initializes and persists a pacing session.

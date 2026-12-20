@@ -27,7 +27,8 @@ Implements the stateless `snippet-analyzer` MCP feature performing AST-based str
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`feature.go`](feature.go) | Stateless `Feature` implementation (`NewFeature`) registering `snippet_audit`. |
 | [`models.go`](models.go) | Complexity tier constants, `Confidence`, `HazardKind`, `Hazard`, `Metrics`, `AuditReport`, and `AuditInput`. |
-| [`ast_walk.go`](ast_walk.go) | Shell AST walker extracting metrics and shell-specific hazards via `mvdan.cc/sh/v3`. |
+| [`ast_walk.go`](ast_walk.go) | Shell AST walker and nesting-depth traversal via `mvdan.cc/sh/v3`. |
+| [`ast_inspect.go`](ast_inspect.go) | Call, pipeline, parameter-expansion, and text-engine inspection helpers. |
 | [`dynamic_command.go`](dynamic_command.go) | Detection of dynamic command dispatch, wrapper indirection, and multi-subcommand CLI patterns driven by `guard.DynamicCommandRules`. |
 | [`heuristic.go`](heuristic.go) | Fallback line-based metric and hazard estimator when AST parsing cannot complete. |
 | [`scorer.go`](scorer.go) | `Analyze`, `NormalizeLanguage`, rubric threshold mapping (Levels 1–4), and driver reporting. |

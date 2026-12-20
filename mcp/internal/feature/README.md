@@ -7,14 +7,14 @@ Defines the pluggable feature contract, configuration resolution, safe tool disp
 - Define the `Feature` interface, `Clock` abstraction, runtime `Env`, and deterministic `Registry` with tool-name collision detection.
 - Parse and merge runtime `Config` with precedence `default < AGENT_SKILLS_MCP_* env < CLI flag` via `github.com/berquerant/structconfig` and `github.com/spf13/pflag`.
 - Resolve XDG base directories (`XDG_CACHE_HOME`, `XDG_STATE_HOME`), validate positive numeric limits, verify paths via [`internal/guard`](../guard/README.md) (`CheckPathAllowed`), and probe directory writability fail-fast.
-- Wrap every MCP tool handler with `AddSafeTool` / `AddSafeToolWithMax` for panic recovery, structured invocation logging (with secret redaction on debug payloads), and serialized output size capping (`DefaultMaxOutputSize = 32 KiB`).
+- Wrap every MCP tool handler with `AddSafeTool` / `AddSafeToolWithMax` for panic recovery, structured invocation logging (with secret redaction on debug payloads), and serialized output size capping (`DefaultMaxOutputBytes = 32 KiB`).
 - Provide standardized closed-world `ToolAnnotations` constructors and embedded Markdown help rendering ([`help.tmpl`](help.tmpl)).
 
 ## Key Exported API
 
-- **Feature Contract**: `Feature`, `Env`, `Clock`, `SystemClock`, `Registry`, `NewRegistry`, `Active`.
+- **Feature Contract**: `Feature`, `Env` (with `EffectiveClock`), `Clock`, `SystemClock`, `Registry`, `NewRegistry`, `Active`.
 - **Configuration**: `EnvPrefix` (`"AGENT_SKILLS_MCP_"`), `FeatureNames`, `Config`, `ParseConfig`, `SetFlags`, `FlagUsages`, `(*Config).ValidateDirs`, `(*Config).ToEnv`.
-- **Safe Tool Registration**: `SafeToolOptions`, `AddSafeTool[In, Out any]`, `AddSafeToolWithMax[In, Out any]`, `DefaultMaxOutputSize`.
+- **Safe Tool Registration**: `SafeToolOptions`, `AddSafeTool[In, Out any]`, `AddSafeToolWithMax[In, Out any]`, `DefaultMaxOutputBytes`.
 - **Tool Annotations**: `ReadOnlyAnnotations()`, `WriteAnnotations(idempotent bool)`, `DestructiveAnnotations(idempotent bool)`.
 - **Help Output**: `HelpMarkdown()`, `Usage()`.
 
@@ -35,7 +35,7 @@ Defines the pluggable feature contract, configuration resolution, safe tool disp
 | [`safetool.go`](safetool.go) | `AddSafeTool`, `AddSafeToolWithMax`, panic recovery, debug payload redaction, and `output_too_large` truncation. |
 | [`annotations.go`](annotations.go) | `ReadOnlyAnnotations`, `WriteAnnotations`, and `DestructiveAnnotations`. |
 | [`help.go`](help.go) / [`help.tmpl`](help.tmpl) | Embedded Markdown help template and `HelpMarkdown` / `Usage` renderers. |
-| [`feature_test.go`](feature_test.go) / [`annotations_test.go`](annotations_test.go) | Unit tests for config precedence, XDG validation, registry collision detection, safe tool wrapping, and annotations. |
+| [`feature_test.go`](feature_test.go) / [`safetool_test.go`](safetool_test.go) / [`annotations_test.go`](annotations_test.go) | Unit tests for config precedence, XDG validation, registry collision detection, safe tool wrapping, debug log redaction, and annotations. |
 
 ## Testing
 

@@ -14,8 +14,31 @@ import (
 
 const maxLintFileBytes = 2 * 1024 * 1024
 
+// Options configures skill linting behavior.
+type Options struct {
+	// Strict treats warnings as failures.
+	Strict bool
+	// RegistrationDocs lists optional repo-root-relative Markdown files checked by Check H
+	// in addition to README.md and AGENTS.md.
+	RegistrationDocs []string
+}
+
 // LintSkill runs automated quality checks A through K on a single skill directory.
 func LintSkill(skillDir string, strict bool) (SkillReport, error) {
+	return LintSkillWithOptions(skillDir, Options{Strict: strict})
+}
+
+// LintSkillWithOptions runs automated quality checks A through K on a single skill directory with custom options.
+func LintSkillWithOptions(skillDir string, opts Options) (SkillReport, error) {
+	extraDocs, err := validateRegistrationDocs(opts.RegistrationDocs)
+	if err != nil {
+		return SkillReport{}, err
+	}
+	opts.RegistrationDocs = extraDocs
+	return lintSkillWithIndex(skillDir, opts, newRepoIndex())
+}
+
+func lintSkillWithIndex(skillDir string, opts Options, idx *repoIndex) (SkillReport, error) {
 	if err := guard.CheckPathAllowed(skillDir); err != nil {
 		return SkillReport{}, err
 	}
@@ -58,7 +81,13 @@ func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 	findings = append(findings, checkDStructureAndVerify(lines)...)
 	findings = append(findings, checkELinksAndPortability(skillDirAbs, loaded.mdContents)...)
 	findings = append(findings, checkFScriptPermissions(skillDirAbs, loaded.relFiles)...)
-	findings = append(findings, checkHRepoRegistration(repoRoot, skillName)...)
+	findings = append(findings, checkHRepoRegistration(repoRegCheckInput{
+		repoRoot:    repoRoot,
+		skillDirAbs: skillDirAbs,
+		skillName:   skillName,
+		extraDocs:   opts.RegistrationDocs,
+		index:       idx,
+	})...)
 	findings = append(findings, checkKCommandAndPromptHygiene(loaded.mdContents)...)
 
 	siblingRes := checkGSiblingReferences(siblingCheckInput{
@@ -66,6 +95,7 @@ func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 		repoRoot:    repoRoot,
 		skillName:   skillName,
 		allContents: loaded.allContents,
+		index:       idx,
 	})
 	findings = append(findings, siblingRes.findings...)
 	dupHeadings := checkIDuplicateHeadings(duplicateHeadingInput{
@@ -73,11 +103,12 @@ func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 		skillsRoot:  skillsRoot,
 		repoRoot:    repoRoot,
 		skillName:   skillName,
+		index:       idx,
 	})
 	extURLs := checkJExternalURLs(loaded.allContents)
 
 	counts := countSeverities(findings)
-	passed := counts.errors == 0 && (!strict || counts.warnings == 0)
+	passed := counts.errors == 0 && (!opts.Strict || counts.warnings == 0)
 
 	if findings == nil {
 		findings = []Finding{}
@@ -85,7 +116,7 @@ func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 	return SkillReport{
 		OK:                true,
 		Passed:            passed,
-		Strict:            strict,
+		Strict:            opts.Strict,
 		SkillName:         skillName,
 		TargetDir:         skillDir,
 		SkillLines:        skillLines,
@@ -102,63 +133,97 @@ func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 // LintTargets discovers and lints skill directories for the specified targets.
 // If targets is empty, it defaults to the current working directory (".").
 func LintTargets(targets []string, strict bool) (BatchReport, error) {
+	return LintTargetsWithOptions(targets, Options{Strict: strict})
+}
+
+// LintTargetsWithOptions discovers and lints skill directories for the specified targets with custom options.
+func LintTargetsWithOptions(targets []string, opts Options) (BatchReport, error) {
+	extraDocs, err := validateRegistrationDocs(opts.RegistrationDocs)
+	if err != nil {
+		return BatchReport{}, err
+	}
+	opts.RegistrationDocs = extraDocs
+
 	if len(targets) == 0 {
 		targets = []string{"."}
 	}
 
+	idx := newRepoIndex()
 	allReports := []SkillReport{}
 	seenDirs := set.New[string]()
 
 	for _, target := range targets {
-		if err := guard.CheckPathAllowed(target); err != nil {
-			return BatchReport{}, err
-		}
-		abs, err := filepath.Abs(target)
-		if err != nil {
-			return BatchReport{}, fmt.Errorf("resolve path %s: %w", target, err)
-		}
-		info, err := os.Stat(abs)
-		if err != nil {
-			return BatchReport{}, fmt.Errorf("stat target %s: %w", target, err)
-		}
-		if !info.IsDir() {
-			return BatchReport{}, fmt.Errorf("target is not a directory: %s", target)
-		}
-
-		if _, err := os.Stat(filepath.Join(abs, "SKILL.md")); err == nil {
-			if !seenDirs.Has(abs) {
-				seenDirs.Add(abs)
-				rep, lintErr := LintSkill(abs, strict)
-				if lintErr != nil {
-					return BatchReport{}, lintErr
-				}
-				allReports = append(allReports, rep)
-			}
-			continue
-		}
-
-		skillDirs, err := discoverSkillDirs(abs)
+		skillDirs, err := resolveTargetSkillDirs(target)
 		if err != nil {
 			return BatchReport{}, err
 		}
-		for _, dir := range skillDirs {
-			dirAbs, absErr := filepath.Abs(dir)
-			if absErr != nil {
-				return BatchReport{}, fmt.Errorf("resolve skill dir %s: %w", dir, absErr)
+		for _, dirAbs := range skillDirs {
+			if seenDirs.Has(dirAbs) {
+				continue
 			}
-			if !seenDirs.Has(dirAbs) {
-				seenDirs.Add(dirAbs)
-				rep, lintErr := LintSkill(dirAbs, strict)
-				if lintErr != nil {
-					return BatchReport{}, lintErr
-				}
-				allReports = append(allReports, rep)
+			seenDirs.Add(dirAbs)
+			rep, lintErr := lintSkillWithIndex(dirAbs, opts, idx)
+			if lintErr != nil {
+				return BatchReport{}, lintErr
 			}
+			allReports = append(allReports, rep)
 		}
 	}
 
 	rootDir := strings.Join(targets, ", ")
-	return BuildBatchReport(allReports, rootDir, strict), nil
+	return BuildBatchReport(allReports, rootDir, opts.Strict), nil
+}
+
+func validateRegistrationDocs(docs []string) ([]string, error) {
+	out := make([]string, 0, len(docs))
+	for _, raw := range docs {
+		trimmed := strings.TrimSpace(raw)
+		if trimmed == "" {
+			continue
+		}
+		clean := filepath.Clean(trimmed)
+		if clean == "." || !filepath.IsLocal(clean) {
+			return nil, fmt.Errorf("invalid registration_doc %q: must be a repo-relative path", raw)
+		}
+		if err := guard.CheckPathAllowed(clean); err != nil {
+			return nil, fmt.Errorf("registration_doc %q: %w", raw, err)
+		}
+		out = append(out, clean)
+	}
+	return out, nil
+}
+
+func resolveTargetSkillDirs(target string) ([]string, error) {
+	if err := guard.CheckPathAllowed(target); err != nil {
+		return nil, err
+	}
+	abs, err := filepath.Abs(target)
+	if err != nil {
+		return nil, fmt.Errorf("resolve path %s: %w", target, err)
+	}
+	info, err := os.Stat(abs)
+	if err != nil {
+		return nil, fmt.Errorf("stat target %s: %w", target, err)
+	}
+	if !info.IsDir() {
+		return nil, fmt.Errorf("target is not a directory: %s", target)
+	}
+	if _, err := os.Stat(filepath.Join(abs, "SKILL.md")); err == nil {
+		return []string{abs}, nil
+	}
+	skillDirs, err := discoverSkillDirs(abs)
+	if err != nil {
+		return nil, err
+	}
+	resolved := make([]string, 0, len(skillDirs))
+	for _, dir := range skillDirs {
+		dirAbs, absErr := filepath.Abs(dir)
+		if absErr != nil {
+			return nil, fmt.Errorf("resolve skill dir %s: %w", dir, absErr)
+		}
+		resolved = append(resolved, dirAbs)
+	}
+	return resolved, nil
 }
 
 // LintAll discovers and lints all skill directories under rootDir.

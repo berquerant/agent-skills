@@ -15,8 +15,9 @@ import (
 const cliName = "agent-skills-lint"
 
 type lintOptions struct {
-	strict bool
-	format string
+	strict           bool
+	format           string
+	registrationDocs []string
 }
 
 func main() {
@@ -24,14 +25,14 @@ func main() {
 }
 
 func mainExit() int {
-	if err := run(os.Args[1:], os.Stdout, os.Stderr); err != nil {
+	if err := run(os.Args[1:], os.Stdout); err != nil {
 		_, _ = fmt.Fprintf(os.Stderr, "%s: %v\n", cliName, err)
 		return 1
 	}
 	return 0
 }
 
-func run(args []string, out, _ io.Writer) error {
+func run(args []string, out io.Writer) error {
 	if len(args) > 0 {
 		switch args[0] {
 		case "version":
@@ -42,10 +43,10 @@ func run(args []string, out, _ io.Writer) error {
 		}
 	}
 
-	fs := newFlagSet(io.Discard)
-	fs.Usage = func() {}
 	var opts lintOptions
-	bindFlags(fs, &opts)
+	fs := newFlagSet(&opts)
+	fs.SetOutput(io.Discard)
+	fs.Usage = func() {}
 
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, pflag.ErrHelp) {
@@ -59,7 +60,10 @@ func run(args []string, out, _ io.Writer) error {
 		return fmt.Errorf("invalid format %q: must be 'markdown' or 'json'", opts.format)
 	}
 
-	batch, err := skilllint.LintTargets(fs.Args(), opts.strict)
+	batch, err := skilllint.LintTargetsWithOptions(fs.Args(), skilllint.Options{
+		Strict:           opts.strict,
+		RegistrationDocs: opts.registrationDocs,
+	})
 	if err != nil {
 		return err
 	}
@@ -75,28 +79,22 @@ func run(args []string, out, _ io.Writer) error {
 	return nil
 }
 
-func newFlagSet(out io.Writer) *pflag.FlagSet {
+func newFlagSet(opts *lintOptions) *pflag.FlagSet {
 	fs := pflag.NewFlagSet(cliName, pflag.ContinueOnError)
-	fs.SetOutput(out)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(out, "Usage of %s:\n", cliName)
-		_, _ = fmt.Fprintf(out, "  %s [--strict] [--format=markdown|json] [path...]\n", cliName)
-		_, _ = fmt.Fprintf(out, "  %s version\n", cliName)
-		_, _ = fmt.Fprintf(out, "  %s help\n\nFlags:\n", cliName)
-		fs.PrintDefaults()
-	}
+	fs.BoolVar(&opts.strict, "strict", false, "treat warnings as failures")
+	fs.StringVar(&opts.format, "format", "markdown", "output format: markdown or json")
+	fs.StringArrayVar(&opts.registrationDocs, "registration-doc", nil, "additional repo-relative doc that must list each skill (repeatable)")
 	return fs
 }
 
-func bindFlags(fs *pflag.FlagSet, opts *lintOptions) {
-	fs.BoolVar(&opts.strict, "strict", false, "treat warnings as failures")
-	fs.StringVar(&opts.format, "format", "markdown", "output format: markdown or json")
-}
-
 func printUsage(out io.Writer) error {
-	fs := newFlagSet(out)
 	var opts lintOptions
-	bindFlags(fs, &opts)
-	fs.Usage()
+	fs := newFlagSet(&opts)
+	fs.SetOutput(out)
+	_, _ = fmt.Fprintf(out, "Usage of %s:\n", cliName)
+	_, _ = fmt.Fprintf(out, "  %s [--strict] [--format=markdown|json] [--registration-doc=<path>...] [path...]\n", cliName)
+	_, _ = fmt.Fprintf(out, "  %s version\n", cliName)
+	_, _ = fmt.Fprintf(out, "  %s help\n\nFlags:\n", cliName)
+	fs.PrintDefaults()
 	return nil
 }

@@ -47,7 +47,13 @@ func listShardDirs(root *os.Root) []string {
 	return shards
 }
 
-func forEachShardZstEntry(root *os.Root, shard string, visit func(relPath, fileName string, info os.FileInfo)) {
+type shardZstEntry struct {
+	relPath  string
+	fileName string
+	info     os.FileInfo
+}
+
+func forEachShardZstEntry(root *os.Root, shard string, visit func(shardZstEntry)) {
 	entries, err := fs.ReadDir(root.FS(), shard)
 	if err != nil {
 		return
@@ -60,7 +66,11 @@ func forEachShardZstEntry(root *os.Root, shard string, visit func(relPath, fileN
 		if statErr != nil {
 			continue
 		}
-		visit(filepath.Join(shard, d.Name()), d.Name(), info)
+		visit(shardZstEntry{
+			relPath:  filepath.Join(shard, d.Name()),
+			fileName: d.Name(),
+			info:     info,
+		})
 	}
 }
 
@@ -69,7 +79,7 @@ func isTmpFile(name string) bool {
 }
 
 func isStaleTmpFile(info os.FileInfo, now int64, force bool) bool {
-	return force || (now-info.ModTime().Unix() >= staleTmpAgeSeconds)
+	return force || (now-info.ModTime().Unix() >= staleTmpAgeSec)
 }
 
 func (s *Storage) initScanTotalSize() {
@@ -77,14 +87,14 @@ func (s *Storage) initScanTotalSize() {
 	_ = s.withLockedRoot(func(root *os.Root) {
 		var total int64
 		for _, shard := range listShardDirs(root) {
-			forEachShardZstEntry(root, shard, func(rel, name string, info os.FileInfo) {
-				if isTmpFile(name) {
-					if isStaleTmpFile(info, now, false) {
-						_ = root.Remove(rel)
+			forEachShardZstEntry(root, shard, func(e shardZstEntry) {
+				if isTmpFile(e.fileName) {
+					if isStaleTmpFile(e.info, now, false) {
+						_ = root.Remove(e.relPath)
 					}
 					return
 				}
-				total += info.Size()
+				total += e.info.Size()
 			})
 		}
 		s.totalCompressedSize = total
@@ -163,11 +173,11 @@ func (s *Storage) findFilesByKey(root *os.Root, baseKey string) []cacheFileRecor
 	shard := baseKey[:2]
 	prefix := baseKey + "_"
 	var records []cacheFileRecord
-	forEachShardZstEntry(root, shard, func(rel, name string, info os.FileInfo) {
-		if !strings.HasPrefix(name, prefix) {
+	forEachShardZstEntry(root, shard, func(e shardZstEntry) {
+		if !strings.HasPrefix(e.fileName, prefix) {
 			return
 		}
-		if rec, ok := parseCacheFileInfo(rel, name, info.Size()); ok && rec.key == baseKey {
+		if rec, ok := parseCacheFileInfo(e.relPath, e.fileName, e.info.Size()); ok && rec.key == baseKey {
 			records = append(records, rec)
 		}
 	})

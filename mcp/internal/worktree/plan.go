@@ -23,12 +23,23 @@ func PlanCommands(in PlanCommandsInput) (PlanCommandsOutput, error) {
 	}
 
 	mode := in.StagingMode
+	switch mode {
+	case "", StagingDetach, StagingBranch, StagingLocalClone:
+	default:
+		return PlanCommandsOutput{}, fmt.Errorf("invalid staging_mode %q (expected detach, branch, or local_clone)", mode)
+	}
 	if in.Skill == SkillCrossRepoWorktree && mode == "" {
 		mode = StagingDetach
 	}
 
+	pctx := planContext{
+		skill:  in.Skill,
+		action: in.Action,
+		mode:   mode,
+	}
+
 	var out PlanCommandsOutput
-	if in.Skill == SkillCrossRepoWorktree && in.Action == ActionSetup {
+	if pctx.skill == SkillCrossRepoWorktree && pctx.action == ActionSetup {
 		qa := shellQuote(filepath.Clean(in.AnchorRoot))
 		out.ExcludeSnippet = fmt.Sprintf(
 			"exclude=$(git -C %s rev-parse --git-path info/exclude) && mkdir -p \"$(dirname \"$exclude\")\" && (grep -qxF '/.git-worktree/' \"$exclude\" 2>/dev/null || printf '\\n/.git-worktree/\\n' >> \"$exclude\")",
@@ -37,18 +48,24 @@ func PlanCommands(in PlanCommandsInput) (PlanCommandsOutput, error) {
 	}
 
 	for _, t := range in.Targets {
-		cmds, err := planTargetCommands(in.Skill, in.Action, mode, t)
+		cmds, err := pctx.planTarget(t)
 		if err != nil {
 			return PlanCommandsOutput{}, err
 		}
 		out.Commands = append(out.Commands, cmds...)
 	}
 
-	out.ApprovalSummary = buildApprovalSummary(in.Skill, in.Action, mode, in.Targets)
+	out.ApprovalSummary = pctx.approvalSummary(in.Targets)
 	return out, nil
 }
 
-func planTargetCommands(skill SkillName, action PlanAction, mode StagingMode, t TargetSpec) ([]PlannedCommand, error) {
+type planContext struct {
+	skill  SkillName
+	action PlanAction
+	mode   StagingMode
+}
+
+func (c planContext) planTarget(t TargetSpec) ([]PlannedCommand, error) {
 	target := strings.TrimSpace(t.TargetPath)
 	if target == "" {
 		return nil, fmt.Errorf("target_path is required")
@@ -58,50 +75,52 @@ func planTargetCommands(skill SkillName, action PlanAction, mode StagingMode, t 
 	}
 	qt := shellQuote(filepath.Clean(target))
 
-	switch action {
+	switch c.action {
 	case ActionPreflight:
-		cmds := []PlannedCommand{
-			{
-				Step:               "fetch_origin",
-				Command:            fmt.Sprintf("git -C %s fetch --prune origin", qt),
-				TouchesExternalGit: skill == SkillCrossRepoWorktree,
-			},
-			{
-				Step:               "resolve_default_branch",
-				Command:            fmt.Sprintf("git -C %s symbolic-ref --short refs/remotes/origin/HEAD", qt),
-				TouchesExternalGit: skill == SkillCrossRepoWorktree,
-			},
-		}
-		if br := strings.TrimSpace(t.BranchName); br != "" {
-			if err := validateSegment("branch_name", br); err != nil {
-				return nil, err
-			}
-			cmds = append(cmds, PlannedCommand{
-				Step:               "check_branch_collision",
-				Command:            fmt.Sprintf("git -C %s show-ref --verify --quiet %s", qt, shellQuote("refs/heads/"+br)),
-				TouchesExternalGit: skill == SkillCrossRepoWorktree,
-				Note:               "Exit code 0 means branch already exists locally.",
-			}, PlannedCommand{
-				Step:               "check_remote_branch_collision",
-				Command:            fmt.Sprintf("git -C %s show-ref --verify --quiet %s", qt, shellQuote("refs/remotes/origin/"+br)),
-				TouchesExternalGit: skill == SkillCrossRepoWorktree,
-				Note:               "Exit code 0 means branch already exists on origin (run after fetch_origin).",
-			})
-		}
-		return cmds, nil
-
+		return c.planPreflight(qt, t)
 	case ActionSetup:
-		return planSetupCommands(skill, mode, qt, t)
-
+		return c.planSetup(qt, t)
 	case ActionTeardown:
-		return planTeardownCommands(skill, mode, qt, t)
-
+		return c.planTeardown(qt, t)
 	default:
-		return nil, fmt.Errorf("invalid action %q (expected preflight, setup, or teardown)", action)
+		return nil, fmt.Errorf("invalid action %q (expected preflight, setup, or teardown)", c.action)
 	}
 }
 
-func planSetupCommands(skill SkillName, mode StagingMode, quotedTarget string, t TargetSpec) ([]PlannedCommand, error) {
+func (c planContext) planPreflight(quotedTarget string, t TargetSpec) ([]PlannedCommand, error) {
+	external := c.skill == SkillCrossRepoWorktree
+	cmds := []PlannedCommand{
+		{
+			Step:               "fetch_origin",
+			Command:            fmt.Sprintf("git -C %s fetch --prune origin", quotedTarget),
+			TouchesExternalGit: external,
+		},
+		{
+			Step:               "resolve_default_branch",
+			Command:            fmt.Sprintf("git -C %s symbolic-ref --short refs/remotes/origin/HEAD", quotedTarget),
+			TouchesExternalGit: external,
+		},
+	}
+	if br := strings.TrimSpace(t.BranchName); br != "" {
+		if err := validateSegment("branch_name", br); err != nil {
+			return nil, err
+		}
+		cmds = append(cmds, PlannedCommand{
+			Step:               "check_branch_collision",
+			Command:            fmt.Sprintf("git -C %s show-ref --verify --quiet %s", quotedTarget, shellQuote("refs/heads/"+br)),
+			TouchesExternalGit: external,
+			Note:               "Exit code 0 means branch already exists locally.",
+		}, PlannedCommand{
+			Step:               "check_remote_branch_collision",
+			Command:            fmt.Sprintf("git -C %s show-ref --verify --quiet %s", quotedTarget, shellQuote("refs/remotes/origin/"+br)),
+			TouchesExternalGit: external,
+			Note:               "Exit code 0 means branch already exists on origin (run after fetch_origin).",
+		})
+	}
+	return cmds, nil
+}
+
+func (c planContext) planSetup(quotedTarget string, t TargetSpec) ([]PlannedCommand, error) {
 	mount := strings.TrimSpace(t.MountPath)
 	if mount == "" {
 		return nil, fmt.Errorf("mount_path is required for setup")
@@ -129,7 +148,7 @@ func planSetupCommands(skill SkillName, mode StagingMode, quotedTarget string, t
 		return nil, err
 	}
 
-	if skill == SkillCrossRepoWorktree && mode == StagingLocalClone {
+	if c.skill == SkillCrossRepoWorktree && c.mode == StagingLocalClone {
 		cloneCmds, err := localCloneCommands(localCloneSpec{
 			targetPath:  t.TargetPath,
 			quotedMount: qm,
@@ -142,11 +161,11 @@ func planSetupCommands(skill SkillName, mode StagingMode, quotedTarget string, t
 		return append(cmds, cloneCmds...), nil
 	}
 
-	if mode == StagingDetach {
+	if c.mode == StagingDetach {
 		cmds = append(cmds, PlannedCommand{
 			Step:               "worktree_add_detach",
 			Command:            fmt.Sprintf("git -C %s worktree add --detach %s %s", quotedTarget, qm, shellQuote(baseRef)),
-			TouchesExternalGit: skill == SkillCrossRepoWorktree,
+			TouchesExternalGit: c.skill == SkillCrossRepoWorktree,
 		})
 		return cmds, nil
 	}
@@ -161,12 +180,12 @@ func planSetupCommands(skill SkillName, mode StagingMode, quotedTarget string, t
 	cmds = append(cmds, PlannedCommand{
 		Step:               "worktree_add_branch",
 		Command:            fmt.Sprintf("git -C %s worktree add %s -b %s %s", quotedTarget, qm, shellQuote(br), shellQuote(baseRef)),
-		TouchesExternalGit: skill == SkillCrossRepoWorktree,
+		TouchesExternalGit: c.skill == SkillCrossRepoWorktree,
 	})
 	return cmds, nil
 }
 
-func planTeardownCommands(skill SkillName, mode StagingMode, quotedTarget string, t TargetSpec) ([]PlannedCommand, error) {
+func (c planContext) planTeardown(quotedTarget string, t TargetSpec) ([]PlannedCommand, error) {
 	mount := strings.TrimSpace(t.MountPath)
 	if mount == "" {
 		return nil, fmt.Errorf("mount_path is required for teardown")
@@ -176,7 +195,7 @@ func planTeardownCommands(skill SkillName, mode StagingMode, quotedTarget string
 	}
 	qm := shellQuote(filepath.Clean(mount))
 
-	if skill == SkillCrossRepoWorktree && mode == StagingLocalClone {
+	if c.skill == SkillCrossRepoWorktree && c.mode == StagingLocalClone {
 		return []PlannedCommand{
 			{
 				Step:                   "remove_local_clone",
@@ -192,31 +211,31 @@ func planTeardownCommands(skill SkillName, mode StagingMode, quotedTarget string
 		{
 			Step:                   "worktree_remove",
 			Command:                fmt.Sprintf("git -C %s worktree remove %s", quotedTarget, qm),
-			TouchesExternalGit:     skill == SkillCrossRepoWorktree,
+			TouchesExternalGit:     c.skill == SkillCrossRepoWorktree,
 			RequiresConfirmIfDirty: true,
 			Note:                   "Fails safely if dirty; confirm with user before passing --force.",
 		},
 		{
 			Step:               "worktree_prune",
 			Command:            fmt.Sprintf("git -C %s worktree prune", quotedTarget),
-			TouchesExternalGit: skill == SkillCrossRepoWorktree,
+			TouchesExternalGit: c.skill == SkillCrossRepoWorktree,
 		},
 	}, nil
 }
 
-func buildApprovalSummary(skill SkillName, action PlanAction, mode StagingMode, targets []TargetSpec) string {
+func (c planContext) approvalSummary(targets []TargetSpec) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "### Worktree Plan (%s / %s", skill, action)
-	if mode != "" {
-		fmt.Fprintf(&b, " / %s", mode)
+	fmt.Fprintf(&b, "### Worktree Plan (%s / %s", c.skill, c.action)
+	if c.mode != "" {
+		fmt.Fprintf(&b, " / %s", c.mode)
 	}
 	b.WriteString(")\n\n| Target | Mount Path | Base Ref | Branch |\n|---|---|---|---|\n")
 	for _, t := range targets {
 		fmt.Fprintf(&b, "| `%s` | `%s` | `%s` | `%s` |\n",
-			t.TargetPath,
-			orDash(t.MountPath),
-			orDash(t.BaseRef),
-			orDash(t.BranchName),
+			sanitizeTableCell(t.TargetPath),
+			sanitizeTableCell(orDash(t.MountPath)),
+			sanitizeTableCell(orDash(t.BaseRef)),
+			sanitizeTableCell(orDash(t.BranchName)),
 		)
 	}
 	return b.String()
@@ -278,6 +297,11 @@ func orDash(s string) string {
 		return "-"
 	}
 	return s
+}
+
+func sanitizeTableCell(s string) string {
+	r := strings.NewReplacer("\r\n", " ", "\n", " ", "\r", " ", "|", "\\|", "`", "'")
+	return r.Replace(s)
 }
 
 func shellQuote(s string) string {

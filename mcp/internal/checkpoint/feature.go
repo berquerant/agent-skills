@@ -50,10 +50,6 @@ func (f *Feature) Tools() []string {
 
 // Register initializes the checkpoint Manager under env.CheckpointDir and registers the 6 checkpoint tools.
 func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
-	clock := env.Clock
-	if clock == nil {
-		clock = feature.SystemClock{}
-	}
 	rootDir := f.rootDir
 	if rootDir == "" {
 		rootDir = env.CheckpointDir
@@ -63,7 +59,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 		return err
 	}
 	f.mgr = mgr
-	f.clock = clock
+	f.clock = env.EffectiveClock()
 
 	f.registerInitAndAppend(s, env)
 	f.registerReadResumeSetStatusList(s, env)
