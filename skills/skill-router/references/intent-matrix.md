@@ -74,7 +74,7 @@ Is the request clear and targeted at a single skill?
 ## 3. Pipeline Synthesis Patterns
 
 ### Pattern A: Diagnostic & Remediation
-1. Entry: `doctor` (or `project-audit` / `code-review` / `doc-review` / `sandbox-review`)
+1. Entry: `doctor` (or `project-audit` / `code-review` / `doc-review` / `sandbox-review` / `skill-review`)
 2. Remediation Gate:
    - For phased multi-finding remediation with convergence & holistic review: `review-remediation`
    - For code cleanup: `refactor`

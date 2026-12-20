@@ -60,6 +60,7 @@ Use this table in Step 4 to assign an owner skill to each plan item.
 | Structural problems and debt (B) | `refactor` | Behavior-preserving. |
 | Latent bugs (C) | `explore-plan-execute` | Fixes change behavior, which `refactor` never does. Plan the fix and its test first. Any behavior-preserving cleanup afterward goes to `refactor`. |
 | Security issues (D) | `explore-plan-execute` | Treat critical items as P0. Use `step-gate` when the fix is high-risk or spans several steps. Behavior-preserving cleanup afterward goes to `refactor`. |
+| Multiple findings across priorities/axes | `review-remediation` | Phased remediation with per-phase convergence and a final holistic review. |
 | Several dependent items, or high-risk changes | `step-gate` | One approved step at a time. |
 | Fixes that need a design | `explore-plan-execute` | Full implementation plan first. |
 
