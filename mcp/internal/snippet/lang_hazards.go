@@ -41,6 +41,9 @@ func (c *treeCollector) inspectImportConstruct(name string, line int) {
 	}
 }
 
+// inspectGoCall audits Go calls against signal trapping (os/signal.Notify),
+// low-level process replacement/spawning (syscall.Exec, os.StartProcess), and
+// os/exec command construction.
 func (c *treeCollector) inspectGoCall(call *syntaxtree.CallDetail, line int) {
 	if call.Qualifier == "os/signal" && call.Name == "Notify" {
 		c.metrics.TrapCount++
@@ -61,6 +64,9 @@ func (c *treeCollector) inspectGoCall(call *syntaxtree.CallDetail, line int) {
 	}
 }
 
+// inspectGoExecCall slices the command and argument vector from os/exec.Command
+// (starting at arg 0) or os/exec.CommandContext (starting at arg 1, skipping
+// the leading context.Context) and applies the shared dynamic-command rules.
 func (c *treeCollector) inspectGoExecCall(call *syntaxtree.CallDetail, line int) {
 	startIdx := 0
 	switch call.Name {
@@ -123,6 +129,9 @@ func (c *treeCollector) inspectPythonAsyncOrSignal(call *syntaxtree.CallDetail) 
 	return false
 }
 
+// inspectPythonProcessCall flags direct shell/process execution via os.*
+// (system, popen, exec*, spawn*) and delegates subprocess.* calls to
+// inspectPythonSubprocess.
 func (c *treeCollector) inspectPythonProcessCall(call *syntaxtree.CallDetail, line int) {
 	if call.Qualifier == "os" && isPythonOSExecFunc(call.Name) {
 		c.addHazard(Hazard{
@@ -143,6 +152,9 @@ func isPythonOSExecFunc(name string) bool {
 		strings.HasPrefix(name, "exec") || strings.HasPrefix(name, "spawn")
 }
 
+// inspectPythonSubprocess fails closed on any non-falsy `shell=` keyword
+// argument and runs the shared dynamic-command rules over the flattened
+// positional command/argument list.
 func (c *treeCollector) inspectPythonSubprocess(call *syntaxtree.CallDetail, line int) {
 	var positional []syntaxtree.ArgInfo
 	for _, a := range call.Args {
@@ -169,6 +181,10 @@ func (c *treeCollector) inspectPythonSubprocess(call *syntaxtree.CallDetail, lin
 	c.checkDynamicCommand(positional, effectiveIdx, line)
 }
 
+// isPythonFalsyLiteral reports whether a keyword argument is an explicit,
+// statically known Python falsy literal. Dynamic expressions and truthy
+// literals (e.g., shell=True, shell=1, shell="yes") return false so shell
+// invocation checks fail closed.
 func isPythonFalsyLiteral(a syntaxtree.ArgInfo) bool {
 	if a.IsDynamic {
 		return false

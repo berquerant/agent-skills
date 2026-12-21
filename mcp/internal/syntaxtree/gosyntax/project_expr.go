@@ -17,6 +17,10 @@ func (p *projector) projectExprSlice(exprs []ast.Expr) []syntaxtree.Node {
 	return out
 }
 
+// projectExpr projects an AST expression into normalized syntaxtree nodes.
+// Composite and wrapper expressions are split into helpers to keep cyclomatic
+// complexity bounded while ensuring nested calls and hazards cannot hide inside
+// dereferences, type assertions, parentheses, or generic index lists.
 func (p *projector) projectExpr(expr ast.Expr) []syntaxtree.Node {
 	if expr == nil {
 		return nil
@@ -77,6 +81,8 @@ func (p *projector) projectWrapperExpr(expr ast.Expr) []syntaxtree.Node {
 	}
 }
 
+// projectIndexExpr detects 1-based CLI argument references via os.Args[N]
+// (ignoring index 0, which holds the program path) and recurses into X and Index.
 func (p *projector) projectIndexExpr(ix *ast.IndexExpr) []syntaxtree.Node {
 	var out []syntaxtree.Node
 	if sel, ok := ix.X.(*ast.SelectorExpr); ok {
@@ -91,6 +97,9 @@ func (p *projector) projectIndexExpr(ix *ast.IndexExpr) []syntaxtree.Node {
 	return out
 }
 
+// projectCallExpr normalizes a Go call expression, projects all arguments and
+// non-identifier callees (so IIFEs like func(){...}() and chained method calls
+// are audited), and maps 0-based flag.Arg(N) calls to 1-based KindParamRef.
 func (p *projector) projectCallExpr(call *ast.CallExpr) []syntaxtree.Node {
 	qualifier, name, isDyn := p.resolveCallee(call.Fun)
 	args := make([]syntaxtree.ArgInfo, 0, len(call.Args))
@@ -132,6 +141,8 @@ func (p *projector) projectCallExpr(call *ast.CallExpr) []syntaxtree.Node {
 	return []syntaxtree.Node{callNode}
 }
 
+// resolveCallee extracts (qualifier, name, isDynamic) for call.Fun, resolving
+// local package aliases onto their canonical import paths when present.
 func (p *projector) resolveCallee(fun ast.Expr) (string, string, bool) {
 	switch f := fun.(type) {
 	case *ast.Ident:
@@ -149,6 +160,8 @@ func (p *projector) resolveCallee(fun ast.Expr) (string, string, bool) {
 	}
 }
 
+// extractGoArg classifies a Go call argument as static (string/numeric literals
+// and predeclared true/false/nil) or dynamic (variables and arbitrary expressions).
 func extractGoArg(expr ast.Expr) syntaxtree.ArgInfo {
 	switch e := expr.(type) {
 	case *ast.BasicLit:

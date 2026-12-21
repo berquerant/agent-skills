@@ -85,6 +85,8 @@ func projectFuncDecl(fn *syntax.FuncDecl) syntaxtree.Node {
 	)
 }
 
+// projectIfClause projects an if/elif/else chain with each elif as a sibling
+// KindBranchArm so chained conditions add branches without deepening nesting.
 func projectIfClause(ic *syntax.IfClause) syntaxtree.Node {
 	var children []syntaxtree.Node
 	children = append(children, projectStmts(ic.Cond)...)
@@ -130,6 +132,8 @@ func projectCaseClause(cc *syntax.CaseClause) syntaxtree.Node {
 	return syntaxtree.NewNode(syntaxtree.KindBranchBlock, spanOf(cc), syntaxtree.NodeDetail{}, children...)
 }
 
+// projectBinaryCmd flattens chained pipelines (`a | b | c`) into a single
+// KindPipeline node with ordered stages, and maps `&&`/`||` to KindBranchOp.
 func projectBinaryCmd(b *syntax.BinaryCmd) syntaxtree.Node {
 	if b.Op == syntax.Pipe || b.Op == syntax.PipeAll {
 		stages := flattenPipelineStages(b)
@@ -157,6 +161,8 @@ func projectBinaryCmd(b *syntax.BinaryCmd) syntaxtree.Node {
 	return syntaxtree.NewNode(syntaxtree.KindRoot, spanOf(b), syntaxtree.NodeDetail{}, children...)
 }
 
+// flattenPipelineStages unwinds mvdan.cc/sh's left-associative BinaryCmd pipe
+// tree into left-to-right stage order.
 func flattenPipelineStages(b *syntax.BinaryCmd) []*syntax.Stmt {
 	var rev []*syntax.Stmt
 	curr := b
@@ -211,6 +217,10 @@ func projectCallExpr(call *syntax.CallExpr) []syntaxtree.Node {
 	return []syntaxtree.Node{callNode}
 }
 
+// projectSubExpressions walks embedded shell expansions inside words,
+// assignments, and redirections. It returns false at ProcSubst, CmdSubst, and
+// ParamExp boundaries and delegates projection explicitly to avoid visiting
+// nested constructs twice.
 func projectSubExpressions(root syntax.Node) []syntaxtree.Node {
 	if root == nil {
 		return nil

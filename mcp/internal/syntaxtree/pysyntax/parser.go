@@ -58,6 +58,8 @@ func (p *Parser) Parse(code string) (syntaxtree.Tree, error) {
 	return syntaxtree.NewTree(stRoot, counts), nil
 }
 
+// findFirstErrorLine descends into the CST to locate the earliest ERROR or
+// MISSING node and returns its 1-based source line number.
 func findFirstErrorLine(n *gotreesitter.Node) int {
 	if n == nil {
 		return 1
@@ -73,6 +75,9 @@ func findFirstErrorLine(n *gotreesitter.Node) int {
 	return int(n.StartPoint().Row) + 1
 }
 
+// countPythonLines computes TotalLines, SLOC, and CommentLines using the parsed
+// Python CST so '#' inside multi-line strings stays SLOC while comment-only
+// lines and standalone docstrings count as CommentLines.
 func countPythonLines(root *gotreesitter.Node, lang *gotreesitter.Language, code string) syntaxtree.LineCounts {
 	normalized := strings.ReplaceAll(code, "\r\n", "\n")
 	trimmed := strings.TrimRight(normalized, "\n")
@@ -102,6 +107,9 @@ func countPythonLines(root *gotreesitter.Node, lang *gotreesitter.Language, code
 	}
 }
 
+// collectPythonCommentRows records 0-based row indices occupied solely by CST
+// comment nodes (verified by whitespace-only prefix before StartPoint().Column)
+// or standalone docstring string nodes.
 func collectPythonCommentRows(n *gotreesitter.Node, lang *gotreesitter.Language, lines []string, commentRows set.Set[int]) {
 	if n == nil {
 		return
@@ -134,6 +142,10 @@ func collectPythonCommentRows(n *gotreesitter.Node, lang *gotreesitter.Language,
 	}
 }
 
+// isStandaloneDocstring reports whether a string node acts as a standalone
+// docstring statement. gotreesitter/grammars/python elides expression_statement
+// and places bare string literals directly under module or block; checking
+// expression_statement as well preserves compatibility across grammar updates.
 func isStandaloneDocstring(n *gotreesitter.Node, lang *gotreesitter.Language) bool {
 	parent := n.Parent()
 	if parent == nil {

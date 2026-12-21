@@ -8,6 +8,9 @@ import (
 	"github.com/odvcencio/gotreesitter"
 )
 
+// projectCall normalizes a Python call expression and traverses both arguments
+// and non-identifier callees (attribute objects, lambda IIFEs, chained calls)
+// so nested hazards cannot hide inside the callee expression.
 func (p *projector) projectCall(n *gotreesitter.Node) []syntaxtree.Node {
 	fnNode := n.ChildByFieldName("function", p.lang)
 	argsNode := n.ChildByFieldName("arguments", p.lang)
@@ -40,6 +43,8 @@ func (p *projector) projectCall(n *gotreesitter.Node) []syntaxtree.Node {
 	}
 }
 
+// resolveCallee returns (qualifier, name, isDynamic) for a call target,
+// expanding `from mod import sym` aliases and `import mod as alias` qualifiers.
 func (p *projector) resolveCallee(fn *gotreesitter.Node) (string, string, bool) {
 	if fn == nil {
 		return "", "", true
@@ -63,6 +68,10 @@ func (p *projector) resolveCallee(fn *gotreesitter.Node) (string, string, bool) 
 	}
 }
 
+// extractCallArgs extracts normalized positional and keyword arguments. For
+// subprocess.* execution calls, both positional arg 0 and keyword `args=`
+// list/tuple literals are flattened into positional ArgInfo entries so shared
+// dynamic-command rules inspect them uniformly with shell command lines.
 func (p *projector) extractCallArgs(qualifier, name string, argsNode *gotreesitter.Node) []syntaxtree.ArgInfo {
 	if argsNode == nil {
 		return nil
@@ -113,6 +122,9 @@ func (p *projector) extractFlattenedOrSingle(n *gotreesitter.Node) []syntaxtree.
 	return []syntaxtree.ArgInfo{p.extractExprArg(n)}
 }
 
+// extractExprArg classifies a Python expression argument as static (plain
+// string or scalar literal) or dynamic (f-strings with interpolation,
+// variables, or compound expressions).
 func (p *projector) extractExprArg(n *gotreesitter.Node) syntaxtree.ArgInfo {
 	if n == nil {
 		return syntaxtree.ArgInfo{IsDynamic: true}

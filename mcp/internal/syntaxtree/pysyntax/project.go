@@ -44,6 +44,10 @@ func (p *projector) text(n *gotreesitter.Node) string {
 	return strings.TrimSpace(n.Text(p.src))
 }
 
+// collectImports performs a full-tree pre-pass to populate moduleAliases
+// (`import mod as alias`) and symbolAliases (`from mod import sym as alias`)
+// before projecting calls, so aliased calls inside functions resolve accurately
+// even when imports appear later in the file.
 func (p *projector) collectImports(n *gotreesitter.Node) {
 	if n == nil {
 		return
@@ -107,6 +111,9 @@ func (p *projector) recordImportFromStmt(n *gotreesitter.Node) {
 	}
 }
 
+// projectTopLevel projects direct children of the Python module root with
+// isTopLevel=true so only top-level `if __name__ == "__main__":` guards qualify
+// for nesting exemption.
 func (p *projector) projectTopLevel(root *gotreesitter.Node) []syntaxtree.Node {
 	if root == nil {
 		return nil
@@ -206,6 +213,8 @@ func (p *projector) newImportNode(n *gotreesitter.Node, mod string) syntaxtree.N
 	)
 }
 
+// projectFunctionDef emits a KindFunction node and wraps it in KindAsync when
+// declared with `async def`, so both helper count and concurrency are recorded.
 func (p *projector) projectFunctionDef(n *gotreesitter.Node) []syntaxtree.Node {
 	fnNode := syntaxtree.NewNode(
 		syntaxtree.KindFunction,
@@ -230,6 +239,10 @@ func hasAsyncToken(n *gotreesitter.Node, src []byte) bool {
 	return false
 }
 
+// projectIfStmt unwraps a top-level `if __name__ == "__main__":` guard only
+// when it has no else/elif alternative; otherwise it emits a normal
+// KindBranchBlock so hazards in alternative branches or nested guards are never
+// dropped.
 func (p *projector) projectIfStmt(n *gotreesitter.Node, isTopLevel bool) []syntaxtree.Node {
 	if isTopLevel && p.isMainGuard(n) && !p.hasIfAlternative(n) {
 		consequence := n.ChildByFieldName("consequence", p.lang)
@@ -259,6 +272,8 @@ func (p *projector) isMainGuard(n *gotreesitter.Node) bool {
 		normalized == `'__main__'==__name__`
 }
 
+// projectSubscript detects 1-based positional CLI argument references via
+// sys.argv[N] (including module aliases such as `import sys as s`).
 func (p *projector) projectSubscript(n *gotreesitter.Node) []syntaxtree.Node {
 	var out []syntaxtree.Node
 	valNode := n.ChildByFieldName("value", p.lang)

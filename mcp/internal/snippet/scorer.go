@@ -7,6 +7,9 @@ import (
 
 const maxSnippetCodeBytes = 1024 * 1024
 
+// rubricProfile parameterizes language-specific SLOC, helper-length, and branch
+// thresholds. Go receives a higher allowance to account for explicit
+// `if err != nil` error checks and mandatory `func main()` structure.
 type rubricProfile struct {
 	slocL2Min      int
 	slocL2Max      int
@@ -304,6 +307,9 @@ func buildReport(p reportParams) AuditReport {
 	}
 }
 
+// scoreMetricsAndHazards evaluates all declarative levelRules and returns the
+// highest (worst-case) complexity tier triggered along with every matching
+// human-readable driver description.
 func scoreMetricsAndHazards(m Metrics, hazards []Hazard, profile rubricProfile) (int, []string) {
 	level := 1
 	var drivers []string

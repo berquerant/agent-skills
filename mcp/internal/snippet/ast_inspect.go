@@ -16,6 +16,9 @@ type callContext struct {
 	line int
 }
 
+// inspectPipeline records MaxPipelineLength and checks downstream stages
+// (index >= 1) for pipe-to-shell patterns (e.g., `curl ... | bash`). Stage 0 is
+// excluded because piping output from a shell command is not pipe-to-shell.
 func (c *treeCollector) inspectPipeline(n syntaxtree.Node) {
 	pipeLen := n.Detail().PipeCount
 	if pipeLen > c.metrics.MaxPipelineLength {
@@ -85,6 +88,9 @@ func (c *treeCollector) inspectCall(n syntaxtree.Node) {
 	c.inspectShellCall(call, line)
 }
 
+// inspectShellCall unwraps transparent command wrappers (sudo, env, exec, etc.)
+// before auditing dynamic command/subcommand dispatch, eval/source, signal
+// traps, parallel execution flags, and dense embedded text engines.
 func (c *treeCollector) inspectShellCall(call *syntaxtree.CallDetail, line int) {
 	c.metrics.CommandCount++
 	args := callArgsWithCallee(call)

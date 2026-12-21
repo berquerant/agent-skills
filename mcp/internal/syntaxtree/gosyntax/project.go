@@ -8,6 +8,8 @@ import (
 	"github.com/berquerant/agent-skills/mcp/internal/syntaxtree"
 )
 
+// projector walks a parsed go/ast.File and emits immutable syntaxtree.Node
+// trees with import aliases resolved to canonical package paths.
 type projector struct {
 	fset          *token.FileSet
 	importAliases map[string]string
@@ -23,6 +25,9 @@ func (p *projector) spanOf(n ast.Node) syntaxtree.Span {
 	}
 }
 
+// projectFile emits ConstructImport nodes for all imports before walking
+// top-level declarations so unsafe/CGo/plugin imports are audited regardless
+// of whether any symbol from them is referenced.
 func (p *projector) projectFile(file *ast.File) []syntaxtree.Node {
 	var out []syntaxtree.Node
 	for _, imp := range file.Imports {
@@ -151,6 +156,9 @@ func (p *projector) projectSimpleStmt(stmt ast.Stmt) []syntaxtree.Node {
 	}
 }
 
+// projectIfStmt flattens else-if chains into KindBranchArm siblings under the
+// root KindBranchBlock so chained conditions add branches without artificially
+// deepening nesting depth.
 func (p *projector) projectIfStmt(is *ast.IfStmt) syntaxtree.Node {
 	var children []syntaxtree.Node
 	children = append(children, p.projectStmt(is.Init)...)
@@ -203,6 +211,8 @@ func (p *projector) projectTypeSwitchStmt(ts *ast.TypeSwitchStmt) syntaxtree.Nod
 	return syntaxtree.NewNode(syntaxtree.KindBranchBlock, p.spanOf(ts), syntaxtree.NodeDetail{}, children...)
 }
 
+// projectSelectStmt projects each communication clause as a sibling
+// KindBranchArm under a single KindBranchBlock.
 func (p *projector) projectSelectStmt(ss *ast.SelectStmt) syntaxtree.Node {
 	var children []syntaxtree.Node
 	if ss.Body != nil {

@@ -45,6 +45,9 @@ func analyzeWithParser(p syntaxtree.Parser, lang, code string) (analysisResult, 
 	}, nil
 }
 
+// walk traverses the normalized syntax tree depth-first. Only KindBranchBlock
+// and KindSubshell increment nextDepth; sibling arms (KindBranchArm) and inline
+// boolean operators (KindBranchOp) add to BranchCount at the current depth.
 func (c *treeCollector) walk(n syntaxtree.Node, depth int) {
 	if n == nil {
 		return
@@ -59,6 +62,8 @@ func (c *treeCollector) walk(n syntaxtree.Node, depth int) {
 	}
 }
 
+// visitNode updates structural metrics and dispatches construct/call hazard
+// checks for n, returning the nesting depth to propagate to n's children.
 func (c *treeCollector) visitNode(n syntaxtree.Node, depth int) int {
 	switch n.Kind() {
 	case syntaxtree.KindFunction:

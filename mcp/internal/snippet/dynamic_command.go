@@ -117,6 +117,9 @@ func (c *treeCollector) checkSecondLevelSubcommand(in secondLevelCheckInput) {
 	}
 }
 
+// resolveEffectiveCommandIndex iteratively unwraps transparent command wrappers
+// (such as env, sudo, command, and exec) and their options to find the index of
+// the actual executable being invoked, or returns -1 if none (e.g., `command -v`).
 func resolveEffectiveCommandIndex(args []syntaxtree.ArgInfo) int {
 	for i := 0; i < len(args); i++ {
 		if args[i].IsDynamic {
@@ -187,6 +190,9 @@ func resolveEnvSplitStringTarget(opt string, optIdx, total int) int {
 	return -1
 }
 
+// resolveSubcommandIndex advances past leading flags (skipping the argument of
+// known value-taking flags and static `cargo +toolchain` overrides) to locate
+// the first positional subcommand verb, stopping at `--`.
 func resolveSubcommandIndex(cmdName string, args []syntaxtree.ArgInfo, start int, valueFlags set.Set[string]) int {
 	for i := start; i < len(args); i++ {
 		raw := args[i].Value

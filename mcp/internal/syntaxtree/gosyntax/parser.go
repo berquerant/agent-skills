@@ -44,6 +44,9 @@ func (p *Parser) Parse(code string) (syntaxtree.Tree, error) {
 	return syntaxtree.NewTree(root, counts), nil
 }
 
+// collectImportAliases maps each local Go package identifier in file to its
+// canonical import path (e.g., osexec -> "os/exec"). Blank (_) and dot (.)
+// imports do not bind a qualified selector name and are skipped.
 func collectImportAliases(file *ast.File) map[string]string {
 	aliases := make(map[string]string, len(file.Imports))
 	for _, imp := range file.Imports {
@@ -60,6 +63,9 @@ func collectImportAliases(file *ast.File) map[string]string {
 	return aliases
 }
 
+// countGoLines computes TotalLines, SLOC, and CommentLines using Go AST spans.
+// Precedence is blank -> comment-only -> package/import boilerplate -> SLOC so
+// comments placed inside import blocks are still counted as comment lines.
 func countGoLines(fset *token.FileSet, file *ast.File, code string) syntaxtree.LineCounts {
 	normalized := strings.ReplaceAll(code, "\r\n", "\n")
 	trimmed := strings.TrimRight(normalized, "\n")
@@ -113,6 +119,9 @@ func markGoBoilerplateLines(fset *token.FileSet, file *ast.File) set.Set[int] {
 	return excluded
 }
 
+// commentLineMasker tracks per-line mutable byte buffers so multiple comments
+// on a single line (e.g., `/* a */ /* b */` or `x := 1 /* inline */`) can be
+// blanked out by exact token column spans before testing whether code remains.
 type commentLineMasker struct {
 	fset    *token.FileSet
 	lines   []string
@@ -120,6 +129,10 @@ type commentLineMasker struct {
 	touched set.Set[int]
 }
 
+// markCommentOnlyLines returns the 1-based line numbers that contain only Go
+// comments and whitespace. Masking exact comment byte ranges avoids false
+// positives on inline block comments and false negatives on undecorated
+// multi-line block comments.
 func markCommentOnlyLines(fset *token.FileSet, file *ast.File, lines []string) set.Set[int] {
 	m := &commentLineMasker{
 		fset:    fset,
@@ -141,6 +154,8 @@ func markCommentOnlyLines(fset *token.FileSet, file *ast.File, lines []string) s
 	return commentOnly
 }
 
+// maskComment replaces the exact byte span of c across all lines it covers
+// with ASCII spaces and records those lines as touched.
 func (m *commentLineMasker) maskComment(c *ast.Comment) {
 	startPos := m.fset.Position(c.Pos())
 	endPos := m.fset.Position(c.End())

@@ -56,6 +56,10 @@ type executionGuidance struct {
 	nextAction         string
 }
 
+// buildExecutionGuidance derives the host staging path, Pre-Execution Notice,
+// and next-action instructions for a verified snippet version. For Go snippets
+// (.go), TempScriptPath points to the viewable .go source while InvocationPath
+// strips .go so execution targets the compiled fixed-prefix binary directly.
 func buildExecutionGuidance(meta SnippetMeta, ver VersionRecord) executionGuidance {
 	ext := filepath.Ext(ver.Filename)
 	if ext == "" {

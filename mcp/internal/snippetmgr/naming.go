@@ -133,6 +133,10 @@ func ValidateContent(code, lang string) error {
 	return nil
 }
 
+// validateLanguageHeader enforces language-specific entry headers: Go snippets
+// forbid `#!` shebangs and require `package main` so they compile cleanly with
+// `go build`; Python snippets require a python shebang; shell snippets require
+// a leading `#!` shebang.
 func validateLanguageHeader(code, lang string) error {
 	lines := strings.Split(code, "\n")
 	firstLine := lines[0]
@@ -171,6 +175,8 @@ func checkDocumentationHeader(code string) error {
 	return nil
 }
 
+// checkShellHardening requires fail-fast shell options (`set -eu` for POSIX sh,
+// `set -euo pipefail` for bash/zsh/mksh) in at least one non-comment line.
 func checkShellHardening(code, lang string) error {
 	target := "set -euo pipefail"
 	if lang == "sh" {
