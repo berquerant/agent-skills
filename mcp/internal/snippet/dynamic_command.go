@@ -8,7 +8,7 @@ import (
 
 	"github.com/berquerant/agent-skills/mcp/internal/guard"
 	"github.com/berquerant/agent-skills/mcp/internal/set"
-	"mvdan.cc/sh/v3/syntax"
+	"github.com/berquerant/agent-skills/mcp/internal/syntaxtree"
 )
 
 const inlinePayloadMinChars = 50
@@ -21,59 +21,70 @@ var (
 	inlineScriptControlKeywords = []string{" for ", " while ", " if ", " elif ", " else "}
 )
 
-// checkDynamicCommand flags shell calls whose executable, inline script payload,
-// or multi-action CLI subcommand is supplied via parameter expansion or command substitution.
-// cmdIdx is the effective command index resolved by resolveEffectiveCommandIndex(call.Args).
-func (c *astCollector) checkDynamicCommand(call *syntax.CallExpr, cmdIdx int) {
-	if cmdIdx < 0 || cmdIdx >= len(call.Args) {
+func callArgsWithCallee(call *syntaxtree.CallDetail) []syntaxtree.ArgInfo {
+	if call == nil {
+		return nil
+	}
+	args := make([]syntaxtree.ArgInfo, 0, 1+len(call.Args))
+	args = append(args, syntaxtree.ArgInfo{
+		Value:     call.Name,
+		IsDynamic: call.IsDynamicCallee,
+	})
+	args = append(args, call.Args...)
+	return args
+}
+
+// checkDynamicCommand flags calls whose executable, inline script payload,
+// or multi-action CLI subcommand is supplied dynamically.
+func (c *treeCollector) checkDynamicCommand(args []syntaxtree.ArgInfo, cmdIdx, line int) {
+	if cmdIdx < 0 || cmdIdx >= len(args) {
 		return
 	}
-	line := int(call.Pos().Line())
-	cmdWord := call.Args[cmdIdx]
+	cmdArg := args[cmdIdx]
 
-	// 2. Reject dynamic command names (e.g. `"$1" status`, `exec "${cmd[@]}"`, `env -S "$1"`).
-	if wordHasDynamicExpansion(cmdWord) {
+	// 1. Reject dynamic command names (e.g. `"$1" status`, `exec "${cmd[@]}"`, `env -S "$1"`).
+	if cmdArg.IsDynamic {
 		c.addHazard(Hazard{
 			Kind:    HazardDynamicCommand,
 			Line:    line,
-			Detail:  fmt.Sprintf("dynamic command invocation via %s", wordToString(cmdWord)),
+			Detail:  fmt.Sprintf("dynamic command invocation via %s", cmdArg.Value),
 			HighSev: true,
 		})
 		return
 	}
 
-	// 3. Inspect inline interpreter calls (e.g. `bash -c "$1"`, `sudo python3 -c "..."`).
-	cmdName := filepath.Base(wordToString(cmdWord))
-	c.checkInlineInterpreter(cmdName, cmdIdx, call, line)
+	// 2. Inspect inline interpreter calls (e.g. `bash -c "$1"`, `sudo python3 -c "..."`).
+	cmdName := filepath.Base(cmdArg.Value)
+	c.checkInlineInterpreter(cmdName, cmdIdx, args, line)
 
-	// 4. For known multi-subcommand CLIs (git, gh, kubectl, etc.), skip value-taking flags
+	// 3. For known multi-subcommand CLIs (git, gh, kubectl, etc.), skip value-taking flags
 	//    and reject dynamic first-level subcommands (e.g. `git -C "$1" "$2"`).
 	spec, isMulti := guard.DynamicCommandRules.MultiSubcommandCLIs[cmdName]
 	if !isMulti {
 		return
 	}
-	subIdx := resolveSubcommandIndex(cmdName, call.Args, cmdIdx+1, spec.ValueFlags)
-	if subIdx < 0 || subIdx >= len(call.Args) {
+	subIdx := resolveSubcommandIndex(cmdName, args, cmdIdx+1, spec.ValueFlags)
+	if subIdx < 0 || subIdx >= len(args) {
 		return
 	}
-	subWord := call.Args[subIdx]
-	if wordHasDynamicExpansion(subWord) {
+	subArg := args[subIdx]
+	if subArg.IsDynamic {
 		c.addHazard(Hazard{
 			Kind:    HazardDynamicCommand,
 			Line:    line,
-			Detail:  fmt.Sprintf("dynamic subcommand for %s via %s", cmdName, wordToString(subWord)),
+			Detail:  fmt.Sprintf("dynamic subcommand for %s via %s", cmdName, subArg.Value),
 			HighSev: true,
 		})
 		return
 	}
 
-	// 5. For CLIs with resource-group subcommands (e.g. `gh pr "$1"`, `aws s3 "$1"`),
+	// 4. For CLIs with resource-group subcommands (e.g. `gh pr "$1"`, `aws s3 "$1"`),
 	//    also check the second-level action verb.
 	c.checkSecondLevelSubcommand(secondLevelCheckInput{
 		cmdName:  cmdName,
-		firstSub: wordToString(subWord),
+		firstSub: subArg.Value,
 		spec:     spec,
-		args:     call.Args,
+		args:     args,
 		start:    subIdx + 1,
 		line:     line,
 	})
@@ -83,12 +94,12 @@ type secondLevelCheckInput struct {
 	cmdName  string
 	firstSub string
 	spec     guard.MultiSubcommandCLISpec
-	args     []*syntax.Word
+	args     []syntaxtree.ArgInfo
 	start    int
 	line     int
 }
 
-func (c *astCollector) checkSecondLevelSubcommand(in secondLevelCheckInput) {
+func (c *treeCollector) checkSecondLevelSubcommand(in secondLevelCheckInput) {
 	if !in.spec.AnyTwoLevel && !in.spec.TwoLevelGroups.Has(in.firstSub) {
 		return
 	}
@@ -96,22 +107,25 @@ func (c *astCollector) checkSecondLevelSubcommand(in secondLevelCheckInput) {
 	if sub2Idx < 0 || sub2Idx >= len(in.args) {
 		return
 	}
-	if wordHasDynamicExpansion(in.args[sub2Idx]) {
+	if in.args[sub2Idx].IsDynamic {
 		c.addHazard(Hazard{
 			Kind:    HazardDynamicCommand,
 			Line:    in.line,
-			Detail:  fmt.Sprintf("dynamic subcommand for %s %s via %s", in.cmdName, in.firstSub, wordToString(in.args[sub2Idx])),
+			Detail:  fmt.Sprintf("dynamic subcommand for %s %s via %s", in.cmdName, in.firstSub, in.args[sub2Idx].Value),
 			HighSev: true,
 		})
 	}
 }
 
-func resolveEffectiveCommandIndex(args []*syntax.Word) int {
+// resolveEffectiveCommandIndex iteratively unwraps transparent command wrappers
+// (such as env, sudo, command, and exec) and their options to find the index of
+// the actual executable being invoked, or returns -1 if none (e.g., `command -v`).
+func resolveEffectiveCommandIndex(args []syntaxtree.ArgInfo) int {
 	for i := 0; i < len(args); i++ {
-		if wordHasDynamicExpansion(args[i]) {
+		if args[i].IsDynamic {
 			return i
 		}
-		w := filepath.Base(wordToString(args[i]))
+		w := filepath.Base(args[i].Value)
 		valueOpts, isWrapper := guard.DynamicCommandRules.TransparentWrappers[w]
 		if !isWrapper {
 			return i
@@ -127,9 +141,9 @@ func resolveEffectiveCommandIndex(args []*syntax.Word) int {
 
 // skipWrapperOptions advances past wrapper flags and assignments.
 // When stop is true, the returned index is the final resolved command index (or -1 to abort).
-func skipWrapperOptions(wrapper string, valueOpts set.Set[string], args []*syntax.Word, idx int) (int, bool) {
+func skipWrapperOptions(wrapper string, valueOpts set.Set[string], args []syntaxtree.ArgInfo, idx int) (int, bool) {
 	for idx+1 < len(args) {
-		next := wordToString(args[idx+1])
+		next := args[idx+1].Value
 		if next == "--" {
 			return idx + 1, false
 		}
@@ -176,13 +190,16 @@ func resolveEnvSplitStringTarget(opt string, optIdx, total int) int {
 	return -1
 }
 
-func resolveSubcommandIndex(cmdName string, args []*syntax.Word, start int, valueFlags set.Set[string]) int {
+// resolveSubcommandIndex advances past leading flags (skipping the argument of
+// known value-taking flags and static `cargo +toolchain` overrides) to locate
+// the first positional subcommand verb, stopping at `--`.
+func resolveSubcommandIndex(cmdName string, args []syntaxtree.ArgInfo, start int, valueFlags set.Set[string]) int {
 	for i := start; i < len(args); i++ {
-		raw := wordToString(args[i])
+		raw := args[i].Value
 		if raw == "--" {
 			return -1
 		}
-		if cmdName == "cargo" && strings.HasPrefix(raw, "+") && !wordHasDynamicExpansion(args[i]) {
+		if cmdName == "cargo" && strings.HasPrefix(raw, "+") && !args[i].IsDynamic {
 			continue
 		}
 		if strings.HasPrefix(raw, "-") {
@@ -194,22 +211,6 @@ func resolveSubcommandIndex(cmdName string, args []*syntax.Word, start int, valu
 		return i
 	}
 	return -1
-}
-
-func wordHasDynamicExpansion(w *syntax.Word) bool {
-	found := false
-	syntax.Walk(w, func(node syntax.Node) bool {
-		if found {
-			return false
-		}
-		switch node.(type) {
-		case *syntax.ParamExp, *syntax.CmdSubst:
-			found = true
-			return false
-		}
-		return true
-	})
-	return found
 }
 
 func isCommandLookupFlag(opt string) bool {
@@ -230,31 +231,30 @@ func isInlineExecFlag(opt string) bool {
 	return last == 'c' || last == 'e'
 }
 
-func (c *astCollector) checkInlineInterpreter(cmdName string, cmdIdx int, call *syntax.CallExpr, line int) {
+func (c *treeCollector) checkInlineInterpreter(cmdName string, cmdIdx int, args []syntaxtree.ArgInfo, line int) {
 	if !slices.Contains(guard.DynamicCommandRules.InlineInterpreters, cmdName) {
 		return
 	}
-	for i := cmdIdx + 1; i < len(call.Args)-1; i++ {
-		flag := wordToString(call.Args[i])
+	for i := cmdIdx + 1; i < len(args)-1; i++ {
+		flag := args[i].Value
 		if !isInlineExecFlag(flag) {
 			continue
 		}
-		payloadWord := call.Args[i+1]
-		payloadStr := wordToString(payloadWord)
-		if wordHasDynamicExpansion(payloadWord) {
+		payloadArg := args[i+1]
+		if payloadArg.IsDynamic {
 			c.addHazard(Hazard{
 				Kind:    HazardDynamicCommand,
 				Line:    line,
-				Detail:  fmt.Sprintf("dynamic %s %s script via %s", cmdName, flag, payloadStr),
+				Detail:  fmt.Sprintf("dynamic %s %s script via %s", cmdName, flag, payloadArg.Value),
 				HighSev: true,
 			})
 			return
 		}
-		if isComplexInlinePayload(payloadStr) {
+		if isComplexInlinePayload(payloadArg.Value) {
 			c.addHazard(Hazard{
 				Kind:   HazardInlineInterpreter,
 				Line:   line,
-				Detail: fmt.Sprintf("inline %s %s script (%d chars)", cmdName, flag, len(payloadStr)),
+				Detail: fmt.Sprintf("inline %s %s script (%d chars)", cmdName, flag, len(payloadArg.Value)),
 			})
 			return
 		}

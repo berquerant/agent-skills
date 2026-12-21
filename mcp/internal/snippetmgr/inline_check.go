@@ -15,8 +15,8 @@ const (
 )
 
 // CheckInline evaluates an inline command against objective structural thresholds
-// (character length, line count, chained command count) and delegates AST complexity
-// and hazard analysis to snippet.Analyze for shell dialects.
+// (character length, line count, chained command count) and delegates syntax-tree
+// complexity and hazard analysis to snippet.Analyze for supported languages.
 func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 	langSpec, err := NormalizeLanguage(in.Language)
 	if err != nil {
@@ -73,12 +73,15 @@ func evaluateInlineAudit(cmd, lang string, reasons []string) (snippet.AuditRepor
 		}
 	}
 
-	chained := countHeuristicChains(cmd)
-	if audit.Confidence == snippet.ConfidenceAST {
-		chained = audit.Metrics.CommandCount
-	}
-	if chained >= maxInlineChainedCmds {
-		reasons = appendUnique(reasons, fmt.Sprintf("chained commands %d >= %d", chained, maxInlineChainedCmds))
+	chained := 0
+	if snippet.IsShellLanguage(lang) {
+		chained = countHeuristicChains(cmd)
+		if audit.Confidence == snippet.ConfidenceAST {
+			chained = audit.Metrics.CommandCount
+		}
+		if chained >= maxInlineChainedCmds {
+			reasons = appendUnique(reasons, fmt.Sprintf("chained commands %d >= %d", chained, maxInlineChainedCmds))
+		}
 	}
 	return audit, chained, reasons
 }

@@ -3,75 +3,12 @@ package snippet
 import (
 	"fmt"
 	"path/filepath"
-	"strconv"
 	"strings"
 
-	"mvdan.cc/sh/v3/syntax"
+	"github.com/berquerant/agent-skills/mcp/internal/syntaxtree"
 )
 
 const denseTextEngineMinChars = 40
-
-func (c *astCollector) inspectBinaryCmd(b *syntax.BinaryCmd, depth int) bool {
-	switch b.Op {
-	case syntax.AndStmt, syntax.OrStmt:
-		c.metrics.BranchCount++
-	case syntax.Pipe, syntax.PipeAll:
-		pipeLen, rhsCmd := measurePipeline(b)
-		if pipeLen > c.metrics.MaxPipelineLength {
-			c.metrics.MaxPipelineLength = pipeLen
-		}
-		if isShellName(rhsCmd) {
-			c.addHazard(Hazard{
-				Kind:    HazardPipeToShell,
-				Line:    int(b.Pos().Line()),
-				Detail:  fmt.Sprintf("pipeline into shell (%s)", rhsCmd),
-				HighSev: true,
-			})
-		}
-	}
-	c.walkFile(b.X, depth)
-	c.walkFile(b.Y, depth)
-	return false
-}
-
-func measurePipeline(b *syntax.BinaryCmd) (int, string) {
-	pipes := 0
-	var curr syntax.Node = b
-	shellTarget := ""
-	for {
-		bin, ok := curr.(*syntax.BinaryCmd)
-		if !ok || (bin.Op != syntax.Pipe && bin.Op != syntax.PipeAll) {
-			break
-		}
-		pipes++
-		if shellTarget == "" {
-			if target := extractShellTarget(bin.Y); target != "" {
-				shellTarget = target
-			}
-		}
-		curr = bin.X.Cmd
-	}
-	return pipes, shellTarget
-}
-
-func extractShellTarget(stmt *syntax.Stmt) string {
-	if stmt == nil {
-		return ""
-	}
-	call, ok := stmt.Cmd.(*syntax.CallExpr)
-	if !ok || len(call.Args) == 0 {
-		return ""
-	}
-	cmdIdx := resolveEffectiveCommandIndex(call.Args)
-	if cmdIdx < 0 || cmdIdx >= len(call.Args) {
-		return ""
-	}
-	w := filepath.Base(wordToString(call.Args[cmdIdx]))
-	if isShellName(w) {
-		return w
-	}
-	return ""
-}
 
 type callContext struct {
 	cmd  string
@@ -79,26 +16,102 @@ type callContext struct {
 	line int
 }
 
-func (c *astCollector) inspectCallExpr(call *syntax.CallExpr) {
-	if len(call.Args) == 0 {
+// inspectPipeline records MaxPipelineLength and checks downstream stages
+// (index >= 1) for pipe-to-shell patterns (e.g., `curl ... | bash`). Stage 0 is
+// excluded because piping output from a shell command is not pipe-to-shell.
+func (c *treeCollector) inspectPipeline(n syntaxtree.Node) {
+	pipeLen := n.Detail().PipeCount
+	if pipeLen > c.metrics.MaxPipelineLength {
+		c.metrics.MaxPipelineLength = pipeLen
+	}
+	children := n.Children()
+	for i := 1; i < len(children); i++ {
+		if target := extractStageShellTarget(children[i]); target != "" {
+			c.addHazard(Hazard{
+				Kind:    HazardPipeToShell,
+				Line:    n.Span().StartLine,
+				Detail:  fmt.Sprintf("pipeline into shell (%s)", target),
+				HighSev: true,
+			})
+			return
+		}
+	}
+}
+
+func extractStageShellTarget(stage syntaxtree.Node) string {
+	if stage == nil {
+		return ""
+	}
+	if stage.Kind() == syntaxtree.KindCall {
+		return shellTargetFromCall(stage.Detail().Call)
+	}
+	for _, ch := range stage.Children() {
+		if ch.Kind() == syntaxtree.KindCall {
+			if target := shellTargetFromCall(ch.Detail().Call); target != "" {
+				return target
+			}
+		}
+	}
+	return ""
+}
+
+func shellTargetFromCall(call *syntaxtree.CallDetail) string {
+	if call == nil {
+		return ""
+	}
+	args := callArgsWithCallee(call)
+	cmdIdx := resolveEffectiveCommandIndex(args)
+	if cmdIdx < 0 || cmdIdx >= len(args) {
+		return ""
+	}
+	w := filepath.Base(args[cmdIdx].Value)
+	if isShellName(w) {
+		return w
+	}
+	return ""
+}
+
+func (c *treeCollector) inspectCall(n syntaxtree.Node) {
+	call := n.Detail().Call
+	if call == nil {
 		return
 	}
-	c.metrics.CommandCount++
-	words := make([]string, 0, len(call.Args))
-	for _, w := range call.Args {
-		words = append(words, wordToString(w))
+	line := n.Span().StartLine
+	switch c.lang {
+	case "go":
+		c.inspectGoCall(call, line)
+		return
+	case "python":
+		c.inspectPythonCall(call, line)
+		return
 	}
-	effectiveIdx := resolveEffectiveCommandIndex(call.Args)
-	c.checkDynamicCommand(call, effectiveIdx)
+	c.inspectShellCall(call, line)
+}
+
+// inspectShellCall unwraps transparent command wrappers (sudo, env, exec, etc.)
+// before auditing dynamic command/subcommand dispatch, eval/source, signal
+// traps, parallel execution flags, and dense embedded text engines.
+func (c *treeCollector) inspectShellCall(call *syntaxtree.CallDetail, line int) {
+	c.metrics.CommandCount++
+	args := callArgsWithCallee(call)
+	if len(args) == 0 {
+		return
+	}
+	effectiveIdx := resolveEffectiveCommandIndex(args)
+	c.checkDynamicCommand(args, effectiveIdx, line)
 
 	cmdIdx := effectiveIdx
-	if cmdIdx < 0 || cmdIdx >= len(words) {
+	if cmdIdx < 0 || cmdIdx >= len(args) {
 		cmdIdx = 0
 	}
+	rest := make([]string, 0, len(args)-cmdIdx-1)
+	for _, a := range args[cmdIdx+1:] {
+		rest = append(rest, a.Value)
+	}
 	ctx := callContext{
-		cmd:  filepath.Base(words[cmdIdx]),
-		args: words[cmdIdx+1:],
-		line: int(call.Pos().Line()),
+		cmd:  filepath.Base(args[cmdIdx].Value),
+		args: rest,
+		line: line,
 	}
 
 	switch ctx.cmd {
@@ -119,6 +132,32 @@ func (c *astCollector) inspectCallExpr(call *syntax.CallExpr) {
 	}
 }
 
+func (c *treeCollector) inspectConstruct(n syntaxtree.Node) {
+	con := n.Detail().Construct
+	if con == nil {
+		return
+	}
+	line := n.Span().StartLine
+	switch con.Kind {
+	case syntaxtree.ConstructProcessSubst:
+		c.addHazard(Hazard{
+			Kind:   HazardProcessSubstitution,
+			Line:   line,
+			Detail: "process substitution <(...) or >(...)",
+		})
+	case syntaxtree.ConstructParamExpansion:
+		if con.HasReplace || con.HasIndir || isObscureExpansionOp(con.Op) {
+			c.addHazard(Hazard{
+				Kind:   HazardObscureParamExpansion,
+				Line:   line,
+				Detail: fmt.Sprintf("complex parameter expansion ${%s...}", con.Name),
+			})
+		}
+	case syntaxtree.ConstructImport:
+		c.inspectImportConstruct(con.Name, line)
+	}
+}
+
 func hasXargsParallelFlag(args []string) bool {
 	for _, a := range args {
 		if a == "-P" || (strings.HasPrefix(a, "-P") && len(a) > 2) || strings.HasPrefix(a, "--max-procs") {
@@ -128,7 +167,7 @@ func hasXargsParallelFlag(args []string) bool {
 	return false
 }
 
-func (c *astCollector) checkDenseTextEngine(ctx callContext) {
+func (c *treeCollector) checkDenseTextEngine(ctx callContext) {
 	for _, arg := range ctx.args {
 		if len(arg) >= denseTextEngineMinChars {
 			c.addHazard(Hazard{
@@ -141,44 +180,18 @@ func (c *astCollector) checkDenseTextEngine(ctx callContext) {
 	}
 }
 
-func (c *astCollector) inspectParamExp(pe *syntax.ParamExp) {
-	if pe.Param == nil {
-		return
-	}
-	if n, err := strconv.Atoi(pe.Param.Value); err == nil && n > c.metrics.MaxPositionalArg {
-		c.metrics.MaxPositionalArg = n
-	}
-	if pe.Repl != nil || pe.Excl || isObscureExpansion(pe.Exp) {
-		c.addHazard(Hazard{
-			Kind:   HazardObscureParamExpansion,
-			Line:   int(pe.Pos().Line()),
-			Detail: fmt.Sprintf("complex parameter expansion ${%s...}", pe.Param.Value),
-		})
-	}
-}
-
-func isObscureExpansion(exp *syntax.Expansion) bool {
-	if exp == nil {
+func isObscureExpansionOp(op string) bool {
+	if op == "" {
 		return false
 	}
 	// Standard required-arg (${1:?msg}, ${1?msg}) and default-value (${var:-def}, ${var-def})
 	// guards are recommended by command-snippet and are transparent to human reviewers.
-	switch exp.Op.String() {
+	switch op {
 	case ":?", "?", ":-", "-":
 		return false
 	default:
 		return true
 	}
-}
-
-func wordToString(w *syntax.Word) string {
-	var b strings.Builder
-	printer := syntax.NewPrinter()
-	_ = printer.Print(&b, w)
-	s := strings.TrimSpace(b.String())
-	s = strings.TrimPrefix(strings.TrimPrefix(s, `"`), `'`)
-	s = strings.TrimSuffix(strings.TrimSuffix(s, `"`), `'`)
-	return s
 }
 
 func isShellName(cmd string) bool {

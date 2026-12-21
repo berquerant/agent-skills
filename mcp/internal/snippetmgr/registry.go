@@ -199,6 +199,9 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 		if err != nil {
 			return err
 		}
+		if loaded != nil && loaded.Language != "" && LanguageFamily(loaded.Language) != LanguageFamily(p.langSpec.Name) {
+			return fmt.Errorf("cannot change snippet language family from %q to %q on existing snippet %q; create a new snippet name instead", loaded.Language, p.langSpec.Name, p.target.Name)
+		}
 		ts := p.now.UTC().Format(time.RFC3339)
 		meta := initOrUpdateMeta(loaded, p, ts)
 
@@ -247,6 +250,9 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 			DeprecatedVersions: deprecatedVers,
 			Audit:              p.audit,
 			TempScriptPath:     guidance.tempScriptPath,
+			TempBinaryPath:     guidance.tempBinaryPath,
+			BuildCommand:       guidance.buildCommand,
+			VerifyCommand:      guidance.verifyCommand,
 			PreExecutionNotice: guidance.preExecutionNotice,
 			NextAction:         guidance.nextAction,
 		}

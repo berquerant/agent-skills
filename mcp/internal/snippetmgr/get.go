@@ -40,7 +40,7 @@ func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, ex
 		Issues:          []string{},
 	}
 	if _, langErr := NormalizeLanguage(meta.Language); langErr != nil {
-		out.Issues = append(out.Issues, fmt.Sprintf("unsupported language %q (only shell snippets are supported)", meta.Language))
+		out.Issues = append(out.Issues, fmt.Sprintf("unsupported language %q (supported: bash, sh, zsh, mksh, go, python)", meta.Language))
 	}
 	if ver.Status != StatusActive {
 		out.Issues = append(out.Issues, fmt.Sprintf("version %d status is %q (expected active)", ver.Version, ver.Status))
@@ -54,6 +54,9 @@ func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, ex
 	if out.Valid {
 		guidance := buildExecutionGuidance(meta, ver)
 		out.TempScriptPath = guidance.tempScriptPath
+		out.TempBinaryPath = guidance.tempBinaryPath
+		out.BuildCommand = guidance.buildCommand
+		out.VerifyCommand = guidance.verifyCommand
 		out.PreExecutionNotice = guidance.preExecutionNotice
 		out.NextAction = guidance.nextAction
 	}

@@ -8,12 +8,11 @@ const (
 	LevelOpaque      = 4
 )
 
-// Confidence indicates whether metrics were extracted via full AST parsing or heuristic fallback.
+// Confidence indicates the parsing confidence level of extracted snippet metrics.
 type Confidence string
 
 const (
-	ConfidenceAST       Confidence = "ast"
-	ConfidenceHeuristic Confidence = "heuristic"
+	ConfidenceAST Confidence = "ast"
 )
 
 // HazardKind categorizes a shell or language construct that degrades snippet intelligibility or safety.
@@ -28,6 +27,7 @@ const (
 	HazardDenseTextEngine       HazardKind = "dense_text_engine"
 	HazardObscureParamExpansion HazardKind = "obscure_param_expansion"
 	HazardDynamicCommand        HazardKind = "dynamic_command"
+	HazardUnsafeConstruct       HazardKind = "unsafe_construct"
 )
 
 // Hazard represents a specific construct detected in the snippet with its 1-based line number.
@@ -71,6 +71,6 @@ type AuditReport struct {
 
 // AuditInput defines MCP tool parameters for snippet_audit.
 type AuditInput struct {
-	Code     string `json:"code" jsonschema:"Inline shell snippet source code to audit"`
-	Language string `json:"language,omitempty" jsonschema:"Shell dialect ('bash', 'sh', 'zsh', 'mksh'; default 'bash')"`
+	Code     string `json:"code" jsonschema:"Inline snippet source code to audit"`
+	Language string `json:"language,omitempty" jsonschema:"Snippet language ('bash', 'sh', 'zsh', 'mksh', 'go', 'python'; default 'bash')"`
 }
