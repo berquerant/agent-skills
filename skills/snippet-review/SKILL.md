@@ -11,7 +11,7 @@ license: MIT
 
 # Snippet Review
 
-Audit ad-hoc, temporary, or task-generated shell execution snippets for on-the-fly cognitive intelligibility and safety before execution.
+Audit ad-hoc, temporary, or task-generated execution snippets (`bash`, `sh`, `zsh`, `mksh`, `go`, `python`) for on-the-fly cognitive intelligibility and safety before execution.
 
 This skill is a specialized branch of code review, specifically tailored for code generated on the fly during agent workflows. Unlike standard codebase reviews that focus on long-term maintainability, this skill ensures that human users and reviewers can immediately understand the snippet's intent, control flow, and side-effects without cognitive friction.
 
@@ -27,7 +27,7 @@ This skill is a specialized branch of code review, specifically tailored for cod
 
 ## Step 1: Inventory Snippet Structure & Metrics
 
-Audit the candidate shell snippet by invoking the `snippet_audit` MCP tool with the inline `code` (and optional shell `language`: `bash`, `sh`, `zsh`, or `mksh`). The tool automatically analyzes the five structural dimensions (SLOC, interface, control flow, concurrency, and hazards) and evaluates the complexity tier.
+Audit the candidate snippet by invoking the `snippet_audit` MCP tool with the inline `code` and `language` (`bash`, `sh`, `zsh`, `mksh`, `go`, or `python`; default `bash`). The tool parses the snippet through a fail-closed syntax tree (syntax errors immediately return `ok: false`, `status: "analysis_failed"`), measures the five structural dimensions (SLOC, interface, control flow, concurrency, and language/shell hazards), and evaluates the complexity tier using language-appropriate rubric profiles.
 
 Verify: All five structural metrics are measured and recorded for the candidate snippet.
 

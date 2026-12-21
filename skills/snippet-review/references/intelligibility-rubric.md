@@ -19,18 +19,17 @@ Execution snippets are created dynamically during agent workflows to perform ope
 Evaluate candidate snippets across five primary dimensions:
 
 ### Metric 1: Code Scale & Function Granularity
-- **Line Count (SLOC)**: Total non-comment, non-empty code lines.
-  - ≤ 10 lines: Low complexity (Level 1).
-  - 11–20 lines: Moderate complexity (Level 2).
-  - 21–25 lines: High complexity (Level 3).
-  - ≥ 26 lines: Critical complexity (Level 4); consider whether the snippet should be broken down.
+- **Line Count (Logical SLOC)**: Total non-comment, non-empty code lines (for Go, `package` and `import` boilerplate lines are excluded from logical SLOC):
+  - **Shell & Python**: ≤ 10 (Level 1), 11–20 (Level 2), 21–25 (Level 3), ≥ 26 (Level 4).
+  - **Go**: ≤ 15 (Level 1), 16–30 (Level 2), 31–40 (Level 3), ≥ 41 (Level 4).
 - **Function / Method Count**:
-  - 0 functions (linear flow): Lowest cognitive overhead (Level 1).
-  - 1 function (≤ 15 lines): Moderate complexity (Level 2); acceptable if modularizing repeated logic.
-  - 2 functions (or any function > 15 lines): Complex (Level 3).
-  - ≥ 3 functions: Opaque / Critical (Level 4); resembles a full standalone program rather than a task snippet.
+  - For Go, `func main()` is treated as the mandatory top-level entrypoint and excluded from helper function counts.
+  - 0 helper functions (linear flow): Lowest cognitive overhead (Level 1).
+  - 1 helper function (≤ 15 lines for Shell/Python; ≤ 20 lines for Go): Moderate complexity (Level 2); acceptable if modularizing repeated logic.
+  - 2 helper functions (or any helper function exceeding the Level 2 line limit): Complex (Level 3).
+  - ≥ 3 helper functions: Opaque / Critical (Level 4); resembles a full standalone program rather than a task snippet.
 - **Function Length**:
-  - Individual functions exceeding 15 lines add significant cognitive load.
+  - Individual helper functions exceeding 15 lines (20 lines in Go) add significant cognitive load.
 
 ### Metric 2: Signature & Interface Complexity
 - **Input Parameters**:
@@ -42,26 +41,27 @@ Evaluate candidate snippets across five primary dimensions:
 
 ### Metric 3: Control Flow & Branching (Cyclomatic Complexity)
 - **Branching Density**:
-  - Number of `if`, `elif`, `else`, `case`, loops (`for`, `while`), and boolean operators (`&&`, `||`).
-  - Total decision points ≤ 2: Low.
-  - Total decision points 3–5: Moderate.
-  - Total decision points ≥ 6: High.
+  - Number of `if`, `elif`/`else if`, `case`/`switch`/`match`, `try`/`except`, loops (`for`, `while`, comprehensions), and boolean operators (`&&`, `||`, `and`, `or`).
+  - **Shell & Python**: 0 (Level 1), 1–2 (Level 2), 3–5 (Level 3), ≥ 6 (Level 4).
+  - **Go**: 0–1 (Level 1), 2–4 (Level 2), 5–7 (Level 3), ≥ 8 (Level 4) — accounting for explicit `if err != nil` checks.
 - **Nesting Depth**:
-  - Nesting depth ≥ 3 levels (e.g., an `if` inside a loop inside another `if`) makes verifying edge cases mentally exhausting on the fly.
+  - Nesting depth ≥ 3 levels (e.g., an `if` inside a loop inside another `if`) makes verifying edge cases mentally exhausting on the fly. `elif`/`else if` chains stay at the same nesting level, and Python's top-level `if __name__ == "__main__":` guard does not add an extra nesting level.
 
 ### Metric 4: Asynchrony, Concurrency & Background Execution
-- **Background Jobs**: Spawning processes with `&`, `coproc`, or subshell forks `(...)`.
-- **Parallelism / Async**: Using `xargs -P`, `parallel`, async/await, background wait loops.
-- **Signals & Traps**: Custom trap handlers (`trap '...' EXIT INT TERM`).
+- **Background Jobs & Concurrency**: Spawning processes with `&`, `coproc`, subshell forks `(...)`, Go `go` goroutines, or Python `async def`, `threading.Thread`, `multiprocessing`, `asyncio`, and `concurrent.futures`.
+- **Parallelism / Async**: Using `xargs -P`, `parallel`, background wait loops.
+- **Signals & Traps**: Custom signal handlers (`trap '...' EXIT INT TERM`, Go `os/signal.Notify`, Python `signal.signal`).
 - *Impact*: Any asynchronous or parallel execution inherently obscures execution order and error propagation, elevating complexity.
 
 ### Metric 5: Language-Specific & Shell Idiosyncrasies
+- **Syntax Errors (Fail-Closed)**: Any syntax error in Shell, Go, or Python immediately fails auditing (`ok: false`, `status: "analysis_failed"`) without heuristic fallback.
 - **Inline Interpreter Scripts (`-c`, `-e`, inline code strings)**:
   Executing interpreter code inline (e.g., `python -c "..."`, `node -e "..."`, `bash -c "..."`, `ruby -e "..."`) when the code payload is ≥ 50 characters, contains module imports, multiple statements, or loops/conditionals. These obscure code logic inside string quotes and must be extracted into a dedicated script file.
 - **Obscure Parameter Expansion**: e.g., `${var//pat/repl}`, `${var#*:}`, `${!ref*}` without explanation.
 - **Deep Pipelines**: Chaining 3 or more pipes (`cmd1 | cmd2 | cmd3 | cmd4`).
-- **Dynamic Evaluation**: `eval`, `source` / `.`, dynamically constructed code strings (inherently elevates snippet to Level 3 / Complex or Level 4 / Opaque due to quoting bugs and injection hazards; always replace with a fixed command and option-array parameterization such as `git status "${opts[@]}"`).
-- **Dynamic Command / Subcommand Dispatch (`dynamic_command`)**: Invoking a command or multi-action CLI subcommand from a variable or positional argument (e.g., `"$1" ...`, `exec "${cmd[@]}"`, `git -C "$1" "$2"`, `gh "$1" ...`, or any custom/unlisted CLI taking an action verb parameter). This re-introduces blanket execution and privilege-escalation hazards and immediately escalates to **Level 4 (Opaque / Critical)**. Always bind a fixed command and subcommand inside the snippet, even when an unfamiliar CLI is not caught automatically by static rules.
+- **Dynamic Evaluation**: Shell `eval`/`source`, Python `eval()`/`exec()`/`compile()`/`__import__()`/`importlib.import_module(<dynamic>)`, or dynamically constructed code strings (inherently elevates snippet to Level 4 / Opaque due to injection hazards).
+- **Dynamic Command / Subcommand Dispatch (`dynamic_command`)**: Invoking a command or multi-action CLI subcommand from a variable or positional argument — in Shell (`"$1" ...`, `exec "${cmd[@]}"`, `git -C "$1" "$2"`, `gh "$1" ...`), Python (`os.system`, `os.popen`, `subprocess.*(..., shell=True)`, or `subprocess.run(["git", sys.argv[1]])`), or Go (`os/exec.Command(dynamic, ...)`, `os/exec.Command("git", os.Args[1])`, `syscall.Exec`, `os.StartProcess`). This re-introduces blanket execution and privilege-escalation hazards and immediately escalates to **Level 4 (Opaque / Critical)**. Always bind a fixed command and subcommand inside the snippet.
+- **Unsafe Language Constructs (`unsafe_construct`)**: Go `import "unsafe"`, `import "plugin"`, or `import "C"` (CGo) immediately escalates to **Level 4 (Opaque / Critical)**.
 - **Process Substitution & Heredocs**: `<(...)`, `>(...)`, multi-line nested heredocs.
 - **Uncommented Regex / Script Engines**: Dense, unannotated `sed`, `awk`, or `perl` one-liners embedded inside shell scripts.
 

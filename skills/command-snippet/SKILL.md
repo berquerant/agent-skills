@@ -24,7 +24,7 @@ This workflow coordinates `snippet-review` to audit the cognitive intelligibilit
 
 Invoke `snippet_check_inline` with the intended `command` (and optional `language`) to evaluate structural thresholds (≥4 chained commands, ≥120 chars, ≥3 lines, inline `-c`/`-e` scripts) and AST complexity deterministically, and also check for approval-friction patterns (infix variable arguments, trailing target files, broad CLI scope). If `should_extract` is `true` or an approval-friction pattern applies, halt inline execution and proceed to Step 2.
 
-If the command meets any of these criteria, **do not execute it inline**. Halt inline execution and proceed to create a shell snippet (`.sh`).
+If the command meets any of these criteria, **do not execute it inline**. Halt inline execution and proceed to create a snippet file (`.sh`, `.py`, or `.go`).
 
 - **Risk-Proportional Lightweight Path for Read-Only Local Inspection**: When a command is strictly **read-only, local, and side-effect-free** (e.g., local `find`/`grep`/`awk` pipelines without file mutations, network access, or elevated permissions), prefer splitting it into simple $<120$-character commands first; escalate to full snippet creation and `snippet-review` when logic must be reused, exceeds simple splitting, or needs persistent read approval on a specific file.
 
@@ -42,7 +42,7 @@ Evaluate how the snippet will be used:
    - **Per-repository (explicit `project` and `branch`)**: Toolchain-specific or repo-specific workflows (tests, linters, builds, codegen, curried log/file inspection).
    - **Task-scoped batch (current anchor project, Level 3, zero-argument)**: Fixed-target monitoring or multi-repo mutations pinned to an explicit array of active target repositories/PRs for the current task.
 3. **Opaque Storage & Fixed-Prefix Host Staging**:
-   - Let `snippet_create` store snippets inside its opaque server-managed store (`0400`, never returning server absolute paths). Prior to host execution, stage the verified `body` atomically into an owner-only (`0700`) `/tmp/agent-skills-snippets/` directory at the returned `temp_script_path` (`/tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.sh`, mode `0500`).
+   - Let `snippet_create` store snippets inside its opaque server-managed store (`0400`, never returning server absolute paths). Prior to host execution, stage the verified `body` atomically into an owner-only (`0700`) `/tmp/agent-skills-snippets/` directory at the returned `temp_script_path` (`/tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.<ext>`): mode `0500` for interpreted `.sh`/`.py` snippets, or mode `0400` + `go build -o <binary_path> <temp_script_path>` (`chmod 0500 <binary_path>`, stripping `.go`) for `.go` snippets.
 
 Verify: The reusability status is determined and an appropriate file path is selected.
 
@@ -117,7 +117,7 @@ purpose, arguments, usage, and prerequisites.
 Persist the snippet as an immutable read-only (`0400`) file in opaque storage and verify its cognitive intelligibility before proceeding to execution:
 
 1. **Save or Retrieve & Verify Snippet**:
-   - **New or revised snippet**: Invoke `snippet_create` with explicit `project`, `branch`, self-descriptive `name`, `code`, `language` (`bash`, `sh`, `zsh`, or `mksh`), `scope`, and `purpose` (plus optional discovery metadata). It validates naming, shebang/header/hardening, secret hygiene, and `snippet_audit` atomically, saves the immutable `0400` version with auto-deprecation of prior versions, and returns `temp_script_path`, `pre_execution_notice`, and `next_action`.
+   - **New or revised snippet**: Invoke `snippet_create` with explicit `project`, `branch`, self-descriptive `name`, `code`, `language` (`bash`, `sh`, `zsh`, `mksh`, `go`, or `python`), `scope`, and `purpose` (plus optional discovery metadata). It validates naming, language-specific entrypoint/header/hardening (shebang + `set -euo pipefail`/`set -eu` for shell, Python shebang for Python, `package main` without shebang for Go), secret hygiene, cross-version language-family immutability, and fail-closed `snippet_audit` atomically, saves the immutable `0400` version with auto-deprecation of prior versions, and returns `temp_script_path`, `pre_execution_notice`, and `next_action`.
    - **Reused existing snippet**: Invoke `snippet_get` (passing explicit `project`, `branch`, and `scope`) to verify active status, read-only immutability, and SHA-256 integrity; when `valid: true`, it returns `body`, `temp_script_path`, `pre_execution_notice`, and `next_action`.
    - If `snippet_create` returns `saved: false` (`action_required: "simplify_or_consult"`), simplify the code and retry `snippet_create`, or open the User Consultation Gate below before passing `allow_complex: true`.
 2. **Immutability & Complexity Gate (Level 3/4 Only)**:
@@ -137,7 +137,7 @@ Verify: The snippet is saved or verified (`valid: true`, `0400` opaque storage),
 Output the mandatory notice and invoke the snippet atomically—never run silently and never yield a plain-text turn between notice and execution:
 
 1. **Stage & Emit Compact Pre-Execution Notice (Mandatory)**:
-   First stage the verified snippet body atomically into `/tmp/agent-skills-snippets/` (verifying the directory is owner-only `0700` and not a symlink, writing via a temp file + `chmod 0500` + atomic `mv` to `temp_script_path`) so the staged script link is immediately navigable. Then, immediately before invoking execution (or notification + execution), output the compact 5-line notice block in the conversation (using `pre_execution_notice` from `snippet_create` / `snippet_get`, keeping the `- **Script**` link to `temp_script_path`, and filling any remaining placeholders):
+   First stage the verified snippet body atomically into `/tmp/agent-skills-snippets/` (verifying the directory is owner-only `0700` and not a symlink, writing via a temp file + atomic `mv` to `temp_script_path` with mode `0500` for `.sh`/`.py`, or mode `0400` + `go build -o <binary_path> <temp_script_path>` and `chmod 0500 <binary_path>` for `.go` where `<binary_path>` drops the `.go` suffix) so the staged script link is immediately navigable. Then, immediately before invoking execution (or notification + execution), output the compact 5-line notice block in the conversation (using `pre_execution_notice` from `snippet_create` / `snippet_get`, keeping the `- **Script**` link to `temp_script_path`, and filling any remaining placeholders):
 
    ```markdown
    ### 📋 Snippet Pre-Execution Notice
@@ -159,8 +159,8 @@ Output the mandatory notice and invoke the snippet atomically—never run silent
      - **Good**: `[Notice text] + [shell tool call]` (or `[Notice text] + [notification tool call]` → next turn `[shell tool call]`).
      - **Bad A (Silent execution)**: `[shell tool call]` with no Pre-Execution Notice.
      - **Bad B (Premature turn yield)**: `[Notice text]` followed by ending the turn with no tool call.
-   - **Direct Invocation**: Execute `temp_script_path [args...]` directly so approval engines bind permissions to the fixed `/tmp/agent-skills-snippets/` prefix (`argv[0]`).
-   - **Prohibit Generic Interpreter Prefixes & Compound Chmod Lines**: Do **not** prepend `bash` or `sh` (which requests blanket interpreter permission), and do **not** chain `chmod +x ... && exec ...` in the invocation line.
+   - **Direct Invocation**: Execute `temp_script_path [args...]` directly for `.sh`/`.py`, or `<binary_path> [args...]` (compiled from `temp_script_path` without `.go`) for `.go`, so approval engines bind permissions to the fixed `/tmp/agent-skills-snippets/` prefix (`argv[0]`).
+   - **Prohibit Generic Interpreter Prefixes & Compound Chmod Lines**: Do **not** prepend `bash`, `sh`, `python3`, or `go run` (which requests blanket interpreter/runner permission), and do **not** chain `chmod +x ... && exec ...` in the invocation line.
 3. **Verify Outcome & Record Invocation**:
    - Check the command exit code and output against expectations.
    - Call `snippet_record_invocation` with explicit `project`, `branch`, `name`, `version`, `args`, `exit_code`, and optional `duration_ms`/`note` to persist an audit trail in the snippet ledger.
