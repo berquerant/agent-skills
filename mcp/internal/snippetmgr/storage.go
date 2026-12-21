@@ -52,6 +52,9 @@ func (meta SnippetMeta) target() snippetTarget {
 
 type executionGuidance struct {
 	tempScriptPath     string
+	tempBinaryPath     string
+	buildCommand       string
+	verifyCommand      string
 	preExecutionNotice string
 	nextAction         string
 }
@@ -59,7 +62,8 @@ type executionGuidance struct {
 // buildExecutionGuidance derives the host staging path, Pre-Execution Notice,
 // and next-action instructions for a verified snippet version. For Go snippets
 // (.go), TempScriptPath points to the viewable .go source while InvocationPath
-// strips .go so execution targets the compiled fixed-prefix binary directly.
+// strips .go so execution targets the compiled fixed-prefix binary directly,
+// paired with reproducible build_command and buildid verify_command.
 func buildExecutionGuidance(meta SnippetMeta, ver VersionRecord) executionGuidance {
 	ext := filepath.Ext(ver.Filename)
 	if ext == "" {
@@ -79,16 +83,25 @@ func buildExecutionGuidance(meta SnippetMeta, ver VersionRecord) executionGuidan
 	})
 	invocationPath := FormatTempBinaryPath(tempPath)
 	nextAction := NextActionExecuteSnippet
+	var tempBinaryPath, buildCmd, verifyCmd, sourceSHA string
 	if ext == ".go" {
+		tempBinaryPath = invocationPath
+		buildCmd = FormatGoBuildCommand(tempPath, invocationPath, ver.SHA256)
+		verifyCmd = FormatGoVerifyCommand(invocationPath)
 		nextAction = NextActionExecuteGoSnippet
+		sourceSHA = ver.SHA256
 	}
 	scriptLabel := fmt.Sprintf("%s/%s/%s/%s v%d", meta.Project, meta.Branch, meta.Scope, meta.Name, ver.Version)
 	return executionGuidance{
 		tempScriptPath: tempPath,
+		tempBinaryPath: tempBinaryPath,
+		buildCommand:   buildCmd,
+		verifyCommand:  verifyCmd,
 		preExecutionNotice: BuildPreExecutionNotice(NoticeParams{
 			ScriptLabel:    scriptLabel,
 			TempScriptPath: tempPath,
 			InvocationPath: invocationPath,
+			SourceSHA256:   sourceSHA,
 			Purpose:        meta.Purpose,
 			AuditLevel:     ver.AuditLevel,
 			AuditRating:    ver.AuditRating,

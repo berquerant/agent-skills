@@ -7,7 +7,7 @@ Implements the `snippet-manager` MCP feature managing the end-to-end lifecycle o
 - Evaluate inline commands against `command-snippet` extraction thresholds (`snippet_check_inline`) using [`internal/snippet`](../snippet/README.md) syntax-tree analysis.
 - Validate self-descriptive naming, required header comments, language-specific entrypoint/hardening rules (shebang + `set -euo pipefail` for shell, Python shebang for Python, `package main` without shebang for Go), and structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, `tags`).
 - Persist immutable versioned snippet scripts (`.sh`, `.py`, `.go`) with read-only `0400` permissions and SHA-256 digests, auto-deprecating prior versions while forbidding cross-version language-family switches.
-- Retrieve and verify snippet bodies (`snippet_get`: active status, read-only immutability, SHA-256 digest) along with a compact Pre-Execution Notice and fixed-prefix host staging path (`/tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.<ext>`, plus stage-time compiled binary invocation for `.go`).
+- Retrieve and verify snippet bodies (`snippet_get`: active status, read-only immutability, SHA-256 digest) along with a compact Pre-Execution Notice and fixed-prefix host staging path (`/tmp/agent-skills-snippets/<project>--<branch>--<scope>--<name>-v<version>-<id8>.<ext>`, plus `temp_binary_path`, reproducible `build_command` embedding the source SHA-256 in Go `buildid`, and `verify_command` (`go tool buildid`) for `.go`).
 - Maintain a zstd-compressed listing index (`index.json.zst`) with `expr-lang` query filtering (`snippet_list`) across metadata fields and snippet bodies.
 - Record host execution logs (`snippet_record_invocation`), deprecate versions (`snippet_deprecate`), and clean up deprecated or one-off script files (`snippet_cleanup`) while preserving metadata history.
 
@@ -57,7 +57,7 @@ stateDiagram-v2
 | [`registry.go`](registry.go) | `Create` and `List` operations. |
 | [`get.go`](get.go) | `Get` operation with integrated status, `0400` immutability, and SHA-256 verification. |
 | [`lifecycle.go`](lifecycle.go) | `RecordInvocation`, `Deprecate`, and `Cleanup` operations. |
-| [`notice.go`](notice.go) | Fixed-prefix `TempScriptPrefix`, `FormatTempScriptPath`, Pre-Execution Notice, and `next_action` formatting. |
+| [`notice.go`](notice.go) | Fixed-prefix `TempScriptPrefix`, `FormatTempScriptPath`, `FormatGoBuildCommand`, `FormatGoVerifyCommand`, Pre-Execution Notice, and `next_action` formatting. |
 | [`snippetmgr_test.go`](snippetmgr_test.go), [`multilang_test.go`](multilang_test.go), [`inline_check_test.go`](inline_check_test.go), [`filter_expr_test.go`](filter_expr_test.go), [`filter_hardening_test.go`](filter_hardening_test.go), [`get_test.go`](get_test.go), [`global_branch_test.go`](global_branch_test.go), [`index_test.go`](index_test.go), [`notice_test.go`](notice_test.go) | Unit and integration tests covering inline checks, multi-language lifecycle (Shell/Go/Python), global/branch scoping, filtering, range-op hardening, indexing, and notices. |
 
 ## Testing

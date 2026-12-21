@@ -179,6 +179,9 @@ type CreateOutput struct {
 	DeprecatedVersions []int               `json:"deprecated_versions,omitempty"`
 	Audit              snippet.AuditReport `json:"audit"`
 	TempScriptPath     string              `json:"temp_script_path,omitempty"`
+	TempBinaryPath     string              `json:"temp_binary_path,omitempty"`
+	BuildCommand       string              `json:"build_command,omitempty"`
+	VerifyCommand      string              `json:"verify_command,omitempty"`
 	PreExecutionNotice string              `json:"pre_execution_notice,omitempty"`
 	NextAction         string              `json:"next_action,omitempty"`
 }
@@ -204,6 +207,9 @@ type GetOutput struct {
 	ActualSHA256       string         `json:"actual_sha256,omitempty"`
 	Issues             []string       `json:"issues"`
 	TempScriptPath     string         `json:"temp_script_path,omitempty"`
+	TempBinaryPath     string         `json:"temp_binary_path,omitempty"`
+	BuildCommand       string         `json:"build_command,omitempty"`
+	VerifyCommand      string         `json:"verify_command,omitempty"`
 	PreExecutionNotice string         `json:"pre_execution_notice,omitempty"`
 	NextAction         string         `json:"next_action,omitempty"`
 }

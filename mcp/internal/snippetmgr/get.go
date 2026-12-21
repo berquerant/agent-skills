@@ -54,6 +54,9 @@ func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, ex
 	if out.Valid {
 		guidance := buildExecutionGuidance(meta, ver)
 		out.TempScriptPath = guidance.tempScriptPath
+		out.TempBinaryPath = guidance.tempBinaryPath
+		out.BuildCommand = guidance.buildCommand
+		out.VerifyCommand = guidance.verifyCommand
 		out.PreExecutionNotice = guidance.preExecutionNotice
 		out.NextAction = guidance.nextAction
 	}

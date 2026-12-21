@@ -250,6 +250,9 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 			DeprecatedVersions: deprecatedVers,
 			Audit:              p.audit,
 			TempScriptPath:     guidance.tempScriptPath,
+			TempBinaryPath:     guidance.tempBinaryPath,
+			BuildCommand:       guidance.buildCommand,
+			VerifyCommand:      guidance.verifyCommand,
 			PreExecutionNotice: guidance.preExecutionNotice,
 			NextAction:         guidance.nextAction,
 		}

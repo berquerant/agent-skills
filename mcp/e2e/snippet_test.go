@@ -168,6 +168,9 @@ func verifyMultiLangSnippetLifecycle(t *testing.T, h *mcpHarness) {
 	})
 	require.True(t, pyCreate.Saved)
 	assert.True(t, strings.HasSuffix(pyCreate.TempScriptPath, ".py"))
+	assert.Empty(t, pyCreate.TempBinaryPath)
+	assert.Empty(t, pyCreate.BuildCommand)
+	assert.Empty(t, pyCreate.VerifyCommand)
 	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, pyCreate.NextAction)
 
 	pyGet := callToolJSON[snippetmgr.GetOutput](t, h, "snippet_get", map[string]any{
@@ -191,6 +194,9 @@ func verifyMultiLangSnippetLifecycle(t *testing.T, h *mcpHarness) {
 	})
 	require.True(t, goCreate.Saved)
 	assert.True(t, strings.HasSuffix(goCreate.TempScriptPath, ".go"))
+	assert.NotEmpty(t, goCreate.TempBinaryPath)
+	assert.Contains(t, goCreate.BuildCommand, "-buildid="+goCreate.SHA256)
+	assert.Equal(t, snippetmgr.FormatGoVerifyCommand(goCreate.TempBinaryPath), goCreate.VerifyCommand)
 	assert.Equal(t, snippetmgr.NextActionExecuteGoSnippet, goCreate.NextAction)
 
 	goGet := callToolJSON[snippetmgr.GetOutput](t, h, "snippet_get", map[string]any{
@@ -201,6 +207,9 @@ func verifyMultiLangSnippetLifecycle(t *testing.T, h *mcpHarness) {
 	})
 	assert.True(t, goGet.Valid)
 	assert.Equal(t, goCreate.TempScriptPath, goGet.TempScriptPath)
+	assert.Equal(t, goCreate.TempBinaryPath, goGet.TempBinaryPath)
+	assert.Equal(t, goCreate.BuildCommand, goGet.BuildCommand)
+	assert.Equal(t, goCreate.VerifyCommand, goGet.VerifyCommand)
 	assert.Equal(t, snippetmgr.NextActionExecuteGoSnippet, goGet.NextAction)
 }
 

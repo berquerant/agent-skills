@@ -1,7 +1,10 @@
 package snippetmgr_test
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -57,6 +60,9 @@ func TestMultiLanguageCreateGetAndNotice(t *testing.T) {
 		assert.True(t, out.Saved)
 		assert.Equal(t, "python", out.Language)
 		assert.True(t, strings.HasSuffix(out.TempScriptPath, ".py"))
+		assert.Empty(t, out.TempBinaryPath)
+		assert.Empty(t, out.BuildCommand)
+		assert.Empty(t, out.VerifyCommand)
 		assert.Contains(t, out.PreExecutionNotice, "file://"+out.TempScriptPath)
 		assert.Contains(t, out.PreExecutionNotice, "- **Invocation**: `"+out.TempScriptPath+" [arguments...]`")
 		assert.Equal(t, snippetmgr.NextActionExecuteSnippet, out.NextAction)
@@ -93,7 +99,11 @@ func TestMultiLanguageCreateGetAndNotice(t *testing.T) {
 
 		wantBin := snippetmgr.FormatTempBinaryPath(out.TempScriptPath)
 		assert.False(t, strings.HasSuffix(wantBin, ".go"))
+		assert.Equal(t, wantBin, out.TempBinaryPath)
+		assert.Equal(t, snippetmgr.FormatGoBuildCommand(out.TempScriptPath, wantBin, out.SHA256), out.BuildCommand)
+		assert.Equal(t, snippetmgr.FormatGoVerifyCommand(wantBin), out.VerifyCommand)
 		assert.Contains(t, out.PreExecutionNotice, "file://"+out.TempScriptPath)
+		assert.Contains(t, out.PreExecutionNotice, "buildid/SHA-256: `"+out.SHA256+"`")
 		assert.Contains(t, out.PreExecutionNotice, "- **Invocation**: `"+wantBin+" [arguments...]`")
 		assert.Equal(t, snippetmgr.NextActionExecuteGoSnippet, out.NextAction)
 
@@ -106,6 +116,9 @@ func TestMultiLanguageCreateGetAndNotice(t *testing.T) {
 		require.NoError(t, err)
 		assert.True(t, got.Valid)
 		assert.Equal(t, out.TempScriptPath, got.TempScriptPath)
+		assert.Equal(t, out.TempBinaryPath, got.TempBinaryPath)
+		assert.Equal(t, out.BuildCommand, got.BuildCommand)
+		assert.Equal(t, out.VerifyCommand, got.VerifyCommand)
 		assert.Equal(t, snippetmgr.NextActionExecuteGoSnippet, got.NextAction)
 	})
 }
@@ -185,4 +198,51 @@ func TestCheckInlineNonShellDoesNotCountChainedShellCommands(t *testing.T) {
 	assert.False(t, out.ShouldExtract)
 	assert.Equal(t, 0, out.ChainedCommands)
 	assert.Equal(t, "python", out.SuggestedLanguage)
+}
+
+func TestGoBinaryBuildIDAndReproducibleBuild(t *testing.T) {
+	goBin, err := exec.LookPath("go")
+	if err != nil {
+		t.Skip("go toolchain not available")
+	}
+
+	root := t.TempDir()
+	mgr, err := snippetmgr.NewManager(root)
+	require.NoError(t, err)
+	out, err := mgr.Create(snippetmgr.CreateInput{
+		Name:       "repro_go",
+		Code:       sampleGoV1,
+		Language:   "go",
+		Scope:      snippetmgr.ScopeOneOff,
+		Purpose:    "Verify reproducible Go build and buildid provenance",
+		AccessMode: snippetmgr.AccessModeReadOnly,
+		Project:    "demo",
+		Branch:     "main",
+	}, time.Date(2026, 12, 21, 8, 0, 0, 0, time.UTC))
+	require.NoError(t, err)
+
+	stageDir := t.TempDir()
+	srcPath := filepath.Join(stageDir, "repro_go.go")
+	bin1Path := filepath.Join(stageDir, "repro_go_1")
+	bin2Path := filepath.Join(stageDir, "repro_go_2")
+	require.NoError(t, os.WriteFile(srcPath, []byte(sampleGoV1), 0o400))
+
+	ldflags := "-buildid=" + out.SHA256
+	for _, binPath := range []string{bin1Path, bin2Path} {
+		cmd := exec.Command(goBin, "build", "-trimpath", "-buildvcs=false", "-ldflags="+ldflags, "-o", binPath, srcPath)
+		buildOut, buildErr := cmd.CombinedOutput()
+		require.NoError(t, buildErr, "go build failed: %s", string(buildOut))
+	}
+
+	bidOut, err := exec.Command(goBin, "tool", "buildid", bin1Path).CombinedOutput()
+	require.NoError(t, err, "go tool buildid failed: %s", string(bidOut))
+	assert.Equal(t, out.SHA256, strings.TrimSpace(string(bidOut)))
+
+	b1, err := os.ReadFile(bin1Path)
+	require.NoError(t, err)
+	b2, err := os.ReadFile(bin2Path)
+	require.NoError(t, err)
+	sum1 := sha256.Sum256(b1)
+	sum2 := sha256.Sum256(b2)
+	assert.Equal(t, hex.EncodeToString(sum1[:]), hex.EncodeToString(sum2[:]))
 }
