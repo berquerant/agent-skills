@@ -1,6 +1,6 @@
 # `internal/snippet`
 
-Implements the stateless `snippet-analyzer` MCP feature performing AST-based structural analysis, hazard detection, and 4-tier intelligibility scoring for inline shell snippets backing the [`snippet-review`](../../../skills/snippet-review/SKILL.md) skill.
+Implements the stateless `snippet-analyzer` MCP feature performing syntax-tree structural analysis, hazard detection, and 4-tier intelligibility scoring for Shell, Go, and Python execution snippets backing the [`snippet-review`](../../../skills/snippet-review/SKILL.md) skill.
 
 ## Responsibilities
 

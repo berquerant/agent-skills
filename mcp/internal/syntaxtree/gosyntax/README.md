@@ -27,7 +27,8 @@ Adapts Go's standard library `go/parser` and `go/ast` packages to the language-n
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`parser.go`](parser.go) | `Parser` constructor, import alias resolution, and boilerplate-aware Go line counting. |
-| [`project.go`](project.go) | Projection of `go/ast` declarations, statements, and expressions into `syntaxtree.Node` values. |
+| [`project.go`](project.go) | Projection of `go/ast` declarations and statements into `syntaxtree.Node` values. |
+| [`project_expr.go`](project_expr.go) | Projection of `go/ast` expressions, call sites, callee resolution, and argument extraction. |
 
 ## Testing
 

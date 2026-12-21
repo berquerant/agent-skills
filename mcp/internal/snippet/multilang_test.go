@@ -50,6 +50,18 @@ func goSnippetTestCases() []multiLangTestCase {
 			wantOK: true, wantLevel: snippet.LevelOpaque, wantHazard: snippet.HazardUnsafeConstruct,
 		},
 		{
+			name:   "Level 4: Go IIFE with dynamic os/exec is traversed",
+			lang:   "go",
+			code:   "package main\n\nimport (\n\t\"os\"\n\t\"os/exec\"\n)\n\nfunc main() {\n\tfunc() { _ = exec.Command(\"git\", os.Args[1]).Run() }()\n}\n",
+			wantOK: true, wantLevel: snippet.LevelOpaque, wantHazard: snippet.HazardDynamicCommand,
+		},
+		{
+			name:   "Level 3: Go AssignStmt LHS and StarExpr/TypeAssertExpr traverse os.Args[4]",
+			lang:   "go",
+			code:   "package main\n\nimport \"os\"\n\nfunc main() {\n\tm := map[string]int{}\n\tm[os.Args[4]] = 1\n\tvar x any = \"a\"\n\t_ = x.(string)\n}\n",
+			wantOK: true, wantLevel: snippet.LevelComplex,
+		},
+		{
 			name:   "Go syntax error fails immediately",
 			lang:   "go",
 			code:   "package main\nfunc main( {\n",
@@ -103,6 +115,36 @@ func pythonSnippetTestCases() []multiLangTestCase {
 			wantOK: true, wantLevel: snippet.LevelOpaque,
 		},
 		{
+			name:   "Level 4: Python lambda IIFE with eval is traversed",
+			lang:   "python",
+			code:   "import sys\n(lambda: eval(sys.argv[1]))()\n",
+			wantOK: true, wantLevel: snippet.LevelOpaque, wantHazard: snippet.HazardEval,
+		},
+		{
+			name:   "Level 4: Python subprocess keyword args=[] dynamic subcommand detected",
+			lang:   "python",
+			code:   "import subprocess\nimport sys\nsubprocess.run(args=[\"git\", sys.argv[1]], check=True)\n",
+			wantOK: true, wantLevel: snippet.LevelOpaque, wantHazard: snippet.HazardDynamicCommand,
+		},
+		{
+			name:   "Level 4: Python subprocess truthy shell=1 detected",
+			lang:   "python",
+			code:   "import subprocess\nsubprocess.run(\"git status\", shell=1)\n",
+			wantOK: true, wantLevel: snippet.LevelOpaque, wantHazard: snippet.HazardDynamicCommand,
+		},
+		{
+			name:   "Level 4: Python main guard with else branch does not drop else hazard",
+			lang:   "python",
+			code:   "import sys\nif __name__ == \"__main__\":\n    print(\"ok\")\nelse:\n    eval(sys.argv[1])\n",
+			wantOK: true, wantLevel: snippet.LevelOpaque, wantHazard: snippet.HazardEval,
+		},
+		{
+			name:   "Level 4: Python os.execvp low-level process execution detected",
+			lang:   "python",
+			code:   "import os\nos.execvp(\"git\", [\"git\", \"status\"])\n",
+			wantOK: true, wantLevel: snippet.LevelOpaque, wantHazard: snippet.HazardDynamicCommand,
+		},
+		{
 			name:   "Python syntax error fails closed immediately",
 			lang:   "python",
 			code:   "def broken(:\n    pass\n",
@@ -138,4 +180,38 @@ func TestAnalyzeGoSnippets(t *testing.T) {
 
 func TestAnalyzePythonSnippets(t *testing.T) {
 	runMultiLangCases(t, "python", pythonSnippetTestCases())
+}
+
+func TestAnalyzeMultiLangLineCounts(t *testing.T) {
+	tests := []struct {
+		name         string
+		lang         string
+		code         string
+		wantSLOC     int
+		wantComments int
+	}{
+		{
+			name: "Go inline block comment stays SLOC while undecorated block comment counts as comments",
+			lang: "go",
+			code: "package main\n\nimport \"fmt\"\n\n/*\nplain comment line\n*/\nfunc main() {\n\tx := 1 /* inline */\n\tfmt.Println(x)\n}\n",
+			wantSLOC:     4,
+			wantComments: 3,
+		},
+		{
+			name: "Python docstring counts as comment while hash in multiline string counts as SLOC",
+			lang: "python",
+			code: "\"\"\"\nModule docstring\n\"\"\"\nmsg = \"\"\"\n# not a comment\n\"\"\"\nprint(msg)\n",
+			wantSLOC:     4,
+			wantComments: 3,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rep := snippet.Analyze(tt.code, tt.lang)
+			require.True(t, rep.OK)
+			assert.Equal(t, tt.wantSLOC, rep.Metrics.SLOC)
+			assert.Equal(t, tt.wantComments, rep.Metrics.CommentLines)
+		})
+	}
 }

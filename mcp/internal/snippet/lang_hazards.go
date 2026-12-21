@@ -134,11 +134,11 @@ func (c *treeCollector) inspectPythonAsyncOrSignal(call *syntaxtree.CallDetail) 
 }
 
 func (c *treeCollector) inspectPythonProcessCall(call *syntaxtree.CallDetail, line int) {
-	if call.Qualifier == "os" && (call.Name == "system" || call.Name == "popen") {
+	if call.Qualifier == "os" && isPythonOSExecFunc(call.Name) {
 		c.addHazard(Hazard{
 			Kind:    HazardDynamicCommand,
 			Line:    line,
-			Detail:  fmt.Sprintf("shell command execution via os.%s()", call.Name),
+			Detail:  fmt.Sprintf("shell/process execution via os.%s()", call.Name),
 			HighSev: true,
 		})
 		return
@@ -148,11 +148,16 @@ func (c *treeCollector) inspectPythonProcessCall(call *syntaxtree.CallDetail, li
 	}
 }
 
+func isPythonOSExecFunc(name string) bool {
+	return name == "system" || name == "popen" ||
+		strings.HasPrefix(name, "exec") || strings.HasPrefix(name, "spawn")
+}
+
 func (c *treeCollector) inspectPythonSubprocess(call *syntaxtree.CallDetail, line int) {
 	var positional []syntaxtree.ArgInfo
 	for _, a := range call.Args {
 		if a.Keyword == "shell" {
-			if a.IsDynamic || strings.EqualFold(a.Value, "true") {
+			if !isPythonFalsyLiteral(a) {
 				c.addHazard(Hazard{
 					Kind:    HazardDynamicCommand,
 					Line:    line,
@@ -172,4 +177,16 @@ func (c *treeCollector) inspectPythonSubprocess(call *syntaxtree.CallDetail, lin
 	}
 	effectiveIdx := resolveEffectiveCommandIndex(positional)
 	c.checkDynamicCommand(positional, effectiveIdx, line)
+}
+
+func isPythonFalsyLiteral(a syntaxtree.ArgInfo) bool {
+	if a.IsDynamic {
+		return false
+	}
+	switch a.Value {
+	case "False", "None", "0", "0.0", "":
+		return true
+	default:
+		return false
+	}
 }

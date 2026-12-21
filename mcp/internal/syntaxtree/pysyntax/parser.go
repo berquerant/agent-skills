@@ -39,7 +39,7 @@ func (p *Parser) Parse(code string) (syntaxtree.Tree, error) {
 		return nil, fmt.Errorf("python syntax error at line %d", line)
 	}
 
-	counts := countPythonLines(code)
+	counts := countPythonLines(root, lang, code)
 	proj := &projector{
 		lang:          lang,
 		src:           src,
@@ -47,7 +47,7 @@ func (p *Parser) Parse(code string) (syntaxtree.Tree, error) {
 		symbolAliases: map[string]qualifiedSymbol{},
 	}
 	proj.collectImports(root)
-	children := proj.projectChildren(root)
+	children := proj.projectTopLevel(root)
 	stRoot := syntaxtree.NewNode(
 		syntaxtree.KindRoot,
 		syntaxtree.Span{StartLine: 1, EndLine: max(1, counts.TotalLines)},
@@ -72,21 +72,23 @@ func findFirstErrorLine(n *gotreesitter.Node) int {
 	return int(n.StartPoint().Row) + 1
 }
 
-func countPythonLines(code string) syntaxtree.LineCounts {
+func countPythonLines(root *gotreesitter.Node, lang *gotreesitter.Language, code string) syntaxtree.LineCounts {
 	normalized := strings.ReplaceAll(code, "\r\n", "\n")
 	trimmed := strings.TrimRight(normalized, "\n")
 	if strings.TrimSpace(trimmed) == "" {
 		return syntaxtree.LineCounts{}
 	}
 	lines := strings.Split(trimmed, "\n")
+	commentRows := make(map[int]bool)
+	collectPythonCommentRows(root, lang, lines, commentRows)
+
 	sloc := 0
 	comments := 0
-	for _, raw := range lines {
-		line := strings.TrimSpace(raw)
-		if line == "" {
+	for row, raw := range lines {
+		if strings.TrimSpace(raw) == "" {
 			continue
 		}
-		if strings.HasPrefix(line, "#") {
+		if commentRows[row] {
 			comments++
 			continue
 		}
@@ -96,5 +98,52 @@ func countPythonLines(code string) syntaxtree.LineCounts {
 		TotalLines:   len(lines),
 		SLOC:         sloc,
 		CommentLines: comments,
+	}
+}
+
+func collectPythonCommentRows(n *gotreesitter.Node, lang *gotreesitter.Language, lines []string, commentRows map[int]bool) {
+	if n == nil {
+		return
+	}
+	switch n.Type(lang) {
+	case "comment":
+		row := int(n.StartPoint().Row)
+		col := int(n.StartPoint().Column)
+		if row >= 0 && row < len(lines) {
+			prefixEnd := max(0, min(col, len(lines[row])))
+			if strings.TrimSpace(lines[row][:prefixEnd]) == "" {
+				commentRows[row] = true
+			}
+		}
+		return
+	case "string":
+		if isStandaloneDocstring(n, lang) {
+			startRow := int(n.StartPoint().Row)
+			endRow := int(n.EndPoint().Row)
+			for r := startRow; r <= endRow && r < len(lines); r++ {
+				if r >= 0 {
+					commentRows[r] = true
+				}
+			}
+			return
+		}
+	}
+	for _, ch := range n.Children() {
+		collectPythonCommentRows(ch, lang, lines, commentRows)
+	}
+}
+
+func isStandaloneDocstring(n *gotreesitter.Node, lang *gotreesitter.Language) bool {
+	parent := n.Parent()
+	if parent == nil {
+		return false
+	}
+	switch parent.Type(lang) {
+	case "module", "block":
+		return true
+	case "expression_statement":
+		return parent.NamedChildCount() == 1
+	default:
+		return false
 	}
 }

@@ -3,6 +3,7 @@
 package e2e_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/berquerant/agent-skills/mcp/internal/snippet"
@@ -146,7 +147,61 @@ func runSnippetE2E(t *testing.T, h *mcpHarness) string {
 	// Step 4: Deprecate and clean up the temporary one-off snippet, then verify its body is removed.
 	verifySnippetDeprecateAndCleanup(t, h)
 
+	// Step 5: Verify Python and Go snippet create/get lifecycle and execution guidance.
+	verifyMultiLangSnippetLifecycle(t, h)
+
 	return "e2e_persist_check"
+}
+
+func verifyMultiLangSnippetLifecycle(t *testing.T, h *mcpHarness) {
+	t.Helper()
+
+	pyCreate := callToolJSON[snippetmgr.CreateOutput](t, h, "snippet_create", map[string]any{
+		"name":        "e2e_py_check",
+		"code":        samplePythonSnippetCode,
+		"language":    "python",
+		"scope":       "one-off",
+		"purpose":     "Python snippet lifecycle E2E test",
+		"access_mode": "readonly",
+		"project":     "e2e-proj",
+		"branch":      "main",
+	})
+	require.True(t, pyCreate.Saved)
+	assert.True(t, strings.HasSuffix(pyCreate.TempScriptPath, ".py"))
+	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, pyCreate.NextAction)
+
+	pyGet := callToolJSON[snippetmgr.GetOutput](t, h, "snippet_get", map[string]any{
+		"name":    "e2e_py_check",
+		"scope":   "one-off",
+		"project": "e2e-proj",
+		"branch":  "main",
+	})
+	assert.True(t, pyGet.Valid)
+	assert.Equal(t, pyCreate.TempScriptPath, pyGet.TempScriptPath)
+
+	goCreate := callToolJSON[snippetmgr.CreateOutput](t, h, "snippet_create", map[string]any{
+		"name":        "e2e_go_check",
+		"code":        sampleGoSnippetCode,
+		"language":    "go",
+		"scope":       "one-off",
+		"purpose":     "Go snippet lifecycle E2E test",
+		"access_mode": "readonly",
+		"project":     "e2e-proj",
+		"branch":      "main",
+	})
+	require.True(t, goCreate.Saved)
+	assert.True(t, strings.HasSuffix(goCreate.TempScriptPath, ".go"))
+	assert.Equal(t, snippetmgr.NextActionExecuteGoSnippet, goCreate.NextAction)
+
+	goGet := callToolJSON[snippetmgr.GetOutput](t, h, "snippet_get", map[string]any{
+		"name":    "e2e_go_check",
+		"scope":   "one-off",
+		"project": "e2e-proj",
+		"branch":  "main",
+	})
+	assert.True(t, goGet.Valid)
+	assert.Equal(t, goCreate.TempScriptPath, goGet.TempScriptPath)
+	assert.Equal(t, snippetmgr.NextActionExecuteGoSnippet, goGet.NextAction)
 }
 
 func verifySnippetDeprecateAndCleanup(t *testing.T, h *mcpHarness) {

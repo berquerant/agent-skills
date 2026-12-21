@@ -28,6 +28,7 @@ Adapts `github.com/odvcencio/gotreesitter` (`grammars/python`) to the language-n
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`parser.go`](parser.go) | `Parser` constructor, fail-closed error checking, `tree.Release()` lifecycle, and Python line counting. |
 | [`project.go`](project.go) | Import alias resolution and projection of `gotreesitter.Node` CSTs into `syntaxtree.Node` values. |
+| [`project_call.go`](project_call.go) | Projection of Python call sites, callee resolution, and argument/subprocess list extraction. |
 
 ## Testing
 

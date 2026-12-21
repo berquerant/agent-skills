@@ -8,12 +8,11 @@ const (
 	LevelOpaque      = 4
 )
 
-// Confidence indicates whether metrics were extracted via full AST parsing or heuristic fallback.
+// Confidence indicates the parsing confidence level of extracted snippet metrics.
 type Confidence string
 
 const (
-	ConfidenceAST       Confidence = "ast"
-	ConfidenceHeuristic Confidence = "heuristic"
+	ConfidenceAST Confidence = "ast"
 )
 
 // HazardKind categorizes a shell or language construct that degrades snippet intelligibility or safety.

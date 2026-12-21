@@ -112,22 +112,64 @@ func markGoBoilerplateLines(fset *token.FileSet, file *ast.File) map[int]bool {
 	return excluded
 }
 
+type commentLineMasker struct {
+	fset    *token.FileSet
+	lines   []string
+	masked  [][]byte
+	touched map[int]bool
+}
+
 func markCommentOnlyLines(fset *token.FileSet, file *ast.File, lines []string) map[int]bool {
-	commentOnly := make(map[int]bool)
+	m := &commentLineMasker{
+		fset:    fset,
+		lines:   lines,
+		masked:  make([][]byte, len(lines)),
+		touched: make(map[int]bool),
+	}
 	for _, cg := range file.Comments {
 		for _, c := range cg.List {
-			start := fset.Position(c.Pos()).Line
-			end := fset.Position(c.End()).Line
-			for l := start; l <= end; l++ {
-				if l < 1 || l > len(lines) {
-					continue
-				}
-				trimmed := strings.TrimSpace(lines[l-1])
-				if strings.HasPrefix(trimmed, "//") || strings.HasPrefix(trimmed, "/*") || strings.HasPrefix(trimmed, "*") || strings.HasSuffix(trimmed, "*/") {
-					commentOnly[l] = true
-				}
-			}
+			m.maskComment(c)
+		}
+	}
+	commentOnly := make(map[int]bool, len(m.touched))
+	for lineNum := range m.touched {
+		if strings.TrimSpace(string(m.masked[lineNum-1])) == "" {
+			commentOnly[lineNum] = true
 		}
 	}
 	return commentOnly
+}
+
+func (m *commentLineMasker) maskComment(c *ast.Comment) {
+	startPos := m.fset.Position(c.Pos())
+	endPos := m.fset.Position(c.End())
+	for l := startPos.Line; l <= endPos.Line; l++ {
+		if l < 1 || l > len(m.lines) {
+			continue
+		}
+		buf := m.ensureMaskedLine(l - 1)
+		from := 0
+		if l == startPos.Line {
+			from = clampByteIndex(startPos.Column-1, len(buf))
+		}
+		to := len(buf)
+		if l == endPos.Line {
+			to = clampByteIndex(endPos.Column-1, len(buf))
+		}
+		for i := from; i < to; i++ {
+			buf[i] = ' '
+		}
+		m.touched[l] = true
+	}
+}
+
+func (m *commentLineMasker) ensureMaskedLine(idx int) []byte {
+	if m.masked[idx] == nil {
+		m.masked[idx] = []byte(m.lines[idx])
+	}
+	return m.masked[idx]
+}
+
+func clampByteIndex(idx, limit int) int {
+	return max(0, min(idx, limit))
 }
