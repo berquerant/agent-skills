@@ -1,6 +1,7 @@
 package pysyntax
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -372,12 +373,7 @@ func (p *projector) hasInterpolation(n *gotreesitter.Node) bool {
 	if p.nodeType(n) == "interpolation" {
 		return true
 	}
-	for _, ch := range n.Children() {
-		if p.hasInterpolation(ch) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(n.Children(), p.hasInterpolation)
 }
 
 func unquotePythonString(raw string) string {

@@ -90,6 +90,16 @@ func (c *treeCollector) inspectGoExecCall(call *syntaxtree.CallDetail, line int)
 }
 
 func (c *treeCollector) inspectPythonCall(call *syntaxtree.CallDetail, line int) {
+	if c.inspectPythonDynamicEval(call, line) {
+		return
+	}
+	if c.inspectPythonAsyncOrSignal(call) {
+		return
+	}
+	c.inspectPythonProcessCall(call, line)
+}
+
+func (c *treeCollector) inspectPythonDynamicEval(call *syntaxtree.CallDetail, line int) bool {
 	if (call.Qualifier == "" || call.Qualifier == "builtins") && pythonEvalBuiltins[call.Name] {
 		c.addHazard(Hazard{
 			Kind:    HazardEval,
@@ -97,7 +107,7 @@ func (c *treeCollector) inspectPythonCall(call *syntaxtree.CallDetail, line int)
 			Detail:  fmt.Sprintf("dynamic evaluation via %s()", call.Name),
 			HighSev: true,
 		})
-		return
+		return true
 	}
 	if call.Qualifier == "importlib" && call.Name == "import_module" && len(call.Args) > 0 && call.Args[0].IsDynamic {
 		c.addHazard(Hazard{
@@ -106,16 +116,24 @@ func (c *treeCollector) inspectPythonCall(call *syntaxtree.CallDetail, line int)
 			Detail:  "dynamic module import via importlib.import_module",
 			HighSev: true,
 		})
-		return
+		return true
 	}
+	return false
+}
+
+func (c *treeCollector) inspectPythonAsyncOrSignal(call *syntaxtree.CallDetail) bool {
 	if call.Qualifier == "signal" && call.Name == "signal" {
 		c.metrics.TrapCount++
-		return
+		return true
 	}
 	if calls, ok := pythonAsyncCalls[call.Qualifier]; ok && calls[call.Name] {
 		c.metrics.BackgroundCount++
-		return
+		return true
 	}
+	return false
+}
+
+func (c *treeCollector) inspectPythonProcessCall(call *syntaxtree.CallDetail, line int) {
 	if call.Qualifier == "os" && (call.Name == "system" || call.Name == "popen") {
 		c.addHazard(Hazard{
 			Kind:    HazardDynamicCommand,

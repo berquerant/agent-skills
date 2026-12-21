@@ -47,10 +47,8 @@ func FormatTempScriptPath(p TempScriptPathParams) string {
 // For Go snippets (.go), it returns the compiled fixed-prefix binary path (without the .go suffix);
 // for interpreted snippets (.sh, .py), it returns tempScriptPath unchanged.
 func FormatTempBinaryPath(tempScriptPath string) string {
-	if strings.HasSuffix(tempScriptPath, ".go") {
-		return strings.TrimSuffix(tempScriptPath, ".go")
-	}
-	return tempScriptPath
+	before, _ := strings.CutSuffix(tempScriptPath, ".go")
+	return before
 }
 
 // NoticeParams holds inputs for formatting a compact Snippet Pre-Execution Notice skeleton.

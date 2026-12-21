@@ -159,7 +159,7 @@ func projectBinaryCmd(b *syntax.BinaryCmd) syntaxtree.Node {
 
 func flattenPipelineStages(b *syntax.BinaryCmd) []*syntax.Stmt {
 	var rev []*syntax.Stmt
-	var curr *syntax.BinaryCmd = b
+	curr := b
 	for {
 		rev = append(rev, curr.Y)
 		if curr.X != nil {

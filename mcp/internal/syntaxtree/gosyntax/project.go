@@ -100,25 +100,39 @@ func (p *projector) projectStmt(stmt ast.Stmt) []syntaxtree.Node {
 	if stmt == nil {
 		return nil
 	}
+	if nodes, ok := p.projectControlStmt(stmt); ok {
+		return nodes
+	}
+	return p.projectSimpleStmt(stmt)
+}
+
+func (p *projector) projectControlStmt(stmt ast.Stmt) ([]syntaxtree.Node, bool) {
 	switch s := stmt.(type) {
 	case *ast.BlockStmt:
-		return p.projectStmts(s.List)
+		return p.projectStmts(s.List), true
 	case *ast.IfStmt:
-		return []syntaxtree.Node{p.projectIfStmt(s)}
+		return []syntaxtree.Node{p.projectIfStmt(s)}, true
 	case *ast.ForStmt:
-		return []syntaxtree.Node{p.projectForStmt(s)}
+		return []syntaxtree.Node{p.projectForStmt(s)}, true
 	case *ast.RangeStmt:
-		return []syntaxtree.Node{p.projectRangeStmt(s)}
+		return []syntaxtree.Node{p.projectRangeStmt(s)}, true
 	case *ast.SwitchStmt:
-		return []syntaxtree.Node{p.projectSwitchStmt(s)}
+		return []syntaxtree.Node{p.projectSwitchStmt(s)}, true
 	case *ast.TypeSwitchStmt:
-		return []syntaxtree.Node{p.projectTypeSwitchStmt(s)}
+		return []syntaxtree.Node{p.projectTypeSwitchStmt(s)}, true
 	case *ast.SelectStmt:
-		return []syntaxtree.Node{p.projectSelectStmt(s)}
+		return []syntaxtree.Node{p.projectSelectStmt(s)}, true
 	case *ast.GoStmt:
 		return []syntaxtree.Node{
 			syntaxtree.NewNode(syntaxtree.KindAsync, p.spanOf(s), syntaxtree.NodeDetail{}, p.projectExpr(s.Call)...),
-		}
+		}, true
+	default:
+		return nil, false
+	}
+}
+
+func (p *projector) projectSimpleStmt(stmt ast.Stmt) []syntaxtree.Node {
+	switch s := stmt.(type) {
 	case *ast.DeferStmt:
 		return p.projectExpr(s.Call)
 	case *ast.ExprStmt:
