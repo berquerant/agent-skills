@@ -141,7 +141,8 @@ func NormalizeLanguage(raw string) (string, error) {
 	}
 }
 
-// Analyze evaluates inline shell snippet source code and returns a deterministic 4-tier AuditReport.
+// Analyze evaluates inline snippet source code and returns a deterministic 4-tier AuditReport.
+// Any syntax error fails immediately with OK=false and Status="analysis_failed".
 func Analyze(code, language string) AuditReport {
 	lang, err := NormalizeLanguage(language)
 	if err != nil {
@@ -151,21 +152,14 @@ func Analyze(code, language string) AuditReport {
 		return failedReport(lang, fmt.Sprintf("snippet code exceeds %d bytes: %d", maxSnippetCodeBytes, len(code)))
 	}
 
-	counts := countSLOCAndComments(code)
-	in := shellAnalyzeInput{code: code, lang: lang, counts: counts}
-	res, parseErr := analyzeAST(in)
-	conf := ConfidenceAST
-	parseErrStr := ""
+	res, parseErr := analyzeWithLanguage(code, lang)
 	if parseErr != nil {
-		conf = ConfidenceHeuristic
-		parseErrStr = parseErr.Error()
-		res = analyzeHeuristic(in)
+		return failedReport(lang, parseErr.Error())
 	}
 	return buildReport(reportParams{
-		lang:     lang,
-		conf:     conf,
-		parseErr: parseErrStr,
-		res:      res,
+		lang: lang,
+		conf: ConfidenceAST,
+		res:  res,
 	})
 }
 

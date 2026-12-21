@@ -1,166 +1,102 @@
 package snippet
 
 import (
-	"strings"
-
-	"mvdan.cc/sh/v3/syntax"
+	"github.com/berquerant/agent-skills/mcp/internal/syntaxtree"
+	"github.com/berquerant/agent-skills/mcp/internal/syntaxtree/parsers"
 )
 
-type astCollector struct {
+type analysisResult struct {
 	metrics Metrics
 	hazards []Hazard
 }
 
-func analyzeAST(in shellAnalyzeInput) (analysisResult, error) {
-	variant := resolveLangVariant(in.lang)
-	parser := syntax.NewParser(syntax.KeepComments(true), syntax.Variant(variant))
-	file, err := parser.Parse(strings.NewReader(in.code), "snippet")
+type treeCollector struct {
+	metrics Metrics
+	hazards []Hazard
+}
+
+func analyzeWithLanguage(code, lang string) (analysisResult, error) {
+	p, err := parsers.ForLanguage(lang)
 	if err != nil {
 		return analysisResult{}, err
 	}
+	return analyzeWithParser(p, code)
+}
 
-	c := &astCollector{
+func analyzeWithParser(p syntaxtree.Parser, code string) (analysisResult, error) {
+	tree, err := p.Parse(code)
+	if err != nil {
+		return analysisResult{}, err
+	}
+	counts := tree.LineCounts()
+	c := &treeCollector{
 		metrics: Metrics{
-			TotalLines:   in.counts.total,
-			SLOC:         in.counts.sloc,
-			CommentLines: in.counts.comments,
+			TotalLines:   counts.TotalLines,
+			SLOC:         counts.SLOC,
+			CommentLines: counts.CommentLines,
 		},
 	}
-	c.walkFile(file, 0)
+	c.walk(tree.Root(), 0)
 	return analysisResult{
 		metrics: c.metrics,
 		hazards: c.hazards,
 	}, nil
 }
 
-func resolveLangVariant(lang string) syntax.LangVariant {
-	switch strings.ToLower(strings.TrimSpace(lang)) {
-	case "sh", "posix":
-		return syntax.LangPOSIX
-	case "mksh":
-		return syntax.LangMirBSDKorn
-	default:
-		return syntax.LangBash
-	}
-}
-
-func (c *astCollector) walkFile(node syntax.Node, depth int) {
-	if node == nil {
+func (c *treeCollector) walk(n syntaxtree.Node, depth int) {
+	if n == nil {
 		return
 	}
 	if depth > c.metrics.MaxNestingDepth {
 		c.metrics.MaxNestingDepth = depth
 	}
 
-	syntax.Walk(node, func(n syntax.Node) bool {
-		if n == nil || n == node {
-			return true
-		}
-		return c.inspectNode(n, depth)
-	})
+	nextDepth := c.visitNode(n, depth)
+	for _, ch := range n.Children() {
+		c.walk(ch, nextDepth)
+	}
 }
 
-func (c *astCollector) inspectNode(n syntax.Node, depth int) bool {
-	switch x := n.(type) {
-	case *syntax.Stmt:
-		if x.Background {
-			c.metrics.BackgroundCount++
+func (c *treeCollector) visitNode(n syntaxtree.Node, depth int) int {
+	switch n.Kind() {
+	case syntaxtree.KindFunction:
+		c.metrics.FunctionCount++
+		if span := n.Span().Lines(); span > c.metrics.MaxFunctionLines {
+			c.metrics.MaxFunctionLines = span
 		}
-	case *syntax.FuncDecl:
-		c.recordFunction(x, depth)
-		return false
-	case *syntax.IfClause:
-		c.recordIfClause(x, depth)
-		return false
-	case *syntax.ForClause, *syntax.WhileClause, *syntax.CaseClause:
+	case syntaxtree.KindBranchBlock:
 		c.metrics.BranchCount++
-		c.walkChildrenAtDepth(x, depth+1)
-		return false
-	case *syntax.Subshell:
+		return c.enterDepth(depth + 1)
+	case syntaxtree.KindBranchArm, syntaxtree.KindBranchOp:
+		c.metrics.BranchCount++
+	case syntaxtree.KindSubshell:
 		c.metrics.SubshellCount++
-		c.walkChildrenAtDepth(x, depth+1)
-		return false
-	case *syntax.CoprocClause:
+		return c.enterDepth(depth + 1)
+	case syntaxtree.KindAsync:
 		c.metrics.BackgroundCount++
-		c.walkChildrenAtDepth(x, depth+1)
-		return false
-	case *syntax.BinaryCmd:
-		return c.inspectBinaryCmd(x, depth)
-	case *syntax.CallExpr:
-		c.inspectCallExpr(x)
-	case *syntax.ProcSubst:
-		c.addHazard(Hazard{
-			Kind:   HazardProcessSubstitution,
-			Line:   int(x.Pos().Line()),
-			Detail: "process substitution <(...) or >(...)",
-		})
-	case *syntax.ParamExp:
-		c.inspectParamExp(x)
+	case syntaxtree.KindTrap:
+		c.metrics.TrapCount++
+	case syntaxtree.KindPipeline:
+		c.inspectPipeline(n)
+	case syntaxtree.KindCall:
+		c.inspectCall(n)
+	case syntaxtree.KindParamRef:
+		if idx := n.Detail().ParamIndex; idx > c.metrics.MaxPositionalArg {
+			c.metrics.MaxPositionalArg = idx
+		}
+	case syntaxtree.KindConstruct:
+		c.inspectConstruct(n)
 	}
-	return true
+	return depth
 }
 
-func (c *astCollector) walkChildrenAtDepth(compound syntax.Node, nextDepth int) {
-	if nextDepth > c.metrics.MaxNestingDepth {
-		c.metrics.MaxNestingDepth = nextDepth
+func (c *treeCollector) enterDepth(next int) int {
+	if next > c.metrics.MaxNestingDepth {
+		c.metrics.MaxNestingDepth = next
 	}
-	switch x := compound.(type) {
-	case *syntax.ForClause:
-		for _, s := range x.Do {
-			c.walkFile(s, nextDepth)
-		}
-	case *syntax.WhileClause:
-		for _, s := range x.Do {
-			c.walkFile(s, nextDepth)
-		}
-	case *syntax.CaseClause:
-		for _, item := range x.Items {
-			c.metrics.BranchCount++
-			for _, s := range item.Stmts {
-				c.walkFile(s, nextDepth)
-			}
-		}
-	case *syntax.Subshell:
-		for _, s := range x.Stmts {
-			c.walkFile(s, nextDepth)
-		}
-	case *syntax.CoprocClause:
-		c.walkFile(x.Stmt, nextDepth)
-	}
+	return next
 }
 
-func (c *astCollector) recordFunction(fn *syntax.FuncDecl, depth int) {
-	c.metrics.FunctionCount++
-	span := int(fn.End().Line()) - int(fn.Pos().Line()) + 1
-	if span > c.metrics.MaxFunctionLines {
-		c.metrics.MaxFunctionLines = span
-	}
-	c.walkFile(fn.Body, depth)
-}
-
-func (c *astCollector) recordIfClause(ic *syntax.IfClause, depth int) {
-	c.metrics.BranchCount++
-	nextDepth := depth + 1
-	if nextDepth > c.metrics.MaxNestingDepth {
-		c.metrics.MaxNestingDepth = nextDepth
-	}
-	for _, s := range ic.Cond {
-		c.walkFile(s, depth)
-	}
-	for _, s := range ic.Then {
-		c.walkFile(s, nextDepth)
-	}
-	if ic.Else != nil {
-		if len(ic.Else.Cond) > 0 {
-			c.recordIfClause(ic.Else, depth)
-		} else {
-			for _, s := range ic.Else.Then {
-				c.walkFile(s, nextDepth)
-			}
-		}
-	}
-}
-
-func (c *astCollector) addHazard(h Hazard) {
+func (c *treeCollector) addHazard(h Hazard) {
 	c.hazards = append(c.hazards, h)
 }

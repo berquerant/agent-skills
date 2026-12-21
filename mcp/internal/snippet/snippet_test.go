@@ -107,13 +107,6 @@ func TestAnalyzeOpaqueAndFallback(t *testing.T) {
 			code:           "trap 'kill 0' EXIT\n./server &\nwait\n",
 			wantConfidence: snippet.ConfidenceAST,
 		},
-		{
-			name:           "zsh syntax error falls back to heuristic confidence",
-			code:           "if (( ${+commands[git]} )); then\n  eval \"echo hi\" | sh\nfi\n(( unclosed",
-			lang:           "zsh",
-			wantConfidence: snippet.ConfidenceHeuristic,
-			wantHazard:     snippet.HazardEval,
-		},
 	}
 
 	for _, tt := range tests {
@@ -128,6 +121,39 @@ func TestAnalyzeOpaqueAndFallback(t *testing.T) {
 			if tt.wantHazard != "" {
 				assertHasHazard(t, rep, tt.wantHazard)
 			}
+		})
+	}
+}
+
+func TestAnalyzeSyntaxErrorFailsImmediately(t *testing.T) {
+	tests := []struct {
+		name string
+		code string
+		lang string
+	}{
+		{
+			name: "unclosed arithmetic in zsh fails immediately",
+			code: "if (( ${+commands[git]} )); then\n  eval \"echo hi\" | sh\nfi\n(( unclosed",
+			lang: "zsh",
+		},
+		{
+			name: "broken syntax with dynamic command fails immediately",
+			code: "exec \"$1\" status\n(( unclosed\n",
+			lang: "zsh",
+		},
+		{
+			name: "unclosed if block in bash fails immediately",
+			code: "if true; then\n  echo hi\n",
+			lang: "bash",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rep := snippet.Analyze(tt.code, tt.lang)
+			assert.False(t, rep.OK)
+			assert.Equal(t, "analysis_failed", rep.Status)
+			assert.NotEmpty(t, rep.ParseError)
 		})
 	}
 }
@@ -213,11 +239,6 @@ func TestAnalyzeDynamicCommandHazardDetected(t *testing.T) {
 		{
 			name: "kubectl dynamic subcommand after -n",
 			code: "set -euo pipefail\nkubectl -n \"$1\" \"$2\" pods\n",
-		},
-		{
-			name: "heuristic fallback detects dynamic command",
-			code: "exec \"$1\" status\n(( unclosed\n",
-			lang: "zsh",
 		},
 	}
 	for _, tc := range cases {
