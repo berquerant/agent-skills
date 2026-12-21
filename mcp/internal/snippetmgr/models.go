@@ -23,8 +23,8 @@ const (
 
 // CheckInlineInput defines parameters for snippet_check_inline.
 type CheckInlineInput struct {
-	Command  string `json:"command" jsonschema:"Inline shell or interpreter command string to evaluate against command-snippet extraction thresholds"`
-	Language string `json:"language,omitempty" jsonschema:"Shell dialect for AST complexity analysis ('bash', 'sh', 'zsh', 'mksh'; default 'bash')"`
+	Command  string `json:"command" jsonschema:"Inline command or snippet source string to evaluate against command-snippet extraction thresholds"`
+	Language string `json:"language,omitempty" jsonschema:"Snippet language for syntax-tree complexity analysis ('bash', 'sh', 'zsh', 'mksh', 'go', 'python'; default 'bash')"`
 }
 
 // CheckInlineOutput reports whether an inline command should be extracted into a snippet file.
@@ -150,8 +150,8 @@ type SnippetMeta struct {
 // inherit values from the prior version; pass an empty slice (e.g., []) to clear list fields.
 type CreateInput struct {
 	Name         string     `json:"name" jsonschema:"Self-descriptive snippet name (lowercase alphanumeric with _ or -, no extension or _vN suffix)"`
-	Code         string     `json:"code" jsonschema:"Complete snippet source code including shebang, documentation header, and shell safety flags"`
-	Language     string     `json:"language,omitempty" jsonschema:"Shell dialect ('bash', 'sh', 'zsh', 'mksh'; default 'bash')"`
+	Code         string     `json:"code" jsonschema:"Complete snippet source code including documentation header and language-specific entrypoint/hardening (shebang + set -euo pipefail for shell, python3 shebang for python, package main for go)"`
+	Language     string     `json:"language,omitempty" jsonschema:"Snippet language ('bash', 'sh', 'zsh', 'mksh', 'go', 'python'; default 'bash')"`
 	Scope        Scope      `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
 	Purpose      string     `json:"purpose,omitempty" jsonschema:"Concise human-readable purpose used in metadata and the Pre-Execution Notice"`
 	Tools        []string   `json:"tools,omitempty" jsonschema:"CLI binaries or tools invoked by this snippet (e.g. ['gh', 'jq']; allowed chars: [a-zA-Z0-9_:/-])"`

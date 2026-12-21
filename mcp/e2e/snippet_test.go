@@ -20,6 +20,29 @@ target_dir="${1:?missing target dir}"
 printf 'checked: %s\n' "${target_dir}"
 `
 
+const samplePythonSnippetCode = `#!/usr/bin/env python3
+# Purpose: Print target arg in Python for E2E verification.
+# Usage: e2e_py.py <arg>
+import sys
+
+if __name__ == "__main__":
+    print(sys.argv[1])
+`
+
+const sampleGoSnippetCode = `// Purpose: Print target arg in Go for E2E verification.
+// Usage: e2e_go <arg>
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	fmt.Println(os.Args[1])
+}
+`
+
 // runSnippetE2E exercises all 8 snippet tools (snippet-analyzer + snippet-manager):
 //   - Audit a hazardous shell snippet (snippet_audit) and evaluate extraction thresholds (snippet_check_inline).
 //   - Create a temporary one-off snippet and a reusable persisted snippet.
@@ -28,13 +51,27 @@ printf 'checked: %s\n' "${target_dir}"
 func runSnippetE2E(t *testing.T, h *mcpHarness) string {
 	t.Helper()
 
-	// Step 1: Exercise stateless shell AST auditing and inline extraction threshold checks.
+	// Step 1: Exercise stateless syntax-tree auditing (bash, python, go) and inline extraction threshold checks.
 	auditOut := callToolJSON[snippet.AuditReport](t, h, "snippet_audit", map[string]any{
 		"code":     `eval "$UNSAFE_CMD"`,
 		"language": "bash",
 	})
 	assert.True(t, auditOut.OK)
 	assert.Equal(t, snippet.LevelOpaque, auditOut.Level)
+
+	pyAudit := callToolJSON[snippet.AuditReport](t, h, "snippet_audit", map[string]any{
+		"code":     samplePythonSnippetCode,
+		"language": "python",
+	})
+	assert.True(t, pyAudit.OK)
+	assert.Equal(t, snippet.LevelTransparent, pyAudit.Level)
+
+	goAudit := callToolJSON[snippet.AuditReport](t, h, "snippet_audit", map[string]any{
+		"code":     sampleGoSnippetCode,
+		"language": "go",
+	})
+	assert.True(t, goAudit.OK)
+	assert.Equal(t, snippet.LevelTransparent, goAudit.Level)
 
 	inlineOut := callToolJSON[snippetmgr.CheckInlineOutput](t, h, "snippet_check_inline", map[string]any{
 		"command":  "git fetch origin && git status -sb && git diff --stat && git log -n 5 --oneline",

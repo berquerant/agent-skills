@@ -57,27 +57,41 @@ type executionGuidance struct {
 }
 
 func buildExecutionGuidance(meta SnippetMeta, ver VersionRecord) executionGuidance {
+	ext := filepath.Ext(ver.Filename)
+	if ext == "" {
+		ext = meta.Extension
+	}
+	if ext == "" {
+		ext = ".sh"
+	}
 	tempPath := FormatTempScriptPath(TempScriptPathParams{
-		Project: meta.Project,
-		Branch:  meta.Branch,
-		Scope:   meta.Scope,
-		Name:    meta.Name,
-		Version: ver.Version,
-		SHA256:  ver.SHA256,
+		Project:   meta.Project,
+		Branch:    meta.Branch,
+		Scope:     meta.Scope,
+		Name:      meta.Name,
+		Version:   ver.Version,
+		SHA256:    ver.SHA256,
+		Extension: ext,
 	})
+	invocationPath := FormatTempBinaryPath(tempPath)
+	nextAction := NextActionExecuteSnippet
+	if ext == ".go" {
+		nextAction = NextActionExecuteGoSnippet
+	}
 	scriptLabel := fmt.Sprintf("%s/%s/%s/%s v%d", meta.Project, meta.Branch, meta.Scope, meta.Name, ver.Version)
 	return executionGuidance{
 		tempScriptPath: tempPath,
 		preExecutionNotice: BuildPreExecutionNotice(NoticeParams{
 			ScriptLabel:    scriptLabel,
 			TempScriptPath: tempPath,
+			InvocationPath: invocationPath,
 			Purpose:        meta.Purpose,
 			AuditLevel:     ver.AuditLevel,
 			AuditRating:    ver.AuditRating,
 			AccessMode:     meta.AccessMode,
 			Args:           meta.Args,
 		}),
-		nextAction: NextActionExecuteSnippet,
+		nextAction: nextAction,
 	}
 }
 

@@ -73,12 +73,15 @@ func evaluateInlineAudit(cmd, lang string, reasons []string) (snippet.AuditRepor
 		}
 	}
 
-	chained := countHeuristicChains(cmd)
-	if audit.Confidence == snippet.ConfidenceAST {
-		chained = audit.Metrics.CommandCount
-	}
-	if chained >= maxInlineChainedCmds {
-		reasons = appendUnique(reasons, fmt.Sprintf("chained commands %d >= %d", chained, maxInlineChainedCmds))
+	chained := 0
+	if snippet.IsShellLanguage(lang) {
+		chained = countHeuristicChains(cmd)
+		if audit.Confidence == snippet.ConfidenceAST {
+			chained = audit.Metrics.CommandCount
+		}
+		if chained >= maxInlineChainedCmds {
+			reasons = appendUnique(reasons, fmt.Sprintf("chained commands %d >= %d", chained, maxInlineChainedCmds))
+		}
 	}
 	return audit, chained, reasons
 }

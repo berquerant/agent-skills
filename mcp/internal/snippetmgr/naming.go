@@ -16,6 +16,7 @@ const (
 var (
 	validSnippetNameRe = regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)
 	versionSuffixRe    = regexp.MustCompile(`_v[0-9]+$`)
+	goPackageMainRe    = regexp.MustCompile(`(?m)^\s*package\s+main\b`)
 )
 
 // ValidateName enforces structural and filesystem-safe snippet names
@@ -81,10 +82,31 @@ func NormalizeLanguage(raw string) (LanguageSpec, error) {
 	if err != nil {
 		return LanguageSpec{}, err
 	}
-	return LanguageSpec{Name: lang, Extension: ".sh"}, nil
+	switch lang {
+	case "python":
+		return LanguageSpec{Name: lang, Extension: ".py"}, nil
+	case "go":
+		return LanguageSpec{Name: lang, Extension: ".go"}, nil
+	default:
+		return LanguageSpec{Name: lang, Extension: ".sh"}, nil
+	}
 }
 
-// ValidateContent checks secret hygiene, LF line endings, shebang, documentation header, and shell safety flags.
+// LanguageFamily maps a canonical language identifier to its compatibility family
+// so versions of the same snippet cannot switch across incompatible runtimes.
+func LanguageFamily(lang string) string {
+	switch lang {
+	case "python":
+		return "python"
+	case "go":
+		return "go"
+	default:
+		return "shell"
+	}
+}
+
+// ValidateContent checks secret hygiene, LF line endings, documentation header,
+// and language-specific entrypoint/hardening requirements.
 func ValidateContent(code, lang string) error {
 	if strings.TrimSpace(code) == "" {
 		return fmt.Errorf("snippet code must not be empty")
@@ -99,15 +121,41 @@ func ValidateContent(code, lang string) error {
 		return fmt.Errorf("snippet code must use LF (Unix) line endings, not CRLF")
 	}
 
-	lines := strings.Split(code, "\n")
-	if !strings.HasPrefix(lines[0], "#!") {
-		return fmt.Errorf("snippet must start with a shebang (e.g. #!/usr/bin/env bash)")
+	if err := validateLanguageHeader(code, lang); err != nil {
+		return err
 	}
-
 	if err := checkDocumentationHeader(code); err != nil {
 		return err
 	}
-	return checkShellHardening(code, lang)
+	if snippet.IsShellLanguage(lang) {
+		return checkShellHardening(code, lang)
+	}
+	return nil
+}
+
+func validateLanguageHeader(code, lang string) error {
+	lines := strings.Split(code, "\n")
+	firstLine := lines[0]
+	switch lang {
+	case "go":
+		if strings.HasPrefix(firstLine, "#!") {
+			return fmt.Errorf("go snippet must not start with a #! shebang; use standard Go syntax with 'package main'")
+		}
+		if !goPackageMainRe.MatchString(code) {
+			return fmt.Errorf("go snippet must declare 'package main'")
+		}
+		return nil
+	case "python":
+		if !strings.HasPrefix(firstLine, "#!") || !strings.Contains(strings.ToLower(firstLine), "python") {
+			return fmt.Errorf("python snippet must start with a python shebang (e.g. #!/usr/bin/env python3)")
+		}
+		return nil
+	default:
+		if !strings.HasPrefix(firstLine, "#!") {
+			return fmt.Errorf("snippet must start with a shebang (e.g. #!/usr/bin/env bash)")
+		}
+		return nil
+	}
 }
 
 func checkDocumentationHeader(code string) error {
