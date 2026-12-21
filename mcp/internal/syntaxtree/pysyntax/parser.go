@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/berquerant/agent-skills/mcp/internal/set"
 	"github.com/berquerant/agent-skills/mcp/internal/syntaxtree"
 	"github.com/odvcencio/gotreesitter"
 	pygrammar "github.com/odvcencio/gotreesitter/grammars/python"
@@ -79,7 +80,7 @@ func countPythonLines(root *gotreesitter.Node, lang *gotreesitter.Language, code
 		return syntaxtree.LineCounts{}
 	}
 	lines := strings.Split(trimmed, "\n")
-	commentRows := make(map[int]bool)
+	commentRows := set.New[int]()
 	collectPythonCommentRows(root, lang, lines, commentRows)
 
 	sloc := 0
@@ -88,7 +89,7 @@ func countPythonLines(root *gotreesitter.Node, lang *gotreesitter.Language, code
 		if strings.TrimSpace(raw) == "" {
 			continue
 		}
-		if commentRows[row] {
+		if commentRows.Has(row) {
 			comments++
 			continue
 		}
@@ -101,7 +102,7 @@ func countPythonLines(root *gotreesitter.Node, lang *gotreesitter.Language, code
 	}
 }
 
-func collectPythonCommentRows(n *gotreesitter.Node, lang *gotreesitter.Language, lines []string, commentRows map[int]bool) {
+func collectPythonCommentRows(n *gotreesitter.Node, lang *gotreesitter.Language, lines []string, commentRows set.Set[int]) {
 	if n == nil {
 		return
 	}
@@ -112,7 +113,7 @@ func collectPythonCommentRows(n *gotreesitter.Node, lang *gotreesitter.Language,
 		if row >= 0 && row < len(lines) {
 			prefixEnd := max(0, min(col, len(lines[row])))
 			if strings.TrimSpace(lines[row][:prefixEnd]) == "" {
-				commentRows[row] = true
+				commentRows.Add(row)
 			}
 		}
 		return
@@ -122,7 +123,7 @@ func collectPythonCommentRows(n *gotreesitter.Node, lang *gotreesitter.Language,
 			endRow := int(n.EndPoint().Row)
 			for r := startRow; r <= endRow && r < len(lines); r++ {
 				if r >= 0 {
-					commentRows[r] = true
+					commentRows.Add(r)
 				}
 			}
 			return

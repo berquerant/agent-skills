@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/berquerant/agent-skills/mcp/internal/set"
 	"github.com/berquerant/agent-skills/mcp/internal/syntaxtree"
 )
 
@@ -76,11 +77,11 @@ func countGoLines(fset *token.FileSet, file *ast.File, code string) syntaxtree.L
 		if strings.TrimSpace(raw) == "" {
 			continue
 		}
-		if commentLines[lineNum] {
+		if commentLines.Has(lineNum) {
 			comments++
 			continue
 		}
-		if excluded[lineNum] {
+		if excluded.Has(lineNum) {
 			continue
 		}
 		sloc++
@@ -93,10 +94,10 @@ func countGoLines(fset *token.FileSet, file *ast.File, code string) syntaxtree.L
 }
 
 // markGoBoilerplateLines marks package and import declaration lines excluded from logical SLOC.
-func markGoBoilerplateLines(fset *token.FileSet, file *ast.File) map[int]bool {
-	excluded := make(map[int]bool)
+func markGoBoilerplateLines(fset *token.FileSet, file *ast.File) set.Set[int] {
+	excluded := set.New[int]()
 	if file.Package.IsValid() {
-		excluded[fset.Position(file.Package).Line] = true
+		excluded.Add(fset.Position(file.Package).Line)
 	}
 	for _, decl := range file.Decls {
 		gd, ok := decl.(*ast.GenDecl)
@@ -106,7 +107,7 @@ func markGoBoilerplateLines(fset *token.FileSet, file *ast.File) map[int]bool {
 		start := fset.Position(gd.Pos()).Line
 		end := fset.Position(gd.End()).Line
 		for l := start; l <= end; l++ {
-			excluded[l] = true
+			excluded.Add(l)
 		}
 	}
 	return excluded
@@ -116,25 +117,25 @@ type commentLineMasker struct {
 	fset    *token.FileSet
 	lines   []string
 	masked  [][]byte
-	touched map[int]bool
+	touched set.Set[int]
 }
 
-func markCommentOnlyLines(fset *token.FileSet, file *ast.File, lines []string) map[int]bool {
+func markCommentOnlyLines(fset *token.FileSet, file *ast.File, lines []string) set.Set[int] {
 	m := &commentLineMasker{
 		fset:    fset,
 		lines:   lines,
 		masked:  make([][]byte, len(lines)),
-		touched: make(map[int]bool),
+		touched: set.New[int](),
 	}
 	for _, cg := range file.Comments {
 		for _, c := range cg.List {
 			m.maskComment(c)
 		}
 	}
-	commentOnly := make(map[int]bool, len(m.touched))
+	commentOnly := set.WithCap[int](m.touched.Len())
 	for lineNum := range m.touched {
 		if strings.TrimSpace(string(m.masked[lineNum-1])) == "" {
-			commentOnly[lineNum] = true
+			commentOnly.Add(lineNum)
 		}
 	}
 	return commentOnly
@@ -159,7 +160,7 @@ func (m *commentLineMasker) maskComment(c *ast.Comment) {
 		for i := from; i < to; i++ {
 			buf[i] = ' '
 		}
-		m.touched[l] = true
+		m.touched.Add(l)
 	}
 }
 

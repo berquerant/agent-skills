@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/berquerant/agent-skills/mcp/internal/set"
 	"github.com/berquerant/agent-skills/mcp/internal/syntaxtree"
 )
 
@@ -14,26 +15,15 @@ var (
 		"C":      "CGo native code invocation via import \"C\"",
 	}
 
-	pythonEvalBuiltins = map[string]bool{
-		"eval":       true,
-		"exec":       true,
-		"compile":    true,
-		"__import__": true,
-	}
+	pythonEvalBuiltins = set.New("eval", "exec", "compile", "__import__")
 
-	pythonSubprocessExec = map[string]bool{
-		"run":          true,
-		"Popen":        true,
-		"call":         true,
-		"check_call":   true,
-		"check_output": true,
-	}
+	pythonSubprocessExec = set.New("run", "Popen", "call", "check_call", "check_output")
 
-	pythonAsyncCalls = map[string]map[string]bool{
-		"threading":          {"Thread": true},
-		"multiprocessing":    {"Process": true, "Pool": true},
-		"asyncio":            {"create_task": true, "gather": true, "run": true},
-		"concurrent.futures": {"ThreadPoolExecutor": true, "ProcessPoolExecutor": true},
+	pythonAsyncCalls = map[string]set.Set[string]{
+		"threading":          set.New("Thread"),
+		"multiprocessing":    set.New("Process", "Pool"),
+		"asyncio":            set.New("create_task", "gather", "run"),
+		"concurrent.futures": set.New("ThreadPoolExecutor", "ProcessPoolExecutor"),
 	}
 )
 
@@ -100,7 +90,7 @@ func (c *treeCollector) inspectPythonCall(call *syntaxtree.CallDetail, line int)
 }
 
 func (c *treeCollector) inspectPythonDynamicEval(call *syntaxtree.CallDetail, line int) bool {
-	if (call.Qualifier == "" || call.Qualifier == "builtins") && pythonEvalBuiltins[call.Name] {
+	if (call.Qualifier == "" || call.Qualifier == "builtins") && pythonEvalBuiltins.Has(call.Name) {
 		c.addHazard(Hazard{
 			Kind:    HazardEval,
 			Line:    line,
@@ -126,7 +116,7 @@ func (c *treeCollector) inspectPythonAsyncOrSignal(call *syntaxtree.CallDetail) 
 		c.metrics.TrapCount++
 		return true
 	}
-	if calls, ok := pythonAsyncCalls[call.Qualifier]; ok && calls[call.Name] {
+	if calls, ok := pythonAsyncCalls[call.Qualifier]; ok && calls.Has(call.Name) {
 		c.metrics.BackgroundCount++
 		return true
 	}
@@ -143,7 +133,7 @@ func (c *treeCollector) inspectPythonProcessCall(call *syntaxtree.CallDetail, li
 		})
 		return
 	}
-	if call.Qualifier == "subprocess" && pythonSubprocessExec[call.Name] {
+	if call.Qualifier == "subprocess" && pythonSubprocessExec.Has(call.Name) {
 		c.inspectPythonSubprocess(call, line)
 	}
 }
