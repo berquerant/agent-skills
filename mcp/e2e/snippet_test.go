@@ -53,32 +53,7 @@ func runSnippetE2E(t *testing.T, h *mcpHarness) string {
 	t.Helper()
 
 	// Step 1: Exercise stateless syntax-tree auditing (bash, python, go) and inline extraction threshold checks.
-	auditOut := callToolJSON[snippet.AuditReport](t, h, "snippet_audit", map[string]any{
-		"code":     `eval "$UNSAFE_CMD"`,
-		"language": "bash",
-	})
-	assert.True(t, auditOut.OK)
-	assert.Equal(t, snippet.LevelOpaque, auditOut.Level)
-
-	pyAudit := callToolJSON[snippet.AuditReport](t, h, "snippet_audit", map[string]any{
-		"code":     samplePythonSnippetCode,
-		"language": "python",
-	})
-	assert.True(t, pyAudit.OK)
-	assert.Equal(t, snippet.LevelTransparent, pyAudit.Level)
-
-	goAudit := callToolJSON[snippet.AuditReport](t, h, "snippet_audit", map[string]any{
-		"code":     sampleGoSnippetCode,
-		"language": "go",
-	})
-	assert.True(t, goAudit.OK)
-	assert.Equal(t, snippet.LevelTransparent, goAudit.Level)
-
-	inlineOut := callToolJSON[snippetmgr.CheckInlineOutput](t, h, "snippet_check_inline", map[string]any{
-		"command":  "git fetch origin && git status -sb && git diff --stat && git log -n 5 --oneline",
-		"language": "bash",
-	})
-	assert.True(t, inlineOut.ShouldExtract)
+	verifySnippetAuditAndInline(t, h)
 
 	// Step 2: Save one temporary one-off snippet (to test deprecate/cleanup) and one reusable snippet (for restart persistence).
 	tempCreate := callToolJSON[snippetmgr.CreateOutput](t, h, "snippet_create", map[string]any{
@@ -151,6 +126,37 @@ func runSnippetE2E(t *testing.T, h *mcpHarness) string {
 	verifyMultiLangSnippetLifecycle(t, h)
 
 	return "e2e_persist_check"
+}
+
+func verifySnippetAuditAndInline(t *testing.T, h *mcpHarness) {
+	t.Helper()
+
+	auditOut := callToolJSON[snippet.AuditReport](t, h, "snippet_audit", map[string]any{
+		"code":     `eval "$UNSAFE_CMD"`,
+		"language": "bash",
+	})
+	assert.True(t, auditOut.OK)
+	assert.Equal(t, snippet.LevelOpaque, auditOut.Level)
+
+	pyAudit := callToolJSON[snippet.AuditReport](t, h, "snippet_audit", map[string]any{
+		"code":     samplePythonSnippetCode,
+		"language": "python",
+	})
+	assert.True(t, pyAudit.OK)
+	assert.Equal(t, snippet.LevelTransparent, pyAudit.Level)
+
+	goAudit := callToolJSON[snippet.AuditReport](t, h, "snippet_audit", map[string]any{
+		"code":     sampleGoSnippetCode,
+		"language": "go",
+	})
+	assert.True(t, goAudit.OK)
+	assert.Equal(t, snippet.LevelTransparent, goAudit.Level)
+
+	inlineOut := callToolJSON[snippetmgr.CheckInlineOutput](t, h, "snippet_check_inline", map[string]any{
+		"command":  "git fetch origin && git status -sb && git diff --stat && git log -n 5 --oneline",
+		"language": "bash",
+	})
+	assert.True(t, inlineOut.ShouldExtract)
 }
 
 func verifyMultiLangSnippetLifecycle(t *testing.T, h *mcpHarness) {
