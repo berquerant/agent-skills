@@ -191,16 +191,16 @@ func TestAnalyzeMultiLangLineCounts(t *testing.T) {
 		wantComments int
 	}{
 		{
-			name: "Go inline block comment stays SLOC while undecorated block comment counts as comments",
-			lang: "go",
-			code: "package main\n\nimport \"fmt\"\n\n/*\nplain comment line\n*/\nfunc main() {\n\tx := 1 /* inline */\n\tfmt.Println(x)\n}\n",
+			name:         "Go inline block comment stays SLOC while undecorated block comment counts as comments",
+			lang:         "go",
+			code:         "package main\n\nimport \"fmt\"\n\n/*\nplain comment line\n*/\nfunc main() {\n\tx := 1 /* inline */\n\tfmt.Println(x)\n}\n",
 			wantSLOC:     4,
 			wantComments: 3,
 		},
 		{
-			name: "Python docstring counts as comment while hash in multiline string counts as SLOC",
-			lang: "python",
-			code: "\"\"\"\nModule docstring\n\"\"\"\nmsg = \"\"\"\n# not a comment\n\"\"\"\nprint(msg)\n",
+			name:         "Python docstring counts as comment while hash in multiline string counts as SLOC",
+			lang:         "python",
+			code:         "\"\"\"\nModule docstring\n\"\"\"\nmsg = \"\"\"\n# not a comment\n\"\"\"\nprint(msg)\n",
 			wantSLOC:     4,
 			wantComments: 3,
 		},

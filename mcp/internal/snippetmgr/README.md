@@ -15,8 +15,8 @@ Implements the `snippet-manager` MCP feature managing the end-to-end lifecycle o
 
 | Tool | Annotation | Purpose |
 |---|---|---|
-| `snippet_check_inline` | Read-only | Check whether an inline shell command exceeds extraction thresholds and return AST audit results. |
-| `snippet_create` | Write (non-idempotent) | Audit, validate, and save an immutable `0400` versioned shell snippet, auto-deprecating prior versions. |
+| `snippet_check_inline` | Read-only | Check whether an inline command or snippet exceeds extraction thresholds and return syntax-tree audit results. |
+| `snippet_create` | Write (non-idempotent) | Audit, validate, and save an immutable `0400` versioned snippet (`.sh`, `.py`, `.go`), auto-deprecating prior versions. |
 | `snippet_get` | Read-only | Verify status, immutability, and SHA-256 digest and return snippet body, metadata, Pre-Execution Notice, and fixed-prefix `temp_script_path`. |
 | `snippet_list` | Read-only | Query managed snippets by project, branch, scope, status, or `expr-lang` filter expression. |
 | `snippet_record_invocation` | Write (non-idempotent) | Append a host execution record (args, exit code, duration, note) to the metadata ledger. |
@@ -48,7 +48,7 @@ stateDiagram-v2
 | [`feature.go`](feature.go) | `Feature` implementation (`NewFeature`) and registration of the 7 `snippet_*` tools. |
 | [`models.go`](models.go) | `Scope`, `VersionStatus`, `AccessMode`, `Category`, `VersionRecord`, `InvocationRecord`, and tool input/output types. |
 | [`inline_check.go`](inline_check.go) | `CheckInline` threshold evaluation (length, line count, chained commands) and AST audit delegation. |
-| [`naming.go`](naming.go) | Snippet filename validation, shell language normalization, and header verification. |
+| [`naming.go`](naming.go) | Snippet filename validation, language normalization (Shell/Go/Python), and header/hardening verification. |
 | [`metadata_validate.go`](metadata_validate.go) | Validation of structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, `tags`). |
 | [`storage.go`](storage.go) | `Manager` directory layout, `0400` write-once file operations, SHA-256 helper, and atomic metadata persistence. |
 | [`filter.go`](filter.go) | Structured snippet filter matching (`snippetFilter`) and compact summary projection (`buildSnippetSummary`). |

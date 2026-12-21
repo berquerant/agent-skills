@@ -15,8 +15,8 @@ const (
 )
 
 // CheckInline evaluates an inline command against objective structural thresholds
-// (character length, line count, chained command count) and delegates AST complexity
-// and hazard analysis to snippet.Analyze for shell dialects.
+// (character length, line count, chained command count) and delegates syntax-tree
+// complexity and hazard analysis to snippet.Analyze for supported languages.
 func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 	langSpec, err := NormalizeLanguage(in.Language)
 	if err != nil {
