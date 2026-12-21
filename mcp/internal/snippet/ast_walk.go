@@ -11,6 +11,7 @@ type analysisResult struct {
 }
 
 type treeCollector struct {
+	lang    string
 	metrics Metrics
 	hazards []Hazard
 }
@@ -20,16 +21,17 @@ func analyzeWithLanguage(code, lang string) (analysisResult, error) {
 	if err != nil {
 		return analysisResult{}, err
 	}
-	return analyzeWithParser(p, code)
+	return analyzeWithParser(p, lang, code)
 }
 
-func analyzeWithParser(p syntaxtree.Parser, code string) (analysisResult, error) {
+func analyzeWithParser(p syntaxtree.Parser, lang, code string) (analysisResult, error) {
 	tree, err := p.Parse(code)
 	if err != nil {
 		return analysisResult{}, err
 	}
 	counts := tree.LineCounts()
 	c := &treeCollector{
+		lang: lang,
 		metrics: Metrics{
 			TotalLines:   counts.TotalLines,
 			SLOC:         counts.SLOC,

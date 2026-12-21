@@ -6,8 +6,8 @@ Implements the stateless `snippet-analyzer` MCP feature performing AST-based str
 
 - Parse snippets through the language-neutral [`internal/syntaxtree`](../syntaxtree/README.md) contract (resolved via [`internal/syntaxtree/parsers`](../syntaxtree/parsers/README.md)), failing immediately (`OK: false`, `Status: "analysis_failed"`) on any syntax error.
 - Compute the 5 intelligibility rubric dimensions: SLOC, function count/length, positional arguments, branching/nesting depth, background/subshell/trap/pipeline constructs.
-- Detect high-risk constructs (`eval`, `source`, `process_substitution`, `inline_interpreter`, `pipe_to_shell`, `dense_text_engine`, `obscure_param_expansion`, `dynamic_command`) with 1-based line numbers using declarative rules from [`internal/guard`](../guard/README.md) (`DynamicCommandRules`).
-- Assign a complexity tier (`LevelTransparent = 1` through `LevelOpaque = 4`) and human-readable scoring drivers.
+- Detect high-risk constructs (`eval`, `source`, `process_substitution`, `inline_interpreter`, `pipe_to_shell`, `dense_text_engine`, `obscure_param_expansion`, `dynamic_command`, `unsafe_construct`) with 1-based line numbers using declarative rules from [`internal/guard`](../guard/README.md) (`DynamicCommandRules`) and language-specific rules for Shell, Go, and Python.
+- Assign a complexity tier (`LevelTransparent = 1` through `LevelOpaque = 4`) using language-appropriate rubric profiles (boilerplate-normalized Go profile vs. Shell/Python default profile) and human-readable scoring drivers.
 
 ## Registered MCP Tools
 
@@ -30,10 +30,12 @@ Implements the stateless `snippet-analyzer` MCP feature performing AST-based str
 | [`feature.go`](feature.go) | Stateless `Feature` implementation (`NewFeature`) registering `snippet_audit`. |
 | [`models.go`](models.go) | Complexity tier constants, `Confidence`, `HazardKind`, `Hazard`, `Metrics`, `AuditReport`, and `AuditInput`. |
 | [`ast_walk.go`](ast_walk.go) | Language-neutral `syntaxtree.Node` walker and nesting-depth traversal. |
-| [`ast_inspect.go`](ast_inspect.go) | Call, pipeline, parameter-expansion, and text-engine inspection helpers over `syntaxtree.Node`. |
+| [`ast_inspect.go`](ast_inspect.go) | Call, pipeline, parameter-expansion, import, and text-engine inspection helpers over `syntaxtree.Node`. |
+| [`lang_hazards.go`](lang_hazards.go) | Go (`os/exec`, `unsafe`/`plugin`/`C`, `os/signal`, `syscall`) and Python (`eval`/`exec`, `os.system`, `subprocess`, `signal`, concurrency) hazard rules over `syntaxtree` types. |
 | [`dynamic_command.go`](dynamic_command.go) | Detection of dynamic command dispatch, wrapper indirection, and multi-subcommand CLI patterns driven by `guard.DynamicCommandRules`. |
-| [`scorer.go`](scorer.go) | `Analyze`, `NormalizeLanguage`, rubric threshold mapping (Levels 1–4), and driver reporting. |
-| [`snippet_test.go`](snippet_test.go) | Table-driven tests covering syntax tree metrics, each `HazardKind`, unsupported languages, syntax-error fail-closed behavior, and tier classification. |
+| [`scorer.go`](scorer.go) | `Analyze`, `NormalizeLanguage`, `IsShellLanguage`, language rubric profiles, tier mapping (Levels 1–4), and driver reporting. |
+| [`snippet_test.go`](snippet_test.go) | Table-driven tests covering shell syntax tree metrics, each `HazardKind`, unsupported languages, syntax-error fail-closed behavior, and tier classification. |
+| [`multilang_test.go`](multilang_test.go) | Table-driven tests covering Go and Python rubric levels, entrypoint normalization, hazards, and fail-closed syntax errors. |
 
 ## Testing
 

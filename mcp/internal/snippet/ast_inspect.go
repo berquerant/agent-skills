@@ -73,12 +73,24 @@ func (c *treeCollector) inspectCall(n syntaxtree.Node) {
 	if call == nil {
 		return
 	}
+	line := n.Span().StartLine
+	switch c.lang {
+	case "go":
+		c.inspectGoCall(call, line)
+		return
+	case "python":
+		c.inspectPythonCall(call, line)
+		return
+	}
+	c.inspectShellCall(call, line)
+}
+
+func (c *treeCollector) inspectShellCall(call *syntaxtree.CallDetail, line int) {
 	c.metrics.CommandCount++
 	args := callArgsWithCallee(call)
 	if len(args) == 0 {
 		return
 	}
-	line := n.Span().StartLine
 	effectiveIdx := resolveEffectiveCommandIndex(args)
 	c.checkDynamicCommand(args, effectiveIdx, line)
 
@@ -135,6 +147,8 @@ func (c *treeCollector) inspectConstruct(n syntaxtree.Node) {
 				Detail: fmt.Sprintf("complex parameter expansion ${%s...}", con.Name),
 			})
 		}
+	case syntaxtree.ConstructImport:
+		c.inspectImportConstruct(con.Name, line)
 	}
 }
 

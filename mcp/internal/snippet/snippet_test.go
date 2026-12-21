@@ -168,7 +168,7 @@ func assertHasHazard(t *testing.T, rep snippet.AuditReport, want snippet.HazardK
 }
 
 func TestAnalyzeUnsupportedLanguages(t *testing.T) {
-	for _, lang := range []string{"python", "python3", "py", "ruby"} {
+	for _, lang := range []string{"ruby", "javascript", "awk", "jq"} {
 		t.Run(lang, func(t *testing.T) {
 			rep := snippet.Analyze("print('hello')", lang)
 			assert.False(t, rep.OK)

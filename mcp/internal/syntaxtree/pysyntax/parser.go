@@ -1,0 +1,100 @@
+package pysyntax
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/berquerant/agent-skills/mcp/internal/syntaxtree"
+	"github.com/odvcencio/gotreesitter"
+	pygrammar "github.com/odvcencio/gotreesitter/grammars/python"
+)
+
+// Parser parses Python source code via gotreesitter/grammars/python into syntaxtree.Tree values.
+type Parser struct{}
+
+// New constructs a Python syntaxtree.Parser backed by gotreesitter.
+func New() *Parser {
+	return &Parser{}
+}
+
+// Parse parses Python source code into an immutable syntaxtree.Tree.
+// Any parse error or CST ERROR/MISSING node returns an error immediately, and all
+// underlying gotreesitter tree memory is released before Parse returns.
+func (p *Parser) Parse(code string) (syntaxtree.Tree, error) {
+	lang := pygrammar.Language()
+	src := []byte(code)
+	parser := gotreesitter.NewParser(lang)
+	tree, err := parser.Parse(src)
+	if err != nil {
+		return nil, err
+	}
+	defer tree.Release()
+
+	root := tree.RootNode()
+	if root == nil {
+		return nil, fmt.Errorf("python parser returned empty syntax tree")
+	}
+	if root.HasErrorOrMissing() {
+		line := findFirstErrorLine(root)
+		return nil, fmt.Errorf("python syntax error at line %d", line)
+	}
+
+	counts := countPythonLines(code)
+	proj := &projector{
+		lang:          lang,
+		src:           src,
+		moduleAliases: map[string]string{},
+		symbolAliases: map[string]qualifiedSymbol{},
+	}
+	proj.collectImports(root)
+	children := proj.projectChildren(root)
+	stRoot := syntaxtree.NewNode(
+		syntaxtree.KindRoot,
+		syntaxtree.Span{StartLine: 1, EndLine: max(1, counts.TotalLines)},
+		syntaxtree.NodeDetail{},
+		children...,
+	)
+	return syntaxtree.NewTree(stRoot, counts), nil
+}
+
+func findFirstErrorLine(n *gotreesitter.Node) int {
+	if n == nil {
+		return 1
+	}
+	if n.IsError() || n.IsMissing() {
+		return int(n.StartPoint().Row) + 1
+	}
+	for _, ch := range n.Children() {
+		if ch != nil && ch.HasErrorOrMissing() {
+			return findFirstErrorLine(ch)
+		}
+	}
+	return int(n.StartPoint().Row) + 1
+}
+
+func countPythonLines(code string) syntaxtree.LineCounts {
+	normalized := strings.ReplaceAll(code, "\r\n", "\n")
+	trimmed := strings.TrimRight(normalized, "\n")
+	if strings.TrimSpace(trimmed) == "" {
+		return syntaxtree.LineCounts{}
+	}
+	lines := strings.Split(trimmed, "\n")
+	sloc := 0
+	comments := 0
+	for _, raw := range lines {
+		line := strings.TrimSpace(raw)
+		if line == "" {
+			continue
+		}
+		if strings.HasPrefix(line, "#") {
+			comments++
+			continue
+		}
+		sloc++
+	}
+	return syntaxtree.LineCounts{
+		TotalLines:   len(lines),
+		SLOC:         sloc,
+		CommentLines: comments,
+	}
+}

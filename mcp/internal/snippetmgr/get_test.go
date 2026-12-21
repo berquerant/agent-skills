@@ -159,28 +159,28 @@ func TestManagerLegacyMetaAndPythonTolerance(t *testing.T) {
 	assert.NotContains(t, string(gotJSON), "file:///a")
 	assert.Contains(t, got.PreExecutionNotice, "file://"+got.TempScriptPath)
 
-	// Simulate legacy python snippet metadata on disk: List stays healthy, Get marks invalid.
-	pyDir := filepath.Join(root, "demo", "main", "one-off")
-	require.NoError(t, os.MkdirAll(pyDir, 0o700))
-	require.NoError(t, os.WriteFile(filepath.Join(pyDir, "old_py_v1.py"), []byte("#!/usr/bin/env python3\nprint(1)\n"), 0o400))
-	pyMeta := `{"name":"old_py","project":"demo","branch":"main","scope":"one-off","language":"python","extension":".py","latest_version":1,"versions":[{"version":1,"filename":"old_py_v1.py","sha256":"abc","status":"active"}]}`
-	require.NoError(t, os.WriteFile(filepath.Join(pyDir, "old_py.meta.json"), []byte(pyMeta), 0o600))
+	// Simulate legacy unsupported-language snippet metadata on disk: List stays healthy, Get marks invalid.
+	rbDir := filepath.Join(root, "demo", "main", "one-off")
+	require.NoError(t, os.MkdirAll(rbDir, 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(rbDir, "old_rb_v1.rb"), []byte("#!/usr/bin/env ruby\nputs 1\n"), 0o400))
+	rbMeta := `{"name":"old_rb","project":"demo","branch":"main","scope":"one-off","language":"ruby","extension":".rb","latest_version":1,"versions":[{"version":1,"filename":"old_rb_v1.rb","sha256":"abc","status":"active"}]}`
+	require.NoError(t, os.WriteFile(filepath.Join(rbDir, "old_rb.meta.json"), []byte(rbMeta), 0o600))
 	_ = os.Remove(filepath.Join(root, "index.json.zst"))
 
 	listOut, err := mgr.List(snippetmgr.ListInput{Project: "demo"})
 	require.NoError(t, err)
 	assert.Equal(t, 2, listOut.Total)
 
-	pyGot, err := mgr.Get(snippetmgr.GetInput{
-		Name:    "old_py",
+	rbGot, err := mgr.Get(snippetmgr.GetInput{
+		Name:    "old_rb",
 		Scope:   snippetmgr.ScopeOneOff,
 		Project: "demo",
 		Branch:  "main",
 	})
 	require.NoError(t, err)
-	assert.False(t, pyGot.Valid)
-	assert.Empty(t, pyGot.TempScriptPath)
-	assert.Contains(t, strings.Join(pyGot.Issues, " "), "unsupported language")
+	assert.False(t, rbGot.Valid)
+	assert.Empty(t, rbGot.TempScriptPath)
+	assert.Contains(t, strings.Join(rbGot.Issues, " "), "unsupported language")
 }
 
 func TestManagerTamperedAndSecretGuards(t *testing.T) {

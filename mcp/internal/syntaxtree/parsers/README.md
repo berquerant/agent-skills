@@ -4,7 +4,7 @@ Registry package mapping canonical snippet language identifiers to concrete [`in
 
 ## Responsibilities
 
-- Resolve canonical language identifiers (`bash`, `sh`, `zsh`, `mksh`) to their `syntaxtree.Parser` implementations.
+- Resolve canonical language identifiers (`bash`, `sh`, `zsh`, `mksh`, `go`, `python`) to their `syntaxtree.Parser` implementations.
 - Centralize parser wiring in one minimal factory package.
 
 ## Key Exported API
@@ -13,7 +13,7 @@ Registry package mapping canonical snippet language identifiers to concrete [`in
 
 ## Invariants & Security Boundaries
 
-- **Single wiring boundary**: Concrete adapter packages (`shsyntax`, and future language adapters) are imported only here, keeping `internal/snippet` dependent strictly on `syntaxtree` interfaces.
+- **Single wiring boundary**: Concrete adapter packages (`shsyntax`, `gosyntax`, `pysyntax`) are imported only here, keeping `internal/snippet` dependent strictly on `syntaxtree` interfaces.
 
 ## File Layout
 
