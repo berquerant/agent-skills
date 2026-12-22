@@ -42,7 +42,10 @@ func TestIsSensitivePath(t *testing.T) {
 			assert.Equal(t, tt.wantSensitive, got)
 			if tt.wantSensitive {
 				assert.Contains(t, reason, tt.wantReasonSub)
-				require.Error(t, guard.CheckPathAllowed(tt.path))
+				assert.Contains(t, reason, ": ")
+				err := guard.CheckPathAllowed(tt.path)
+				require.Error(t, err)
+				assert.Contains(t, err.Error(), reason)
 			} else {
 				require.NoError(t, guard.CheckPathAllowed(tt.path))
 			}
@@ -76,7 +79,9 @@ func TestScanTextForSecrets(t *testing.T) {
 				require.NoError(t, guard.CheckNoSecrets(tt.text))
 			} else {
 				assert.Contains(t, got, tt.wantRule)
-				require.Error(t, guard.CheckNoSecrets(tt.text))
+				err := guard.CheckNoSecrets(tt.text)
+				require.Error(t, err)
+				assert.Contains(t, err.Error(), tt.wantRule+": ")
 				redacted := guard.RedactSecretsInString(tt.text)
 				assert.Contains(t, redacted, guard.RedactedMask)
 			}

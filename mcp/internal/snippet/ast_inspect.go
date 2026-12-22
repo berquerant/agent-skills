@@ -176,6 +176,7 @@ func (c *treeCollector) checkDenseTextEngine(ctx callContext) {
 				Kind:   HazardDenseTextEngine,
 				Line:   ctx.line,
 				Detail: fmt.Sprintf("dense %s expression (%d chars)", ctx.cmd, len(arg)),
+				Reason: hazardRules.shell.denseTextEnginesReason,
 			})
 			return
 		}

@@ -110,6 +110,7 @@ func TestCheckLProtocolGatesAndThresholds(t *testing.T) {
 				require.NotEmpty(t, checkLFindings, "expected Check L finding")
 				assert.Equal(t, SeverityWarning, checkLFindings[0].Severity)
 				assert.Contains(t, checkLFindings[0].Message, tt.wantMsgMatch)
+				assert.Contains(t, checkLFindings[0].Message, "(reason: ")
 				if checkLFindings[0].Line > 0 {
 					assert.NotContains(t, checkLFindings[0].Message, "SKILL.md:")
 				}
@@ -130,7 +131,13 @@ func TestLoadProtocolRulesErrors(t *testing.T) {
 	require.NoError(t, os.WriteFile(badJSON, []byte("{not-json"), 0o644))
 
 	badRegex := filepath.Join(tmp, "bad-regex.json")
-	require.NoError(t, os.WriteFile(badRegex, []byte(`{"prose_forbidden_patterns":[{"name":"x","pattern":"[invalid","message":"m"}]}`), 0o644))
+	require.NoError(t, os.WriteFile(badRegex, []byte(`{"prose_forbidden_patterns":[{"name":"x","pattern":"[invalid","message":"m","reason":"r"}]}`), 0o644))
+
+	missingProseReason := filepath.Join(tmp, "missing-prose-reason.json")
+	require.NoError(t, os.WriteFile(missingProseReason, []byte(`{"prose_forbidden_patterns":[{"name":"x","pattern":"foo","message":"m"}]}`), 0o644))
+
+	missingGateReason := filepath.Join(tmp, "missing-gate-reason.json")
+	require.NoError(t, os.WriteFile(missingGateReason, []byte(`{"gate_requirements":[{"name":"g","trigger_pattern":"foo","required_substring":"bar","message":"m"}]}`), 0o644))
 
 	tests := []struct {
 		name    string
@@ -140,6 +147,8 @@ func TestLoadProtocolRulesErrors(t *testing.T) {
 		{name: "missing file", path: filepath.Join(tmp, "missing.json"), wantErr: "read protocol_rules"},
 		{name: "invalid json", path: badJSON, wantErr: "decode protocol_rules"},
 		{name: "invalid regex", path: badRegex, wantErr: "compile pattern"},
+		{name: "missing prose reason", path: missingProseReason, wantErr: "prose_forbidden_patterns[0] (x): reason"},
+		{name: "missing gate reason", path: missingGateReason, wantErr: "gate_requirements[0] (g): reason"},
 	}
 
 	for _, tt := range tests {

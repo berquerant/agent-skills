@@ -13,9 +13,15 @@ import (
 //go:embed rules.json
 var embeddedRulesJSON []byte
 
+type reasonedListConfig struct {
+	Reason string   `json:"reason"`
+	Items  []string `json:"items"`
+}
+
 type namedPatternConfig struct {
 	Name    string `json:"name"`
 	Pattern string `json:"pattern"`
+	Reason  string `json:"reason"`
 }
 
 type multiSubcommandCLIConfig struct {
@@ -45,8 +51,8 @@ type DynamicCommandRuleSet struct {
 }
 
 type rulesConfig struct {
-	SensitiveFilenames     []string                  `json:"sensitive_filenames"`
-	SensitiveExtensions    []string                  `json:"sensitive_extensions"`
+	SensitiveFilenames     reasonedListConfig        `json:"sensitive_filenames"`
+	SensitiveExtensions    reasonedListConfig        `json:"sensitive_extensions"`
 	SensitivePathPatterns  []namedPatternConfig      `json:"sensitive_path_patterns"`
 	SensitiveKeySubstrings []string                  `json:"sensitive_key_substrings"`
 	SecretValuePatterns    []namedPatternConfig      `json:"secret_value_patterns"`
@@ -56,6 +62,7 @@ type rulesConfig struct {
 type compiledRule struct {
 	name    string
 	pattern *regexp.Regexp
+	reason  string
 }
 
 // Loaded rule sets populated from embedded rules.json at package initialization.
@@ -69,9 +76,11 @@ var (
 	// DynamicCommandRules holds wrapper, multi-subcommand CLI, and interpreter rules from rules.json.
 	DynamicCommandRules DynamicCommandRuleSet
 
-	sensitivePathPatterns []compiledRule
-	secretValuePatterns   []compiledRule
-	sensitiveKeyRegex     *regexp.Regexp
+	sensitiveFilenamesReason  string
+	sensitiveExtensionsReason string
+	sensitivePathPatterns     []compiledRule
+	secretValuePatterns       []compiledRule
+	sensitiveKeyRegex         *regexp.Regexp
 )
 
 func init() {
@@ -85,25 +94,43 @@ func loadEmbeddedRules() error {
 	if err := json.Unmarshal(embeddedRulesJSON, &cfg); err != nil {
 		return fmt.Errorf("decode rules.json: %w", err)
 	}
+	return applyRulesConfig(cfg)
+}
 
-	SensitiveFilenames = toNormalizedSet(cfg.SensitiveFilenames, true)
-	SensitiveExtensions = toNormalizedSet(cfg.SensitiveExtensions, true)
-	SensitiveKeySubstrings = cfg.SensitiveKeySubstrings
-
-	var err error
-	if sensitivePathPatterns, err = compileNamedRules("sensitive_path_patterns", cfg.SensitivePathPatterns); err != nil {
+func applyRulesConfig(cfg rulesConfig) error {
+	filenames, filenamesReason, err := compileReasonedSet("sensitive_filenames", cfg.SensitiveFilenames, true)
+	if err != nil {
 		return err
 	}
-	if secretValuePatterns, err = compileNamedRules("secret_value_patterns", cfg.SecretValuePatterns); err != nil {
+	extensions, extensionsReason, err := compileReasonedSet("sensitive_extensions", cfg.SensitiveExtensions, true)
+	if err != nil {
 		return err
 	}
-	if len(SensitiveKeySubstrings) == 0 {
+	pathPatterns, err := compileNamedRules("sensitive_path_patterns", cfg.SensitivePathPatterns)
+	if err != nil {
+		return err
+	}
+	secretPatterns, err := compileNamedRules("secret_value_patterns", cfg.SecretValuePatterns)
+	if err != nil {
+		return err
+	}
+	if len(cfg.SensitiveKeySubstrings) == 0 {
 		return fmt.Errorf("sensitive_key_substrings must not be empty")
 	}
-	sensitiveKeyRegex = compileSensitiveKeyRegex(SensitiveKeySubstrings)
-	if DynamicCommandRules, err = compileDynamicCommandRules(cfg.DynamicCommandRules); err != nil {
+	dynRules, err := compileDynamicCommandRules(cfg.DynamicCommandRules)
+	if err != nil {
 		return err
 	}
+
+	SensitiveFilenames = filenames
+	sensitiveFilenamesReason = filenamesReason
+	SensitiveExtensions = extensions
+	sensitiveExtensionsReason = extensionsReason
+	SensitiveKeySubstrings = cfg.SensitiveKeySubstrings
+	sensitivePathPatterns = pathPatterns
+	secretValuePatterns = secretPatterns
+	sensitiveKeyRegex = compileSensitiveKeyRegex(SensitiveKeySubstrings)
+	DynamicCommandRules = dynRules
 	return nil
 }
 
@@ -168,17 +195,41 @@ func toNormalizedSet(items []string, lower bool) set.Set[string] {
 	return s
 }
 
+func compileReasonedSet(section string, cfg reasonedListConfig, lower bool) (set.Set[string], string, error) {
+	reason := strings.TrimSpace(cfg.Reason)
+	if reason == "" {
+		return nil, "", fmt.Errorf("%s: reason must not be empty", section)
+	}
+	items := toNormalizedSet(cfg.Items, lower)
+	if items.Len() == 0 {
+		return nil, "", fmt.Errorf("%s: items must not be empty", section)
+	}
+	return items, reason, nil
+}
+
 func compileNamedRules(section string, items []namedPatternConfig) ([]compiledRule, error) {
 	rules := make([]compiledRule, 0, len(items))
 	for i, item := range items {
-		if strings.TrimSpace(item.Name) == "" {
+		name := strings.TrimSpace(item.Name)
+		if name == "" {
 			return nil, fmt.Errorf("%s[%d]: name must not be empty", section, i)
+		}
+		reason := strings.TrimSpace(item.Reason)
+		if reason == "" {
+			return nil, fmt.Errorf("%s[%d] (%s): reason must not be empty", section, i, name)
 		}
 		re, err := regexp.Compile(item.Pattern)
 		if err != nil {
-			return nil, fmt.Errorf("%s[%d] (%s): compile pattern: %w", section, i, item.Name, err)
+			return nil, fmt.Errorf("%s[%d] (%s): compile pattern: %w", section, i, name, err)
 		}
-		rules = append(rules, compiledRule{name: item.Name, pattern: re})
+		rules = append(rules, compiledRule{name: name, pattern: re, reason: reason})
 	}
 	return rules, nil
+}
+
+func formatRuleReason(label, reason string) string {
+	if reason == "" {
+		return label
+	}
+	return fmt.Sprintf("%s: %s", label, reason)
 }

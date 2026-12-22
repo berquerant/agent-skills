@@ -8,12 +8,15 @@
       "dash",
       "ksh"
     ],
-    "dense_text_engines": [
-      "awk",
-      "sed",
-      "perl",
-      "jq"
-    ],
+    "dense_text_engines": {
+      "reason": "long inline text-processing programs are difficult for reviewers to audit and should be decomposed",
+      "items": [
+        "awk",
+        "sed",
+        "perl",
+        "jq"
+      ]
+    },
     "inline_script_complex_tokens": [
       ";",
       "\n",
@@ -32,28 +35,42 @@
   },
   "go": {
     "unsafe_imports": {
-      "unsafe": "unsafe memory operations via import \"unsafe\"",
-      "plugin": "dynamic code loading via import \"plugin\"",
-      "C": "CGo native code invocation via import \"C\""
+      "unsafe": {
+        "detail": "unsafe memory operations via import \"unsafe\"",
+        "reason": "bypasses Go type and memory safety guarantees"
+      },
+      "plugin": {
+        "detail": "dynamic code loading via import \"plugin\"",
+        "reason": "loads arbitrary compiled native code at runtime"
+      },
+      "C": {
+        "detail": "CGo native code invocation via import \"C\"",
+        "reason": "invokes unmanaged C code outside Go safety boundaries"
+      }
     },
     "low_level_exec_calls": [
       {
         "qualifier": "syscall",
-        "name": "Exec"
+        "name": "Exec",
+        "reason": "replaces the current process image directly, bypassing standard os/exec inspection"
       },
       {
         "qualifier": "os",
-        "name": "StartProcess"
+        "name": "StartProcess",
+        "reason": "spawns a low-level OS process directly, bypassing standard os/exec argument guards"
       }
     ]
   },
   "python": {
-    "eval_builtins": [
-      "eval",
-      "exec",
-      "compile",
-      "__import__"
-    ],
+    "eval_builtins": {
+      "reason": "executes or imports dynamically constructed code that cannot be statically audited",
+      "items": [
+        "eval",
+        "exec",
+        "compile",
+        "__import__"
+      ]
+    },
     "subprocess_exec_funcs": [
       "run",
       "Popen",
@@ -61,14 +78,20 @@
       "check_call",
       "check_output"
     ],
-    "os_exec_exact": [
-      "system",
-      "popen"
-    ],
-    "os_exec_prefixes": [
-      "exec",
-      "spawn"
-    ],
+    "os_exec_exact": {
+      "reason": "executes a command string through the system shell, risking shell injection",
+      "items": [
+        "system",
+        "popen"
+      ]
+    },
+    "os_exec_prefixes": {
+      "reason": "replaces or spawns OS processes directly without structured subprocess argument guards",
+      "items": [
+        "exec",
+        "spawn"
+      ]
+    },
     "async_calls": {
       "threading": [
         "Thread"

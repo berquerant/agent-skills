@@ -7,7 +7,8 @@
         "command-snippet",
         "skill-review"
       ],
-      "message": "duplicated inline shell threshold; delegate to snippet_check_inline and command-snippet"
+      "message": "duplicated inline shell threshold; delegate to snippet_check_inline and command-snippet",
+      "reason": "numeric shell thresholds must stay in command-snippet as the single source of truth to prevent drift across skills"
     }
   ],
   "gate_requirements": [
@@ -25,7 +26,8 @@
         "skill-creator",
         "user-notification"
       ],
-      "message": "SKILL.md invokes remote fetch CLIs without a point-of-use cache_get / command-cache gate"
+      "message": "SKILL.md invokes remote fetch CLIs without a point-of-use cache_get / command-cache gate",
+      "reason": "remote fetch CLIs incur latency and API rate-limit costs, so skills must check and populate the MCP cache before fetching"
     },
     {
       "name": "shell-snippet-gate",
@@ -41,7 +43,8 @@
         "skill-creator",
         "user-notification"
       ],
-      "message": "SKILL.md references command-snippet without a point-of-use snippet_check_inline gate"
+      "message": "SKILL.md references command-snippet without a point-of-use snippet_check_inline gate",
+      "reason": "skills referencing command-snippet must instruct agents to run snippet_check_inline so inline shell thresholds are enforced consistently"
     }
   ]
 }

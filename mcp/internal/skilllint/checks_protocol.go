@@ -21,6 +21,7 @@ type proseForbiddenPatternConfig struct {
 	Pattern       string   `json:"pattern"`
 	ExcludeSkills []string `json:"exclude_skills"`
 	Message       string   `json:"message"`
+	Reason        string   `json:"reason"`
 }
 
 type gateRequirementConfig struct {
@@ -29,6 +30,7 @@ type gateRequirementConfig struct {
 	RequiredSubstring string   `json:"required_substring"`
 	ExcludeSkills     []string `json:"exclude_skills"`
 	Message           string   `json:"message"`
+	Reason            string   `json:"reason"`
 }
 
 type compiledProtocolRules struct {
@@ -41,6 +43,7 @@ type compiledProseRule struct {
 	pattern       *regexp.Regexp
 	excludeSkills set.Set[string]
 	message       string
+	reason        string
 }
 
 type compiledGateRule struct {
@@ -49,6 +52,7 @@ type compiledGateRule struct {
 	requiredSubstring string
 	excludeSkills     set.Set[string]
 	message           string
+	reason            string
 }
 
 func loadProtocolRules(rulesPath string) (*compiledProtocolRules, error) {
@@ -107,11 +111,16 @@ func compileProseRules(items []proseForbiddenPatternConfig) ([]compiledProseRule
 		if msg == "" {
 			return nil, fmt.Errorf("prose_forbidden_patterns[%d] (%s): message must not be empty", i, name)
 		}
+		reason := strings.TrimSpace(item.Reason)
+		if reason == "" {
+			return nil, fmt.Errorf("prose_forbidden_patterns[%d] (%s): reason must not be empty", i, name)
+		}
 		rules = append(rules, compiledProseRule{
 			name:          name,
 			pattern:       re,
 			excludeSkills: toSkillSet(item.ExcludeSkills),
 			message:       msg,
+			reason:        reason,
 		})
 	}
 	return rules, nil
@@ -138,12 +147,17 @@ func compileGateRules(items []gateRequirementConfig) ([]compiledGateRule, error)
 		if msg == "" {
 			return nil, fmt.Errorf("gate_requirements[%d] (%s): message must not be empty", i, name)
 		}
+		reason := strings.TrimSpace(item.Reason)
+		if reason == "" {
+			return nil, fmt.Errorf("gate_requirements[%d] (%s): reason must not be empty", i, name)
+		}
 		rules = append(rules, compiledGateRule{
 			name:              name,
 			triggerPattern:    re,
 			requiredSubstring: item.RequiredSubstring,
 			excludeSkills:     toSkillSet(item.ExcludeSkills),
 			message:           msg,
+			reason:            reason,
 		})
 	}
 	return rules, nil
@@ -196,7 +210,7 @@ func checkProseForbiddenPatterns(rules []compiledProseRule, skillName string, md
 						Severity: SeverityWarning,
 						File:     rel,
 						Line:     idx + 1,
-						Message:  rule.message,
+						Message:  formatProtocolMessage(rule.message, rule.reason),
 					})
 				}
 			}
@@ -218,9 +232,16 @@ func checkGateRequirements(rules []compiledGateRule, skillName string, skillCont
 				Check:    CheckL,
 				Severity: SeverityWarning,
 				File:     "SKILL.md",
-				Message:  rule.message,
+				Message:  formatProtocolMessage(rule.message, rule.reason),
 			})
 		}
 	}
 	return findings
+}
+
+func formatProtocolMessage(message, reason string) string {
+	if reason == "" {
+		return message
+	}
+	return fmt.Sprintf("%s (reason: %s)", message, reason)
 }

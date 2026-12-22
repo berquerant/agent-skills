@@ -23,18 +23,18 @@ func IsSensitivePath(filePath string) (bool, string) {
 	baseLower := strings.ToLower(filepath.Base(normalized))
 
 	if SensitiveFilenames.Has(baseLower) {
-		return true, fmt.Sprintf("sensitive filename %q", baseLower)
+		return true, formatRuleReason(fmt.Sprintf("sensitive filename %q", baseLower), sensitiveFilenamesReason)
 	}
 	if strings.HasPrefix(baseLower, ".env.") {
-		return true, fmt.Sprintf("dotenv file %q", baseLower)
+		return true, formatRuleReason(fmt.Sprintf("dotenv file %q", baseLower), sensitiveFilenamesReason)
 	}
 	ext := filepath.Ext(baseLower)
 	if SensitiveExtensions.Has(ext) {
-		return true, fmt.Sprintf("sensitive extension %q", ext)
+		return true, formatRuleReason(fmt.Sprintf("sensitive extension %q", ext), sensitiveExtensionsReason)
 	}
 	for _, rule := range sensitivePathPatterns {
 		if rule.pattern.MatchString(normalized) {
-			return true, rule.name
+			return true, formatRuleReason(rule.name, rule.reason)
 		}
 	}
 	return false, ""
