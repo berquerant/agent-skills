@@ -51,6 +51,8 @@ Verify: The Focus mode, Scope timeframe, candidate file list, and target log cou
 
 ## Step 2: Ingest & Normalize Session Logs
 
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+
 1. Read the scoped logs using platform-agnostic tools (`read_file`, grep, or line-oriented JSON parsers).
 2. Normalize turns into an abstract event structure:
    - `Turn { role: "user" | "agent" | "tool", content: string, tool_calls: list, status: "success" | "error", timestamp: string }`

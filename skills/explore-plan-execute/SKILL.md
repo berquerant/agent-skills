@@ -44,10 +44,10 @@ Before writing any code or making any changes, explore the relevant context.
 - Read related source files, configs, tests, and docs.
 - Run read-only commands (e.g. `grep`, `find`, `git log`) to understand the
   current state.
-- **Proactive snippet reuse & batching**: Before running exploratory shell commands, check existing project and `project: "global"` snippets via `snippet_list` (per `command-snippet`) and reuse matching read-only helpers. Encapsulate repetitive or multi-target read-only inspections into an atomic read-only snippet rather than issuing fragmented ad-hoc commands.
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching project or `project: "global"` helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
 - Check for existing patterns, naming conventions, and abstractions to follow.
 - Identify potential side-effects or impacted areas.
-- **Minimize investigation cost**: When using high-cost exploration methods (e.g. APIs, remote queries, heavy tool executions), follow `command-cache`: check `cache_get` first and store idempotent, exit-`0` outputs via `cache_set` with explicit TTLs (fail-fast if `agent-skills-mcp` is unavailable rather than maintaining manual cache files).
+- **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results.
 - **Evidence-backed inquiry**: If exploration requires diagnosing ambiguous bugs, investigating root causes, or establishing verifiable evidence before planning, adopt the source scoping and fact verification guidelines from `evidentiary-inquiry`.
 - **Analytical frameworks for complex exploration**:
   - **Multi-perspective history & dependency inquiry**: When evaluating legacy code, unexplained workarounds, or external libraries/tools before modifying or replacing them, apply Tinbergen's Four Questions (*Mechanism, Ontogeny, Function, Phylogeny*) in [tinbergen-four-questions.md](references/tinbergen-four-questions.md).
@@ -194,5 +194,5 @@ Verify: All success criteria are satisfied. No regressions introduced.
 - **Isolate branch work in a Git Worktree**: Fetch the latest remote default branch and create an isolated worktree per `git-worktree` when modifying repository code.
 - **Pre-confirm git identity, `sshCommand`, and assignee**: Verify commit author `name` and `email`, git `sshCommand`, and MR/PR `assignee` with the user before committing or pushing.
 - **Archive extensive documents**: Save reports ≥ 300 lines or reusable procedure manuals to a user-confirmed file path rather than outputting massive blocks in chat.
-- **Keep shell commands concise**: Follow `command-snippet` to convert long (≥120 chars), chained (≥4 operators), or multi-line (≥3 lines) commands into documented snippet files with explicit CLI arguments.
+- **Keep shell commands concise**: Check intended shell commands via `snippet_check_inline` and follow `command-snippet` whenever extraction or approval-friction thresholds apply.
 - **Cache high-cost exploration results**: Fetch expensive API or query outputs once and cache them via `agent-skills-mcp` (`cache_*`) following `command-cache` to minimize latency and resource consumption.

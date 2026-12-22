@@ -21,13 +21,14 @@ For staging mode trade-offs (`worktree --detach`, `worktree -b`, and local clone
 - `git` is installed and the anchor directory `R` is a git repository.
 - Target external repositories are accessible locally (or via reachable remotes).
 - Prefer `worktree_resolve_path`, `worktree_plan_commands`, and `worktree_parse_list` from `agent-skills-mcp` when available; fall back to the shell commands below when the MCP server is unavailable.
-- Optional: When executing repeated `git` inspection, staging, or cleanup steps via `command-snippet`, search and reuse shared cross-repository snippets (`project: "global"`, canonical `branch: "main"`) instead of duplicating per-repository scripts.
 
 ---
 
 ## Step 1: Scope & Target Discovery
 
 Identify the anchor repository, target repositories, and staging mode before making any filesystem changes:
+
+- **Shell gate**: Before running shell commands in this step (and subsequent staging/cleanup steps), call `snippet_list` (reusing shared `project: "global"`, `branch: "main"` helpers where available) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
 
 1. **Confirm Scope**:
    - **Anchor repository (`R`)**: The active primary workspace repository.

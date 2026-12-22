@@ -56,8 +56,9 @@ Verify: Target identity, target and baseline versions, environment filter, basel
 Gather primary data strictly from the user-approved sources without modifying workspace files:
 
 1. **Query Approved Sources Efficiently**:
+   - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results (e.g. release notes, immutable tags, advisories).
    - Prefer batched, single-shot metadata queries over repetitive polling (e.g., fetching release notes, tag lists, recent issues, and security advisories cleanly).
-   - When `agent-skills-mcp` is available, cache idempotent, stable outputs (release notes, immutable tags, advisories) via `cache_set` / `cache_get` to minimize redundant API calls and rate-limit pressure.
 2. **Pin Every Observation**:
    - Attach an exact version tag, commit hash, and retrieval date to every collected fact. Never conflate behavior across versions or fill gaps from unverified memory.
 3. **Track Unreachable or Denied Data**:

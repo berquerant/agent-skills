@@ -41,6 +41,8 @@ Verify: Target files, comparison base (if reviewing a diff), review mode (`quick
 
 Inspect the target documentation along the five dimensions defined in [doc-review-checklist.md](references/doc-review-checklist.md):
 
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+
 1. **Code-Truth Alignment & Drift Detection**:
    - Follow [code-alignment-guide.md](references/code-alignment-guide.md) to cross-check commands, code snippets, function signatures, configuration keys, and file paths against actual source files in the repository.
    - Verify that code blocks reflect current reality rather than obsolete implementations.

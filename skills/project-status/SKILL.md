@@ -39,6 +39,8 @@ is explicitly stated before any commands are run.
 
 ## Step 2: Check Git State
 
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+
 Run the following commands and record their output:
 
 ```sh
@@ -85,6 +87,8 @@ Verify: Every changed file is accounted for as either expected or unexpected.
 ---
 
 ## Step 4: Run Tests and Static Analysis (if applicable)
+
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
 
 If the project has a test suite or linter, run them to confirm nothing is
 broken:

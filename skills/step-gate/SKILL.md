@@ -92,7 +92,8 @@ For each step in the approved plan, repeat this loop:
    - Extract and display the relevant portion of the approved plan/procedure (the `Execute`, `Verify`, and `Done when` criteria for this step) before taking action.
    - Check whether the current workspace or environment state aligns with the assumptions in the procedure.
    - If discrepancies or drift (Plan Drift) are detected, stop and adjust the plan or procedure to match reality, confirming revisions with the user before proceeding.
-2. **Execute** the step as defined in the plan. When running complex, chained, or long commands (≥4 operators, ≥120 characters, or ≥3 lines), adhere to `command-snippet` by saving and running from a documented snippet file with explicit CLI arguments.
+2. **Execute** the step as defined in the plan.
+   - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
 3. **Verify** using the defined verification method.
 4. **Evaluate** against the completion criterion:
    - ✅ **Pass**: proceed to logging and reporting.
@@ -136,4 +137,4 @@ Verify: All completion criteria from the plan are satisfied.
 - **Halt immediately on verification failure**: Diagnose failures and consult the user rather than working around broken preconditions.
 - **Define measurable completion criteria**: Express every `Done when` condition as an observable exit code, file state, or test outcome rather than subjective impressions.
 - **Prefer reversible actions**: Choose the approach that is easiest to roll back when multiple valid options exist.
-- **Keep shell commands concise**: Follow `command-snippet` to convert long (≥120 chars), chained (≥4 operators), or multi-line (≥3 lines) commands into documented snippet files with explicit CLI arguments.
+- **Keep shell commands concise**: Check intended shell commands via `snippet_check_inline` and follow `command-snippet` whenever extraction or approval-friction thresholds apply.

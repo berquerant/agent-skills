@@ -26,10 +26,9 @@ and constraints.
 
 1. **Initialize Checkpoint Ledger Up Front**: Before starting exploration, initialize a UUIDv7 checkpoint log via `checkpoint-log` (`checkpoint_init` with explicit `project`, `branch`, `context`, `title`, and `objective`) so findings, scrutinized plans, and execution progress are persisted in opaque MCP storage (skip only if the user explicitly opts out).
 2. **Investigate Context**: Read relevant files, configurations, documentation,
-   and git history. Do not modify files in this step. Check existing project and `project: "global"` snippets via `snippet_list` (per `command-snippet`) to reuse read-only helpers, and batch repetitive inspections into atomic read-only snippets. When using high-cost
-   methods (such as APIs or remote queries), minimize total cost across time,
-   local compute, and server load by fetching content once to a local file/cache
-   and querying it locally for subsequent analysis.
+   and git history. Do not modify files in this step.
+   - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching project or `project: "global"` helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results.
 3. **Draft Plan**: Formulate an initial plan containing:
    - **Objective**: Clear restatement of the goal.
    - **Scope**: What will and will not be changed.
@@ -199,4 +198,4 @@ report is saved to the user-specified file path.
 - **Include artifact-matched review criteria by default**: Add zero actionable findings from `code-review`, `doc-review`, and/or `skill-review` to the plan's success criteria based on changed artifact types (opt-out) so quality and accuracy issues are caught before completion.
 - **Align iteratively in Step 4**: Resolve every open question with the user before locking the plan for execution.
 - **Report deviations transparently**: Document any unexpected findings or adjustments encountered during execution.
-- **Cache high-cost investigation queries**: Fetch expensive API or remote query outputs once into a dedicated cache tool or local file with TTL hygiene to minimize time and resource cost.
+- **Cache high-cost investigation queries**: Follow `command-cache` to fetch expensive API or remote query outputs once and cache idempotent results via `agent-skills-mcp` (`cache_*`) with explicit TTLs to minimize time and resource cost.

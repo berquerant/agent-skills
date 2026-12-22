@@ -23,11 +23,13 @@ To prevent unintended modifications, destructive git actions, or unauthorized pu
   - GitHub: `github` MCP server or `gh` CLI (see [platform-tools.md](references/platform-tools.md)).
   - GitLab: `gitlab` MCP server or `glab` CLI (see [platform-tools.md](references/platform-tools.md)).
 - Operational safeguards and forbidden actions defined in [safeguards.md](references/safeguards.md) must be strictly observed.
-- Optional: When `command-snippet` is active, prefer searching and reusing shared cross-repository snippets (`project: "global"`, canonical `branch: "main"`) for homogeneous VCS/platform steps (`status`, `fetch`, `worktree`, CLI PR operations) while keeping repo-specific test/lint/build snippets scoped per repository.
 
 ---
 
 ## Step 1: Inspect Candidate Repositories
+
+- **Shell gate**: Before running shell commands in this step (and subsequent worktree/PR steps), call `snippet_list` (reusing shared `project: "global"`, `branch: "main"` helpers for homogeneous VCS/platform steps) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+- **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results.
 
 1. Identify candidate repository paths (from user input, `ghq list -p`, or project discovery).
 2. For each repository, check the working tree status:

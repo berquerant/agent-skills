@@ -38,6 +38,9 @@ If the user explicitly provided repository paths, URLs, or names:
 3. Every open PR/MR in each specified repository will be audited in subsequent steps.
 
 ### 1.2 Path B: Automated Discovery by Recent Activity (Time Window)
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+- **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results.
+
 If no explicit repositories were provided:
 1. **Pre-flight Confirmation**: Ask the user whether to proceed with the default search duration (past 7 days / 1 week) or adjust the time window (e.g., 3 days, 14 days, or a specific date):
    ```text
@@ -73,7 +76,7 @@ For each candidate repository:
      - **GitHub**: `gh repo clone <owner/repo> <local-path>` or `git clone <url> <local-path>`
      - **GitLab**: `glab repo clone <owner/repo> <local-path>` or `git clone <url> <local-path>`
 2. **Collect Open Candidate PRs/MRs**:
-   Query open Pull Requests / Merge Requests for each repository:
+   Apply the **Fetch gate** (`command-cache`: `cache_get` first, `cache_set` with 1–2 min TTL on active PR lists) when querying open Pull Requests / Merge Requests for each repository:
    - **GitHub**:
      ```bash
      gh pr list --repo <owner/repo> --state open --json number,title,headRefName,author,labels > repo_prs.json

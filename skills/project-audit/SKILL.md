@@ -54,7 +54,9 @@ Verify: The audit mode and commit history window are explicitly established befo
 
 *(Execute if mode is `full` or `hygiene`)*
 
-Inspect repository configuration and baseline operational health:
+Inspect repository configuration and baseline operational health (the shell gate below applies across Steps 2–4):
+
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
 
 1. **Working Tree & Ignored Files**:
    - Check `git status` for unintended untracked files.

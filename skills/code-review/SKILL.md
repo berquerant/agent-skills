@@ -47,6 +47,7 @@ Verify: Target files, comparison base (e.g., default branch for topic branches),
 
 Run relevant read-only checks if tools are available:
 
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
 - Linters, format checkers, type-checkers (e.g., `golangci-lint`, `ruff`, `eslint`, `cargo check`).
 - Security tools or grep searches for secrets / insecure patterns (cross-reference against [security-checklist.md](references/security-checklist.md) and [owasp-secure-coding-guide.md](references/owasp-secure-coding-guide.md)).
 - Inspect files and diffs thoroughly in context against the comparison base.

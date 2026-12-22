@@ -53,6 +53,8 @@ Examine the scope along the four axes in [diagnostic-axes.md](references/diagnos
 
 Each axis points to the sibling criteria it applies. Open those criteria when you reach the axis; do not recall them from memory. Do not modify any file.
 
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+
 Verify: Every axis has either findings or an explicit "no issue found" with the evidence checked, and the depth's required checks were run or marked skipped with a reason.
 
 ---

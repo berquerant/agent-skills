@@ -143,6 +143,7 @@ Verify: <How to confirm this step succeeded>
 - Format all file, directory, and reference links as clean Markdown links: `[label](relative/path.md)`
 - Pair negative constraints in `## Guidelines` with affirmative guidance and brief rationale ("Why")
 - Keep the skill platform-agnostic: present platform-specific tools or commands only as non-exclusive examples
+- For any step that runs shell commands or high-cost/remote fetches, include the canonical point-of-use protocol gates (`snippet_list` + `snippet_check_inline` → `command-snippet`, and `cache_get` / `cache_set` → `command-cache`) inside that step without duplicating numeric shell thresholds
 - If the target repository defines its own skill conventions (e.g. `AGENTS.md`, `CONTRIBUTING.md`), follow them over this template
 
 Verify: Generated `SKILL.md` strictly adheres to the frontmatter specification, includes explicit `Verify:` checkpoints in every step, links all auxiliary files 1-hop as clean Markdown links, ends with a `## Guidelines` section, and keeps core instructions concise.
