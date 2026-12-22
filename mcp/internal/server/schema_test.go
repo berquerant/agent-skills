@@ -14,38 +14,60 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func findUntypedProperties(path string, val any) []string {
+func checkProperty(subPath string, pVal any) []string {
+	if b, isBool := pVal.(bool); isBool {
+		return []string{fmt.Sprintf("%s is boolean schema (%v)", subPath, b)}
+	}
+	pMap, isMap := pVal.(map[string]any)
+	if !isMap {
+		return nil
+	}
 	var issues []string
+	if !hasSchemaTypeKeyword(pMap) {
+		issues = append(issues, fmt.Sprintf("%s has no type/anyOf/oneOf/allOf/$ref: %v", subPath, pMap))
+	}
+	return append(issues, findUntypedProperties(subPath, pVal)...)
+}
+
+func hasSchemaTypeKeyword(m map[string]any) bool {
+	for _, k := range []string{"type", "anyOf", "oneOf", "allOf", "$ref"} {
+		if _, ok := m[k]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+func findUntypedProperties(path string, val any) []string {
 	switch v := val.(type) {
 	case bool:
-		issues = append(issues, fmt.Sprintf("%s is boolean schema (%v)", path, v))
+		return []string{fmt.Sprintf("%s is boolean schema (%v)", path, v)}
 	case map[string]any:
+		var issues []string
 		if len(v) == 0 {
 			issues = append(issues, fmt.Sprintf("%s is empty schema {}", path))
 		}
+		if tArr, isArr := v["type"].([]any); isArr {
+			issues = append(issues, fmt.Sprintf("%s has array type %v (use anyOf single-type branches)", path, tArr))
+		}
 		if props, ok := v["properties"].(map[string]any); ok {
 			for pName, pVal := range props {
-				subPath := path + "." + pName
-				if b, isBool := pVal.(bool); isBool {
-					issues = append(issues, fmt.Sprintf("%s is boolean schema (%v)", subPath, b))
-				} else if pMap, isMap := pVal.(map[string]any); isMap {
-					_, hasType := pMap["type"]
-					_, hasAnyOf := pMap["anyOf"]
-					_, hasOneOf := pMap["oneOf"]
-					_, hasAllOf := pMap["allOf"]
-					_, hasRef := pMap["$ref"]
-					if !hasType && !hasAnyOf && !hasOneOf && !hasAllOf && !hasRef {
-						issues = append(issues, fmt.Sprintf("%s has no type/anyOf/oneOf/allOf/$ref: %v", subPath, pMap))
-					}
-					issues = append(issues, findUntypedProperties(subPath, pVal)...)
-				}
+				issues = append(issues, checkProperty(path+"."+pName, pVal)...)
 			}
 		}
 		if items, hasItems := v["items"]; hasItems {
 			issues = append(issues, findUntypedProperties(path+"[]", items)...)
 		}
+		for _, keyword := range []string{"anyOf", "oneOf", "allOf"} {
+			if branches, ok := v[keyword].([]any); ok {
+				for i, branch := range branches {
+					issues = append(issues, findUntypedProperties(fmt.Sprintf("%s.%s[%d]", path, keyword, i), branch)...)
+				}
+			}
+		}
+		return issues
 	}
-	return issues
+	return nil
 }
 
 // TestToolSchemas verifies that every registered MCP tool provides unambiguous input
