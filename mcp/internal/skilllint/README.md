@@ -11,7 +11,7 @@ Implements the stateless static linter for automated Agent Skills Specification 
 
 ## Key Exported API
 
-- `type Options struct` — Configures `Strict` mode and optional repo-relative `RegistrationDocs` checked by Check H alongside `README.md` and `AGENTS.md`.
+- `type Options struct` — Configures `Strict` mode, optional repo-relative `RegistrationDocs` checked by Check H alongside `README.md` and `AGENTS.md`, and optional `ProtocolRulesFile` enabling Check L.
 - `func LintSkill(path string, strict bool) (SkillReport, error)` / `func LintSkillWithOptions(path string, opts Options) (SkillReport, error)` — Run checks A through L on a single skill directory and return a `SkillReport` (Check L runs when `opts.ProtocolRulesFile` is set).
 - `func LintAll(root string, strict bool) (BatchReport, error)` — Discover and lint all skills under a repository or skills directory and return a `BatchReport`.
 - `func LintTargets(targets []string, strict bool) (BatchReport, error)` / `func LintTargetsWithOptions(targets []string, opts Options) (BatchReport, error)` — Lint one or more skill directories or repository roots and return a deduplicated `BatchReport`.
@@ -42,4 +42,4 @@ Implements the stateless static linter for automated Agent Skills Specification 
 
 ## Testing
 
-[`skilllint_test.go`](skilllint_test.go) and [`render_test.go`](render_test.go) use synthetic temporary skill directories to exercise every check ID (`A`–`K`), warning-vs-error semantics in strict mode, and output rendering.
+[`skilllint_test.go`](skilllint_test.go), [`checks_protocol_test.go`](checks_protocol_test.go), and [`render_test.go`](render_test.go) use synthetic temporary skill directories to exercise every check ID (`A`–`L`), opt-in protocol rules JSON loading/errors, warning-vs-error semantics in strict mode, and output rendering.
