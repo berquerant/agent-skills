@@ -23,12 +23,12 @@ type Options struct {
 	RegistrationDocs []string
 }
 
-// LintSkill runs automated quality checks A through K on a single skill directory.
+// LintSkill runs automated quality checks A through L on a single skill directory.
 func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 	return LintSkillWithOptions(skillDir, Options{Strict: strict})
 }
 
-// LintSkillWithOptions runs automated quality checks A through K on a single skill directory with custom options.
+// LintSkillWithOptions runs automated quality checks A through L on a single skill directory with custom options.
 func LintSkillWithOptions(skillDir string, opts Options) (SkillReport, error) {
 	extraDocs, err := validateRegistrationDocs(opts.RegistrationDocs)
 	if err != nil {
@@ -89,6 +89,7 @@ func lintSkillWithIndex(skillDir string, opts Options, idx *repoIndex) (SkillRep
 		index:       idx,
 	})...)
 	findings = append(findings, checkKCommandAndPromptHygiene(loaded.mdContents)...)
+	findings = append(findings, checkLProtocolGatesAndThresholds(skillName, skillContent, loaded.mdContents)...)
 
 	siblingRes := checkGSiblingReferences(siblingCheckInput{
 		skillsRoot:  skillsRoot,

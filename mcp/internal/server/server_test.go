@@ -300,3 +300,26 @@ func verifySnippetAndDAGTools(ctx context.Context, t *testing.T, session *mcp.Cl
 	assert.False(t, dagRes.IsError)
 	assert.Contains(t, testutil.FirstTextContent(t, dagRes), `"dag_id":"dag-e2e"`)
 }
+
+func TestServerInstructions(t *testing.T) {
+	tmp := t.TempDir()
+	cfg, err := feature.ParseConfig([]string{
+		"--state-dir=" + tmp + "/state",
+		"--cache-dir=" + tmp + "/cache",
+		"--checkpoint-root=" + tmp + "/checkpoints",
+		"--snippet-root=" + tmp + "/snippets",
+	}, tmp)
+	require.NoError(t, err)
+
+	var stderrBuf bytes.Buffer
+	inst, err := server.New(cfg, server.Options{ErrOut: &stderrBuf})
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = inst.Close() })
+
+	session := testutil.ConnectInMemory(t, inst.MCPServer)
+	initRes := session.InitializeResult()
+	require.NotNil(t, initRes)
+	assert.Equal(t, server.ServerInstructions, initRes.Instructions)
+	assert.Contains(t, initRes.Instructions, "snippet_check_inline")
+	assert.Contains(t, initRes.Instructions, "cache_get")
+}

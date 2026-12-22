@@ -45,14 +45,14 @@ Verify: Target skill directories (each containing `SKILL.md`) and their file inv
 
 ## Step 2: Run Automated Checks
 
-Execute automated checks A through K against each target skill using the standalone `agent-skills-lint` CLI per [automated-checks.md](references/automated-checks.md). If `agent-skills-lint` is unavailable, halt and ask the user to install or build it before proceeding:
+Execute automated checks A through L against each target skill using the standalone `agent-skills-lint` CLI per [automated-checks.md](references/automated-checks.md). If `agent-skills-lint` is unavailable, halt and ask the user to install or build it before proceeding:
 
 ```sh
 agent-skills-lint skills/<target-skill>
 ```
 
 - **A–D**: File inventory, `SKILL.md` line count (80–250 `[W]`, < 500 `[F]`), direct reference coverage (zero orphan files `[W]`), `name` rules (3–30 chars `[W]`), `description` Layer 1 budget (100–350 chars `[W]`, ≤ 1024 `[F]`) and trigger opener, top-loaded `## Step 1` (≤ line 100 `[W]`), section order ending with `## Guidelines`, and `Verify:` checkpoints.
-- **E–K**: Relative/absolute links, script permissions, sibling references, registration across `README.md` / `AGENTS.md` / `intent-matrix.md`, duplicate reference headings, external URLs, and command/prompt hygiene (< 120 chars inline shell commands, no manual CoT `[W]`).
+- **E–L**: Relative/absolute links, script permissions, sibling references, registration across `README.md` / `AGENTS.md` / `intent-matrix.md`, duplicate reference headings, external URLs, command/prompt hygiene (< 120 chars inline shell commands, no manual CoT `[W]`), and point-of-use protocol gates & threshold deduplication (`[W]`).
 
 Verify: Automated check results (both `[F]` errors and `[W]` warnings) are recorded for every target, and any false positives are triaged with evidence.
 

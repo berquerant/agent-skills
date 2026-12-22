@@ -23,6 +23,10 @@ import (
 // ServerName is the canonical MCP server implementation name.
 const ServerName = "agent-skills-mcp"
 
+// ServerInstructions is advertised to MCP clients during initialize so agents
+// invoke deterministic snippet and cache gates before shell commands or remote fetches.
+const ServerInstructions = "Before running shell commands, call snippet_list and snippet_check_inline; when should_extract is true or approval friction applies, follow command-snippet.\nBefore high-cost or remote read-only fetches (APIs, gh/glab, registry queries), call cache_get first and store only idempotent exit-0 results via cache_set per command-cache."
+
 // Options configures optional dependencies for server.New.
 type Options struct {
 	Registry *feature.Registry
@@ -81,7 +85,9 @@ func New(cfg *feature.Config, opts Options) (*Instance, error) {
 	mcpSrv := mcp.NewServer(&mcp.Implementation{
 		Name:    ServerName,
 		Version: version,
-	}, nil)
+	}, &mcp.ServerOptions{
+		Instructions: ServerInstructions,
+	})
 
 	env := cfg.ToEnv(logSetup.logger, opts.Clock)
 	active, err := reg.RegisterEnabled(mcpSrv, env, cfg.Enabled)
