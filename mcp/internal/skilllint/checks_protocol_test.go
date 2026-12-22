@@ -9,20 +9,17 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestCheckLProtocolGatesAndThresholds(t *testing.T) {
-	rulesPath := filepath.Join("..", "..", "..", ".agent", "protocol-rules.json")
-	baseSkill := func(name, body string) string {
-		return "---\nname: " + name + "\ndescription: >-\n  Use this skill when testing protocol gate lint checks to ensure consistent enforcement across skills and avoid duplicated inline thresholds.\nlicense: MIT\n---\n\n# Test Skill\n\n## Step 1: Run Action\n\n" + body + "\n\nVerify: Action completed cleanly.\n\n## Guidelines\n\n- Keep checks deterministic.\n"
-	}
+type checkLTestCase struct {
+	name         string
+	skillName    string
+	body         string
+	rulesFile    string
+	wantCheckL   bool
+	wantMsgMatch string
+}
 
-	tests := []struct {
-		name         string
-		skillName    string
-		body         string
-		rulesFile    string
-		wantCheckL   bool
-		wantMsgMatch string
-	}{
+func checkLTestCases(rulesPath string) []checkLTestCase {
+	return []checkLTestCase{
 		{
 			name:       "skips Check L when protocol rules file is omitted (external skill)",
 			skillName:  "external-skill",
@@ -84,8 +81,15 @@ func TestCheckLProtocolGatesAndThresholds(t *testing.T) {
 			wantCheckL: false,
 		},
 	}
+}
 
-	for _, tt := range tests {
+func TestCheckLProtocolGatesAndThresholds(t *testing.T) {
+	rulesPath := filepath.Join("..", "..", "..", ".agent", "protocol-rules.json")
+	baseSkill := func(name, body string) string {
+		return "---\nname: " + name + "\ndescription: >-\n  Use this skill when testing protocol gate lint checks to ensure consistent enforcement across skills and avoid duplicated inline thresholds.\nlicense: MIT\n---\n\n# Test Skill\n\n## Step 1: Run Action\n\n" + body + "\n\nVerify: Action completed cleanly.\n\n## Guidelines\n\n- Keep checks deterministic.\n"
+	}
+
+	for _, tt := range checkLTestCases(rulesPath) {
 		t.Run(tt.name, func(t *testing.T) {
 			tmp := t.TempDir()
 			skillDir := filepath.Join(tmp, "skills", tt.skillName)
