@@ -21,7 +21,7 @@ flowchart TD
     end
 
     subgraph Execution ["3. Execution, Pacing & Presentation"]
-        EXEC["Setup, Gating & Execution<br/>(agent-skills-setup, step-gate, edit-paced-execution, checkpoint-log, command-snippet, cli-command-splitter, user-notification)"]
+        EXEC["Setup, Gating & Execution<br/>(agent-skills-setup, step-gate, edit-paced-execution, checkpoint-log, command-snippet, command-cache, cli-command-splitter, user-notification)"]
     end
 
     subgraph Audit ["4. Audit & Inquiry (Read-Only)"]
@@ -69,6 +69,7 @@ flowchart TD
         PACE["edit-paced-execution<br/>(Tool-call & edit pacing monitor)"]
         CPL["checkpoint-log<br/>(Milestone log & rapid recovery)"]
         CS["command-snippet<br/>(Parameterized shell scripts)"]
+        CC["command-cache<br/>(TTL-scoped MCP fetch cache)"]
         SNR["snippet-review<br/>(Intelligibility & complexity audit)"]
     end
 

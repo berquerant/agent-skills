@@ -15,7 +15,7 @@ flowchart TD
     end
 
     subgraph Skills ["Agent Skills Layer (skills/)"]
-        SK_REQ["Required MCP Skills<br/>(command-snippet, cli-command-splitter, snippet-review,<br/>checkpoint-log, task-dependency-pipeline,<br/>edit-paced-execution, explore-plan-execute cache)"]
+        SK_REQ["Required MCP Skills<br/>(command-snippet, command-cache, cli-command-splitter, snippet-review,<br/>checkpoint-log, task-dependency-pipeline, edit-paced-execution)"]
         SK_WT["Optional CLI Wrapper Skills<br/>(git-worktree, cross-repo-worktree)"]
     end
 
