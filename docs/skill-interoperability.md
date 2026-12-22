@@ -21,7 +21,7 @@ flowchart TD
     end
 
     subgraph Execution ["3. Execution, Pacing & Presentation"]
-        EXEC["Setup, Gating & Execution<br/>(agent-skills-setup, step-gate, edit-paced-execution, checkpoint-log, command-snippet, cli-command-splitter, user-notification)"]
+        EXEC["Setup, Gating & Execution<br/>(agent-skills-setup, step-gate, edit-paced-execution, checkpoint-log, command-snippet, command-cache, cli-command-splitter, user-notification)"]
     end
 
     subgraph Audit ["4. Audit & Inquiry (Read-Only)"]
@@ -69,6 +69,7 @@ flowchart TD
         PACE["edit-paced-execution<br/>(Tool-call & edit pacing monitor)"]
         CPL["checkpoint-log<br/>(Milestone log & rapid recovery)"]
         CS["command-snippet<br/>(Parameterized shell scripts)"]
+        CC["command-cache<br/>(TTL-scoped MCP fetch cache)"]
         SNR["snippet-review<br/>(Intelligibility & complexity audit)"]
     end
 
@@ -216,7 +217,7 @@ This workflow governs the creation, review, and evolution of agent skills to ali
 flowchart TD
     subgraph MetaTools ["Skill Authoring & Evaluation"]
         SC["skill-creator<br/>(Scaffold new skills adhering to spec)"]
-        SR["skill-review<br/>(Read-only audit: checks A-K)"]
+        SR["skill-review<br/>(Read-only audit: checks A-L)"]
         SM["skill-modernize<br/>(Frontier model alignment & remediation)"]
         RHA["repo-health-audit<br/>(Repo-local read-only cross-artifact audit)"]
         MC["mcp-creator<br/>(Scaffold Python/TS MCP servers)"]
@@ -267,3 +268,4 @@ flowchart TD
 3. **Sequential Hand-off (User-in-the-Loop)**: Rather than calling other skills directly in a deep nested chain, skills present findings and recommend the next skill for the user to approve.
 4. **Self-Contained References (No Cross-Skill File Links)**: Skills must never link to another skill's `references/`, `scripts/`, `examples/`, `resources/`, or internal files via relative paths (`../<sibling>/references/...`), because each skill must remain independently distributable and self-contained. When criteria overlap across skills, summarize the essential rules locally (or maintain a local `references/` file) and refer to sibling skills by name for sequential hand-off.
 5. **Gate Ownership**: When a skill's guidance or artifact is used inside another workflow, the calling workflow owns the approval gates; avoid introducing duplicate or redundant approval checkpoints.
+6. **Cross-Cutting Protocol Gates (Point-of-Use Exception)**: Lightweight MCP tool-call gates referencing `command-snippet` (`snippet_list` + `snippet_check_inline`) or `command-cache` (`cache_get` / `cache_set`) inside executing steps are an explicit exception to the prohibition on mandatory nested subroutine calls; writing to opaque `agent-skills-mcp` storage does not mutate the workspace and is compatible with read-only audit/investigation skills.

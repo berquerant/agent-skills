@@ -38,6 +38,7 @@ This reference provides the intent classification criteria, recommended entry sk
 | **Task Dependency & Idle Wait Scheduling** | "Schedule dependent tasks as DAG", "Parallel tasks with CI wait", "Interleave tasks when waiting" | `task-dependency-pipeline` | `step-gate` → `change-message` |
 | **Creating MCP Servers** | "Build an MCP server", "Scaffold MCP tools" | `mcp-creator` | `explore-plan-execute` |
 | **Command Scripting & Snippet Parameterization** | "Save command as script", "Format complex command into snippet", "Parameterize command" | `command-snippet` | `snippet-review` → `step-gate` / `explore-plan-execute` |
+| **High-Cost & Remote Fetch Caching** | "Cache API/gh query results", "Avoid redundant remote fetches", "Set cache TTL or invalidate cache" | `command-cache` | `explore-plan-execute` / `evidentiary-inquiry` / `oss-evaluation` |
 | **CLI Subcommand Splitting** | "Split CLI into safe snippets", "Separate readonly and write subcommands", "Reduce approval friction for gh/docker" | `cli-command-splitter` | `command-snippet` → `snippet-review` |
 | **Snippet Intelligibility & Complexity Review** | "Audit this snippet", "Is this script too complex?", "Check snippet readability" | `snippet-review` | `command-snippet` |
 | **Agent Log Retrospective & Workflow Mining** | "Reflect on this session", "Mine patterns from logs", "Suggest snippets/skills from history", "Turn repeated actions into snippets" | `agent-retrospective` | `command-snippet` / `skill-creator` / `doc-refactor` |

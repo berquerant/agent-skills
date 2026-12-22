@@ -32,6 +32,7 @@ Output all file paths, line ranges, and URLs as clean, accessible Markdown links
 | Duplicate reference headings | `<none / list>` |
 | External hyperlinks | `<none / annotated human-only citations>` |
 | Command & prompt hygiene | `<OK / WARN list>` |
+| Protocol gates & threshold deduplication (opt-in) | `<OK / WARN list / skipped>` |
 
 ---
 

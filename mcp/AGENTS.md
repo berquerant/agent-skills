@@ -8,6 +8,8 @@ Operational guidelines and architectural conventions for AI agents developing an
 
 - **Standalone Go Module (`agent-skills-mcp` & `agent-skills-lint`)**:
   The MCP server and standalone skill linter live in the independent Go module under `mcp/` (`go 1.27.5`). `cmd/agent-skills-mcp` exposes a distroless-compatible, zero-`os/exec` stdio JSON-RPC MCP server (`serve` default, `version`, `help`), while `cmd/agent-skills-lint` provides the standalone CLI for workspace skill conformance checks.
+- **External-Skill Portability for `agent-skills-lint`**:
+  `agent-skills-lint` is designed to lint skills in external repositories that are not coupled to `agent-skills-mcp`. Default checks (A through K) must remain strictly specification-generic without hardcoding `agent-skills-mcp` tools, skill names, or repository-specific conventions; expose repository-specific rules strictly as opt-in flags backed by external declarative files (e.g., `--registration-doc`, `--protocol-rules=<path>`).
 - **Architecture Reference**:
   For detailed multi-tier diagrams, component interactions, and lifecycle flows, see [references/architecture.md](references/architecture.md).
 - **Stdio Transport Integrity**:
@@ -51,8 +53,18 @@ flowchart TD
 
 - **Table-Driven Everything**:
   All unit tests, integration tests, and classification rules must follow declarative, table-driven patterns (`tests := []struct{ ... }`). Tests must systematically cover boundary conditions, edge cases, error cases, and happy paths.
-- **Catalog & Rule Decoupling**:
-  Never embed ad-hoc procedural `if-else` chains or inline regexes for matching patterns, rules, or security boundaries into execution logic. Isolate declarative rule sets into dedicated tables or embedded configuration files (e.g., `mcp/internal/guard/rules.json`).
+- **Catalog & Rule Decoupling (JSON Externalization Criteria)**:
+  Never embed ad-hoc procedural `if-else` chains, hardcoded string lists, or inline regexes for security boundaries, hazard dictionaries, or evolving policy rules into execution logic. Apply this classification consistently:
+  - **Must externalize to embedded JSON (`//go:embed`)**:
+    - Security guardrails: sensitive paths/filenames/extensions, secret value regexes, sensitive key substrings, and dynamic-command CLI catalogs (`mcp/internal/guard/rules.json`).
+    - Static-analysis hazard catalogs: dangerous imports/APIs, shell targets, dense text engines, and inline script heuristics (`mcp/internal/snippet/hazard_rules.json`).
+    - Embedded loaders must validate non-emptiness and compile regexes fail-fast in `init()`, backed by unit tests.
+  - **Must externalize to opt-in external JSON (CLI flag)**:
+    - Repository-specific or MCP-coupled policy/lint rules (e.g., `.agent/protocol-rules.json` via `agent-skills-lint --protocol-rules=<path>`) so standalone binaries remain portable across external repositories.
+    - External loaders must validate paths via `guard.CheckPathAllowed`, read via `os.OpenRoot`, enforce size caps, and return structured errors on malformed JSON or invalid regexes.
+  - **May remain in Go as declarative tables or constants**:
+    - Invariant format/schema validators (e.g., UUIDv7, cache key syntax, slug/identifier format, Git remote URL parsing).
+    - Specification-fixed generic lint rules (Agent Skills Specification Checks A–K) and rubric scoring tables (`mcp/internal/snippet/scorer.go`).
 - **Deterministic Evaluation**:
   All directory inspections, script extractions, and rule matching must produce deterministic, sorted outputs (e.g. using `slices.Sort`) to prevent non-deterministic diffs or tool responses.
 
@@ -81,7 +93,7 @@ flowchart TD
   Every MCP tool, its corresponding agent skill under `skills/`, and any domain rubric/policy reference under `skills/*/references/` must remain 100% consistent in behavior, naming, parameters, and terminology:
   | Feature | MCP Tools | Primary Skill | MCP Requirement | Domain Reference(s) |
   |---|---|---|---|---|
-  | `cache` | `cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version` | [`explore-plan-execute`](../skills/explore-plan-execute/SKILL.md) | Required (fail-fast) | [`command-cache-protocol.md`](../skills/explore-plan-execute/references/command-cache-protocol.md) |
+  | `cache` | `cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version` | [`command-cache`](../skills/command-cache/SKILL.md) | Required (fail-fast) | [`command-cache-protocol.md`](../skills/command-cache/references/command-cache-protocol.md) |
   | `snippet-analyzer` | `snippet_audit` | [`snippet-review`](../skills/snippet-review/SKILL.md) | Required (fail-fast) | [`intelligibility-rubric.md`](../skills/snippet-review/references/intelligibility-rubric.md) |
   | `snippet-manager` | `snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup` | [`command-snippet`](../skills/command-snippet/SKILL.md), [`cli-command-splitter`](../skills/cli-command-splitter/SKILL.md) | Required (fail-fast) | [`approvable-patterns.md`](../skills/command-snippet/references/approvable-patterns.md) |
   | `task-dag` | `dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete` | [`task-dependency-pipeline`](../skills/task-dependency-pipeline/SKILL.md) | Required (fail-fast) | [`dag-scheduling-guide.md`](../skills/task-dependency-pipeline/references/dag-scheduling-guide.md) |

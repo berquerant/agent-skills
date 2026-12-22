@@ -1,0 +1,47 @@
+{
+  "prose_forbidden_patterns": [
+    {
+      "name": "duplicated-inline-shell-threshold",
+      "pattern": "(?i)(?:≥|>=)\\s*120\\b|\\b120\\s*char(?:acter)?s?\\b",
+      "exclude_skills": [
+        "command-snippet",
+        "skill-review"
+      ],
+      "message": "duplicated inline shell threshold; delegate to snippet_check_inline and command-snippet"
+    }
+  ],
+  "gate_requirements": [
+    {
+      "name": "remote-fetch-cache-gate",
+      "trigger_pattern": "(?m)(?:^|[\\s`|(])(?:gh|glab|curl|wget)\\s+(?:-[A-Za-z-]|[a-z])",
+      "required_substring": "cache_get",
+      "exclude_skills": [
+        "command-snippet",
+        "command-cache",
+        "snippet-review",
+        "cli-command-splitter",
+        "skill-review",
+        "agent-skills-setup",
+        "skill-creator",
+        "user-notification"
+      ],
+      "message": "SKILL.md invokes remote fetch CLIs without a point-of-use cache_get / command-cache gate"
+    },
+    {
+      "name": "shell-snippet-gate",
+      "trigger_pattern": "\\bcommand-snippet\\b",
+      "required_substring": "snippet_check_inline",
+      "exclude_skills": [
+        "command-snippet",
+        "command-cache",
+        "snippet-review",
+        "cli-command-splitter",
+        "skill-review",
+        "agent-skills-setup",
+        "skill-creator",
+        "user-notification"
+      ],
+      "message": "SKILL.md references command-snippet without a point-of-use snippet_check_inline gate"
+    }
+  ]
+}

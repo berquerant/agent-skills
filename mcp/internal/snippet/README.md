@@ -20,7 +20,7 @@ Implements the stateless `snippet-analyzer` MCP feature performing syntax-tree s
 - **Parser-library decoupling**: `internal/snippet` imports only `internal/syntaxtree` and `internal/syntaxtree/parsers`, never concrete AST/CST parser libraries directly.
 - **Fail-closed syntax checking**: Any parse error immediately returns `OK: false` (`analysis_failed`) without heuristic fallback.
 - **Pure Go static analysis**: Target snippet code is never executed, no host files are read, and no external binaries are invoked.
-- **Declarative rule reuse**: Dynamic command wrappers, multi-subcommand CLIs, and inline interpreters are sourced from [`internal/guard/rules.json`](../guard/rules.json).
+- **Declarative rule reuse**: Dynamic command wrappers, multi-subcommand CLIs, and inline interpreters are sourced from [`internal/guard/rules.json`](../guard/rules.json), while language-specific hazard catalogs (shell targets, dense text engines, Go unsafe imports/exec calls, Python eval/exec/async APIs, and inline script heuristics) live in embedded [`hazard_rules.json`](hazard_rules.json).
 
 ## File Layout
 
@@ -31,10 +31,12 @@ Implements the stateless `snippet-analyzer` MCP feature performing syntax-tree s
 | [`models.go`](models.go) | Complexity tier constants, `Confidence`, `HazardKind`, `Hazard`, `Metrics`, `AuditReport`, and `AuditInput`. |
 | [`ast_walk.go`](ast_walk.go) | Language-neutral `syntaxtree.Node` walker and nesting-depth traversal. |
 | [`ast_inspect.go`](ast_inspect.go) | Call, pipeline, parameter-expansion, import, and text-engine inspection helpers over `syntaxtree.Node`. |
-| [`lang_hazards.go`](lang_hazards.go) | Go (`os/exec`, `unsafe`/`plugin`/`C`, `os/signal`, `syscall`) and Python (`eval`/`exec`, `os.system`, `subprocess`, `signal`, concurrency) hazard rules over `syntaxtree` types. |
-| [`dynamic_command.go`](dynamic_command.go) | Detection of dynamic command dispatch, wrapper indirection, and multi-subcommand CLI patterns driven by `guard.DynamicCommandRules`. |
+| [`hazard_rules.json`](hazard_rules.json) | Embedded declarative catalog of Shell, Go, and Python hazard dictionaries (shell targets, dense text engines, inline heuristics, unsafe imports, and dangerous APIs). |
+| [`hazard_rules.go`](hazard_rules.go) | `//go:embed hazard_rules.json` loader and fail-fast validator compiling `hazardRules` at package initialization. |
+| [`lang_hazards.go`](lang_hazards.go) | Go (`os/exec`, `unsafe`/`plugin`/`C`, `os/signal`, `syscall`) and Python (`eval`/`exec`, `os.system`, `subprocess`, `signal`, concurrency) hazard checks driven by `hazardRules`. |
+| [`dynamic_command.go`](dynamic_command.go) | Detection of dynamic command dispatch, wrapper indirection, and multi-subcommand CLI patterns driven by `guard.DynamicCommandRules` and `hazardRules`. |
 | [`scorer.go`](scorer.go) | `Analyze`, `NormalizeLanguage`, `IsShellLanguage`, language rubric profiles, tier mapping (Levels 1–4), and driver reporting. |
-| [`snippet_test.go`](snippet_test.go) | Table-driven tests covering shell syntax tree metrics, each `HazardKind`, unsupported languages, syntax-error fail-closed behavior, and tier classification. |
+| [`snippet_test.go`](snippet_test.go), [`hazard_rules_test.go`](hazard_rules_test.go) | Table-driven tests covering embedded hazard rules validation, shell syntax tree metrics, each `HazardKind`, unsupported languages, syntax-error fail-closed behavior, and tier classification. |
 | [`multilang_test.go`](multilang_test.go) | Table-driven tests covering Go and Python rubric levels, entrypoint normalization, hazards, and fail-closed syntax errors. |
 
 ## Testing

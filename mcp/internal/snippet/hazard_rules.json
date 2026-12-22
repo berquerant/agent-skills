@@ -1,0 +1,91 @@
+{
+  "shell": {
+    "shell_names": [
+      "sh",
+      "bash",
+      "zsh",
+      "mksh",
+      "dash",
+      "ksh"
+    ],
+    "dense_text_engines": [
+      "awk",
+      "sed",
+      "perl",
+      "jq"
+    ],
+    "inline_script_complex_tokens": [
+      ";",
+      "\n",
+      "import ",
+      "require(",
+      "\\\"",
+      "\\'"
+    ],
+    "inline_script_control_keywords": [
+      " for ",
+      " while ",
+      " if ",
+      " elif ",
+      " else "
+    ]
+  },
+  "go": {
+    "unsafe_imports": {
+      "unsafe": "unsafe memory operations via import \"unsafe\"",
+      "plugin": "dynamic code loading via import \"plugin\"",
+      "C": "CGo native code invocation via import \"C\""
+    },
+    "low_level_exec_calls": [
+      {
+        "qualifier": "syscall",
+        "name": "Exec"
+      },
+      {
+        "qualifier": "os",
+        "name": "StartProcess"
+      }
+    ]
+  },
+  "python": {
+    "eval_builtins": [
+      "eval",
+      "exec",
+      "compile",
+      "__import__"
+    ],
+    "subprocess_exec_funcs": [
+      "run",
+      "Popen",
+      "call",
+      "check_call",
+      "check_output"
+    ],
+    "os_exec_exact": [
+      "system",
+      "popen"
+    ],
+    "os_exec_prefixes": [
+      "exec",
+      "spawn"
+    ],
+    "async_calls": {
+      "threading": [
+        "Thread"
+      ],
+      "multiprocessing": [
+        "Process",
+        "Pool"
+      ],
+      "asyncio": [
+        "create_task",
+        "gather",
+        "run"
+      ],
+      "concurrent.futures": [
+        "ThreadPoolExecutor",
+        "ProcessPoolExecutor"
+      ]
+    }
+  }
+}

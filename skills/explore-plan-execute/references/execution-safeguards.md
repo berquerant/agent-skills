@@ -43,6 +43,6 @@ To avoid chat context pollution and token bloat:
 
 When running shell commands during exploration or execution:
 
-- **Threshold Guards**: Avoid executing long, chained, or complex inline commands that are difficult for users to inspect (≥4 chained operators, ≥120 characters, ≥3 lines, or complex inline interpreter payloads).
+- **Threshold Guards**: Check intended shell commands via `snippet_list` and `snippet_check_inline`; avoid executing inline commands whenever `should_extract: true` or approval-friction patterns apply (see `command-snippet` for canonical thresholds).
 - **Convert to Snippets**: Follow `command-snippet` to save command logic into dedicated, documented snippet files with explicit CLI arguments (avoiding environment variables for input).
 - **Audit Intelligibility**: Ensure snippets are audited via `snippet-review` and present the mandatory Pre-Execution Notice before execution.

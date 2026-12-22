@@ -6,7 +6,7 @@ Repository-specific evaluation criteria for `repo-health-audit`. For generic sin
 
 ## 1. Domain: Agent Skills (`skills/*`, `.agent/skills/*`)
 
-- **Authoritative Sources**: `AGENTS.md` (§1–§3, §6–§8), `skill-review` criteria (6 dimensions + checks A–K).
+- **Authoritative Sources**: `AGENTS.md` (§1–§3, §6–§8), `skill-review` criteria (6 dimensions + checks A–L).
 - **Maintainability**:
   - `SKILL.md` stays concise (80–250 lines recommended, `< 500` hard cap) with `## Step 1` starting at or before line 100.
   - Deep rubrics and templates live 1-hop away in `references/` with zero orphan files and zero cross-skill relative links.
@@ -44,13 +44,13 @@ Repository-specific evaluation criteria for `repo-health-audit`. For generic sin
 
 ## 3. Domain: Skill Lint Binary (`mcp/cmd/agent-skills-lint`, `mcp/internal/skilllint`)
 
-- **Authoritative Sources**: `AGENTS.md` (§7), `mcp/AGENTS.md` (§2, §5–§6), `skill-review` automated checks A–K, `code-review` criteria.
+- **Authoritative Sources**: `AGENTS.md` (§7), `mcp/AGENTS.md` (§1–§2, §5–§6), `skill-review` automated checks A–L, `code-review` criteria.
 - **Maintainability**:
-  - Checks A–K remain cleanly decomposed across `checks_meta.go`, `checks_links.go`, `checks_repo.go`, `parser.go`, `repo_index.go`, and `render.go` within the 400-line / CCN `<= 15` caps.
+  - Checks A–L remain cleanly decomposed across `checks_meta.go`, `checks_links.go`, `checks_repo.go`, `checks_protocol.go`, `parser.go`, `repo_index.go`, and `render.go` within the 400-line / CCN `<= 15` caps.
   - Check identifiers, descriptions, and severity tags (`[F]`/`[W]`) stay synchronized between Go implementation, unit tests, and `skill-review` references.
 - **Functionality**:
   - Mechanical criteria marked `[F]` or `[W]` in `skill-review` are accurately enforced by `skilllint` (or explicitly documented as qualitative-only).
-  - Default target discovery and `--registration-doc` cover both `skills/*` and `.agent/skills/*` without false positives or missed registrations.
+  - Default target discovery and opt-in flags (`--registration-doc`, `--protocol-rules`) cover both `skills/*` and `.agent/skills/*` without coupling default checks (A–K) to `agent-skills-mcp` for external repositories.
   - Both `--format=markdown` and `--format=json` outputs preserve complete finding metadata and consistent exit codes (`0` vs. `1`, including `--strict`).
 - **Robustness**:
   - Resilient handling of malformed YAML frontmatter, broken or escaping relative links, symlinks, empty directories, and large or binary files without panics.

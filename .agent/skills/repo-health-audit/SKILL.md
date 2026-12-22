@@ -53,6 +53,8 @@ Verify: Selected `Target`, `Depth`, baseline commit/working-tree status, and in-
 
 Execute read-only verification gates according to the chosen `Depth` (skip in `quick` mode):
 
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+
 1. **Guard Read-Only Integrity**: Follow the safe command table in [scope-and-modes.md](references/scope-and-modes.md). Never run commands that mutate tracked repository files (for example, compare `mcp/README.md` against stdout or a temporary file instead of running `mise run mcp:readme-diff`, which overwrites `mcp/README.md`).
 2. **Collect Gate Outputs**:
    - **`standard`**: Run `./bin/lint.sh check`, `./bin/check-skills.sh`, and `mise run mcp:test`.

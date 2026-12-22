@@ -34,7 +34,10 @@ This skill supports two execution modes:
 ## Step 1: Collect, Filter, and Audit Candidate PRs/MRs
 
 ### 1.1 Cost-Aware Batch Collection
-Retrieve open PRs/MRs along with files and body in a single query to avoid repetitive platform API calls. Encapsulate batch retrieval and local filtering into a self-contained data pipeline snippet (via `command-snippet`) or query locally per [filter-criteria.md](references/filter-criteria.md):
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+- **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results (use 1–2 min TTL for active PR lists).
+
+Retrieve open PRs/MRs along with files and body in a single query to avoid repetitive platform API calls. Encapsulate batch retrieval and local filtering into a self-contained data pipeline snippet (via `command-snippet`) and filter per [filter-criteria.md](references/filter-criteria.md):
 - **GitHub**: Fetch open PRs to `candidate_prs.json` via dedicated retrieval snippet.
 - **GitLab**: `glab mr list --state opened > candidate_mrs.txt` or `glab api "projects/:id/merge_requests?state=opened" > candidate_mrs.json`
 
@@ -200,7 +203,7 @@ Verify: The PR/MR is merged, default branch CI is verified green, and the tempor
 ## Guidelines
 
 - **Approve the triage and resolution plan first**: Batch-collect candidates, audit manifests, and secure explicit user sign-off in Step 2 before checking out branches or rebasing.
-- **Respect API rate limits and local caching**: Pre-confirm API rate limits (default: 10s/call), save query responses locally, and use single-shot CI checks to avoid rate-limit exhaustion.
+- **Respect API rate limits and MCP caching**: Pre-confirm API rate limits (default: 10s/call), cache idempotent query responses via `command-cache` (`agent-skills-mcp` `cache_*` tools), and use single-shot CI checks to avoid rate-limit exhaustion.
 - **Execute state changes via approvable snippets directly**: Encapsulate state-mutating actions (merge, worktree cleanup, rebase) into self-descriptive snippet files per `command-snippet`. Invoke directly as standalone binaries (`./<name>.sh [args...]`); strictly avoid raw inline merges, generic interpreter prefixes (`bash`), and compound `chmod +x ... && exec ...` patterns.
 - **Discover task runner targets before execution**: Confirm exact task runner target syntax via `./task --list`, `npm run`, or `make -qp` per [ci-detection.md](references/ci-detection.md) to prevent guessing errors.
 - **Parallelize independent sub-components in monorepos**: In repositories with disjoint components (e.g. UI vs backend), parallelize worktree setup and verification, and interleave idle CI wait states across components per [multi-repo-scheduling.md](references/multi-repo-scheduling.md).

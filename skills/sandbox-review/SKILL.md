@@ -44,6 +44,8 @@ Verify: Target files or logs, selected review mode, target baseline profile, and
 
 Perform read-only inspection according to the selected mode. Do **not** edit, format, or auto-fix any files.
 
+- **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+
 ### Mode 1: Config & Policy Audit
 Evaluate the target configuration across all four domains in [harness-security-spec.md](references/harness-security-spec.md) and cross-check every entry in [persistence-and-escape-vectors.md](references/persistence-and-escape-vectors.md):
 

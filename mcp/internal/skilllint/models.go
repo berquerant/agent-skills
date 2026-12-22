@@ -8,7 +8,7 @@ const (
 	SeverityWarning Severity = "warning"
 )
 
-// CheckID identifies one of the automated skill checks (A through K).
+// CheckID identifies one of the automated skill checks (A through L).
 type CheckID string
 
 const (
@@ -23,6 +23,7 @@ const (
 	CheckI CheckID = "I"
 	CheckJ CheckID = "J"
 	CheckK CheckID = "K"
+	CheckL CheckID = "L"
 )
 
 // Finding represents a single lint error or warning in a skill directory.

@@ -21,24 +21,31 @@ type Options struct {
 	// RegistrationDocs lists optional repo-root-relative Markdown files checked by Check H
 	// in addition to README.md and AGENTS.md.
 	RegistrationDocs []string
+	// ProtocolRulesFile is an optional path to a JSON rules file enabling Check L
+	// (prose forbidden patterns and point-of-use protocol gates). When empty, Check L is skipped.
+	ProtocolRulesFile string
 }
 
-// LintSkill runs automated quality checks A through K on a single skill directory.
+// LintSkill runs automated quality checks A through L on a single skill directory.
 func LintSkill(skillDir string, strict bool) (SkillReport, error) {
 	return LintSkillWithOptions(skillDir, Options{Strict: strict})
 }
 
-// LintSkillWithOptions runs automated quality checks A through K on a single skill directory with custom options.
+// LintSkillWithOptions runs automated quality checks A through L on a single skill directory with custom options.
 func LintSkillWithOptions(skillDir string, opts Options) (SkillReport, error) {
 	extraDocs, err := validateRegistrationDocs(opts.RegistrationDocs)
 	if err != nil {
 		return SkillReport{}, err
 	}
+	protocolRules, err := loadProtocolRules(opts.ProtocolRulesFile)
+	if err != nil {
+		return SkillReport{}, err
+	}
 	opts.RegistrationDocs = extraDocs
-	return lintSkillWithIndex(skillDir, opts, newRepoIndex())
+	return lintSkillWithIndex(skillDir, opts, newRepoIndex(), protocolRules)
 }
 
-func lintSkillWithIndex(skillDir string, opts Options, idx *repoIndex) (SkillReport, error) {
+func lintSkillWithIndex(skillDir string, opts Options, idx *repoIndex, protocolRules *compiledProtocolRules) (SkillReport, error) {
 	if err := guard.CheckPathAllowed(skillDir); err != nil {
 		return SkillReport{}, err
 	}
@@ -89,6 +96,7 @@ func lintSkillWithIndex(skillDir string, opts Options, idx *repoIndex) (SkillRep
 		index:       idx,
 	})...)
 	findings = append(findings, checkKCommandAndPromptHygiene(loaded.mdContents)...)
+	findings = append(findings, checkLProtocolGatesAndThresholds(protocolRules, skillName, skillContent, loaded.mdContents)...)
 
 	siblingRes := checkGSiblingReferences(siblingCheckInput{
 		skillsRoot:  skillsRoot,
@@ -142,6 +150,10 @@ func LintTargetsWithOptions(targets []string, opts Options) (BatchReport, error)
 	if err != nil {
 		return BatchReport{}, err
 	}
+	protocolRules, err := loadProtocolRules(opts.ProtocolRulesFile)
+	if err != nil {
+		return BatchReport{}, err
+	}
 	opts.RegistrationDocs = extraDocs
 
 	if len(targets) == 0 {
@@ -162,7 +174,7 @@ func LintTargetsWithOptions(targets []string, opts Options) (BatchReport, error)
 				continue
 			}
 			seenDirs.Add(dirAbs)
-			rep, lintErr := lintSkillWithIndex(dirAbs, opts, idx)
+			rep, lintErr := lintSkillWithIndex(dirAbs, opts, idx, protocolRules)
 			if lintErr != nil {
 				return BatchReport{}, lintErr
 			}

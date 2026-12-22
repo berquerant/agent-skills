@@ -56,9 +56,10 @@ Verify: Ambiguous premises (architecture, functional/non-functional requirements
 Execute the investigation focusing on the agreed sources, contextualize findings by version, and verify all facts before formulating reports.
 
 1. **Targeted Exploration**:
+   - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results.
    - Probe the prioritized sources first while respecting confirmed constraints and out-of-scope boundaries.
    - Record exact tool commands, file paths, line ranges, and raw tool outputs.
-   - For high-cost or external commands (e.g., CI logs, release metadata, issue queries, platform APIs), evaluate idempotency and cache stable outputs via `agent-skills-mcp` (`cache_*` tools per `AGENTS.md` Rule 5) to preserve evidence while minimizing repetitive queries.
    - If investigation threatens to become prolonged or stalls, respect interval pacing or consult pacing guidelines.
    - When investigating legacy code, external dependencies/tools, or recurring systemic issues, structure your inquiry across history/purpose/ecosystem breadth (Tinbergen's four questions) and vertical root-cause depth (Iceberg model).
 2. **Version Contextualization and Neighborhood Analysis**:

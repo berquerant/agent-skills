@@ -18,7 +18,7 @@ Instead of pasting static rules into system prompts, use this lightweight router
 
 - Interactive AI agent session with access to workspace and repository tools.
 - Core protocol skills installed in the same skill scope.
-- **Required for core protocol skills**: `agent-skills-mcp` server for snippet, cache, and checkpoint management (`command-snippet`, `snippet-review`, `checkpoint-log`, `explore-plan-execute` caching). If unavailable when a required skill triggers, halt and prompt the user to install or connect it.
+- **Required for core protocol skills**: `agent-skills-mcp` server for snippet, cache, and checkpoint management (`command-snippet`, `command-cache`, `snippet-review`, `checkpoint-log`). If unavailable when a required skill triggers, halt and prompt the user to install or connect it.
 
 ---
 
@@ -41,30 +41,32 @@ Whenever a condition applies, **MUST** load and follow the target skill's `SKILL
 
 | Trigger (Before Acting) | Required Skill(s) |
 |---|---|
-| Shell command (`≥120` chars, `≥3` lines, `≥4` ops, `-c`/`-e`, approval-friction, or reusable/batch inspection) | `command-snippet` → `snippet-review` |
+| Running shell commands (check via `snippet_list` / `snippet_check_inline`; extract when `should_extract: true`, approval friction, or batching applies) | `command-snippet` → `snippet-review` |
+| High-cost or remote read-only fetches (platform APIs, `gh`/`glab`, registry/remote queries, completed CI logs) | `command-cache` |
 | Diagnosing issues, auditing behavior, or evaluating technical claims | `evidentiary-inquiry` |
 | Mutating files, configs, or state on non-trivial tasks | `explore-plan-execute` (or `scrutinize-plan-execute` if high-risk) |
 | Drafting commits, PRs/MRs, or review replies | `change-message` / `review-discussion` |
 | Elevated/approval action (preceding step), blocker, or task completion | `user-notification` |
 
-Verify: All five runtime triggers are adopted as active pre-action gates.
+Verify: All six runtime triggers are adopted as active pre-action gates.
 
 ---
 
 ## Step 3: Prevent Gate Drift During Execution
 
-Maintain strict adherence across multi-turn sessions by checking these six boundaries immediately before acting:
+Maintain strict adherence across multi-turn sessions by checking these seven boundaries immediately before acting:
 
 1. **Pre-Output Check**: Format navigable file paths, workspace targets, and web URLs as clickable, reliable Markdown links (`[label](target)` using `file://` URIs, workspace-root-resolved paths, or complete HTTPS URLs—avoiding cwd-dependent relative paths and redundant parenthetical raw strings). Keep trailing punctuation outside the link, preserve exact characters unescaped, and output unadorned paths/URLs in plain-text or shell contexts.
-2. **Pre-Shell Check**: Check for existing reusable helpers via `snippet_list`, measure command length, line count, and operators before invoking any shell tool, and extract via `command-snippet` when thresholds match or when batching repetitive inspections.
-3. **Pre-Investigation Check**: Use `evidentiary-inquiry` before diagnosing root causes or evaluating technical claims.
-4. **Pre-Edit Check**: Confirm whether the task is non-trivial before mutating files; plan and obtain approval via `explore-plan-execute` or `scrutinize-plan-execute`.
-5. **Pre-Commit / Pre-PR Check**: Draft commit messages, PR descriptions, and review replies with `change-message` and `review-discussion`.
-6. **Pre-Approval & Pre-Finish Check**: Dispatch `user-notification` in a standalone preceding step before approval prompts and before concluding (pairing any `command-snippet` Pre-Execution Notice with the notification tool call in Turn N, then executing in Turn N+1).
+2. **Pre-Shell Check**: Call `snippet_list` to reuse existing helpers and `snippet_check_inline` on the intended command; when `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+3. **Pre-Fetch Check**: Before high-cost or remote read-only fetches (platform APIs, `gh`/`glab`, registry/remote queries), follow `command-cache`: call `cache_get` first and store only idempotent, exit-`0` results via `cache_set` with explicit TTLs.
+4. **Pre-Investigation Check**: Use `evidentiary-inquiry` before diagnosing root causes or evaluating technical claims.
+5. **Pre-Edit Check**: Confirm whether the task is non-trivial before mutating files; plan and obtain approval via `explore-plan-execute` or `scrutinize-plan-execute`.
+6. **Pre-Commit / Pre-PR Check**: Draft commit messages, PR descriptions, and review replies with `change-message` and `review-discussion`.
+7. **Pre-Approval & Pre-Finish Check**: Dispatch `user-notification` in a standalone preceding step before approval prompts and before concluding (pairing any `command-snippet` Pre-Execution Notice with the notification tool call in Turn N, then executing in Turn N+1).
 
 Do not rationalize skipping a gate because a task feels small or urgent—the trigger table overrides ad-hoc shortcuts.
 
-Verify: Pre-action checks are bound to every output, shell call, investigation, edit, commit/PR, approval, and completion.
+Verify: Pre-action checks are bound to every output, shell call, remote fetch, investigation, edit, commit/PR, approval, and completion.
 
 ---
 

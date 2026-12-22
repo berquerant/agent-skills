@@ -23,6 +23,26 @@ import (
 // ServerName is the canonical MCP server implementation name.
 const ServerName = "agent-skills-mcp"
 
+const (
+	snippetGateInstruction = "Before running shell commands, call snippet_list and snippet_check_inline; when should_extract is true or approval friction applies, follow command-snippet."
+	cacheGateInstruction   = "Before high-cost or remote read-only fetches (APIs, gh/glab, registry queries), call cache_get first and store only idempotent exit-0 results via cache_set per command-cache."
+)
+
+// ServerInstructions builds MCP initialize instructions scoped to the enabled features
+// so clients are only instructed to call tools registered on this server instance.
+// It inspects cfg.Enabled directly and assumes the default feature registry is used
+// when called from New with a nil Options.Registry.
+func ServerInstructions(enabled map[string]bool) string {
+	var lines []string
+	if enabled["snippet-manager"] {
+		lines = append(lines, snippetGateInstruction)
+	}
+	if enabled["cache"] {
+		lines = append(lines, cacheGateInstruction)
+	}
+	return strings.Join(lines, "\n")
+}
+
 // Options configures optional dependencies for server.New.
 type Options struct {
 	Registry *feature.Registry
@@ -81,7 +101,9 @@ func New(cfg *feature.Config, opts Options) (*Instance, error) {
 	mcpSrv := mcp.NewServer(&mcp.Implementation{
 		Name:    ServerName,
 		Version: version,
-	}, nil)
+	}, &mcp.ServerOptions{
+		Instructions: ServerInstructions(cfg.Enabled),
+	})
 
 	env := cfg.ToEnv(logSetup.logger, opts.Clock)
 	active, err := reg.RegisterEnabled(mcpSrv, env, cfg.Enabled)

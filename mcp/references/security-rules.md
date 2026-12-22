@@ -62,3 +62,9 @@ Use the following loop whenever new credential formats, tool configs, or false p
    ```
    Package initialization validates JSON structure and compiles every regex; any invalid pattern fails tests immediately.
 4. **Review & Commit**: Confirm no real secrets or personal paths appear in the diff and commit with Conventional Commits (e.g., `fix(mcp): add <provider> credential rule to guard rules.json`).
+
+---
+
+## 5. Static-Analysis Hazard Catalog (`internal/snippet/hazard_rules.json`)
+
+Language-specific hazard dictionaries used by `snippet_audit` (shell targets, dense text engines, inline script heuristics, Go unsafe imports/exec calls, and Python eval/exec/async APIs) are maintained separately in embedded [`mcp/internal/snippet/hazard_rules.json`](../internal/snippet/hazard_rules.json) and validated fail-fast at package initialization by [`hazard_rules.go`](../internal/snippet/hazard_rules.go) / [`hazard_rules_test.go`](../internal/snippet/hazard_rules_test.go). Update that catalog and its tests using the same synthetic-coverage workflow above whenever adding new language hazards.
