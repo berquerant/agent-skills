@@ -1,6 +1,8 @@
 [tools]
 go = "1.27.5"
 golangci-lint = "2.15.0"
+node = "26.15.1"
+"npm:@modelcontextprotocol/inspector" = "2.20.0"
 "pipx:lizard" = "1.26.1"
 python = "3.15.3"
 shellcheck = "0.12.0"
@@ -78,9 +80,14 @@ run = "./bin/check-file-lines.sh 400 mcp"
 description = "Verify every Go package in mcp has a doc.go (package comment only) and README.md"
 run = "./bin/check-mcp-package-docs.sh mcp"
 
+[tasks."mcp:inspector-lint"]
+description = "Verify MCP tool schemas pass @modelcontextprotocol/inspector strict checks with zero warnings"
+depends = ["mcp:build"]
+run = "./bin/check-mcp-inspector.sh mcp/bin/agent-skills-mcp"
+
 [tasks."mcp:lint"]
 description = "Run all lint and doc checks on mcp module"
-depends = ["mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "lizard"]
+depends = ["mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "mcp:inspector-lint", "lizard"]
 
 [tasks."mcp:test"]
 description = "Run agent-skills-mcp tests with coverage and race detector"

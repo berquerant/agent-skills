@@ -133,6 +133,7 @@ flowchart TD
   - `mise run mcp:golangci-lint` (`golangci-lint run --no-config --build-tags=e2e`)
   - `mise run mcp:file-lines` (`./bin/check-file-lines.sh 400 mcp`)
   - `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh mcp`)
+  - `mise run mcp:inspector-lint` (`./bin/check-mcp-inspector.sh mcp/bin/agent-skills-mcp`, via `@modelcontextprotocol/inspector`)
   - `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (regenerates and checks `mcp/README.md`)
   - `mise run lizard` (complexity check)
 

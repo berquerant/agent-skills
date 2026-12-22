@@ -97,7 +97,19 @@ func AddSafeToolWithMax[In, Out any](
 		return nil, out, nil
 	}
 
-	mcp.AddTool(s, opts.Tool, wrapper)
+	tool := *opts.Tool
+	if tool.InputSchema == nil {
+		if schema, err := inferNormalizedSchema[In](false); err == nil && schema != nil {
+			tool.InputSchema = schema
+		}
+	}
+	if tool.OutputSchema == nil {
+		if schema, err := inferNormalizedSchema[Out](true); err == nil && schema != nil {
+			tool.OutputSchema = schema
+		}
+	}
+
+	mcp.AddTool(s, &tool, wrapper)
 }
 
 type toolCallLog[In, Out any] struct {
