@@ -135,7 +135,6 @@ flowchart TD
   - `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh mcp`)
   - `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (regenerates and checks `mcp/README.md`)
   - `mise run lizard` (complexity check)
-  - `mise run scc` (code and complexity report)
 
 ---
 

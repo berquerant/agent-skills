@@ -237,7 +237,7 @@ git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skill
 
 For skill authoring, maintenance, and interoperability rules for AI agents operating in this repository, see [`AGENTS.md`](AGENTS.md).
 
-This repository uses [mise](https://mise.jdx.dev/) to manage development tools (`go`, `golangci-lint`, `lizard`, `python`, `scc`, `shellcheck`, `shfmt`).
+This repository uses [mise](https://mise.jdx.dev/) to manage development tools (`go`, `golangci-lint`, `lizard`, `python`, `shellcheck`, `shfmt`).
 
 ```bash
 # Install development tools
