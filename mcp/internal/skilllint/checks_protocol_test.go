@@ -106,6 +106,9 @@ func TestCheckLProtocolGatesAndThresholds(t *testing.T) {
 				require.NotEmpty(t, checkLFindings, "expected Check L finding")
 				assert.Equal(t, SeverityWarning, checkLFindings[0].Severity)
 				assert.Contains(t, checkLFindings[0].Message, tt.wantMsgMatch)
+				if checkLFindings[0].Line > 0 {
+					assert.NotContains(t, checkLFindings[0].Message, "SKILL.md:")
+				}
 			} else {
 				assert.Empty(t, checkLFindings, "unexpected Check L finding: %+v", checkLFindings)
 			}

@@ -36,7 +36,7 @@ Implements the stateless static linter for automated Agent Skills Specification 
 | [`checks_meta.go`](checks_meta.go) | Frontmatter, naming, description, and structural section checks (`Checks A–D`). |
 | [`checks_links.go`](checks_links.go) | Relative link integrity, portability/secret scanning, script permissions, external URL inventory, and command/prompt hygiene (`Checks E, F, J, K`). |
 | [`checks_repo.go`](checks_repo.go) | Sibling references, cross-skill link detection, repository catalog registration, and duplicate reference headings (`Checks G, H, I`). |
-| [`checks_protocol.go`](checks_protocol.go) | Opt-in JSON-driven protocol gate and prose threshold rules loader & evaluator (`Check L`). |
+| [`checks_protocol.go`](checks_protocol.go) | Opt-in JSON-driven protocol gate and prose threshold rules loader & evaluator (`Check L`). Note: `prose_forbidden_patterns` skips fenced code blocks, while `gate_requirements` evaluates the raw `SKILL.md` content as a whole (including frontmatter and fenced code blocks). |
 | [`render.go`](render.go) | `RenderOutput` for Markdown and JSON CLI report formatting. |
 | [`skilllint_test.go`](skilllint_test.go), [`checks_protocol_test.go`](checks_protocol_test.go), [`render_test.go`](render_test.go) | Table-driven tests covering checks A–L, opt-in protocol rules JSON, strict mode, and Markdown/JSON rendering. |
 

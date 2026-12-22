@@ -30,6 +30,8 @@ const (
 
 // ServerInstructions builds MCP initialize instructions scoped to the enabled features
 // so clients are only instructed to call tools registered on this server instance.
+// It inspects cfg.Enabled directly and assumes the default feature registry is used
+// when called from New with a nil Options.Registry.
 func ServerInstructions(enabled map[string]bool) string {
 	var lines []string
 	if enabled["snippet-manager"] {

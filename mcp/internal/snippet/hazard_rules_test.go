@@ -8,16 +8,17 @@ import (
 )
 
 func TestEmbeddedHazardRulesLoaded(t *testing.T) {
-	require.NoError(t, loadEmbeddedHazardRules())
-	assert.True(t, hazardRules.shell.shellNames.Has("bash"))
-	assert.True(t, hazardRules.shell.denseTextEngines.Has("awk"))
-	assert.Contains(t, hazardRules.shell.inlineScriptComplexTokens, `\"`)
-	assert.Contains(t, hazardRules.shell.inlineScriptComplexTokens, `\'`)
-	assert.NotEmpty(t, hazardRules.goLang.unsafeImports["unsafe"])
-	assert.True(t, hazardRules.goLang.lowLevelExecCalls.Has("syscall.Exec"))
-	assert.True(t, hazardRules.python.evalBuiltins.Has("eval"))
-	assert.True(t, hazardRules.python.subprocessExecFuncs.Has("Popen"))
-	assert.True(t, hazardRules.python.asyncCalls["asyncio"].Has("create_task"))
+	rules, err := parseEmbeddedHazardRules()
+	require.NoError(t, err)
+	assert.True(t, rules.shell.shellNames.Has("bash"))
+	assert.True(t, rules.shell.denseTextEngines.Has("awk"))
+	assert.Contains(t, rules.shell.inlineScriptComplexTokens, `\"`)
+	assert.Contains(t, rules.shell.inlineScriptComplexTokens, `\'`)
+	assert.NotEmpty(t, rules.goLang.unsafeImports["unsafe"])
+	assert.True(t, rules.goLang.lowLevelExecCalls.Has("syscall.Exec"))
+	assert.True(t, rules.python.evalBuiltins.Has("eval"))
+	assert.True(t, rules.python.subprocessExecFuncs.Has("Popen"))
+	assert.True(t, rules.python.asyncCalls["asyncio"].Has("create_task"))
 }
 
 func TestCompileHazardRulesValidation(t *testing.T) {
@@ -57,6 +58,16 @@ func TestCompileHazardRulesValidation(t *testing.T) {
 			name:    "empty dense_text_engines",
 			mutate:  func(c *hazardRulesConfig) { c.Shell.DenseTextEngines = nil },
 			wantErr: "shell.dense_text_engines",
+		},
+		{
+			name:    "empty entry in inline_script_complex_tokens",
+			mutate:  func(c *hazardRulesConfig) { c.Shell.InlineScriptComplexTokens = []string{";", ""} },
+			wantErr: "shell.inline_script_complex_tokens[1]",
+		},
+		{
+			name:    "empty entry in inline_script_control_keywords",
+			mutate:  func(c *hazardRulesConfig) { c.Shell.InlineScriptControlKeywords = []string{""} },
+			wantErr: "shell.inline_script_control_keywords[0]",
 		},
 		{
 			name:    "empty go unsafe_imports",

@@ -67,9 +67,6 @@ func loadProtocolRules(rulesPath string) (*compiledProtocolRules, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read protocol_rules %q: %w", rulesPath, err)
 	}
-	if len(raw) > maxLintFileBytes {
-		return nil, fmt.Errorf("protocol_rules %q exceeds max size (%d bytes)", rulesPath, maxLintFileBytes)
-	}
 	var cfg protocolRulesConfig
 	if err := json.Unmarshal(raw, &cfg); err != nil {
 		return nil, fmt.Errorf("decode protocol_rules %q: %w", rulesPath, err)
@@ -199,7 +196,7 @@ func checkProseForbiddenPatterns(rules []compiledProseRule, skillName string, md
 						Severity: SeverityWarning,
 						File:     rel,
 						Line:     idx + 1,
-						Message:  fmt.Sprintf("%s (%s:%d)", rule.message, rel, idx+1),
+						Message:  rule.message,
 					})
 				}
 			}
@@ -208,6 +205,8 @@ func checkProseForbiddenPatterns(rules []compiledProseRule, skillName string, md
 	return findings
 }
 
+// checkGateRequirements matches each rule's trigger_pattern and required_substring
+// against the raw SKILL.md content as a whole (including frontmatter and fenced code blocks).
 func checkGateRequirements(rules []compiledGateRule, skillName string, skillContent string) []Finding {
 	var findings []Finding
 	for _, rule := range rules {

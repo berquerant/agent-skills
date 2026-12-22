@@ -72,22 +72,19 @@ type compiledPythonHazardRules struct {
 var hazardRules compiledHazardRules
 
 func init() {
-	if err := loadEmbeddedHazardRules(); err != nil {
+	compiled, err := parseEmbeddedHazardRules()
+	if err != nil {
 		panic(fmt.Sprintf("snippet: failed to load embedded hazard_rules.json: %v", err))
 	}
+	hazardRules = compiled
 }
 
-func loadEmbeddedHazardRules() error {
+func parseEmbeddedHazardRules() (compiledHazardRules, error) {
 	var cfg hazardRulesConfig
 	if err := json.Unmarshal(embeddedHazardRulesJSON, &cfg); err != nil {
-		return fmt.Errorf("decode hazard_rules.json: %w", err)
+		return compiledHazardRules{}, fmt.Errorf("decode hazard_rules.json: %w", err)
 	}
-	compiled, err := compileHazardRules(cfg)
-	if err != nil {
-		return err
-	}
-	hazardRules = compiled
-	return nil
+	return compileHazardRules(cfg)
 }
 
 func compileHazardRules(cfg hazardRulesConfig) (compiledHazardRules, error) {
@@ -122,8 +119,18 @@ func compileShellHazardRules(cfg shellHazardRulesConfig) (compiledShellHazardRul
 	if len(cfg.InlineScriptComplexTokens) == 0 {
 		return compiledShellHazardRules{}, fmt.Errorf("shell.inline_script_complex_tokens must not be empty")
 	}
+	for i, tok := range cfg.InlineScriptComplexTokens {
+		if tok == "" {
+			return compiledShellHazardRules{}, fmt.Errorf("shell.inline_script_complex_tokens[%d] must not be empty", i)
+		}
+	}
 	if len(cfg.InlineScriptControlKeywords) == 0 {
 		return compiledShellHazardRules{}, fmt.Errorf("shell.inline_script_control_keywords must not be empty")
+	}
+	for i, kw := range cfg.InlineScriptControlKeywords {
+		if kw == "" {
+			return compiledShellHazardRules{}, fmt.Errorf("shell.inline_script_control_keywords[%d] must not be empty", i)
+		}
 	}
 	return compiledShellHazardRules{
 		shellNames:                  shellNames,
