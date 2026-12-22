@@ -33,7 +33,7 @@ flowchart TD
     end
 
     subgraph Meta ["6. Meta & Lifecycle"]
-        META["Skill Development<br/>(skill-creator, skill-review, skill-modernize, mcp-creator, agent-retrospective)"]
+        META["Skill Development<br/>(skill-creator, skill-review, skill-modernize, repo-health-audit, mcp-creator, agent-retrospective)"]
     end
 
     %% High-level hand-offs
@@ -218,6 +218,7 @@ flowchart TD
         SC["skill-creator<br/>(Scaffold new skills adhering to spec)"]
         SR["skill-review<br/>(Read-only audit: checks A-K)"]
         SM["skill-modernize<br/>(Frontier model alignment & remediation)"]
+        RHA["repo-health-audit<br/>(Repo-local read-only cross-artifact audit)"]
         MC["mcp-creator<br/>(Scaffold Python/TS MCP servers)"]
         AR["agent-retrospective<br/>(Transcript & session log mining)"]
     end
@@ -249,6 +250,12 @@ flowchart TD
     SM -->|"Orchestrates phased modernisation"| SG
     SM -->|"Orchestrates structural fixes"| RF
     SM -->|"Orchestrates doc updates"| DR
+
+    RHA -->|"Phased [F] / drift fixes"| RR
+    RHA -->|"Step-gated fixes"| SG
+    RHA -->|"Structural fixes"| RF
+    RHA -->|"Guideline & doc polish"| DR
+    RHA -->|"Mechanizable ruler gaps"| SM
 ```
 
 ---
@@ -256,7 +263,7 @@ flowchart TD
 ## 6. Interoperability Principles
 
 1. **Intent-Driven Dispatch & Pipeline Routing**: `skill-router` acts as a read-only entrypoint dispatcher to analyze context, map user intent, and present an explicit sequential pipeline for user sign-off before executing any skill.
-2. **Read-Only vs. Mutation Separation**: Audit and investigation skills (`project-audit`, `project-status`, `code-review`, `doc-review`, `sandbox-review`, `skill-review`, `evidentiary-inquiry`, `oss-evaluation`, `doctor`, `snippet-review`, `skill-router`, `agent-retrospective`) are strictly read-only and never mutate files. When changes are required, they suggest mutation skills (`review-remediation`, `refactor`, `doc-refactor`, `step-gate`, `diff-continue`).
+2. **Read-Only vs. Mutation Separation**: Audit and investigation skills (`project-audit`, `project-status`, `code-review`, `doc-review`, `sandbox-review`, `skill-review`, `repo-health-audit`, `evidentiary-inquiry`, `oss-evaluation`, `doctor`, `snippet-review`, `skill-router`, `agent-retrospective`) are strictly read-only and never mutate files. When changes are required, they suggest mutation skills (`review-remediation`, `refactor`, `doc-refactor`, `step-gate`, `diff-continue`).
 3. **Sequential Hand-off (User-in-the-Loop)**: Rather than calling other skills directly in a deep nested chain, skills present findings and recommend the next skill for the user to approve.
 4. **Self-Contained References (No Cross-Skill File Links)**: Skills must never link to another skill's `references/`, `scripts/`, `examples/`, `resources/`, or internal files via relative paths (`../<sibling>/references/...`), because each skill must remain independently distributable and self-contained. When criteria overlap across skills, summarize the essential rules locally (or maintain a local `references/` file) and refer to sibling skills by name for sequential hand-off.
 5. **Gate Ownership**: When a skill's guidance or artifact is used inside another workflow, the calling workflow owns the approval gates; avoid introducing duplicate or redundant approval checkpoints.
