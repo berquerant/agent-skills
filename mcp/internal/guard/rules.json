@@ -1,85 +1,103 @@
 {
-  "sensitive_filenames": [
-    ".env",
-    ".env.local",
-    ".env.development",
-    ".env.staging",
-    ".env.production",
-    ".npmrc",
-    ".pypirc",
-    ".netrc",
-    ".htpasswd",
-    ".git-credentials",
-    "id_rsa",
-    "id_ed25519",
-    "id_ecdsa",
-    "id_dsa",
-    "credentials.json",
-    "service-account.json",
-    "terraform.tfstate",
-    "terraform.tfstate.backup",
-    "terraform.tfvars",
-    "kubeconfig"
-  ],
-  "sensitive_extensions": [
-    ".pem",
-    ".key",
-    ".p12",
-    ".pfx",
-    ".jks",
-    ".keystore",
-    ".asc",
-    ".ovpn",
-    ".kdbx"
-  ],
+  "sensitive_filenames": {
+    "reason": "commonly stores credentials, private keys, or infrastructure secrets",
+    "items": [
+      ".env",
+      ".env.local",
+      ".env.development",
+      ".env.staging",
+      ".env.production",
+      ".npmrc",
+      ".pypirc",
+      ".netrc",
+      ".htpasswd",
+      ".git-credentials",
+      "id_rsa",
+      "id_ed25519",
+      "id_ecdsa",
+      "id_dsa",
+      "credentials.json",
+      "service-account.json",
+      "terraform.tfstate",
+      "terraform.tfstate.backup",
+      "terraform.tfvars",
+      "kubeconfig"
+    ]
+  },
+  "sensitive_extensions": {
+    "reason": "commonly contains private keys, certificates, or encrypted credential stores",
+    "items": [
+      ".pem",
+      ".key",
+      ".p12",
+      ".pfx",
+      ".jks",
+      ".keystore",
+      ".asc",
+      ".ovpn",
+      ".kdbx"
+    ]
+  },
   "sensitive_path_patterns": [
     {
       "name": "AWS config/credentials",
-      "pattern": "(?i)(^|/)(\\.aws/credentials|\\.aws/config)$"
+      "pattern": "(?i)(^|/)(\\.aws/credentials|\\.aws/config)$",
+      "reason": "stores AWS access keys, session tokens, or CLI profile settings"
     },
     {
       "name": "SSH directory",
-      "pattern": "(?i)(^|/)(\\.ssh/[^/]+.*)$"
+      "pattern": "(?i)(^|/)(\\.ssh/[^/]+.*)$",
+      "reason": "contains SSH private keys, host configs, or authorized keys"
     },
     {
       "name": "GnuPG directory",
-      "pattern": "(?i)(^|/)(\\.gnupg/[^/]+.*)$"
+      "pattern": "(?i)(^|/)(\\.gnupg/[^/]+.*)$",
+      "reason": "contains GPG private keyrings and trust databases"
     },
     {
       "name": "Docker config",
-      "pattern": "(?i)(^|/)(\\.docker/config\\.json)$"
+      "pattern": "(?i)(^|/)(\\.docker/config\\.json)$",
+      "reason": "stores Docker registry authentication tokens"
     },
     {
       "name": "Kubeconfig",
-      "pattern": "(?i)(^|/)(\\.kube/config)$"
+      "pattern": "(?i)(^|/)(\\.kube/config)$",
+      "reason": "stores Kubernetes cluster credentials and client certificates"
     },
     {
       "name": "Google Cloud config",
-      "pattern": "(?i)(^|/)(\\.config/gcloud/[^/]+.*)$"
+      "pattern": "(?i)(^|/)(\\.config/gcloud/[^/]+.*)$",
+      "reason": "stores Google Cloud CLI credentials and access tokens"
     },
     {
       "name": "GitHub CLI hosts config",
-      "pattern": "(?i)(^|/)(\\.config/gh/hosts\\.yml)$"
+      "pattern": "(?i)(^|/)(\\.config/gh/hosts\\.yml)$",
+      "reason": "stores GitHub CLI OAuth tokens"
     },
     {
       "name": "GitLab CLI config",
-      "pattern": "(?i)(^|/)(\\.config/glab-cli/[^/]+.*)$"
+      "pattern": "(?i)(^|/)(\\.config/glab-cli/[^/]+.*)$",
+      "reason": "stores GitLab CLI authentication tokens"
     },
     {
       "name": "Azure CLI config",
-      "pattern": "(?i)(^|/)(\\.azure/[^/]+.*)$"
+      "pattern": "(?i)(^|/)(\\.azure/[^/]+.*)$",
+      "reason": "stores Azure CLI authentication tokens and session caches"
     },
     {
       "name": "Git repository config",
-      "pattern": "(?i)(^|/)(\\.git/config)$"
+      "pattern": "(?i)(^|/)(\\.git/config)$",
+      "reason": "may contain embedded remote credentials or repository-level hooks"
     },
     {
       "name": "Git hooks directory",
-      "pattern": "(?i)(^|/)(\\.git/hooks/[^/]+.*)$"
+      "pattern": "(?i)(^|/)(\\.git/hooks/[^/]+.*)$",
+      "reason": "contains executable scripts triggered automatically by git operations"
     },
     {
       "name": "System auth file",
-      "pattern": "(?i)(^|/)etc/(shadow|passwd|sudoers)$"
+      "pattern": "(?i)(^|/)etc/(shadow|passwd|sudoers)$",
+      "reason": "contains OS account, password hash, or sudo privilege definitions"
     }
   ],
   "sensitive_key_substrings": [
@@ -106,55 +124,68 @@
   "secret_value_patterns": [
     {
       "name": "AWS Access Key",
-      "pattern": "\\b(A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}\\b"
+      "pattern": "\\b(A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}\\b",
+      "reason": "grants programmatic access to AWS resources"
     },
     {
       "name": "GitHub Token",
-      "pattern": "\\b(gh[pousr]_[A-Za-z0-9_]{20,255}|github_pat_[A-Za-z0-9_]{20,255})\\b"
+      "pattern": "\\b(gh[pousr]_[A-Za-z0-9_]{20,255}|github_pat_[A-Za-z0-9_]{20,255})\\b",
+      "reason": "authenticates GitHub API and repository operations"
     },
     {
       "name": "GitLab Token",
-      "pattern": "\\bglpat-[A-Za-z0-9_\\-=]{20,}\\b"
+      "pattern": "\\bglpat-[A-Za-z0-9_\\-=]{20,}\\b",
+      "reason": "authenticates GitLab API and repository operations"
     },
     {
       "name": "Slack Token",
-      "pattern": "\\bxox[baprs]-[0-9]{10,13}-[0-9]{10,13}-[a-zA-Z0-9]{24,32}\\b"
+      "pattern": "\\bxox[baprs]-[0-9]{10,13}-[0-9]{10,13}-[a-zA-Z0-9]{24,32}\\b",
+      "reason": "authenticates Slack workspace API requests"
     },
     {
       "name": "OpenAI API Key",
-      "pattern": "\\bsk-(proj|svcacct)-[A-Za-z0-9_-]{20,}\\b"
+      "pattern": "\\bsk-(proj|svcacct)-[A-Za-z0-9_-]{20,}\\b",
+      "reason": "authenticates billed OpenAI API requests"
     },
     {
       "name": "Anthropic API Key",
-      "pattern": "\\bsk-ant-api03-[A-Za-z0-9_-]{20,}\\b"
+      "pattern": "\\bsk-ant-api03-[A-Za-z0-9_-]{20,}\\b",
+      "reason": "authenticates billed Anthropic API requests"
     },
     {
       "name": "GCP API Key",
-      "pattern": "\\bAIza[0-9A-Za-z\\-_]{35}\\b"
+      "pattern": "\\bAIza[0-9A-Za-z\\-_]{35}\\b",
+      "reason": "authenticates Google Cloud Platform API requests"
     },
     {
       "name": "Stripe Key",
-      "pattern": "\\b(sk|rk)_live_[0-9a-zA-Z]{24,99}\\b"
+      "pattern": "\\b(sk|rk)_live_[0-9a-zA-Z]{24,99}\\b",
+      "reason": "grants live access to Stripe payment and billing APIs"
     },
     {
       "name": "Private Key Block",
-      "pattern": "-----BEGIN (RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY-----"
+      "pattern": "-----BEGIN (RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY-----",
+      "reason": "contains raw asymmetric private key material"
     },
     {
       "name": "JSON Web Token",
-      "pattern": "\\beyJ[A-Za-z0-9_-]{10,}\\.eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b"
+      "pattern": "\\beyJ[A-Za-z0-9_-]{10,}\\.eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b",
+      "reason": "carries signed authentication or session claims"
     },
     {
       "name": "URI with Credentials",
-      "pattern": "\\b[a-zA-Z][a-zA-Z0-9+.-]*://[^/\\s:@]+:[^/\\s:@]+@[^/\\s]+\\b"
+      "pattern": "\\b[a-zA-Z][a-zA-Z0-9+.-]*://[^/\\s:@]+:[^/\\s:@]+@[^/\\s]+\\b",
+      "reason": "embeds plaintext username and password in a connection URI"
     },
     {
       "name": "Age Secret Key",
-      "pattern": "\\bAGE-SECRET-KEY-1[0-9A-Z]{58}\\b"
+      "pattern": "\\bAGE-SECRET-KEY-1[0-9A-Z]{58}\\b",
+      "reason": "decrypts age-encrypted secrets and files"
     },
     {
       "name": "HTTP Bearer Token",
-      "pattern": "(?i)\\bAuthorization:[ \\t]+Bearer[ \\t]+[A-Za-z0-9._~+/=-]{20,}\\b"
+      "pattern": "(?i)\\bAuthorization:[ \\t]+Bearer[ \\t]+[A-Za-z0-9._~+/=-]{20,}\\b",
+      "reason": "carries an active HTTP bearer authentication credential"
     }
   ],
   "dynamic_command_rules": {

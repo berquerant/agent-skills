@@ -32,14 +32,14 @@ func runGuardrailsE2E(t *testing.T, h *mcpHarness) {
 			dir:       "/etc",
 			args:      []string{"/etc/passwd"},
 			stdout:    "ok",
-			wantInMsg: "sensitive",
+			wantInMsg: "System auth file:",
 		},
 		{
 			name:      "reject synthetic bearer token in stdout",
 			dir:       "/workspace/sample",
 			args:      []string{"status"},
 			stdout:    "Authorization: Bearer synthetic_token_0123456789abcdef",
-			wantInMsg: "HTTP Bearer Token",
+			wantInMsg: "HTTP Bearer Token:",
 		},
 	}
 

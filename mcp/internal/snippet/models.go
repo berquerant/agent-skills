@@ -35,6 +35,7 @@ type Hazard struct {
 	Kind    HazardKind `json:"kind"`
 	Line    int        `json:"line"`
 	Detail  string     `json:"detail"`
+	Reason  string     `json:"reason,omitempty"`
 	HighSev bool       `json:"high_severity"`
 }
 

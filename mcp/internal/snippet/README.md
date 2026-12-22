@@ -20,7 +20,7 @@ Implements the stateless `snippet-analyzer` MCP feature performing syntax-tree s
 - **Parser-library decoupling**: `internal/snippet` imports only `internal/syntaxtree` and `internal/syntaxtree/parsers`, never concrete AST/CST parser libraries directly.
 - **Fail-closed syntax checking**: Any parse error immediately returns `OK: false` (`analysis_failed`) without heuristic fallback.
 - **Pure Go static analysis**: Target snippet code is never executed, no host files are read, and no external binaries are invoked.
-- **Declarative rule reuse**: Dynamic command wrappers, multi-subcommand CLIs, and inline interpreters are sourced from [`internal/guard/rules.json`](../guard/rules.json), while language-specific hazard catalogs (shell targets, dense text engines, Go unsafe imports/exec calls, Python eval/exec/async APIs, and inline script heuristics) live in embedded [`hazard_rules.json`](hazard_rules.json).
+- **Declarative rule reuse**: Dynamic command wrappers, multi-subcommand CLIs, and inline interpreters are sourced from [`internal/guard/rules.json`](../guard/rules.json), while language-specific hazard catalogs (shell targets, dense text engines, Go unsafe imports/exec calls, Python eval/exec/async APIs, and inline script heuristics) live in embedded [`hazard_rules.json`](hazard_rules.json). Violation-defining hazard entries include a required `reason` field populated into `Hazard.Reason`.
 
 ## File Layout
 

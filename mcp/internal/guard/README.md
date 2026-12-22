@@ -18,7 +18,7 @@ Centralized security guardrail package enforcing sensitive path blocking, secret
 
 ## Invariants & Security Boundaries
 
-- **Declarative catalog separation**: Security rules live in [`rules.json`](rules.json) rather than ad-hoc inline regexes. Invalid or empty rule catalogs fail fast in `init()`.
+- **Declarative catalog separation**: Security rules live in [`rules.json`](rules.json) rather than ad-hoc inline regexes. Violation-defining sections (`sensitive_filenames`, `sensitive_extensions`, `sensitive_path_patterns`, `secret_value_patterns`) require a non-empty `reason` surfaced in `CheckPathAllowed` / `CheckNoSecrets` errors; invalid or empty rule catalogs fail fast in `init()`.
 - **Symlink-aware path checking**: `CheckPathAllowed` evaluates both the input path and its best-effort resolved symlink target (walking up to the nearest existing ancestor for non-existent target files).
 - **Flag-value normalization**: Leading `-flag=path` tokens are unpacked before path classification so sensitive path arguments cannot hide behind flag prefixes.
 - **Rule maintenance**: See [`security-rules.md`](../../references/security-rules.md) for rule inclusion criteria and update procedures.
@@ -33,7 +33,7 @@ Centralized security guardrail package enforcing sensitive path blocking, secret
 | [`paths.go`](paths.go) | `IsSensitivePath`, `CheckPathAllowed`, and ancestor-walking symlink resolution. |
 | [`secrets.go`](secrets.go) | `ScanTextForSecrets`, `CheckNoSecrets`, and `RedactSecretsInString`. |
 | [`keys.go`](keys.go) | `RedactedMask`, `IsSensitiveKey`, and recursive JSON-based `SanitizeForLog`. |
-| [`guard_test.go`](guard_test.go) | Table-driven tests covering path rules, symlink traversal, secret detection, log sanitization, and embedded rule validation. |
+| [`guard_test.go`](guard_test.go), [`rules_test.go`](rules_test.go) | Table-driven tests covering path rules, symlink traversal, secret detection, log sanitization, and embedded/schema rule validation. |
 
 ## Testing
 

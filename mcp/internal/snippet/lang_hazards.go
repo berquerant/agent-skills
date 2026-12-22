@@ -11,11 +11,12 @@ func (c *treeCollector) inspectImportConstruct(name string, line int) {
 	if c.lang != "go" {
 		return
 	}
-	if detail, unsafe := hazardRules.goLang.unsafeImports[name]; unsafe {
+	if rule, unsafe := hazardRules.goLang.unsafeImports[name]; unsafe {
 		c.addHazard(Hazard{
 			Kind:    HazardUnsafeConstruct,
 			Line:    line,
-			Detail:  detail,
+			Detail:  rule.detail,
+			Reason:  rule.reason,
 			HighSev: true,
 		})
 	}
@@ -29,11 +30,12 @@ func (c *treeCollector) inspectGoCall(call *syntaxtree.CallDetail, line int) {
 		c.metrics.TrapCount++
 		return
 	}
-	if hazardRules.goLang.lowLevelExecCalls.Has(qualifiedCallKey(call.Qualifier, call.Name)) {
+	if reason, ok := hazardRules.goLang.lowLevelExecCalls[qualifiedCallKey(call.Qualifier, call.Name)]; ok {
 		c.addHazard(Hazard{
 			Kind:    HazardDynamicCommand,
 			Line:    line,
 			Detail:  fmt.Sprintf("low-level process execution via %s.%s", call.Qualifier, call.Name),
+			Reason:  reason,
 			HighSev: true,
 		})
 		return
@@ -80,6 +82,7 @@ func (c *treeCollector) inspectPythonDynamicEval(call *syntaxtree.CallDetail, li
 			Kind:    HazardEval,
 			Line:    line,
 			Detail:  fmt.Sprintf("dynamic evaluation via %s()", call.Name),
+			Reason:  hazardRules.python.evalBuiltinsReason,
 			HighSev: true,
 		})
 		return true
@@ -112,30 +115,33 @@ func (c *treeCollector) inspectPythonAsyncOrSignal(call *syntaxtree.CallDetail) 
 // (system, popen, exec*, spawn*) and delegates subprocess.* calls to
 // inspectPythonSubprocess.
 func (c *treeCollector) inspectPythonProcessCall(call *syntaxtree.CallDetail, line int) {
-	if call.Qualifier == "os" && isPythonOSExecFunc(call.Name) {
-		c.addHazard(Hazard{
-			Kind:    HazardDynamicCommand,
-			Line:    line,
-			Detail:  fmt.Sprintf("shell/process execution via os.%s()", call.Name),
-			HighSev: true,
-		})
-		return
+	if call.Qualifier == "os" {
+		if reason, ok := pythonOSExecReason(call.Name); ok {
+			c.addHazard(Hazard{
+				Kind:    HazardDynamicCommand,
+				Line:    line,
+				Detail:  fmt.Sprintf("shell/process execution via os.%s()", call.Name),
+				Reason:  reason,
+				HighSev: true,
+			})
+			return
+		}
 	}
 	if call.Qualifier == "subprocess" && hazardRules.python.subprocessExecFuncs.Has(call.Name) {
 		c.inspectPythonSubprocess(call, line)
 	}
 }
 
-func isPythonOSExecFunc(name string) bool {
+func pythonOSExecReason(name string) (string, bool) {
 	if hazardRules.python.osExecExact.Has(name) {
-		return true
+		return hazardRules.python.osExecExactReason, true
 	}
 	for _, prefix := range hazardRules.python.osExecPrefixes {
 		if strings.HasPrefix(name, prefix) {
-			return true
+			return hazardRules.python.osExecPrefixesReason, true
 		}
 	}
-	return false
+	return "", false
 }
 
 // inspectPythonSubprocess fails closed on any non-falsy `shell=` keyword

@@ -24,11 +24,11 @@ All guard rules live in [`mcp/internal/guard/rules.json`](../internal/guard/rule
 
 | JSON Section | Purpose | Example |
 |---|---|---|
-| `sensitive_filenames` | Exact lowercase basenames denied from reading, caching, or writing | `.env`, `id_ed25519`, `kubeconfig` |
-| `sensitive_extensions` | Lowercase file extensions for keys, certs, and keystores | `.pem`, `.key`, `.p12`, `.kdbx` |
-| `sensitive_path_patterns` | Named Go RE2 regexes matched against cleaned slash-normalized paths | `(?i)(^\|/)(\.config/gh/hosts\.yml)$` |
+| `sensitive_filenames` | `{reason, items}` object listing exact lowercase basenames denied from reading, caching, or writing, with a shared violation rationale | `.env`, `id_ed25519`, `kubeconfig` |
+| `sensitive_extensions` | `{reason, items}` object listing lowercase file extensions for keys, certs, and keystores, with a shared violation rationale | `.pem`, `.key`, `.p12`, `.kdbx` |
+| `sensitive_path_patterns` | Named Go RE2 regexes (`name`, `pattern`, `reason`) matched against cleaned slash-normalized paths | `(?i)(^\|/)(\.config/gh/hosts\.yml)$` |
 | `sensitive_key_substrings` | Case-insensitive substrings matched against JSON field/key names during log scrubbing | `api_key`, `client_secret`, `database_url` |
-| `secret_value_patterns` | Named Go RE2 regexes for high-confidence credential/token formats | AWS Access Key, GitHub Token, Private Key Block |
+| `secret_value_patterns` | Named Go RE2 regexes (`name`, `pattern`, `reason`) for high-confidence credential/token formats | AWS Access Key, GitHub Token, Private Key Block |
 
 ---
 
@@ -44,8 +44,8 @@ Before adding or modifying an entry in `rules.json`, verify all four criteria:
    - Do not use PCRE-only features (lookahead/lookbehind, backreferences).
 3. **Synthetic Test Coverage Required**:
    - Every new rule MUST have both a **positive test** (using synthetic dummy values or RFC `example.com` domains—never real credentials or host paths) and a **negative/safe test** in [`mcp/internal/guard/guard_test.go`](../internal/guard/guard_test.go).
-4. **Minimal Overlap & Clear Naming**:
-   - Each `namedPatternConfig` must have a concise, descriptive `name` that clearly explains why an access or payload was blocked in error messages.
+4. **Minimal Overlap, Clear Naming & Explicit Rationale**:
+   - Every violation-defining rule (`sensitive_filenames`, `sensitive_extensions`, `sensitive_path_patterns`, `secret_value_patterns`) MUST carry a non-empty `reason` explaining *why* access or persistence is denied. Each `namedPatternConfig` must also have a concise, descriptive `name`; both `name` and `reason` are surfaced in `CheckPathAllowed` and `CheckNoSecrets` errors, and empty reasons fail fast at initialization.
 
 ---
 
@@ -67,4 +67,4 @@ Use the following loop whenever new credential formats, tool configs, or false p
 
 ## 5. Static-Analysis Hazard Catalog (`internal/snippet/hazard_rules.json`)
 
-Language-specific hazard dictionaries used by `snippet_audit` (shell targets, dense text engines, inline script heuristics, Go unsafe imports/exec calls, and Python eval/exec/async APIs) are maintained separately in embedded [`mcp/internal/snippet/hazard_rules.json`](../internal/snippet/hazard_rules.json) and validated fail-fast at package initialization by [`hazard_rules.go`](../internal/snippet/hazard_rules.go) / [`hazard_rules_test.go`](../internal/snippet/hazard_rules_test.go). Update that catalog and its tests using the same synthetic-coverage workflow above whenever adding new language hazards.
+Language-specific hazard dictionaries used by `snippet_audit` (shell targets, dense text engines, inline script heuristics, Go unsafe imports/exec calls, and Python eval/exec/async APIs) are maintained separately in embedded [`mcp/internal/snippet/hazard_rules.json`](../internal/snippet/hazard_rules.json) and validated fail-fast at package initialization by [`hazard_rules.go`](../internal/snippet/hazard_rules.go) / [`hazard_rules_test.go`](../internal/snippet/hazard_rules_test.go). Violation-defining sections (`dense_text_engines`, `unsafe_imports`, `low_level_exec_calls`, `eval_builtins`, `os_exec_exact`, `os_exec_prefixes`) require a non-empty `reason` field that is populated on `Hazard.Reason`. Update that catalog and its tests using the same synthetic-coverage workflow above whenever adding new language hazards.

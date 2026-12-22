@@ -24,14 +24,20 @@ func ScanTextForSecrets(text string) []string {
 func CheckNoSecrets(texts ...string) error {
 	var found []string
 	for _, t := range texts {
-		for _, name := range ScanTextForSecrets(t) {
-			if !slices.Contains(found, name) {
-				found = append(found, name)
+		if t == "" {
+			continue
+		}
+		for _, rule := range secretValuePatterns {
+			if rule.pattern.MatchString(t) {
+				desc := formatRuleReason(rule.name, rule.reason)
+				if !slices.Contains(found, desc) {
+					found = append(found, desc)
+				}
 			}
 		}
 	}
 	if len(found) > 0 {
-		return fmt.Errorf("sensitive secret pattern detected (%s); writing or caching sensitive values is denied", strings.Join(found, ", "))
+		return fmt.Errorf("sensitive secret pattern detected (%s); writing or caching sensitive values is denied", strings.Join(found, "; "))
 	}
 	return nil
 }
