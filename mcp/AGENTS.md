@@ -127,12 +127,15 @@ flowchart TD
   - `mise run check-skill-publish` (`gh skill publish --dry-run`)
   - `mise run mcp:build` (`go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp` and `go build -o bin/agent-skills-lint ./cmd/agent-skills-lint`)
   - `mise run mcp:test` (`go test -cover -race ./...`)
-  - `mise run mcp:vet` (`go vet ./...`)
+  - `mise run mcp:fmt-check` (`./bin/check-gofmt.sh mcp`)
+  - `mise run mcp:vet` (`go vet ./...` and `go vet -tags=e2e ./e2e/...`)
   - `mise run mcp:fix` (`go fix -diff ./...`)
-  - `mise run mcp:golangci-lint` (`golangci-lint run --no-config`)
+  - `mise run mcp:golangci-lint` (`golangci-lint run --no-config --build-tags=e2e`)
   - `mise run mcp:file-lines` (`./bin/check-file-lines.sh 400 mcp`)
   - `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh mcp`)
   - `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (regenerates and checks `mcp/README.md`)
+  - `mise run lizard` (complexity check)
+  - `mise run scc` (code and complexity report)
 
 ---
 

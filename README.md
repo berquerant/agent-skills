@@ -175,7 +175,7 @@ gh skill update --all --unpin
 - **`agent-skills-mcp`**: Running via the **rootless distroless container image is recommended** for data-only isolation, though the standalone binary is also supported.
 - **`agent-skills-lint`**: **Either** the rootless distroless container image or the standalone binary works equally well.
 
-Install the **same release version (`<version>`, e.g. `v0.21.0`) as your installed skills** so tool schemas and skill instructions stay aligned.
+Install the **same release version (`<version>`, e.g. `v0.26.0`) as your installed skills** so tool schemas and skill instructions stay aligned.
 
 #### Option 1: Run as a Rootless Distroless Container (GHCR — Recommended for `agent-skills-mcp`)
 
@@ -211,7 +211,7 @@ Pre-compiled standalone binaries (`agent-skills-mcp` and `agent-skills-lint`) fo
 Download the binaries for the matching release tag, make them executable, and place them in your `PATH`:
 
 ```bash
-# Download the release binaries matching your skill version (e.g. v0.21.0)
+# Download the release binaries matching your skill version (e.g. v0.26.0)
 os="$(uname -s | tr '[:upper:]' '[:lower:]')"
 arch="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')"
 gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_${os}_${arch}" --output agent-skills-mcp
@@ -229,7 +229,7 @@ git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skill
 (cd agent-skills/mcp && go install ./cmd/agent-skills-mcp ./cmd/agent-skills-lint)
 ```
 
-- **Skills requiring `agent-skills-mcp`**: `command-snippet`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, `edit-paced-execution`, and command caching in `explore-plan-execute`. If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
+- **Skills requiring `agent-skills-mcp`**: `command-snippet`, `command-cache`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, and `edit-paced-execution`. If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
 - **Skill requiring `agent-skills-lint`**: `skill-review` runs `agent-skills-lint` (either standalone binary or container image) for static checks A through L (with Check L opt-in via `--protocol-rules`).
 - **Optional MCP (`git` CLI fallback)**: `git-worktree` and `cross-repo-worktree` prefer `worktree_*` tools when available and fall back to standard `git` commands otherwise. All other skills in `skills/` remain standalone without MCP. See [`mcp/README.md`](mcp/README.md) for flags, host configuration, and architecture details.
 
