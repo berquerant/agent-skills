@@ -12,7 +12,7 @@ Implements the stateless static linter for automated Agent Skills Specification 
 ## Key Exported API
 
 - `type Options struct` — Configures `Strict` mode and optional repo-relative `RegistrationDocs` checked by Check H alongside `README.md` and `AGENTS.md`.
-- `func LintSkill(path string, strict bool) (SkillReport, error)` / `func LintSkillWithOptions(path string, opts Options) (SkillReport, error)` — Run checks A through K on a single skill directory and return a `SkillReport`.
+- `func LintSkill(path string, strict bool) (SkillReport, error)` / `func LintSkillWithOptions(path string, opts Options) (SkillReport, error)` — Run checks A through L on a single skill directory and return a `SkillReport` (Check L runs when `opts.ProtocolRulesFile` is set).
 - `func LintAll(root string, strict bool) (BatchReport, error)` — Discover and lint all skills under a repository or skills directory and return a `BatchReport`.
 - `func LintTargets(targets []string, strict bool) (BatchReport, error)` / `func LintTargetsWithOptions(targets []string, opts Options) (BatchReport, error)` — Lint one or more skill directories or repository roots and return a deduplicated `BatchReport`.
 - `func BuildBatchReport(reports []SkillReport, rootDir string, strict bool) BatchReport` — Aggregate per-skill reports into a `BatchReport`.
@@ -36,9 +36,9 @@ Implements the stateless static linter for automated Agent Skills Specification 
 | [`checks_meta.go`](checks_meta.go) | Frontmatter, naming, description, and structural section checks (`Checks A–D`). |
 | [`checks_links.go`](checks_links.go) | Relative link integrity, portability/secret scanning, script permissions, external URL inventory, and command/prompt hygiene (`Checks E, F, J, K`). |
 | [`checks_repo.go`](checks_repo.go) | Sibling references, cross-skill link detection, repository catalog registration, and duplicate reference headings (`Checks G, H, I`). |
-| [`checks_protocol.go`](checks_protocol.go) | Point-of-use protocol gate presence (`snippet_check_inline`, `cache_get`) and inline shell threshold deduplication (`Check L`). |
+| [`checks_protocol.go`](checks_protocol.go) | Opt-in JSON-driven protocol gate and prose threshold rules loader & evaluator (`Check L`). |
 | [`render.go`](render.go) | `RenderOutput` for Markdown and JSON CLI report formatting. |
-| [`skilllint_test.go`](skilllint_test.go), [`render_test.go`](render_test.go) | Table-driven tests covering checks A–K, strict mode, and Markdown/JSON rendering. |
+| [`skilllint_test.go`](skilllint_test.go), [`checks_protocol_test.go`](checks_protocol_test.go), [`render_test.go`](render_test.go) | Table-driven tests covering checks A–L, opt-in protocol rules JSON, strict mode, and Markdown/JSON rendering. |
 
 ## Testing
 

@@ -302,24 +302,42 @@ func verifySnippetAndDAGTools(ctx context.Context, t *testing.T, session *mcp.Cl
 }
 
 func TestServerInstructions(t *testing.T) {
-	tmp := t.TempDir()
-	cfg, err := feature.ParseConfig([]string{
-		"--state-dir=" + tmp + "/state",
-		"--cache-dir=" + tmp + "/cache",
-		"--checkpoint-root=" + tmp + "/checkpoints",
-		"--snippet-root=" + tmp + "/snippets",
-	}, tmp)
-	require.NoError(t, err)
+	tests := []struct {
+		name        string
+		extraArgs   []string
+		wantSnippet bool
+		wantCache   bool
+	}{
+		{name: "all features enabled by default", wantSnippet: true, wantCache: true},
+		{name: "snippet-manager disabled", extraArgs: []string{"--snippet-manager=false"}, wantSnippet: false, wantCache: true},
+		{name: "cache disabled", extraArgs: []string{"--cache=false"}, wantSnippet: true, wantCache: false},
+		{name: "both snippet-manager and cache disabled", extraArgs: []string{"--snippet-manager=false", "--cache=false"}, wantSnippet: false, wantCache: false},
+	}
 
-	var stderrBuf bytes.Buffer
-	inst, err := server.New(cfg, server.Options{ErrOut: &stderrBuf})
-	require.NoError(t, err)
-	t.Cleanup(func() { _ = inst.Close() })
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tmp := t.TempDir()
+			args := []string{
+				"--state-dir=" + tmp + "/state",
+				"--cache-dir=" + tmp + "/cache",
+				"--checkpoint-root=" + tmp + "/checkpoints",
+				"--snippet-root=" + tmp + "/snippets",
+			}
+			args = append(args, tt.extraArgs...)
+			cfg, err := feature.ParseConfig(args, tmp)
+			require.NoError(t, err)
 
-	session := testutil.ConnectInMemory(t, inst.MCPServer)
-	initRes := session.InitializeResult()
-	require.NotNil(t, initRes)
-	assert.Equal(t, server.ServerInstructions, initRes.Instructions)
-	assert.Contains(t, initRes.Instructions, "snippet_check_inline")
-	assert.Contains(t, initRes.Instructions, "cache_get")
+			var stderrBuf bytes.Buffer
+			inst, err := server.New(cfg, server.Options{ErrOut: &stderrBuf})
+			require.NoError(t, err)
+			t.Cleanup(func() { _ = inst.Close() })
+
+			session := testutil.ConnectInMemory(t, inst.MCPServer)
+			initRes := session.InitializeResult()
+			require.NotNil(t, initRes)
+			assert.Equal(t, server.ServerInstructions(cfg.Enabled), initRes.Instructions)
+			assert.Equal(t, tt.wantSnippet, strings.Contains(initRes.Instructions, "snippet_check_inline"))
+			assert.Equal(t, tt.wantCache, strings.Contains(initRes.Instructions, "cache_get"))
+		})
+	}
 }

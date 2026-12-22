@@ -18,6 +18,7 @@ type lintOptions struct {
 	strict           bool
 	format           string
 	registrationDocs []string
+	protocolRules    string
 }
 
 func main() {
@@ -61,8 +62,9 @@ func run(args []string, out io.Writer) error {
 	}
 
 	batch, err := skilllint.LintTargetsWithOptions(fs.Args(), skilllint.Options{
-		Strict:           opts.strict,
-		RegistrationDocs: opts.registrationDocs,
+		Strict:            opts.strict,
+		RegistrationDocs:  opts.registrationDocs,
+		ProtocolRulesFile: opts.protocolRules,
 	})
 	if err != nil {
 		return err
@@ -84,6 +86,7 @@ func newFlagSet(opts *lintOptions) *pflag.FlagSet {
 	fs.BoolVar(&opts.strict, "strict", false, "treat warnings as failures")
 	fs.StringVar(&opts.format, "format", "markdown", "output format: markdown or json")
 	fs.StringArrayVar(&opts.registrationDocs, "registration-doc", nil, "additional repo-relative doc that must list each skill (repeatable)")
+	fs.StringVar(&opts.protocolRules, "protocol-rules", "", "optional path to JSON rules file for Check L protocol gates")
 	return fs
 }
 
@@ -92,7 +95,7 @@ func printUsage(out io.Writer) error {
 	fs := newFlagSet(&opts)
 	fs.SetOutput(out)
 	_, _ = fmt.Fprintf(out, "Usage of %s:\n", cliName)
-	_, _ = fmt.Fprintf(out, "  %s [--strict] [--format=markdown|json] [--registration-doc=<path>...] [path...]\n", cliName)
+	_, _ = fmt.Fprintf(out, "  %s [--strict] [--format=markdown|json] [--registration-doc=<path>...] [--protocol-rules=<path>] [path...]\n", cliName)
 	_, _ = fmt.Fprintf(out, "  %s version\n", cliName)
 	_, _ = fmt.Fprintf(out, "  %s help\n\nFlags:\n", cliName)
 	fs.PrintDefaults()

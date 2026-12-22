@@ -217,7 +217,7 @@ This workflow governs the creation, review, and evolution of agent skills to ali
 flowchart TD
     subgraph MetaTools ["Skill Authoring & Evaluation"]
         SC["skill-creator<br/>(Scaffold new skills adhering to spec)"]
-        SR["skill-review<br/>(Read-only audit: checks A-K)"]
+        SR["skill-review<br/>(Read-only audit: checks A-L)"]
         SM["skill-modernize<br/>(Frontier model alignment & remediation)"]
         MC["mcp-creator<br/>(Scaffold Python/TS MCP servers)"]
         AR["agent-retrospective<br/>(Transcript & session log mining)"]

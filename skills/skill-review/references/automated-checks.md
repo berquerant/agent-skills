@@ -19,7 +19,7 @@ agent-skills-lint skills/<target-skill>
 agent-skills-lint --strict skills/<target-skill>
 ```
 
-The linter runs read-only inspection commands and prints a structured report covering checks A through K:
+The linter runs read-only inspection commands and prints a structured report covering checks A through L:
 - **Hard errors (`[F]`)** increment the `errors` counter and cause the linter to exit with status `1`.
 - **Convention & model-alignment warnings (`[W]`)** increment the `warnings` counter and are surfaced in the output while exiting with status `0` when `errors` is `0` (or status `1` when invoked with `--strict`, as in `bin/check-skills.sh`).
 
@@ -71,6 +71,6 @@ The linter runs read-only inspection commands and prints a structured report cov
 - **Check**: Scans fenced shell code blocks (`sh`, `bash`, `zsh`) for non-comment single-line commands reaching or exceeding 120 characters and flags manual chain-of-thought phrases (`think step by step`).
 - **Criteria**: Inline shell examples remain concise (< 120 characters, < 4 chained operators, < 3 lines) and delegate complex logic to `scripts/`, and verification relies on `Verify:` contracts rather than manual CoT `[W]`.
 
-### L. Protocol Gates & Threshold Deduplication (Dimensions 4 & 5)
-- **Check**: Flags duplicated inline shell character thresholds (`≥120` / `120 chars`) outside `command-snippet` and `skill-review`, verifies that skills invoking remote fetch CLIs (`gh`, `glab`, `curl`, `wget`) include a `cache_get` / `command-cache` gate, and verifies that skills referencing `command-snippet` include a `snippet_check_inline` gate.
-- **Criteria**: Numeric shell thresholds live exclusively in `command-snippet` (and `skill-review` check docs), and skills performing shell/remote fetches include point-of-use MCP tool-call gates `[W]`.
+### L. Protocol Gates & Threshold Deduplication (Dimensions 4 & 5, Opt-In via `--protocol-rules`)
+- **Check**: Enabled when `--protocol-rules=<path>` supplies a declarative JSON rules file (skipped by default so external skills without `agent-skills-mcp` are unaffected). Evaluates `prose_forbidden_patterns` outside fenced code blocks (e.g., duplicated inline shell thresholds `≥120` / `120 chars`) and `gate_requirements` in `SKILL.md` (e.g., `cache_get` when invoking remote fetch CLIs, `snippet_check_inline` when referencing `command-snippet`).
+- **Criteria**: Repository-specific protocol rules live in declarative JSON (e.g., `.agent/protocol-rules.json`), numeric shell thresholds live exclusively in `command-snippet` (and `skill-review` check docs), and skills performing shell/remote fetches include point-of-use MCP tool-call gates `[W]`.

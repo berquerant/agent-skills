@@ -1,27 +1,183 @@
 package skilllint
 
 import (
+	"encoding/json"
 	"fmt"
+	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/berquerant/agent-skills/mcp/internal/guard"
+	"github.com/berquerant/agent-skills/mcp/internal/set"
 )
 
-var (
-	duplicatedThresholdRegex = regexp.MustCompile(`(?i)(?:≥|>=)\s*120\b|\b120\s*char(?:acter)?s?\b`)
-	remoteFetchCLIRegex      = regexp.MustCompile(`(?m)(?:^|[\s` + "`" + `|(])(?:gh|glab|curl|wget)\s+[a-z]`)
-)
+type protocolRulesConfig struct {
+	ProseForbiddenPatterns []proseForbiddenPatternConfig `json:"prose_forbidden_patterns"`
+	GateRequirements       []gateRequirementConfig       `json:"gate_requirements"`
+}
 
-func checkLProtocolGatesAndThresholds(skillName string, skillContent string, mdContents map[string]string) []Finding {
+type proseForbiddenPatternConfig struct {
+	Name          string   `json:"name"`
+	Pattern       string   `json:"pattern"`
+	ExcludeSkills []string `json:"exclude_skills"`
+	Message       string   `json:"message"`
+}
+
+type gateRequirementConfig struct {
+	Name              string   `json:"name"`
+	TriggerPattern    string   `json:"trigger_pattern"`
+	RequiredSubstring string   `json:"required_substring"`
+	ExcludeSkills     []string `json:"exclude_skills"`
+	Message           string   `json:"message"`
+}
+
+type compiledProtocolRules struct {
+	proseRules []compiledProseRule
+	gateRules  []compiledGateRule
+}
+
+type compiledProseRule struct {
+	name          string
+	pattern       *regexp.Regexp
+	excludeSkills set.Set[string]
+	message       string
+}
+
+type compiledGateRule struct {
+	name              string
+	triggerPattern    *regexp.Regexp
+	requiredSubstring string
+	excludeSkills     set.Set[string]
+	message           string
+}
+
+func loadProtocolRules(rulesPath string) (*compiledProtocolRules, error) {
+	trimmed := strings.TrimSpace(rulesPath)
+	if trimmed == "" {
+		return nil, nil
+	}
+	if err := guard.CheckPathAllowed(trimmed); err != nil {
+		return nil, fmt.Errorf("protocol_rules %q: %w", rulesPath, err)
+	}
+	absPath, err := filepath.Abs(trimmed)
+	if err != nil {
+		return nil, fmt.Errorf("resolve protocol_rules %q: %w", rulesPath, err)
+	}
+	raw, err := readFileInRoot(filepath.Dir(absPath), filepath.Base(absPath))
+	if err != nil {
+		return nil, fmt.Errorf("read protocol_rules %q: %w", rulesPath, err)
+	}
+	if len(raw) > maxLintFileBytes {
+		return nil, fmt.Errorf("protocol_rules %q exceeds max size (%d bytes)", rulesPath, maxLintFileBytes)
+	}
+	var cfg protocolRulesConfig
+	if err := json.Unmarshal(raw, &cfg); err != nil {
+		return nil, fmt.Errorf("decode protocol_rules %q: %w", rulesPath, err)
+	}
+	return compileProtocolRules(cfg)
+}
+
+func compileProtocolRules(cfg protocolRulesConfig) (*compiledProtocolRules, error) {
+	proseRules, err := compileProseRules(cfg.ProseForbiddenPatterns)
+	if err != nil {
+		return nil, err
+	}
+	gateRules, err := compileGateRules(cfg.GateRequirements)
+	if err != nil {
+		return nil, err
+	}
+	return &compiledProtocolRules{
+		proseRules: proseRules,
+		gateRules:  gateRules,
+	}, nil
+}
+
+func compileProseRules(items []proseForbiddenPatternConfig) ([]compiledProseRule, error) {
+	rules := make([]compiledProseRule, 0, len(items))
+	for i, item := range items {
+		name := strings.TrimSpace(item.Name)
+		if name == "" {
+			return nil, fmt.Errorf("prose_forbidden_patterns[%d]: name must not be empty", i)
+		}
+		if strings.TrimSpace(item.Pattern) == "" {
+			return nil, fmt.Errorf("prose_forbidden_patterns[%d] (%s): pattern must not be empty", i, name)
+		}
+		re, err := regexp.Compile(item.Pattern)
+		if err != nil {
+			return nil, fmt.Errorf("prose_forbidden_patterns[%d] (%s): compile pattern: %w", i, name, err)
+		}
+		msg := strings.TrimSpace(item.Message)
+		if msg == "" {
+			return nil, fmt.Errorf("prose_forbidden_patterns[%d] (%s): message must not be empty", i, name)
+		}
+		rules = append(rules, compiledProseRule{
+			name:          name,
+			pattern:       re,
+			excludeSkills: toSkillSet(item.ExcludeSkills),
+			message:       msg,
+		})
+	}
+	return rules, nil
+}
+
+func compileGateRules(items []gateRequirementConfig) ([]compiledGateRule, error) {
+	rules := make([]compiledGateRule, 0, len(items))
+	for i, item := range items {
+		name := strings.TrimSpace(item.Name)
+		if name == "" {
+			return nil, fmt.Errorf("gate_requirements[%d]: name must not be empty", i)
+		}
+		if strings.TrimSpace(item.TriggerPattern) == "" {
+			return nil, fmt.Errorf("gate_requirements[%d] (%s): trigger_pattern must not be empty", i, name)
+		}
+		re, err := regexp.Compile(item.TriggerPattern)
+		if err != nil {
+			return nil, fmt.Errorf("gate_requirements[%d] (%s): compile trigger_pattern: %w", i, name, err)
+		}
+		if strings.TrimSpace(item.RequiredSubstring) == "" {
+			return nil, fmt.Errorf("gate_requirements[%d] (%s): required_substring must not be empty", i, name)
+		}
+		msg := strings.TrimSpace(item.Message)
+		if msg == "" {
+			return nil, fmt.Errorf("gate_requirements[%d] (%s): message must not be empty", i, name)
+		}
+		rules = append(rules, compiledGateRule{
+			name:              name,
+			triggerPattern:    re,
+			requiredSubstring: item.RequiredSubstring,
+			excludeSkills:     toSkillSet(item.ExcludeSkills),
+			message:           msg,
+		})
+	}
+	return rules, nil
+}
+
+func toSkillSet(items []string) set.Set[string] {
+	s := set.WithCap[string](len(items))
+	for _, item := range items {
+		if trimmed := strings.TrimSpace(item); trimmed != "" {
+			s.Add(trimmed)
+		}
+	}
+	return s
+}
+
+func checkLProtocolGatesAndThresholds(
+	rules *compiledProtocolRules,
+	skillName string,
+	skillContent string,
+	mdContents map[string]string,
+) []Finding {
+	if rules == nil {
+		return nil
+	}
 	var findings []Finding
-	findings = append(findings, checkThresholdDuplication(skillName, mdContents)...)
-	findings = append(findings, checkProtocolGatePresence(skillName, skillContent)...)
+	findings = append(findings, checkProseForbiddenPatterns(rules.proseRules, skillName, mdContents)...)
+	findings = append(findings, checkGateRequirements(rules.gateRules, skillName, skillContent)...)
 	return findings
 }
 
-func checkThresholdDuplication(skillName string, mdContents map[string]string) []Finding {
-	if skillName == "command-snippet" || skillName == "skill-review" {
-		return nil
-	}
+func checkProseForbiddenPatterns(rules []compiledProseRule, skillName string, mdContents map[string]string) []Finding {
 	var findings []Finding
 	for _, rel := range sortedMapKeys(mdContents) {
 		inCode := false
@@ -33,41 +189,39 @@ func checkThresholdDuplication(skillName string, mdContents map[string]string) [
 			if inCode {
 				continue
 			}
-			if duplicatedThresholdRegex.MatchString(line) {
-				findings = append(findings, Finding{
-					Check:    CheckL,
-					Severity: SeverityWarning,
-					File:     rel,
-					Line:     idx + 1,
-					Message:  fmt.Sprintf("duplicated inline shell threshold in %s:%d; delegate to snippet_check_inline and command-snippet", rel, idx+1),
-				})
+			for _, rule := range rules {
+				if rule.excludeSkills.Has(skillName) {
+					continue
+				}
+				if rule.pattern.MatchString(line) {
+					findings = append(findings, Finding{
+						Check:    CheckL,
+						Severity: SeverityWarning,
+						File:     rel,
+						Line:     idx + 1,
+						Message:  fmt.Sprintf("%s (%s:%d)", rule.message, rel, idx+1),
+					})
+				}
 			}
 		}
 	}
 	return findings
 }
 
-func checkProtocolGatePresence(skillName string, skillContent string) []Finding {
-	switch skillName {
-	case "command-snippet", "command-cache", "snippet-review", "cli-command-splitter", "skill-review", "agent-skills-setup", "skill-creator", "user-notification":
-		return nil
-	}
+func checkGateRequirements(rules []compiledGateRule, skillName string, skillContent string) []Finding {
 	var findings []Finding
-	if remoteFetchCLIRegex.MatchString(skillContent) && !strings.Contains(skillContent, "cache_get") {
-		findings = append(findings, Finding{
-			Check:    CheckL,
-			Severity: SeverityWarning,
-			File:     "SKILL.md",
-			Message:  "SKILL.md invokes remote fetch CLIs without a point-of-use cache_get / command-cache gate",
-		})
-	}
-	if strings.Contains(skillContent, "command-snippet") && !strings.Contains(skillContent, "snippet_check_inline") {
-		findings = append(findings, Finding{
-			Check:    CheckL,
-			Severity: SeverityWarning,
-			File:     "SKILL.md",
-			Message:  "SKILL.md references command-snippet without a point-of-use snippet_check_inline gate",
-		})
+	for _, rule := range rules {
+		if rule.excludeSkills.Has(skillName) {
+			continue
+		}
+		if rule.triggerPattern.MatchString(skillContent) && !strings.Contains(skillContent, rule.requiredSubstring) {
+			findings = append(findings, Finding{
+				Check:    CheckL,
+				Severity: SeverityWarning,
+				File:     "SKILL.md",
+				Message:  rule.message,
+			})
+		}
 	}
 	return findings
 }

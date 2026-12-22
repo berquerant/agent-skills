@@ -227,7 +227,7 @@ git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skill
 ```
 
 - **Skills requiring `agent-skills-mcp`**: `command-snippet`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, `edit-paced-execution`, and command caching in `explore-plan-execute`. If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
-- **Skill requiring `agent-skills-lint`**: `skill-review` runs `agent-skills-lint` (either standalone binary or container image) for static checks A through K.
+- **Skill requiring `agent-skills-lint`**: `skill-review` runs `agent-skills-lint` (either standalone binary or container image) for static checks A through L (with Check L opt-in via `--protocol-rules`).
 - **Optional MCP (`git` CLI fallback)**: `git-worktree` and `cross-repo-worktree` prefer `worktree_*` tools when available and fall back to standard `git` commands otherwise. All other skills in `skills/` remain standalone without MCP. See [`mcp/README.md`](mcp/README.md) for flags, host configuration, and architecture details.
 
 ## Development

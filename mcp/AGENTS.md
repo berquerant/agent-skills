@@ -8,6 +8,8 @@ Operational guidelines and architectural conventions for AI agents developing an
 
 - **Standalone Go Module (`agent-skills-mcp` & `agent-skills-lint`)**:
   The MCP server and standalone skill linter live in the independent Go module under `mcp/` (`go 1.27.5`). `cmd/agent-skills-mcp` exposes a distroless-compatible, zero-`os/exec` stdio JSON-RPC MCP server (`serve` default, `version`, `help`), while `cmd/agent-skills-lint` provides the standalone CLI for workspace skill conformance checks.
+- **External-Skill Portability for `agent-skills-lint`**:
+  `agent-skills-lint` is designed to lint skills in external repositories that are not coupled to `agent-skills-mcp`. Default checks (A through K) must remain strictly specification-generic without hardcoding `agent-skills-mcp` tools, skill names, or repository-specific conventions; expose repository-specific rules strictly as opt-in flags backed by external declarative files (e.g., `--registration-doc`, `--protocol-rules=<path>`).
 - **Architecture Reference**:
   For detailed multi-tier diagrams, component interactions, and lifecycle flows, see [references/architecture.md](references/architecture.md).
 - **Stdio Transport Integrity**:

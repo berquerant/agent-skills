@@ -94,6 +94,7 @@ For each step in the approved plan, repeat this loop:
    - If discrepancies or drift (Plan Drift) are detected, stop and adjust the plan or procedure to match reality, confirming revisions with the user before proceeding.
 2. **Execute** the step as defined in the plan.
    - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
+   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results.
 3. **Verify** using the defined verification method.
 4. **Evaluate** against the completion criterion:
    - ✅ **Pass**: proceed to logging and reporting.

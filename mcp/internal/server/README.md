@@ -14,6 +14,7 @@ Assembles a configured `mcp.Server` instance, structured logger, and active feat
 ## Key Exported API
 
 - `const ServerName = "agent-skills-mcp"` — Canonical MCP implementation name.
+- `func ServerInstructions(enabled map[string]bool) string` — Builds MCP `initialize` protocol gate instructions scoped to enabled features (`snippet-manager`, `cache`).
 - `type Options struct` — Optional dependencies (`Registry`, `Clock`, `ErrOut`) for `New`.
 - `type Instance struct` — Bundles `*mcp.Server`, `*feature.Active`, `*feature.Config`, and managed log file handle.
 - `func New(cfg *feature.Config, opts Options) (*Instance, error)` — Builds and validates a runnable `Instance`.
@@ -30,7 +31,7 @@ Assembles a configured `mcp.Server` instance, structured logger, and active feat
 | File | Role |
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
-| [`server.go`](server.go) | `ServerName`, `Options`, `Instance`, `New`, logger setup (with `guard.CheckPathAllowed`), and default registry wiring. |
+| [`server.go`](server.go) | `ServerName`, `ServerInstructions`, `Options`, `Instance`, `New`, logger setup (with `guard.CheckPathAllowed`), and default registry wiring. |
 | [`server_test.go`](server_test.go) / [`server_logging_test.go`](server_logging_test.go) | Lifecycle, feature toggling, log level/file handling, error paths, and startup summary tests. |
 | [`schema_test.go`](schema_test.go) | External (`server_test`) JSON Schema compliance tests ensuring all registered tools expose concrete typed schemas. |
 | [`annotations_test.go`](annotations_test.go) | Verifies every registered tool defines explicit MCP `ToolAnnotations`. |

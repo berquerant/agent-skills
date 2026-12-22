@@ -24,12 +24,12 @@ func TestCLIUtilitySubcommands(t *testing.T) {
 		{
 			name:           "help subcommand outputs usage and flags",
 			args:           []string{"help"},
-			wantOutContain: []string{"Usage of agent-skills-lint:", "--strict", "--format"},
+			wantOutContain: []string{"Usage of agent-skills-lint:", "--strict", "--format", "--protocol-rules"},
 		},
 		{
 			name:           "--help flag outputs usage and flags",
 			args:           []string{"--help"},
-			wantOutContain: []string{"Usage of agent-skills-lint:", "--strict", "--format"},
+			wantOutContain: []string{"Usage of agent-skills-lint:", "--strict", "--format", "--protocol-rules"},
 		},
 	}
 
@@ -45,9 +45,9 @@ func TestCLIUtilitySubcommands(t *testing.T) {
 }
 
 func TestLintExecution(t *testing.T) {
-	t.Run("markdown output for repository skill", func(t *testing.T) {
+	t.Run("markdown output for repository skill with protocol rules", func(t *testing.T) {
 		var out bytes.Buffer
-		err := run([]string{"--strict", "../../../skills/skill-review"}, &out)
+		err := run([]string{"--strict", "--protocol-rules=../../../.agent/protocol-rules.json", "../../../skills/skill-review"}, &out)
 		require.NoError(t, err)
 		assert.Contains(t, out.String(), "# Skill Lint Report")
 		assert.Contains(t, out.String(), "skill-review")

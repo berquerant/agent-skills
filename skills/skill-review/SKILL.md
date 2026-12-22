@@ -16,7 +16,7 @@ This skill evaluates skills as skills: their structure, triggers, context effici
 
 This skill is strictly read-only and directly references three reference documents:
 - [skill-review-checklist.md](references/skill-review-checklist.md): evaluation criteria and verdict rules (single source of truth).
-- [automated-checks.md](references/automated-checks.md): specification for automated checks A through K implemented in the standalone `agent-skills-lint` CLI.
+- [automated-checks.md](references/automated-checks.md): specification for automated checks A through L implemented in the standalone `agent-skills-lint` CLI.
 - [report-template.md](references/report-template.md): per-skill and batch report templates.
 
 ---
