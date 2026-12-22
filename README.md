@@ -29,6 +29,7 @@ All skills are maintained under `skills/`.
 | [`skill-creator`](skills/skill-creator/SKILL.md) | Scaffolds and writes new agent skills. | Frontmatter quality checklist, progressive disclosure, standard directory templates. |
 | [`skill-review`](skills/skill-review/SKILL.md) | Reviews agent skills against the Agent Skills Specification and repository conventions. | Read-only, automated `agent-skills-lint` checks (A–K), six-dimension verdict rules, batch cross-skill summary, hand-off to step-gate/refactor. |
 | [`skill-modernize`](.agent/skills/skill-modernize/SKILL.md) | Repository-local meta-skill that evolves `skills/` and review criteria to align with new frontier model capabilities, harness updates, or SDK versions. | 5-axis model delta analysis, criteria & checker updates, self-review baseline lock, 3-phase repository remediation. |
+| [`repo-health-audit`](.agent/skills/repo-health-audit/SKILL.md) | Repository-local read-only skill that audits maintainability, functionality, and robustness across skills, `agent-skills-mcp`, `agent-skills-lint`, and guidelines. | Mode selection (`Target × Depth`), 4×3 quality matrix, cross-artifact invariants (I1–I8), mechanization tagging, hand-off to remediation skills. |
 | [`mcp-creator`](skills/mcp-creator/SKILL.md) | Scaffolds and implements Model Context Protocol (MCP) servers. | Python/TS templates, tool/resource/prompt support, host setup guides. |
 | [`scrutinize-plan-execute`](skills/scrutinize-plan-execute/SKILL.md) | Enforces critical obstacle review, user consultation, and archiving checks. | Opaque UUIDv7 checkpoint ledger initialization, self-critical risk scrutiny, remedy consultation, iterative refinement, user-confirmed archiving. |
 | [`step-gate`](skills/step-gate/SKILL.md) | Executes tasks incrementally with explicit user checkpoints. | Step decomposition, verification criteria, user approval gates between steps. |
@@ -84,6 +85,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 | Scaffold new agent skill | [`skill-creator`](skills/skill-creator/SKILL.md) | `skill-review` |
 | Audit existing agent skills against spec | [`skill-review`](skills/skill-review/SKILL.md) | `review-remediation` / `step-gate` / `refactor` |
 | Evolve skills & criteria for new models, harnesses, or SDKs (repo-local) | [`skill-modernize`](.agent/skills/skill-modernize/SKILL.md) | `skill-review` → `step-gate` → `refactor` → `doc-refactor` |
+| Cross-cutting audit of this repo's skills, MCP, lint & guidelines (repo-local) | [`repo-health-audit`](.agent/skills/repo-health-audit/SKILL.md) | `review-remediation` / `step-gate` / `refactor` / `doc-refactor` / `skill-modernize` |
 | Scaffold new Model Context Protocol server | [`mcp-creator`](skills/mcp-creator/SKILL.md) | `explore-plan-execute` |
 | Convert long or complex command to snippet | [`command-snippet`](skills/command-snippet/SKILL.md) | `snippet-review` → `step-gate` / `explore-plan-execute` |
 | Split multi-purpose CLI into single-subcommand snippets | [`cli-command-splitter`](skills/cli-command-splitter/SKILL.md) | `command-snippet` → `snippet-review` |
@@ -98,6 +100,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 .
 ├── .agent/
 │   └── skills/
+│       ├── repo-health-audit/    # Repository-local read-only cross-cutting audit skill
 │       └── skill-modernize/      # Repository-local meta-skill
 ├── .github/
 │   └── workflows/                # CI, release, and pinned GitHub Actions lockfile
