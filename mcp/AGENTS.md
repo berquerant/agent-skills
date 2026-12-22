@@ -53,8 +53,18 @@ flowchart TD
 
 - **Table-Driven Everything**:
   All unit tests, integration tests, and classification rules must follow declarative, table-driven patterns (`tests := []struct{ ... }`). Tests must systematically cover boundary conditions, edge cases, error cases, and happy paths.
-- **Catalog & Rule Decoupling**:
-  Never embed ad-hoc procedural `if-else` chains or inline regexes for matching patterns, rules, or security boundaries into execution logic. Isolate declarative rule sets into dedicated tables or embedded configuration files (e.g., `mcp/internal/guard/rules.json`).
+- **Catalog & Rule Decoupling (JSON Externalization Criteria)**:
+  Never embed ad-hoc procedural `if-else` chains, hardcoded string lists, or inline regexes for security boundaries, hazard dictionaries, or evolving policy rules into execution logic. Apply this classification consistently:
+  - **Must externalize to embedded JSON (`//go:embed`)**:
+    - Security guardrails: sensitive paths/filenames/extensions, secret value regexes, sensitive key substrings, and dynamic-command CLI catalogs (`mcp/internal/guard/rules.json`).
+    - Static-analysis hazard catalogs: dangerous imports/APIs, shell targets, dense text engines, and inline script heuristics (`mcp/internal/snippet/hazard_rules.json`).
+    - Embedded loaders must validate non-emptiness and compile regexes fail-fast in `init()`, backed by unit tests.
+  - **Must externalize to opt-in external JSON (CLI flag)**:
+    - Repository-specific or MCP-coupled policy/lint rules (e.g., `.agent/protocol-rules.json` via `agent-skills-lint --protocol-rules=<path>`) so standalone binaries remain portable across external repositories.
+    - External loaders must validate paths via `guard.CheckPathAllowed`, read via `os.OpenRoot`, enforce size caps, and return structured errors on malformed JSON or invalid regexes.
+  - **May remain in Go as declarative tables or constants**:
+    - Invariant format/schema validators (e.g., UUIDv7, cache key syntax, slug/identifier format, Git remote URL parsing).
+    - Specification-fixed generic lint rules (Agent Skills Specification Checks A–K) and rubric scoring tables (`mcp/internal/snippet/scorer.go`).
 - **Deterministic Evaluation**:
   All directory inspections, script extractions, and rule matching must produce deterministic, sorted outputs (e.g. using `slices.Sort`) to prevent non-deterministic diffs or tool responses.
 

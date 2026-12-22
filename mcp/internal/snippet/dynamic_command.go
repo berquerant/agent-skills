@@ -13,14 +13,6 @@ import (
 
 const inlinePayloadMinChars = 50
 
-// Heuristics for detecting non-trivial embedded script strings passed to inline
-// interpreters via -c/-e (e.g. `python3 -c 'import ...'`, `node -e 'require(...)'`),
-// whose inner language syntax is outside the shell AST parser's scope.
-var (
-	inlineScriptComplexTokens   = []string{";", "\n", "import ", "require(", `\"`, `\'`}
-	inlineScriptControlKeywords = []string{" for ", " while ", " if ", " elif ", " else "}
-)
-
 func callArgsWithCallee(call *syntaxtree.CallDetail) []syntaxtree.ArgInfo {
 	if call == nil {
 		return nil
@@ -265,13 +257,13 @@ func isComplexInlinePayload(payload string) bool {
 	if len(payload) >= inlinePayloadMinChars {
 		return true
 	}
-	for _, tok := range inlineScriptComplexTokens {
+	for _, tok := range hazardRules.shell.inlineScriptComplexTokens {
 		if strings.Contains(payload, tok) {
 			return true
 		}
 	}
 	padded := " " + payload + " "
-	for _, kw := range inlineScriptControlKeywords {
+	for _, kw := range hazardRules.shell.inlineScriptControlKeywords {
 		if strings.Contains(padded, kw) {
 			return true
 		}

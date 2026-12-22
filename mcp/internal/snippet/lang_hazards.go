@@ -4,34 +4,14 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/berquerant/agent-skills/mcp/internal/set"
 	"github.com/berquerant/agent-skills/mcp/internal/syntaxtree"
-)
-
-var (
-	goUnsafeImports = map[string]string{
-		"unsafe": "unsafe memory operations via import \"unsafe\"",
-		"plugin": "dynamic code loading via import \"plugin\"",
-		"C":      "CGo native code invocation via import \"C\"",
-	}
-
-	pythonEvalBuiltins = set.New("eval", "exec", "compile", "__import__")
-
-	pythonSubprocessExec = set.New("run", "Popen", "call", "check_call", "check_output")
-
-	pythonAsyncCalls = map[string]set.Set[string]{
-		"threading":          set.New("Thread"),
-		"multiprocessing":    set.New("Process", "Pool"),
-		"asyncio":            set.New("create_task", "gather", "run"),
-		"concurrent.futures": set.New("ThreadPoolExecutor", "ProcessPoolExecutor"),
-	}
 )
 
 func (c *treeCollector) inspectImportConstruct(name string, line int) {
 	if c.lang != "go" {
 		return
 	}
-	if detail, unsafe := goUnsafeImports[name]; unsafe {
+	if detail, unsafe := hazardRules.goLang.unsafeImports[name]; unsafe {
 		c.addHazard(Hazard{
 			Kind:    HazardUnsafeConstruct,
 			Line:    line,
@@ -49,8 +29,7 @@ func (c *treeCollector) inspectGoCall(call *syntaxtree.CallDetail, line int) {
 		c.metrics.TrapCount++
 		return
 	}
-	if (call.Qualifier == "syscall" && call.Name == "Exec") ||
-		(call.Qualifier == "os" && call.Name == "StartProcess") {
+	if hazardRules.goLang.lowLevelExecCalls.Has(qualifiedCallKey(call.Qualifier, call.Name)) {
 		c.addHazard(Hazard{
 			Kind:    HazardDynamicCommand,
 			Line:    line,
@@ -96,7 +75,7 @@ func (c *treeCollector) inspectPythonCall(call *syntaxtree.CallDetail, line int)
 }
 
 func (c *treeCollector) inspectPythonDynamicEval(call *syntaxtree.CallDetail, line int) bool {
-	if (call.Qualifier == "" || call.Qualifier == "builtins") && pythonEvalBuiltins.Has(call.Name) {
+	if (call.Qualifier == "" || call.Qualifier == "builtins") && hazardRules.python.evalBuiltins.Has(call.Name) {
 		c.addHazard(Hazard{
 			Kind:    HazardEval,
 			Line:    line,
@@ -122,7 +101,7 @@ func (c *treeCollector) inspectPythonAsyncOrSignal(call *syntaxtree.CallDetail) 
 		c.metrics.TrapCount++
 		return true
 	}
-	if calls, ok := pythonAsyncCalls[call.Qualifier]; ok && calls.Has(call.Name) {
+	if calls, ok := hazardRules.python.asyncCalls[call.Qualifier]; ok && calls.Has(call.Name) {
 		c.metrics.BackgroundCount++
 		return true
 	}
@@ -142,14 +121,21 @@ func (c *treeCollector) inspectPythonProcessCall(call *syntaxtree.CallDetail, li
 		})
 		return
 	}
-	if call.Qualifier == "subprocess" && pythonSubprocessExec.Has(call.Name) {
+	if call.Qualifier == "subprocess" && hazardRules.python.subprocessExecFuncs.Has(call.Name) {
 		c.inspectPythonSubprocess(call, line)
 	}
 }
 
 func isPythonOSExecFunc(name string) bool {
-	return name == "system" || name == "popen" ||
-		strings.HasPrefix(name, "exec") || strings.HasPrefix(name, "spawn")
+	if hazardRules.python.osExecExact.Has(name) {
+		return true
+	}
+	for _, prefix := range hazardRules.python.osExecPrefixes {
+		if strings.HasPrefix(name, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 // inspectPythonSubprocess fails closed on any non-falsy `shell=` keyword

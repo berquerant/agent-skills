@@ -127,8 +127,10 @@ func (c *treeCollector) inspectShellCall(call *syntaxtree.CallDetail, line int) 
 		if hasXargsParallelFlag(ctx.args) {
 			c.metrics.BackgroundCount++
 		}
-	case "awk", "sed", "perl", "jq":
-		c.checkDenseTextEngine(ctx)
+	default:
+		if hazardRules.shell.denseTextEngines.Has(ctx.cmd) {
+			c.checkDenseTextEngine(ctx)
+		}
 	}
 }
 
@@ -195,10 +197,5 @@ func isObscureExpansionOp(op string) bool {
 }
 
 func isShellName(cmd string) bool {
-	switch cmd {
-	case "sh", "bash", "zsh", "mksh", "dash", "ksh":
-		return true
-	default:
-		return false
-	}
+	return hazardRules.shell.shellNames.Has(cmd)
 }
