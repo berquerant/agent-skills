@@ -18,7 +18,7 @@ Instead of pasting static rules into system prompts, use this lightweight router
 
 - Interactive AI agent session with access to workspace and repository tools.
 - Core protocol skills installed in the same skill scope.
-- **Required for core protocol skills**: `agent-skills-mcp` server for snippet, cache, and checkpoint management (`command-snippet`, `command-cache`, `snippet-review`, `checkpoint-log`). If unavailable when a required skill triggers, halt and prompt the user to install or connect it.
+- **Required for core protocol skills**: `agent-skills-mcp` server for snippet, cache, checkpoint, task-DAG, and pacing management (`command-snippet`, `command-cache`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, `edit-paced-execution`). If unavailable when a required skill triggers, halt and prompt the user to install or connect it.
 
 ---
 

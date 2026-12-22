@@ -1,5 +1,4 @@
 [tools]
-"aqua:boyter/scc" = "4.1.0"
 go = "1.27.5"
 golangci-lint = "2.15.0"
 "pipx:lizard" = "1.26.1"
@@ -71,10 +70,6 @@ run = "git diff --exit-code mcp/README.md"
 description = "Run lizard complexity check"
 run = "lizard -w -C 15 -L 100 -s cyclomatic_complexity"
 
-[tasks.scc]
-description = "Run scc code and complexity report"
-run = "scc --by-file -s complexity"
-
 [tasks."mcp:file-lines"]
 description = "Verify Go source files in mcp stay within the per-file line limit"
 run = "./bin/check-file-lines.sh 400 mcp"
@@ -85,7 +80,7 @@ run = "./bin/check-mcp-package-docs.sh mcp"
 
 [tasks."mcp:lint"]
 description = "Run all lint and doc checks on mcp module"
-depends = ["mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "lizard", "scc"]
+depends = ["mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "lizard"]
 
 [tasks."mcp:test"]
 description = "Run agent-skills-mcp tests with coverage and race detector"

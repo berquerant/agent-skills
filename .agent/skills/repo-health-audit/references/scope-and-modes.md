@@ -23,7 +23,7 @@ Mode definitions, domain path mappings, and read-only safe gate commands for `re
 |---|---|---|---|
 | `quick` *(default)* | Read in-scope files and verify applicable invariants I1–I8 | None (read-only git metadata only) | Low |
 | `standard` | Same as `quick` | Lightweight read-only gates (`lint`, `check-skills`, `mcp:test`, non-mutating README diff) | Medium |
-| `thorough` | Exhaustive reading of all in-scope files and tests | `standard` + full `mcp:lint` checks (`fmt-check`, `vet`, `fix`, `golangci-lint`, `file-lines`, `package-docs`, `lizard`, `scc`) + optional `docker:e2e-test` (requires explicit user approval) | High |
+| `thorough` | Exhaustive reading of all in-scope files and tests | `standard` + full `mcp:lint` checks (`fmt-check`, `vet`, `fix`, `golangci-lint`, `file-lines`, `package-docs`, `lizard`) + optional `docker:e2e-test` (requires explicit user approval) | High |
 
 ---
 
@@ -41,7 +41,7 @@ Run only commands that leave all tracked files untouched. Building binaries into
 | Go vet & fix diff | `thorough` | `mise run mcp:vet` / `mise run mcp:fix` | Both are read-only (`go fix -diff` only prints diffs). |
 | Go linters | `thorough` | `mise run mcp:golangci-lint` | Includes `-build-tags=e2e`. |
 | File & doc guards | `thorough` | `mise run mcp:file-lines` / `mise run mcp:package-docs` | Enforces 400-line cap and `doc.go` + `README.md` pairing. |
-| Complexity metrics | `thorough` | `mise run lizard` / `mise run scc` | Read-only CCN (`<= 15`), function length (`<= 100`), and LOC reports. |
+| Complexity metrics | `thorough` | `mise run lizard` | Read-only CCN (`<= 15`) and function length (`<= 100`) reports. |
 | Publish dry-run | `thorough` | `mise run check-skill-publish` | Dry-run validation via `gh skill publish --dry-run` (network/auth may be required; mark `SKIPPED` if offline). |
 | Container E2E | `thorough` | `mise run docker:e2e-test` | Requires Docker daemon and explicit user approval before running. |
 

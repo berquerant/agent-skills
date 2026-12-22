@@ -67,7 +67,7 @@ Repository-specific evaluation criteria for `repo-health-audit`. For generic sin
   - All internal document links resolve cleanly and reflect the current directory structure and skill catalog.
 - **Functionality**:
   - Every mandatory verification gate documented in `AGENTS.md` and `mcp/AGENTS.md` maps to an active `mise` task and CI job.
-  - Tool versions (`go`, `golangci-lint`, `shellcheck`, `shfmt`, `lizard`, `scc`) and workflow actions remain pinned and mutually consistent.
+  - Tool versions (`go`, `golangci-lint`, `shellcheck`, `shfmt`, `lizard`) and workflow actions remain pinned and mutually consistent.
 - **Robustness**:
   - Zero contradictions between root guidelines, `mcp/AGENTS.md`, skill prerequisites, and CI workflow enforcement.
   - CI workflows enforce least-privilege `permissions:`, pinned action digests (`actions.lock`), and deterministic offline-safe test steps.

@@ -29,6 +29,7 @@ All guard rules live in [`mcp/internal/guard/rules.json`](../internal/guard/rule
 | `sensitive_path_patterns` | Named Go RE2 regexes (`name`, `pattern`, `reason`) matched against cleaned slash-normalized paths | `(?i)(^\|/)(\.config/gh/hosts\.yml)$` |
 | `sensitive_key_substrings` | Case-insensitive substrings matched against JSON field/key names during log scrubbing | `api_key`, `client_secret`, `database_url` |
 | `secret_value_patterns` | Named Go RE2 regexes (`name`, `pattern`, `reason`) for high-confidence credential/token formats | AWS Access Key, GitHub Token, Private Key Block |
+| `dynamic_command_rules` | Declarative wrapper flags, multi-subcommand CLI specs, and inline interpreter lists used for dynamic command detection | `env`, `gh`, `python -c` |
 
 ---
 
