@@ -1,6 +1,7 @@
 # Skill Interoperability & Workflow Architecture
 
 This document details the modular interoperability, sequential hand-off patterns, and domain-specific workflow diagrams for skills across this repository.
+For auto-generated direct/indirect reference graphs across skills, MCP tools, and original reference files (split into User and Developer views), see [reference-graph.md](reference-graph.md).
 
 Skills adhere to a **loosely coupled, sequential hand-off architecture**. Skills operate independently without rigid subroutine nesting; instead, they output actionable artifacts and suggest the next logical skill for explicit user approval.
 

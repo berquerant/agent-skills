@@ -109,11 +109,13 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 ├── bin/                          # Helper scripts for linting, skill checks, and doc generation
 ├── cmd/
 │   ├── agent-skills-lint/        # Standalone CLI linter for Agent Skills Specification checks
-│   └── agent-skills-mcp/         # Single-binary MCP server entrypoint
+│   ├── agent-skills-mcp/         # Single-binary MCP server entrypoint
+│   └── gen-refgraph/             # Internal CLI to generate docs/reference-graph.md
 ├── docs/
 │   ├── architecture.md           # Architecture diagrams and component specifications
 │   ├── mcp.md                    # Generated CLI flags, host config, and install reference for agent-skills-mcp
 │   ├── mcp-guidelines.md         # Operational guidelines & conventions for Go/MCP development
+│   ├── reference-graph.md        # Auto-generated User/Developer reference relationship graphs
 │   ├── security-rules.md         # Security guardrail and static-analysis hazard rule criteria
 │   └── skill-interoperability.md # Skill workflow architecture & category hand-off diagrams
 ├── e2e/                          # Rootless distroless container E2E test suite
@@ -261,6 +263,9 @@ mise run check-skill-publish
 mise run mcp:build
 mise run mcp:test
 mise run mcp:lint
+
+# Regenerate docs/reference-graph.md from skills, MCP features, and references
+mise run docs:reference-graph-gen
 
 # Regenerate docs/mcp.md from CLI flags
 mise run mcp:readme-gen

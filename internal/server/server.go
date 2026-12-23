@@ -171,11 +171,9 @@ func setupLogger(cfg *feature.Config, errOut io.Writer) (loggerSetup, error) {
 	}, nil
 }
 
-func ensureRegistry(reg *feature.Registry) (*feature.Registry, error) {
-	if reg != nil {
-		return reg, nil
-	}
-	reg = feature.NewRegistry()
+// DefaultRegistry constructs the canonical feature.Registry containing all built-in MCP features.
+func DefaultRegistry() (*feature.Registry, error) {
+	reg := feature.NewRegistry()
 	byName := map[string]feature.Feature{
 		"cache":            cache.NewFeature(),
 		"task-dag":         taskdag.NewFeature(),
@@ -193,6 +191,13 @@ func ensureRegistry(reg *feature.Registry) (*feature.Registry, error) {
 		}
 	}
 	return reg, nil
+}
+
+func ensureRegistry(reg *feature.Registry) (*feature.Registry, error) {
+	if reg != nil {
+		return reg, nil
+	}
+	return DefaultRegistry()
 }
 
 func closeLogFile(f *os.File) {
