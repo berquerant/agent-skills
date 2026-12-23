@@ -6,12 +6,6 @@ import (
 	"strings"
 )
 
-type tocEntry struct {
-	Title  string
-	Anchor string
-	Indent int
-}
-
 type mdTable struct {
 	Headers []string
 	Rows    [][]string
@@ -41,17 +35,6 @@ func (d *mdDoc) Bullets(items []string) {
 	for _, item := range items {
 		d.buf.WriteString(item)
 		d.buf.WriteByte('\n')
-	}
-	d.buf.WriteByte('\n')
-}
-
-func (d *mdDoc) Rule() {
-	d.buf.WriteString("---\n\n")
-}
-
-func (d *mdDoc) TOC(entries []tocEntry) {
-	for _, e := range entries {
-		fmt.Fprintf(&d.buf, "%s- [%s](#%s)\n", strings.Repeat("  ", e.Indent), e.Title, e.Anchor)
 	}
 	d.buf.WriteByte('\n')
 }

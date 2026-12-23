@@ -20,7 +20,8 @@ Scans repository skills (`skills/`, `.agent/skills/`), live MCP feature registra
 - `type SkillInfo struct` — Metadata for a discovered skill (`Name`, `RelPath`, `Scope`, `References`).
 - `type CategoryGroup struct` — Ordered category name and member skills parsed from `AGENTS.md`.
 - `type Graph struct` — Complete scanned repository reference graph.
-- `func Scan(repoRoot string, features []FeatureSpec) (*Graph, error)` — Scans the repository and returns a populated `Graph`.
+- `type ScanOptions struct` — Configuration for `Scan` (`RepoRoot`, `Features`, `ExcludeDocsDir`).
+- `func Scan(opts ScanOptions) (*Graph, error)` — Scans the repository and returns a populated `Graph`.
 - `func RenderFiles(g *Graph, outDir string) map[string]string` — Renders the 5 focused pages (`README.md`, `user-graphs.md`, `user-usage.md`, `developer-graphs.md`, `developer-impact.md`) relative to `outDir`.
 - `func RenderFeatureClassDiagram(features []FeatureSpec) string` — Renders the Mermaid `classDiagram` for `docs/architecture.md`.
 - `func RenderCategoryOverview(categories []CategoryGroup) string` — Renders the High-Level Category Architecture Mermaid block for `docs/skill-interoperability.md`.

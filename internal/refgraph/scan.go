@@ -17,9 +17,8 @@ const (
 	// ScopeRepoLocal marks repository-maintenance skills under .agent/skills/.
 	ScopeRepoLocal = "repo-local"
 
-	docsDir            = "docs"
-	outputDocRelPath   = "docs/reference-graph.md"
-	outputDirRelPrefix = "docs/reference-graph/"
+	docsDir          = "docs"
+	defaultOutDirRel = "docs/reference-graph"
 )
 
 var (
@@ -65,9 +64,16 @@ type Graph struct {
 	DocToTools    Adjacency
 }
 
-// Scan inspects repoRoot using the provided MCP/CLI feature specifications and returns a Graph.
-func Scan(repoRoot string, features []FeatureSpec) (*Graph, error) {
-	absRoot, err := filepath.Abs(repoRoot)
+// ScanOptions configures repository scanning.
+type ScanOptions struct {
+	RepoRoot       string
+	Features       []FeatureSpec
+	ExcludeDocsDir string
+}
+
+// Scan inspects opts.RepoRoot using opts.Features and returns a Graph.
+func Scan(opts ScanOptions) (*Graph, error) {
+	absRoot, err := filepath.Abs(opts.RepoRoot)
 	if err != nil {
 		return nil, fmt.Errorf("resolve repo root: %w", err)
 	}
@@ -81,12 +87,19 @@ func Scan(repoRoot string, features []FeatureSpec) (*Graph, error) {
 		return nil, err
 	}
 
-	g := newGraph(skills, categories, features)
+	excludeDir := opts.ExcludeDocsDir
+	if excludeDir == "" {
+		excludeDir = defaultOutDirRel
+	}
+	excludePrefix := strings.TrimSuffix(filepath.ToSlash(filepath.Clean(excludeDir)), "/") + "/"
+
+	g := newGraph(skills, categories, opts.Features)
 	sc := &scanner{
-		absRoot:      absRoot,
-		graph:        g,
-		refSet:       set.New(g.AllReferences...),
-		toolPatterns: compileToolPatterns(g.ToolToFeature),
+		absRoot:       absRoot,
+		excludePrefix: excludePrefix,
+		graph:         g,
+		refSet:        set.New(g.AllReferences...),
+		toolPatterns:  compileToolPatterns(g.ToolToFeature),
 	}
 	if err := sc.scanSkills(); err != nil {
 		return nil, err
@@ -98,10 +111,11 @@ func Scan(repoRoot string, features []FeatureSpec) (*Graph, error) {
 }
 
 type scanner struct {
-	absRoot      string
-	graph        *Graph
-	refSet       set.Set[string]
-	toolPatterns map[string]*regexp.Regexp
+	absRoot       string
+	excludePrefix string
+	graph         *Graph
+	refSet        set.Set[string]
+	toolPatterns  map[string]*regexp.Regexp
 }
 
 func newGraph(skills map[string]SkillInfo, categories []CategoryGroup, features []FeatureSpec) *Graph {
@@ -172,7 +186,7 @@ func (sc *scanner) scanSkillFile(skillName, relPath string) error {
 }
 
 func (sc *scanner) scanRepoDocs() error {
-	docs, err := discoverRepoDocs(sc.absRoot)
+	docs, err := discoverRepoDocs(sc.absRoot, sc.excludePrefix)
 	if err != nil {
 		return err
 	}

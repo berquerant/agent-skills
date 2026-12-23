@@ -112,7 +112,7 @@ Checks `+"`alpha`"+` and `+"`lint-cli`"+`. See [rules.md](references/rules.md).
 		{Name: "lint-cli", Tools: []string{"lint-cli"}},
 	}
 
-	g, err := Scan(root, features)
+	g, err := Scan(ScanOptions{RepoRoot: root, Features: features})
 	if err != nil {
 		t.Fatalf("Scan failed: %v", err)
 	}

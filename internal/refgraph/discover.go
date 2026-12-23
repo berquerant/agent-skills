@@ -121,7 +121,7 @@ func parseAgentsCategories(agentsPath string) ([]CategoryGroup, error) {
 	return groups, nil
 }
 
-func discoverRepoDocs(absRoot string) ([]string, error) {
+func discoverRepoDocs(absRoot, excludePrefix string) ([]string, error) {
 	var docs []string
 	for _, name := range []string{"AGENTS.md", "README.md"} {
 		if _, err := os.Stat(filepath.Join(absRoot, name)); err == nil {
@@ -133,7 +133,7 @@ func discoverRepoDocs(absRoot string) ([]string, error) {
 		return nil, err
 	}
 	for _, f := range docFiles {
-		if f != outputDocRelPath && !strings.HasPrefix(f, outputDirRelPrefix) {
+		if !strings.HasPrefix(f, excludePrefix) {
 			docs = append(docs, f)
 		}
 	}

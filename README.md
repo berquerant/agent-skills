@@ -270,7 +270,7 @@ mise run docs:gen
 # Regenerate docs/mcp.md from CLI flags
 mise run mcp:readme-gen
 
-# Run all checks (lint + check-skills + check-skill-publish + mcp)
+# Run all checks (lint + check-skills + check-skill-publish + docs:diff + mcp)
 mise run check
 
 # Format shell scripts and Go code

@@ -54,7 +54,7 @@ func writeRefGraphFiles(repoRoot, outDir string, g *refgraph.Graph) error {
 	slices.Sort(names)
 	for _, name := range names {
 		dest := filepath.Join(absOut, name)
-		if err := os.WriteFile(dest, []byte(files[name]), 0o600); err != nil {
+		if err := os.WriteFile(dest, []byte(files[name]), 0o644); err != nil {
 			return fmt.Errorf("write %s: %w", dest, err)
 		}
 	}
@@ -88,7 +88,7 @@ func syncGeneratedBlocks(repoRoot string, feats collectedFeatures, g *refgraph.G
 		if err != nil {
 			return fmt.Errorf("update %s: %w", u.relPath, err)
 		}
-		if err := os.WriteFile(full, []byte(updated), 0o600); err != nil {
+		if err := os.WriteFile(full, []byte(updated), 0o644); err != nil {
 			return fmt.Errorf("write %s: %w", u.relPath, err)
 		}
 	}
@@ -111,7 +111,11 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	g, err := refgraph.Scan(*repoRoot, feats.all)
+	g, err := refgraph.Scan(refgraph.ScanOptions{
+		RepoRoot:       *repoRoot,
+		Features:       feats.all,
+		ExcludeDocsDir: *outDir,
+	})
 	if err != nil {
 		return err
 	}
