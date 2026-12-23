@@ -125,6 +125,7 @@ flowchart TD
   - `mise run lint` (`shellcheck` and `shfmt`)
   - `mise run check-skills` (`bin/check-skills.sh`)
   - `mise run check-skill-publish` (`gh skill publish --dry-run`)
+  - `mise run docs:gen` / `mise run docs:diff` (regenerates `docs/reference-graph/` and synced Mermaid blocks in `docs/architecture.md` and `docs/skill-interoperability.md` via `go run ./cmd/gen-docs` and verifies zero drift)
   - `mise run mcp:build` (`go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp` and `go build -o bin/agent-skills-lint ./cmd/agent-skills-lint`)
   - `mise run mcp:test` (`go test -cover -race ./...`)
   - `mise run mcp:fmt-check` (`./bin/check-gofmt.sh cmd internal e2e`)

@@ -1,6 +1,6 @@
 # `internal/refgraph`
 
-Scans repository skills (`skills/`, `.agent/skills/`), live MCP feature registrations (`feature.Feature`), `AGENTS.md` category tables, original reference files (`references/**/*.md`), and top-level repository docs to generate `docs/reference-graph.md`.
+Scans repository skills (`skills/`, `.agent/skills/`), live MCP feature registrations (`feature.Feature`), `AGENTS.md` category tables, original reference files (`references/**/*.md`), and top-level repository docs to generate [`docs/reference-graph/`](../../docs/reference-graph/README.md) and synchronize generated Mermaid diagram blocks in `docs/`.
 
 ## Responsibilities
 
@@ -26,6 +26,13 @@ Scans repository skills (`skills/`, `.agent/skills/`), live MCP feature registra
 - `func RenderFeatureClassDiagram(features []FeatureSpec) string` — Renders the Mermaid `classDiagram` for `docs/architecture.md`.
 - `func RenderCategoryOverview(categories []CategoryGroup) string` — Renders the High-Level Category Architecture Mermaid block for `docs/skill-interoperability.md`.
 - `func ReplaceGeneratedBlock(content, markerName, replacement string) (string, error)` — Replaces a `BEGIN/END GENERATED` block in place.
+
+## Invariants & Security Boundaries
+
+- **Read-Only Scanning**: `Scan` only reads repository files and never mutates the filesystem or executes external commands (`os/exec` / network-free).
+- **Deterministic Output**: All discovered skills, edges, tables, and Mermaid subgraphs are sorted deterministically so repeated runs produce byte-identical Markdown.
+- **Fail-Fast Marker Sync**: `ReplaceGeneratedBlock` rejects missing, reversed, or malformed `BEGIN/END GENERATED` markers instead of silently overwriting surrounding prose.
+- **Self-Exclusion**: `ScanOptions.ExcludeDocsDir` skips the generated output directory so generated reference-graph pages never feed back into reverse-reference scanning.
 
 ## File Layout
 

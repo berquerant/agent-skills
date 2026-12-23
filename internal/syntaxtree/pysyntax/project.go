@@ -141,7 +141,7 @@ func (p *projector) projectNode(n *gotreesitter.Node) []syntaxtree.Node {
 }
 
 func (p *projector) projectNodeWithScope(n *gotreesitter.Node, isTopLevel bool) []syntaxtree.Node {
-	if n == nil {
+	if n == nil || !n.IsNamed() {
 		return nil
 	}
 	switch p.nodeType(n) {
