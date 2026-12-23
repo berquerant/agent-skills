@@ -29,7 +29,7 @@ Use this template when compiling Step 4 reports for `repo-health-audit` (persist
 | `./bin/lint.sh check` | `PASS` / `FAIL` / `SKIPPED` | `<output summary or skip reason>` |
 | `./bin/check-skills.sh` | `PASS` / `FAIL` / `SKIPPED` | `<output summary or skip reason>` |
 | `mise run mcp:test` | `PASS` / `FAIL` / `SKIPPED` | `<output summary or skip reason>` |
-| Non-mutating `mcp/README.md` diff | `PASS` / `FAIL` / `SKIPPED` | `<diff status>` |
+| Non-mutating `docs/mcp.md` diff | `PASS` / `FAIL` / `SKIPPED` | `<diff status>` |
 | *(Add `thorough` gates as executed)* | | |
 
 ## 2. Cross-Artifact Invariant Matrix (I1–I8)

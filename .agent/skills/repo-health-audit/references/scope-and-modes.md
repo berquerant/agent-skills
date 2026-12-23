@@ -13,9 +13,9 @@ Mode definitions, domain path mappings, and read-only safe gate commands for `re
 | `changed` *(default)* | Files modified in a git range (default: `<latest-tag>..HEAD`, plus any uncommitted working-tree changes) | Automatically includes coupled invariant counterparts from `consistency-invariants.md` when a tracked boundary changes. |
 | `all` | All four repository domains and invariants I1–I8 | Full repository health audit. |
 | `skills` | `skills/*`, `.agent/skills/*`, and skill registration indexes | Focuses on catalog quality and invariants I1, I2, I3, I6. |
-| `mcp` | `mcp/cmd/agent-skills-mcp`, `mcp/internal/*` (except `skilllint`), `mcp/e2e`, `mcp/references`, `mcp/Dockerfile` | Focuses on server robustness and invariants I1, I2, I4, I5, I7, I8. |
-| `lint` | `mcp/cmd/agent-skills-lint`, `mcp/internal/skilllint`, `bin/check-skills.sh` | Focuses on linter fidelity, edge-case resilience, and invariant I3. |
-| `guidelines` | `AGENTS.md`, `mcp/AGENTS.md`, `README.md`, `docs/*`, `.mise.toml`, `.github/workflows/*`, `bin/*` | Focuses on rule consistency, enforcement coverage, and invariants I1–I8. |
+| `mcp` | `cmd/agent-skills-mcp`, `internal/*` (except `skilllint`), `e2e`, `docs/architecture.md`, `docs/security-rules.md`, `Dockerfile` | Focuses on server robustness and invariants I1, I2, I4, I5, I7, I8. |
+| `lint` | `cmd/agent-skills-lint`, `internal/skilllint`, `bin/check-skills.sh` | Focuses on linter fidelity, edge-case resilience, and invariant I3. |
+| `guidelines` | `AGENTS.md`, `docs/mcp-guidelines.md`, `README.md`, `docs/*`, `.mise.toml`, `.github/workflows/*`, `bin/*` | Focuses on rule consistency, enforcement coverage, and invariants I1–I8. |
 
 ### Depth Axis
 
@@ -29,14 +29,14 @@ Mode definitions, domain path mappings, and read-only safe gate commands for `re
 
 ## 2. Read-Only Safe Gate Commands
 
-Run only commands that leave all tracked files untouched. Building binaries into gitignored `mcp/bin/` is permitted.
+Run only commands that leave all tracked files untouched. Building gitignored binaries (`bin/agent-skills-mcp`, `bin/agent-skills-lint`) is permitted.
 
 | Gate | Depth | Safe Command | Read-Only Notes |
 |---|---|---|---|
 | Shell lint | `standard` | `./bin/lint.sh check` | Runs `shellcheck` and `shfmt -d` without modifying scripts. |
-| Skill lint | `standard` | `./bin/check-skills.sh` | Builds `mcp/bin/agent-skills-lint` (gitignored) and runs `--strict`. |
-| MCP unit tests | `standard` | `mise run mcp:test` | Runs `go test -cover -race ./...` inside `mcp/`. |
-| MCP README drift | `standard` | `./bin/mcp-readme.sh \| diff -u mcp/README.md -` | Compares generated output in memory; **do not** run `mise run mcp:readme-diff`, which overwrites tracked `mcp/README.md` via `mcp:readme-gen`. |
+| Skill lint | `standard` | `./bin/check-skills.sh` | Builds `bin/agent-skills-lint` (gitignored) and runs `--strict`. |
+| MCP unit tests | `standard` | `mise run mcp:test` | Runs `go test -cover -race ./...` at the repository root. |
+| MCP README drift | `standard` | `./bin/mcp-readme.sh \| diff -u docs/mcp.md -` | Compares generated output in memory; **do not** run `mise run mcp:readme-diff`, which overwrites tracked `docs/mcp.md` via `mcp:readme-gen`. |
 | Go formatting | `thorough` | `mise run mcp:fmt-check` | Checks `gofmt` without rewriting files. |
 | Go vet & fix diff | `thorough` | `mise run mcp:vet` / `mise run mcp:fix` | Both are read-only (`go fix -diff` only prints diffs). |
 | Go linters | `thorough` | `mise run mcp:golangci-lint` | Includes `-build-tags=e2e`. |
@@ -51,5 +51,5 @@ Run only commands that leave all tracked files untouched. Building binaries into
 
 Never invoke the following tasks during `repo-health-audit`:
 - `mise run fmt` / `mise run mcp:fmt` (rewrites tracked files)
-- `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (overwrites tracked `mcp/README.md`)
+- `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (overwrites tracked `docs/mcp.md`)
 - `./bin/lint.sh fmt` (rewrites tracked shell scripts)

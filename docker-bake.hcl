@@ -20,7 +20,7 @@ group "default" {
 }
 
 target "_common" {
-  context    = "mcp"
+  context    = "."
   dockerfile = "Dockerfile"
   args = {
     VERSION = "${VERSION}"

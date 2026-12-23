@@ -10,7 +10,7 @@ license: MIT
 
 # Repo Health Audit
 
-Use this repository-local read-only skill (`.agent/skills/repo-health-audit/`) to diagnose internal drift, technical debt, and contract gaps across this repository's four tightly coupled domains: agent skills (`skills/`, `.agent/skills/`), `agent-skills-mcp`, `agent-skills-lint`, and repository guidelines (`AGENTS.md`, `mcp/AGENTS.md`, `README.md`, `docs/`, `.mise.toml`, CI).
+Use this repository-local read-only skill (`.agent/skills/repo-health-audit/`) to diagnose internal drift, technical debt, and contract gaps across this repository's four tightly coupled domains: agent skills (`skills/`, `.agent/skills/`), `agent-skills-mcp`, `agent-skills-lint`, and repository guidelines (`AGENTS.md`, `docs/mcp-guidelines.md`, `README.md`, `docs/`, `.mise.toml`, CI).
 
 Unlike `skill-modernize` (external model/SDK-driven evolution with phased mutations) or generic `doctor`/`project-audit`, this skill focuses on **repository-specific cross-artifact invariants** and remains strictly read-only, handing every fix off to existing mutation skills.
 
@@ -24,7 +24,7 @@ Load references on demand:
 
 ## Prerequisites
 
-- Read-only access to the repository root (`skills/`, `.agent/skills/`, `mcp/`, `bin/`, `docs/`, `.github/workflows/`, `.mise.toml`, `AGENTS.md`, `README.md`).
+- Read-only access to the repository root (`skills/`, `.agent/skills/`, `cmd/`, `internal/`, `e2e/`, `bin/`, `docs/`, `.github/workflows/`, `.mise.toml`, `AGENTS.md`, `README.md`).
 - **Required MCP**: `agent-skills-mcp` (`checkpoint_*` tools) for persisting audit reports in opaque UUIDv7 storage. If unavailable, halt and prompt the user to install or connect `agent-skills-mcp`.
 - Optional local toolchains (`mise`, `go`, `agent-skills-lint`, `shellcheck`, `shfmt`, `docker`) for `standard` and `thorough` Depth modes. Without them, perform static inspection and mark skipped gates explicitly.
 
@@ -55,7 +55,7 @@ Execute read-only verification gates according to the chosen `Depth` (skip in `q
 
 - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
 
-1. **Guard Read-Only Integrity**: Follow the safe command table in [scope-and-modes.md](references/scope-and-modes.md). Never run commands that mutate tracked repository files (for example, compare `mcp/README.md` against stdout or a temporary file instead of running `mise run mcp:readme-diff`, which overwrites `mcp/README.md`).
+1. **Guard Read-Only Integrity**: Follow the safe command table in [scope-and-modes.md](references/scope-and-modes.md). Never run commands that mutate tracked repository files (for example, compare `docs/mcp.md` against stdout or a temporary file instead of running `mise run mcp:readme-diff`, which overwrites `docs/mcp.md`).
 2. **Collect Gate Outputs**:
    - **`standard`**: Run `./bin/lint.sh check`, `./bin/check-skills.sh`, and `mise run mcp:test`.
    - **`thorough`**: Also run `mise run mcp:fmt-check`, `mise run mcp:vet`, `mise run mcp:golangci-lint`, `mise run mcp:file-lines`, `mise run mcp:package-docs`, `mise run lizard`, and—only after explicit user approval—`mise run docker:e2e-test`.

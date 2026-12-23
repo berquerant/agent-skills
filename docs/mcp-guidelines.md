@@ -1,0 +1,164 @@
+# MCP Server Guidelines (`docs/mcp-guidelines.md`)
+
+Operational guidelines and architectural conventions for AI agents developing and maintaining the `agent-skills-mcp` Go module (`github.com/berquerant/agent-skills`).
+
+---
+
+## 1. Module Scope & Architecture
+
+- **Standalone Go Module (`agent-skills-mcp` & `agent-skills-lint`)**:
+  The MCP server and standalone skill linter live in the root Go module (`go 1.27.5`). `cmd/agent-skills-mcp` exposes a distroless-compatible, zero-`os/exec` stdio JSON-RPC MCP server (`serve` default, `version`, `help`), while `cmd/agent-skills-lint` provides the standalone CLI for workspace skill conformance checks.
+- **External-Skill Portability for `agent-skills-lint`**:
+  `agent-skills-lint` is designed to lint skills in external repositories that are not coupled to `agent-skills-mcp`. Default checks (A through K) must remain strictly specification-generic without hardcoding `agent-skills-mcp` tools, skill names, or repository-specific conventions; expose repository-specific rules strictly as opt-in flags backed by external declarative files (e.g., `--registration-doc`, `--protocol-rules=<path>`).
+- **Architecture Reference**:
+  For detailed multi-tier diagrams, component interactions, and lifecycle flows, see [architecture.md](architecture.md).
+- **Stdio Transport Integrity**:
+  `stdout` is strictly reserved for JSON-RPC MCP messages. All server logging, operational traces, and diagnostic messages must go to `stderr` (e.g. via `env.Logger` in `internal/feature`). Never write arbitrary text to `stdout`.
+- **Offline-Only Operation (Zero Network Dependencies)**:
+  The MCP server is purely local and offline. It must never make autonomous HTTP/HTTPS or network calls. Remote fetching, repository querying, and platform mutations are delegated to host CLI tools (`gh`, `glab`) and cached via `cache_*` tools.
+- **Panic Recovery & Safe Tool Dispatch**:
+  All MCP tool handlers must be registered using `feature.AddSafeTool` or `feature.AddSafeToolWithMax` (`internal/feature/safetool.go`), which automatically catches panics, enforces output size limits, and logs tool invocations.
+- **Strictly Typed Tool Schemas (No `any` or Ambiguous Types)**:
+  Tool input (`In`) and output (`Out`) structs must define concrete, explicit Go types. Never use `any` or untyped interface fields in tool payload structs; the MCP Go SDK (`jsonschema-go`) infers `any` as an unconstrained wildcard schema (e.g. `"property": true` or untyped schema lacking `"type"`), which breaks strict client validation in MCP clients such as Cursor.
+
+```mermaid
+flowchart TD
+    subgraph Host ["Host AI Agent"]
+        Agent["AI Agent / LLM Client"]
+    end
+
+    subgraph Server ["agent-skills-mcp (cmd/agent-skills-mcp)"]
+        direction TB
+        Stdio["Stdio Transport (stdout / stderr)"]
+        Core["Server Core & Registry (internal/server, internal/feature)"]
+        Safe["SafeTool (Panic Catch & Max Output Cap)"]
+        Modules["Features: cache, task-dag, snippet-analyzer, snippet-manager, checkpoint, pace-guard, worktree"]
+        Guard["Guardrails: internal/guard, internal/store, internal/pathutil, internal/set, os.OpenRoot"]
+
+        Stdio --> Core --> Safe --> Modules --> Guard
+    end
+
+    subgraph Storage ["Local Storage (XDG / Container /data)"]
+        FS["Caches, Checkpoints & State"]
+    end
+
+    Agent -->|JSON-RPC Request| Stdio
+    Guard --> FS
+    Stdio -->|JSON-RPC Response| Agent
+```
+
+---
+
+## 2. Table-Driven Design & Catalog Separation
+
+- **Table-Driven Everything**:
+  All unit tests, integration tests, and classification rules must follow declarative, table-driven patterns (`tests := []struct{ ... }`). Tests must systematically cover boundary conditions, edge cases, error cases, and happy paths.
+- **Catalog & Rule Decoupling (JSON Externalization Criteria)**:
+  Never embed ad-hoc procedural `if-else` chains, hardcoded string lists, or inline regexes for security boundaries, hazard dictionaries, or evolving policy rules into execution logic. Apply this classification consistently:
+  - **Must externalize to embedded JSON (`//go:embed`)**:
+    - Security guardrails: sensitive paths/filenames/extensions, secret value regexes, sensitive key substrings, and dynamic-command CLI catalogs (`internal/guard/rules.json`).
+    - Static-analysis hazard catalogs: dangerous imports/APIs, shell targets, dense text engines, and inline script heuristics (`internal/snippet/hazard_rules.json`).
+    - Embedded loaders must validate non-emptiness and compile regexes fail-fast in `init()`, backed by unit tests.
+  - **Must externalize to opt-in external JSON (CLI flag)**:
+    - Repository-specific or MCP-coupled policy/lint rules (e.g., `.agent/protocol-rules.json` via `agent-skills-lint --protocol-rules=<path>`) so standalone binaries remain portable across external repositories.
+    - External loaders must validate paths via `guard.CheckPathAllowed`, read via `os.OpenRoot`, enforce size caps, and return structured errors on malformed JSON or invalid regexes.
+  - **May remain in Go as declarative tables or constants**:
+    - Invariant format/schema validators (e.g., UUIDv7, cache key syntax, slug/identifier format, Git remote URL parsing).
+    - Specification-fixed generic lint rules (Agent Skills Specification Checks A–K) and rubric scoring tables (`internal/snippet/scorer.go`).
+- **Deterministic Evaluation**:
+  All directory inspections, script extractions, and rule matching must produce deterministic, sorted outputs (e.g. using `slices.Sort`) to prevent non-deterministic diffs or tool responses.
+
+---
+
+## 3. Robust Security Boundaries over Half-Baked Measures
+
+- **No Superficial or Illusionary Defenses**:
+  Do not introduce half-baked, superficial security measures—such as naive string replacements, brittle ad-hoc substring blacklists, or simulated sandbox checks that create a false sense of security while breaking legitimate user inputs. Either enforce a strict, verifiable boundary or leave execution to explicit user confirmation.
+- **OS-Enforced Containment (`os.OpenRoot`)**:
+  When reading, writing, or inspecting files within a target directory (e.g. `CacheDir`, `StateDir`, or target workspaces), always use Go's `os.OpenRoot` (`*os.Root`) to guarantee directory containment and prevent directory traversal or symlink escapes.
+- **Shared Strict Guarding (`internal/guard`)**:
+  All MCP tools must consistently validate file paths and text inputs using the shared guard package:
+  - `guard.CheckPathAllowed`: Rejects access to sensitive system and user directories (e.g. SSH keys, cloud credentials, shell histories, system roots, certificates).
+  - `guard.CheckNoSecrets`: Rejects high-entropy API tokens, private keys, and credential headers before writing state or logs.
+- **Safe Persistence & Memory Caps**:
+  All file persistence operations must use atomic file writes (`store.WriteAtomicRoot` / `store.WriteJSONAtomicRoot`, and `store.WriteAtomic`), temporary file cleanups, and cross-process file locks (`store.FileLock` / `store.LockPool`). Decompression streams (such as zstd) must enforce maximum decoder memory limits to prevent compression bomb exploits.
+- **No Real Names, Paths, or Configurations in Commits**:
+  Never commit real personal or user names, host-specific absolute paths (e.g. user home directories), internal network hostnames/IPs, or actual environment configurations/credentials—even within test fixtures, code comments, usage examples, documentation, or mock data. Always use sanitized placeholders (`/path/to/...`, `<placeholder>`, `example.com`, `user`) and synthetic test fixtures.
+
+---
+
+## 4. Tool-Skill Consistency (MCP Tools, Skills, & References)
+
+- **Strict Alignment Across Tools, Skills, and Domain References**:
+  Every MCP tool, its corresponding agent skill under `skills/`, and any domain rubric/policy reference under `skills/*/references/` must remain 100% consistent in behavior, naming, parameters, and terminology:
+  | Feature | MCP Tools | Primary Skill | MCP Requirement | Domain Reference(s) |
+  |---|---|---|---|---|
+  | `cache` | `cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version` | [`command-cache`](../skills/command-cache/SKILL.md) | Required (fail-fast) | [`command-cache-protocol.md`](../skills/command-cache/references/command-cache-protocol.md) |
+  | `snippet-analyzer` | `snippet_audit` | [`snippet-review`](../skills/snippet-review/SKILL.md) | Required (fail-fast) | [`intelligibility-rubric.md`](../skills/snippet-review/references/intelligibility-rubric.md) |
+  | `snippet-manager` | `snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup` | [`command-snippet`](../skills/command-snippet/SKILL.md), [`cli-command-splitter`](../skills/cli-command-splitter/SKILL.md) | Required (fail-fast) | [`approvable-patterns.md`](../skills/command-snippet/references/approvable-patterns.md) |
+  | `task-dag` | `dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete` | [`task-dependency-pipeline`](../skills/task-dependency-pipeline/SKILL.md) | Required (fail-fast) | [`dag-scheduling-guide.md`](../skills/task-dependency-pipeline/references/dag-scheduling-guide.md) |
+  | `checkpoint` | `checkpoint_init`, `checkpoint_append`, `checkpoint_read`, `checkpoint_resume`, `checkpoint_set_status`, `checkpoint_list` | [`checkpoint-log`](../skills/checkpoint-log/SKILL.md) | Required (fail-fast) | [`path-conventions.md`](../skills/checkpoint-log/references/path-conventions.md), [`log-format.md`](../skills/checkpoint-log/references/log-format.md) |
+  | `pace-guard` | `pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness` | [`edit-paced-execution`](../skills/edit-paced-execution/SKILL.md) | Required (fail-fast) | [`pace-monitoring-guide.md`](../skills/edit-paced-execution/references/pace-monitoring-guide.md) |
+  | `worktree` | `worktree_resolve_path`, `worktree_plan_commands`, `worktree_parse_list` | [`git-worktree`](../skills/git-worktree/SKILL.md), [`cross-repo-worktree`](../skills/cross-repo-worktree/SKILL.md) | Optional (`git` CLI fallback) | [`git-worktree-commands.md`](../skills/git-worktree/references/git-worktree-commands.md), [`staging-modes.md`](../skills/cross-repo-worktree/references/staging-modes.md) |
+- **Fail-Fast vs. Standard-CLI Contract**:
+  Required MCP skills do not maintain parallel manual fallback procedures; if `agent-skills-mcp` is unavailable, they halt and guide the user to install or connect the server. Only thin standard-CLI wrappers (`worktree`) retain concise inline `git` CLI fallbacks.
+- **Synchronized Evolutions**:
+  Whenever a tool's API or behavior changes (e.g. adding parameters, modifying outputs, or expanding rules), update the corresponding `SKILL.md` and reference documents in the same change set. Never allow documentation and tool implementations to drift.
+
+---
+
+## 5. Code Quality & Complexity Constraints
+
+- **File Length Limit**: Every `.go` file MUST NOT exceed **400 lines**. When a file grows near this limit, split it into cohesive, single-responsibility files (e.g. `models.go`, `catalog.go`, `classifier.go`).
+- **Function Complexity Limits**:
+  - Cyclomatic Complexity (CCN) must be **<= 15** per function.
+  - Function length must be **<= 100 lines** (including test functions).
+- **Function & Method Signature Clarity**:
+  - **Refactor High-Arity Signatures with Structs**: Functions or methods with many parameters (as a guideline, **>= 5 parameters**) or many return values (as a guideline, **>= 4 return values**) must be refactored using dedicated parameter/options `struct` or result `struct` types.
+  - **Clarify Ambiguous Signatures with Structs or Comments**: Regardless of parameter or return count, when arguments or return values are hard to understand at call sites (e.g., consecutive same-typed primitives such as `(string, string)` or `(int, int64, int64)`), refactor them using descriptive `struct` types or document their semantics explicitly with Go doc comments.
+- **Unit-Explicit Constants**:
+  Any constant representing a physical or logical quantity (e.g., byte sizes, character/line limits, counts, or numeric durations) MUST encode its unit in the identifier name (e.g., `...Bytes`, `...Chars`, `...Lines`, `...Entries`, `...Sec`) or use `time.Duration`; if an exported name cannot include the unit, document the unit explicitly in its doc comment.
+- **Prohibited Tool Mentions**:
+  Never mention the names of external complexity or line-counting analysis commands (or their flags) in commit messages or code comments.
+- **Verification Gate**:
+  All changes must pass `mise run check` cleanly:
+  - `mise run lint` (`shellcheck` and `shfmt`)
+  - `mise run check-skills` (`bin/check-skills.sh`)
+  - `mise run check-skill-publish` (`gh skill publish --dry-run`)
+  - `mise run mcp:build` (`go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp` and `go build -o bin/agent-skills-lint ./cmd/agent-skills-lint`)
+  - `mise run mcp:test` (`go test -cover -race ./...`)
+  - `mise run mcp:fmt-check` (`./bin/check-gofmt.sh cmd internal e2e`)
+  - `mise run mcp:vet` (`go vet ./...` and `go vet -tags=e2e ./e2e/...`)
+  - `mise run mcp:fix` (`go fix -diff ./...`)
+  - `mise run mcp:golangci-lint` (`golangci-lint run --no-config --build-tags=e2e`)
+  - `mise run mcp:file-lines` (`./bin/check-file-lines.sh 400 cmd internal e2e`)
+  - `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh cmd internal e2e`)
+  - `mise run mcp:inspector-lint` (`./bin/check-mcp-inspector.sh bin/agent-skills-mcp`, via `@modelcontextprotocol/inspector`)
+  - `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (regenerates and checks `docs/mcp.md`)
+  - `mise run lizard` (complexity check)
+
+---
+
+## 6. Package Documentation Convention
+
+Every Go package (`cmd/*`, `internal/*`, and `e2e`) must maintain paired package-level documentation:
+
+- **`doc.go` (Package Doc Comment Only)**:
+  - Each package directory must contain a `doc.go` file holding **only** the Go package doc comment (`// Package <name> ...`) and the `package <name>` declaration—no `import` statements, types, constants, variables, or functions.
+  - Other production `.go` files in the same package must **not** declare a duplicate `// Package <name>` comment (external test packages such as `package <name>_test` are exempt).
+  - Keep `doc.go` concise and focused on the package's purpose, key invariants, and high-level role for `go doc` consumers. Use standard Go doc comment syntax (plain text or `[Symbol]` doc links; avoid raw Markdown backticks that `go doc` renders literally).
+- **`README.md` (Detailed Package Guide)**:
+  - Each package directory must contain an English `README.md` that expands on `doc.go` with deeper technical detail. Follow this canonical section order so readers see the external contract before internal file layout:
+    1. `# <package>` + 1–2 sentence summary
+    2. `## Responsibilities`
+    3. `## Registered MCP Tools` / `## Subcommands` / `## Key Exported API`
+    4. `## Architecture & Storage` *(optional; recommended with a Mermaid `stateDiagram-v2` or directory tree for stateful packages)*
+    5. `## Invariants & Security Boundaries`
+    6. `## File Layout` *(table with relative Markdown links to files in the package)*
+    7. `## Testing`
+  - Link local source files (``[`feature.go`](feature.go)``), dependent packages (``[`internal/guard`](../guard/README.md)``), and referenced documents (``[`security-rules.md`](../../docs/security-rules.md)``) using relative Markdown links.
+  - Follow the sanitization invariant in Section 3 (no real user names, host-specific paths, or credentials).
+- **Synchronized Maintenance & Enforcement**:
+  - Update both `doc.go` and `README.md` whenever a package's responsibilities, exported APIs, tools, or invariants change.
+  - Keep the package table in [`architecture.md`](architecture.md) linked to each package's `README.md`.
+  - Compliance is enforced automatically by `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh cmd internal e2e`) as part of `mise run check`.

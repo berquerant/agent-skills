@@ -50,11 +50,11 @@ Update the repository's evaluation ruler and scaffolding templates first so all 
 
 1. **Update `skill-review` Criteria & Automated Checks**:
    - Update `skill-review` (`references/skill-review-checklist.md`) with explicit `[F]` (hard error) and `[W]` (warning) items for the new model-alignment criteria.
-   - Implement reproducible mechanical checks in `mcp/internal/skilllint` (with `--strict` mode support, invoked via `agent-skills-lint`) and document them in `skill-review` (`references/automated-checks.md` and `references/report-template.md`).
+   - Implement reproducible mechanical checks in `internal/skilllint` (with `--strict` mode support, invoked via `agent-skills-lint`) and document them in `skill-review` (`references/automated-checks.md` and `references/report-template.md`).
 2. **Synchronize `skill-creator` & Repository Conventions**:
    - Update generation guidelines in `skill-creator` and convention rules in `AGENTS.md` so new skills automatically inherit the updated standards.
 
-Verify: `skill-review` checklists, `mcp/internal/skilllint`, `skill-creator`, and `AGENTS.md` are updated and pass `./bin/lint.sh check` and `mise run mcp:test`.
+Verify: `skill-review` checklists, `internal/skilllint`, `skill-creator`, and `AGENTS.md` are updated and pass `./bin/lint.sh check` and `mise run mcp:test`.
 
 ---
 
@@ -113,7 +113,7 @@ Verify: `./bin/lint.sh check && ./bin/check-skills.sh` exits with `0` (`0 errors
 
 ## Guidelines
 
-- **Update the evaluation ruler before patching individual skills**: Evolve `skill-review` criteria and `mcp/internal/skilllint` first so every subsequent skill edit is measured against a single, reproducible standard.
+- **Update the evaluation ruler before patching individual skills**: Evolve `skill-review` criteria and `internal/skilllint` first so every subsequent skill edit is measured against a single, reproducible standard.
 - **Enforce self-referential baseline verification**: Require `skill-review` and `skill-modernize` to pass `agent-skills-lint --strict` with zero warnings before auditing the rest of the catalog.
 - **Scale guardrails proportionally to operational risk**: Calibrate skill instructions so read-only local exploration remains low-friction and parallelizable while state-mutating or external actions retain explicit approval gates.
 - **Execute repository-wide changes in reviewable phases**: Separate mechanical/accuracy fixes (Phase 1), structural/guardrail refactoring (Phase 2), and convention/documentation polish (Phase 3) with explicit checkpoints and commits.

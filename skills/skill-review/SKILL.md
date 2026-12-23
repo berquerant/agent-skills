@@ -24,7 +24,7 @@ This skill is strictly read-only and directly references three reference documen
 ## Prerequisites
 
 - Read access to the target skill directories (each containing `SKILL.md`) and their sibling skills.
-- **Required**: Access to the standalone `agent-skills-lint` CLI (`mcp/cmd/agent-skills-lint`, via either the standalone binary or container image). If unavailable, halt and prompt the user to install, pull, or build `agent-skills-lint` rather than attempting manual lint re-implementation.
+- **Required**: Access to the standalone `agent-skills-lint` CLI (`cmd/agent-skills-lint`, via either the standalone binary or container image). If unavailable, halt and prompt the user to install, pull, or build `agent-skills-lint` rather than attempting manual lint re-implementation.
 
 ---
 
