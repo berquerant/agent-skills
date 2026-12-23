@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly mcp_bin="${1:-mcp/bin/agent-skills-mcp}"
+readonly mcp_bin="${1:-bin/agent-skills-mcp}"
 
 if [[ ! -x "${mcp_bin}" ]]; then
   printf 'agent-skills-mcp binary not found or not executable: %s\n' "${mcp_bin}" >&2

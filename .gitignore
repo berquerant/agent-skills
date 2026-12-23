@@ -1,3 +1,4 @@
 tmp/
-mcp/bin/
+/bin/agent-skills-mcp
+/bin/agent-skills-lint
 .git-worktree/

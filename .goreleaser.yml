@@ -2,7 +2,6 @@ version: 2
 
 builds:
   - id: agent-skills-mcp
-    dir: mcp
     main: ./cmd/agent-skills-mcp
     binary: agent-skills-mcp
     env:
@@ -18,9 +17,8 @@ builds:
       - -trimpath
     ldflags:
       - -s -w
-      - -X github.com/berquerant/agent-skills/mcp/internal/buildinfo.version=v{{.Version}}
+      - -X github.com/berquerant/agent-skills/internal/buildinfo.version=v{{.Version}}
   - id: agent-skills-lint
-    dir: mcp
     main: ./cmd/agent-skills-lint
     binary: agent-skills-lint
     env:
@@ -36,7 +34,7 @@ builds:
       - -trimpath
     ldflags:
       - -s -w
-      - -X github.com/berquerant/agent-skills/mcp/internal/buildinfo.version=v{{.Version}}
+      - -X github.com/berquerant/agent-skills/internal/buildinfo.version=v{{.Version}}
 
 archives:
   - formats: binary

@@ -21,13 +21,12 @@ depends = ["mcp:fmt"]
 run = "./bin/lint.sh fmt"
 
 [tasks."mcp:fmt"]
-description = "Run go fmt on mcp module"
-dir = "mcp"
+description = "Run go fmt on Go packages"
 run = "go fmt ./..."
 
 [tasks."mcp:fmt-check"]
-description = "Verify Go source files in mcp are formatted with gofmt"
-run = "./bin/check-gofmt.sh mcp"
+description = "Verify Go source files are formatted with gofmt"
+run = "./bin/check-gofmt.sh cmd internal e2e"
 
 [tasks.check-skills]
 description = "Run automated quality checks across all skills"
@@ -39,14 +38,12 @@ description = "Validate skills for publishing via gh skill"
 run = "gh skill publish --dry-run"
 
 [tasks."mcp:fix"]
-description = "Run go fix -diff on mcp module"
-dir = "mcp"
+description = "Run go fix -diff on Go packages"
 run = "go fix -diff ./..."
 
 # Default 'go vet ./...' skips //go:build e2e files; vet ./e2e/... explicitly with -tags=e2e.
 [tasks."mcp:vet"]
-description = "Run go vet on mcp module"
-dir = "mcp"
+description = "Run go vet on Go packages"
 run = """
 go vet ./...
 go vet -tags=e2e ./e2e/...
@@ -54,49 +51,46 @@ go vet -tags=e2e ./e2e/...
 
 # --build-tags=e2e includes //go:build e2e files in addition to all default (untagged) Go files.
 [tasks."mcp:golangci-lint"]
-description = "Run golangci-lint on mcp module"
-dir = "mcp"
+description = "Run golangci-lint on Go packages"
 run = "golangci-lint run --no-config --build-tags=e2e"
 
 [tasks."mcp:readme-gen"]
-description = "Generate mcp/README.md from CLI help output"
+description = "Generate docs/mcp.md from CLI help output"
 depends = ["mcp:build"]
-run = "./bin/mcp-readme.sh > mcp/README.md"
+run = "./bin/mcp-readme.sh > docs/mcp.md"
 
 [tasks."mcp:readme-diff"]
-description = "Verify mcp/README.md is up to date"
+description = "Verify docs/mcp.md is up to date"
 depends = ["mcp:readme-gen"]
-run = "git diff --exit-code mcp/README.md"
+run = "git diff --exit-code docs/mcp.md"
 
 [tasks.lizard]
 description = "Run lizard complexity check"
 run = "lizard -w -C 15 -L 100 -s cyclomatic_complexity"
 
 [tasks."mcp:file-lines"]
-description = "Verify Go source files in mcp stay within the per-file line limit"
-run = "./bin/check-file-lines.sh 400 mcp"
+description = "Verify Go source files stay within the per-file line limit"
+run = "./bin/check-file-lines.sh 400 cmd internal e2e"
 
 [tasks."mcp:package-docs"]
-description = "Verify every Go package in mcp has a doc.go (package comment only) and README.md"
-run = "./bin/check-mcp-package-docs.sh mcp"
+description = "Verify every Go package has a doc.go (package comment only) and README.md"
+run = "./bin/check-mcp-package-docs.sh cmd internal e2e"
 
 [tasks."mcp:inspector-lint"]
 description = "Verify MCP tool schemas pass @modelcontextprotocol/inspector strict checks with zero warnings"
 depends = ["mcp:build"]
-run = "./bin/check-mcp-inspector.sh mcp/bin/agent-skills-mcp"
+run = "./bin/check-mcp-inspector.sh bin/agent-skills-mcp"
 
 [tasks."mcp:lint"]
-description = "Run all lint and doc checks on mcp module"
+description = "Run all lint and doc checks on Go packages"
 depends = ["mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "mcp:inspector-lint", "lizard"]
 
 [tasks."mcp:test"]
 description = "Run agent-skills-mcp tests with coverage and race detector"
-dir = "mcp"
 run = "go test -cover -race ./..."
 
 [tasks."mcp:build"]
-description = "Build agent-skills-mcp and agent-skills-lint binaries to mcp/bin/"
-dir = "mcp"
+description = "Build agent-skills-mcp and agent-skills-lint binaries to bin/"
 run = """
 go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp
 go build -o bin/agent-skills-lint ./cmd/agent-skills-lint
@@ -109,7 +103,6 @@ run = 'IMAGE_REGISTRY="${IMAGE_REGISTRY:-local}" IMAGE_TAG="${IMAGE_TAG:-ci}" VE
 [tasks."docker:e2e-test"]
 description = "Build distroless container images and run container E2E tests"
 depends = ["docker:build"]
-dir = "mcp"
 run = "go test -tags=e2e -v -count=1 ./e2e/..."
 
 [tasks.check]

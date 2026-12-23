@@ -21,9 +21,8 @@ jobs:
       contents: read
     uses: berquerant/reusable-workflows/.github/workflows/go-mise-ci.yml@v0.11.1
     with:
-      working-directory: mcp
-      go-version-file: mcp/go.mod
-      cache-dependency-path: mcp/go.sum
+      go-version-file: go.mod
+      cache-dependency-path: go.sum
       test-command: mise run mcp:test
       build-command: mise run mcp:build
 

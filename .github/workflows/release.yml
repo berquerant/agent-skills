@@ -6,7 +6,6 @@ on:
   push:
     tags:
       - 'v*'
-      - 'mcp/v*'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -62,7 +61,7 @@ jobs:
 
       - name: Resolve image tag
         id: tag
-        run: echo "value=${GITHUB_REF_NAME#mcp/}" >> "${GITHUB_OUTPUT}"
+        run: echo "value=${GITHUB_REF_NAME}" >> "${GITHUB_OUTPUT}"
 
       - name: Build and push
         id: build-and-push
@@ -127,7 +126,7 @@ jobs:
           IMAGE_NAME: ${{ env.IMAGE_REGISTRY }}/${{ matrix.name }}
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME#mcp/}"
+          tag="${GITHUB_REF_NAME}"
           image="${IMAGE_NAME}:${tag}"
           docker buildx imagetools create -t "${image}" "${image}-arm64" "${image}-amd64"
           digest="$(docker buildx imagetools inspect "${image}" --format='{{json .Manifest.Digest}}' | tr -d '"')"

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly target_dir="${1:-mcp}"
+target_dirs=("$@")
+if ((${#target_dirs[@]} == 0)); then
+  target_dirs=(cmd internal e2e)
+fi
 
 failed=0
 
@@ -103,6 +106,6 @@ while IFS= read -r pkg_dir; do
     printf 'missing or empty README.md: %s\n' "${readme_file}" >&2
     failed=1
   fi
-done < <(find "${target_dir}" -type f -name '*.go' -exec dirname {} + | LC_ALL=C sort -u)
+done < <(find "${target_dirs[@]}" -type f -name '*.go' -exec dirname {} + | LC_ALL=C sort -u)
 
 exit "${failed}"

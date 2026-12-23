@@ -107,15 +107,20 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 ├── .github/
 │   └── workflows/                # CI, release, and pinned GitHub Actions lockfile
 ├── bin/                          # Helper scripts for linting, skill checks, and doc generation
+├── cmd/
+│   ├── agent-skills-lint/        # Standalone CLI linter for Agent Skills Specification checks
+│   └── agent-skills-mcp/         # Single-binary MCP server entrypoint
 ├── docs/
+│   ├── architecture.md           # Architecture diagrams and component specifications
+│   ├── mcp.md                    # Generated CLI flags, host config, and install reference for agent-skills-mcp
+│   ├── mcp-guidelines.md         # Operational guidelines & conventions for Go/MCP development
+│   ├── security-rules.md         # Security guardrail and static-analysis hazard rule criteria
 │   └── skill-interoperability.md # Skill workflow architecture & category hand-off diagrams
+├── e2e/                          # Rootless distroless container E2E test suite
+├── internal/                     # Feature registry, store, guardrails, and MCP server packages
 ├── docker-bake.hcl               # Docker Buildx Bake config for distroless MCP and lint container images
-├── mcp/
-│   ├── cmd/agent-skills-lint/    # Standalone CLI linter for Agent Skills Specification checks
-│   ├── cmd/agent-skills-mcp/     # Single-binary MCP server entrypoint
-│   ├── internal/                 # Feature registry, store, and MCP server packages
-│   ├── references/               # Architecture diagrams and component specifications
-│   └── Dockerfile                # Multi-target digest-pinned distroless image definitions (MCP & lint)
+├── Dockerfile                    # Multi-target digest-pinned distroless image definitions (MCP & lint)
+├── go.mod                        # Root Go module (github.com/berquerant/agent-skills)
 ├── skills/                       # Distributable skills (each with SKILL.md and optional references/scripts)
 ├── AGENTS.md                     # Operational guidelines & conventions for AI agents in this repo
 ├── .gitignore
@@ -170,7 +175,7 @@ gh skill update --all --unpin
 
 ### Companion MCP Server (`agent-skills-mcp`) & Linter (`agent-skills-lint`)
 
-[`mcp/`](mcp/README.md) provides a single-binary Go MCP server (`agent-skills-mcp`) that exposes deterministic tools for `cache`, `task-dag`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`, and `worktree`, plus a standalone `agent-skills-lint` CLI for static skill conformance checks.
+[`docs/mcp.md`](docs/mcp.md) documents the single-binary Go MCP server (`agent-skills-mcp`) that exposes deterministic tools for `cache`, `task-dag`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`, and `worktree`, plus the standalone `agent-skills-lint` CLI for static skill conformance checks.
 
 - **`agent-skills-mcp`**: Running via the **rootless distroless container image is recommended** for data-only isolation, though the standalone binary is also supported.
 - **`agent-skills-lint`**: **Either** the rootless distroless container image or the standalone binary works equally well.
@@ -226,12 +231,12 @@ Check out the matching release tag and build from source using Go (`1.27.5` or l
 
 ```bash
 git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skills.git
-(cd agent-skills/mcp && go install ./cmd/agent-skills-mcp ./cmd/agent-skills-lint)
+(cd agent-skills && go install ./cmd/agent-skills-mcp ./cmd/agent-skills-lint)
 ```
 
 - **Skills requiring `agent-skills-mcp`**: `command-snippet`, `command-cache`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, and `edit-paced-execution`. If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
 - **Skill requiring `agent-skills-lint`**: `skill-review` runs `agent-skills-lint` (either standalone binary or container image) for static checks A through L (with Check L opt-in via `--protocol-rules`).
-- **Optional MCP (`git` CLI fallback)**: `git-worktree` and `cross-repo-worktree` prefer `worktree_*` tools when available and fall back to standard `git` commands otherwise. All other skills in `skills/` remain standalone without MCP. See [`mcp/README.md`](mcp/README.md) for flags, host configuration, and architecture details.
+- **Optional MCP (`git` CLI fallback)**: `git-worktree` and `cross-repo-worktree` prefer `worktree_*` tools when available and fall back to standard `git` commands otherwise. All other skills in `skills/` remain standalone without MCP. See [`docs/mcp.md`](docs/mcp.md) for flags, host configuration, and architecture details.
 
 ## Development
 
@@ -257,7 +262,7 @@ mise run mcp:build
 mise run mcp:test
 mise run mcp:lint
 
-# Regenerate mcp/README.md from CLI flags
+# Regenerate docs/mcp.md from CLI flags
 mise run mcp:readme-gen
 
 # Run all checks (lint + check-skills + check-skill-publish + mcp)

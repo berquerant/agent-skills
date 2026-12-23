@@ -2,7 +2,14 @@
 set -euo pipefail
 
 readonly max_lines="${1:-400}"
-readonly target_dir="${2:-mcp}"
+if (($# > 0)); then
+  shift
+fi
+
+target_dirs=("$@")
+if ((${#target_dirs[@]} == 0)); then
+  target_dirs=(cmd internal e2e)
+fi
 
 failed=0
 while IFS= read -r -d '' file; do
@@ -11,6 +18,6 @@ while IFS= read -r -d '' file; do
     printf 'file line limit exceeded: %s has %d lines (max %d)\n' "${file}" "${lines}" "${max_lines}" >&2
     failed=1
   fi
-done < <(find "${target_dir}" -type f -name '*.go' -print0 | sort -z)
+done < <(find "${target_dirs[@]}" -type f -name '*.go' -print0 | sort -z)
 
 exit "${failed}"

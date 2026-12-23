@@ -2,7 +2,7 @@
 
 Reference documentation for the reproducible, mechanical checks used during skill review.
 
-All checks are implemented in Go within the `mcp/` companion module and executed via the standalone `agent-skills-lint` CLI binary (`mcp/cmd/agent-skills-lint`).
+All checks are implemented in Go within the root Go module and executed via the standalone `agent-skills-lint` CLI binary (`cmd/agent-skills-lint`).
 `agent-skills-lint` is required to run these checks; if it is unavailable, halt and prompt the user to install or build it rather than re-implementing checks manually.
 
 ---
