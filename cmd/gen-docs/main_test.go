@@ -73,3 +73,69 @@ func TestRunAllAndTargets(t *testing.T) {
 		t.Errorf("expected error for unknown flag")
 	}
 }
+
+func TestValidateOutDir(t *testing.T) {
+	tests := []struct {
+		name    string
+		raw     string
+		want    string
+		wantErr bool
+	}{
+		{name: "default relative dir", raw: "docs/reference-graph", want: "docs/reference-graph"},
+		{name: "normalized relative dir", raw: "./docs/nested/../out", want: "docs/out"},
+		{name: "empty", raw: "", wantErr: true},
+		{name: "whitespace only", raw: "   ", wantErr: true},
+		{name: "dot root", raw: ".", wantErr: true},
+		{name: "dot slash root", raw: "./", wantErr: true},
+		{name: "absolute unix path", raw: "/tmp/out", wantErr: true},
+		{name: "backslash rooted path", raw: `\tmp\out`, wantErr: true},
+		{name: "parent traversal", raw: "../escape", wantErr: true},
+		{name: "nested parent traversal", raw: "docs/../../escape", wantErr: true},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := validateOutDir(tc.raw)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("validateOutDir(%q) = %q, want error", tc.raw, got)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("validateOutDir(%q) unexpected error: %v", tc.raw, err)
+			}
+			if got != tc.want {
+				t.Errorf("validateOutDir(%q) = %q, want %q", tc.raw, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestRunRejectsInvalidAndSymlinkOutDir(t *testing.T) {
+	root := t.TempDir()
+	outside := t.TempDir()
+	writeFile(t, root, "AGENTS.md", "## Skill Interoperability & Architecture\n\n| Category | Skills | Workflow |\n|---|---|---|\n| **Dispatch & Routing** | `demo` | link |\n")
+	writeFile(t, root, "skills/demo/SKILL.md", "# Demo\n")
+
+	if err := os.Symlink(outside, filepath.Join(root, "escape-link")); err != nil {
+		t.Fatalf("symlink: %v", err)
+	}
+
+	tests := []struct {
+		name   string
+		outDir string
+	}{
+		{name: "absolute path", outDir: outside},
+		{name: "parent traversal", outDir: "../escape"},
+		{name: "symlink escaping repo-root", outDir: "escape-link/out"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := run([]string{"--repo-root", root, "--target", "refgraph", "--out-dir", tc.outDir}); err == nil {
+				t.Errorf("run(--out-dir=%q) succeeded, want error", tc.outDir)
+			}
+		})
+	}
+}
