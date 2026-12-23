@@ -133,7 +133,7 @@ func discoverRepoDocs(absRoot string) ([]string, error) {
 		return nil, err
 	}
 	for _, f := range docFiles {
-		if f != outputDocRelPath {
+		if f != outputDocRelPath && !strings.HasPrefix(f, outputDirRelPrefix) {
 			docs = append(docs, f)
 		}
 	}

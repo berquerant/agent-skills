@@ -21,7 +21,10 @@ Scans repository skills (`skills/`, `.agent/skills/`), live MCP feature registra
 - `type CategoryGroup struct` — Ordered category name and member skills parsed from `AGENTS.md`.
 - `type Graph struct` — Complete scanned repository reference graph.
 - `func Scan(repoRoot string, features []FeatureSpec) (*Graph, error)` — Scans the repository and returns a populated `Graph`.
-- `func RenderMarkdown(g *Graph) string` — Renders `docs/reference-graph.md` deterministically.
+- `func RenderFiles(g *Graph, outDir string) map[string]string` — Renders the 5 focused pages (`README.md`, `user-graphs.md`, `user-usage.md`, `developer-graphs.md`, `developer-impact.md`) relative to `outDir`.
+- `func RenderFeatureClassDiagram(features []FeatureSpec) string` — Renders the Mermaid `classDiagram` for `docs/architecture.md`.
+- `func RenderCategoryOverview(categories []CategoryGroup) string` — Renders the High-Level Category Architecture Mermaid block for `docs/skill-interoperability.md`.
+- `func ReplaceGeneratedBlock(content, markerName, replacement string) (string, error)` — Replaces a `BEGIN/END GENERATED` block in place.
 
 ## File Layout
 
@@ -33,9 +36,10 @@ Scans repository skills (`skills/`, `.agent/skills/`), live MCP feature registra
 | [`graph.go`](graph.go) | `Adjacency`, `analysis` precomputation, degree-based hub/feature classification, and category chunking. |
 | [`mermaid.go`](mermaid.go) | Declarative Mermaid `flowchart` model (`mermaidNode`, `mermaidSubgraph`, `mermaidEdge`) and renderer. |
 | [`markdown.go`](markdown.go) | Semantic Markdown document (`mdDoc`) and table (`mdTable`) builders plus formatting helpers. |
-| [`render.go`](render.go) | `RenderMarkdown` entrypoint, `docRenderer`, header/TOC rendering, and shared MCP flowchart builder. |
-| [`render_user.go`](render_user.go) | User View section rendering (hub, category, and direct/indirect usage table). |
-| [`render_dev.go`](render_dev.go) | Developer View section rendering (repo-local graph and MCP/skill/reference impact tables). |
+| [`render.go`](render.go) | `RenderFiles` entrypoint, `docRenderer`, index page rendering, and shared MCP flowchart builder. |
+| [`render_user.go`](render_user.go) | User View pages (`user-graphs.md` and `user-usage.md`). |
+| [`render_dev.go`](render_dev.go) | Developer View pages (`developer-graphs.md` and `developer-impact.md`). |
+| [`sync.go`](sync.go) | Existing-doc Mermaid generators (`RenderFeatureClassDiagram`, `RenderCategoryOverview`) and `ReplaceGeneratedBlock`. |
 | [`refgraph_test.go`](refgraph_test.go) | Table-driven unit tests covering scanning, `Adjacency`, `flowchart`, category chunking, and deterministic rendering. |
 
 ## Testing

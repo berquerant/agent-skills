@@ -1,7 +1,7 @@
 # Skill Interoperability & Workflow Architecture
 
 This document details the modular interoperability, sequential hand-off patterns, and domain-specific workflow diagrams for skills across this repository.
-For auto-generated direct/indirect reference graphs across skills, MCP tools, and original reference files (split into User and Developer views), see [reference-graph.md](reference-graph.md).
+For auto-generated direct/indirect reference graphs across skills, MCP tools, and original reference files (split into User and Developer views), see [reference-graph/README.md](reference-graph/README.md).
 
 Skills adhere to a **loosely coupled, sequential hand-off architecture**. Skills operate independently without rigid subroutine nesting; instead, they output actionable artifacts and suggest the next logical skill for explicit user approval.
 
@@ -11,6 +11,7 @@ Skills adhere to a **loosely coupled, sequential hand-off architecture**. Skills
 
 The agent skills ecosystem is organized into six functional domains:
 
+<!-- BEGIN GENERATED: category-overview -->
 ```mermaid
 flowchart TD
     subgraph Dispatch ["1. Dispatch & Routing"]
@@ -48,6 +49,7 @@ flowchart TD
     Remediation -->|"Verifies post-change state"| Audit
     Meta -->|"Evaluates and updates skills"| Execution
 ```
+<!-- END GENERATED: category-overview -->
 
 ---
 

@@ -105,15 +105,15 @@ description = "Build distroless container images and run container E2E tests"
 depends = ["docker:build"]
 run = "go test -tags=e2e -v -count=1 ./e2e/..."
 
-[tasks."docs:reference-graph-gen"]
-description = "Generate docs/reference-graph.md from skills, MCP features, and references"
-run = "go run ./cmd/gen-refgraph --output docs/reference-graph.md"
+[tasks."docs:gen"]
+description = "Generate docs/reference-graph/ and sync generated diagram blocks in docs/"
+run = "go run ./cmd/gen-docs"
 
-[tasks."docs:reference-graph-diff"]
-description = "Verify docs/reference-graph.md is up to date"
-depends = ["docs:reference-graph-gen"]
-run = "git diff --exit-code docs/reference-graph.md"
+[tasks."docs:diff"]
+description = "Verify generated docs and diagram blocks are up to date"
+depends = ["docs:gen"]
+run = "git diff --exit-code docs/reference-graph docs/architecture.md docs/skill-interoperability.md"
 
 [tasks.check]
 description = "Run all checks"
-depends = ["lint", "check-skills", "check-skill-publish", "docs:reference-graph-diff", "mcp:lint", "mcp:test", "mcp:build"]
+depends = ["lint", "check-skills", "check-skill-publish", "docs:diff", "mcp:lint", "mcp:test", "mcp:build"]

@@ -1,0 +1,75 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func writeFile(t *testing.T, root, rel, content string) {
+	t.Helper()
+	full := filepath.Join(root, filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+		t.Fatalf("mkdir %s: %v", rel, err)
+	}
+	if err := os.WriteFile(full, []byte(content), 0o600); err != nil {
+		t.Fatalf("write %s: %v", rel, err)
+	}
+}
+
+func TestCollectFeatures(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "cmd", standaloneLintCLI), 0o755); err != nil {
+		t.Fatalf("mkdir: %v", err)
+	}
+	feats, err := collectFeatures(root)
+	if err != nil {
+		t.Fatalf("collectFeatures failed: %v", err)
+	}
+	if len(feats.all) != len(feats.mcpOnly)+1 {
+		t.Errorf("expected all (%d) = mcpOnly (%d) + 1", len(feats.all), len(feats.mcpOnly))
+	}
+}
+
+func TestRunAllAndTargets(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, root, "AGENTS.md", "## Skill Interoperability & Architecture\n\n| Category | Skills | Workflow |\n|---|---|---|\n| **Dispatch & Routing** | `demo` | link |\n")
+	writeFile(t, root, "skills/demo/SKILL.md", "# Demo\n\nUses `cache_get`.\n")
+	writeFile(t, root, "docs/architecture.md", "before\n<!-- BEGIN GENERATED: feature-class-diagram -->\nold\n<!-- END GENERATED: feature-class-diagram -->\nafter\n")
+	writeFile(t, root, "docs/skill-interoperability.md", "before\n<!-- BEGIN GENERATED: category-overview -->\nold\n<!-- END GENERATED: category-overview -->\nafter\n")
+
+	if err := run([]string{"--repo-root", root, "--target", "all"}); err != nil {
+		t.Fatalf("run all failed: %v", err)
+	}
+
+	for _, name := range []string{"README.md", "user-graphs.md", "user-usage.md", "developer-graphs.md", "developer-impact.md"} {
+		path := filepath.Join(root, "docs", "reference-graph", name)
+		if _, err := os.Stat(path); err != nil {
+			t.Errorf("missing generated file %s: %v", name, err)
+		}
+	}
+
+	archRaw, err := os.ReadFile(filepath.Join(root, "docs", "architecture.md"))
+	if err != nil {
+		t.Fatalf("read architecture.md: %v", err)
+	}
+	if !strings.Contains(string(archRaw), "class CacheFeature") {
+		t.Errorf("architecture.md missing synced CacheFeature:\n%s", string(archRaw))
+	}
+
+	interopRaw, err := os.ReadFile(filepath.Join(root, "docs", "skill-interoperability.md"))
+	if err != nil {
+		t.Fatalf("read skill-interoperability.md: %v", err)
+	}
+	if !strings.Contains(string(interopRaw), "demo") {
+		t.Errorf("skill-interoperability.md missing synced demo skill:\n%s", string(interopRaw))
+	}
+
+	if err := run([]string{"--target", "bogus"}); err == nil {
+		t.Errorf("expected error for invalid --target")
+	}
+	if err := run([]string{"--unknown-flag"}); err == nil {
+		t.Errorf("expected error for unknown flag")
+	}
+}

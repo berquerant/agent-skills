@@ -20,7 +20,55 @@ func writeTestFile(t *testing.T, root, rel, content string) {
 	}
 }
 
-func TestScanAndRenderMarkdown(t *testing.T) {
+func assertScannedGraph(t *testing.T, g *Graph) {
+	t.Helper()
+	if !g.SkillToSkills["alpha"].Has("beta") {
+		t.Errorf("expected alpha -> beta edge")
+	}
+	if g.SkillToSkills["alpha"].Has("repo-audit") {
+		t.Errorf("code-fenced repo-audit should not be extracted as skill edge")
+	}
+	if g.SkillToSkills["alpha"].Has("alpha") {
+		t.Errorf("self-reference alpha -> alpha should be excluded")
+	}
+	if !g.SkillToTools["alpha"].Has("tool_one") {
+		t.Errorf("expected alpha -> tool_one edge")
+	}
+	if !g.RefInbound["skills/alpha/references/guide.md"].Has("skills/alpha/SKILL.md") {
+		t.Errorf("expected inbound reference from alpha SKILL.md to guide.md")
+	}
+}
+
+func assertRenderedFiles(t *testing.T, first, second map[string]string) {
+	t.Helper()
+	if len(first) != 5 {
+		t.Fatalf("expected 5 rendered files, got %d", len(first))
+	}
+	for name, content := range first {
+		if content != second[name] {
+			t.Fatalf("RenderFiles[%q] is not deterministic", name)
+		}
+	}
+	userGraphs, userUsage := first["user-graphs.md"], first["user-usage.md"]
+	if strings.Contains(userGraphs, "repo-audit") || strings.Contains(userUsage, "repo-audit") {
+		t.Errorf("User View must exclude repo-local skill repo-audit")
+	}
+	if !strings.Contains(userUsage, "`tool_two`") {
+		t.Errorf("User View should surface indirect tool_two via beta")
+	}
+	if !strings.Contains(userUsage, "../../skills/alpha/SKILL.md") {
+		t.Errorf("expected relative link ../../skills/alpha/SKILL.md from docs/reference-graph")
+	}
+	devGraphs, devImpact := first["developer-graphs.md"], first["developer-impact.md"]
+	if !strings.Contains(devGraphs, "repo-audit") || !strings.Contains(devImpact, "repo-audit") {
+		t.Errorf("Developer View must include repo-local skill repo-audit")
+	}
+	if !strings.Contains(devImpact, "skills/alpha/references/guide.md") {
+		t.Errorf("Developer View must include original reference file")
+	}
+}
+
+func TestScanAndRenderFiles(t *testing.T) {
 	root := t.TempDir()
 
 	writeTestFile(t, root, "AGENTS.md", `
@@ -68,47 +116,40 @@ Checks `+"`alpha`"+` and `+"`lint-cli`"+`. See [rules.md](references/rules.md).
 	if err != nil {
 		t.Fatalf("Scan failed: %v", err)
 	}
+	assertScannedGraph(t, g)
+	assertRenderedFiles(t, RenderFiles(g, "docs/reference-graph"), RenderFiles(g, "docs/reference-graph"))
+}
 
-	if !g.SkillToSkills["alpha"].Has("beta") {
-		t.Errorf("expected alpha -> beta edge")
-	}
-	if g.SkillToSkills["alpha"].Has("repo-audit") {
-		t.Errorf("code-fenced repo-audit should not be extracted as skill edge")
-	}
-	if g.SkillToSkills["alpha"].Has("alpha") {
-		t.Errorf("self-reference alpha -> alpha should be excluded")
-	}
-	if !g.SkillToTools["alpha"].Has("tool_one") {
-		t.Errorf("expected alpha -> tool_one edge")
-	}
-	if !g.RefInbound["skills/alpha/references/guide.md"].Has("skills/alpha/SKILL.md") {
-		t.Errorf("expected inbound reference from alpha SKILL.md to guide.md")
+func TestSyncGeneratorsAndMarkerReplace(t *testing.T) {
+	cls := RenderFeatureClassDiagram([]FeatureSpec{
+		{Name: "cache", Tools: []string{"cache_get"}},
+		{Name: "task-dag", Tools: []string{"dag_create"}},
+	})
+	for _, want := range []string{"class CacheFeature", "+cache_get", "class TaskDAGFeature", "+dag_create", "Feature <|.. TaskDAGFeature"} {
+		if !strings.Contains(cls, want) {
+			t.Errorf("class diagram missing %q:\n%s", want, cls)
+		}
 	}
 
-	first := RenderMarkdown(g)
-	second := RenderMarkdown(g)
-	if first != second {
-		t.Fatalf("RenderMarkdown is not deterministic")
+	overview := RenderCategoryOverview([]CategoryGroup{
+		{Name: "Dispatch & Routing", Skills: []string{"skill-router"}},
+		{Name: "Planning & Isolation", Skills: []string{"explore-plan-execute"}},
+	})
+	if !strings.Contains(overview, "explore-plan-execute") || !strings.Contains(overview, "flowchart TD") {
+		t.Errorf("unexpected category overview:\n%s", overview)
 	}
 
-	userIdx := strings.Index(first, "## 1. User View")
-	devIdx := strings.Index(first, "## 2. Developer View")
-	if userIdx < 0 || devIdx <= userIdx {
-		t.Fatalf("expected User View before Developer View")
+	src := "top\n<!-- BEGIN GENERATED: block -->\nold\n<!-- END GENERATED: block -->\nbottom\n"
+	got, err := ReplaceGeneratedBlock(src, "block", "new-line")
+	if err != nil {
+		t.Fatalf("ReplaceGeneratedBlock failed: %v", err)
 	}
-	userSection := first[userIdx:devIdx]
-	if strings.Contains(userSection, "repo-audit") {
-		t.Errorf("User View must exclude repo-local skill repo-audit")
+	want := "top\n<!-- BEGIN GENERATED: block -->\nnew-line\n<!-- END GENERATED: block -->\nbottom\n"
+	if got != want {
+		t.Fatalf("got:\n%s\nwant:\n%s", got, want)
 	}
-	if !strings.Contains(userSection, "`tool_two`") {
-		t.Errorf("User View should surface indirect tool_two via beta")
-	}
-	devSection := first[devIdx:]
-	if !strings.Contains(devSection, "repo-audit") {
-		t.Errorf("Developer View must include repo-local skill repo-audit")
-	}
-	if !strings.Contains(devSection, "skills/alpha/references/guide.md") {
-		t.Errorf("Developer View must include original reference file")
+	if _, err := ReplaceGeneratedBlock(src, "missing", "x"); err == nil {
+		t.Errorf("expected error for missing marker")
 	}
 }
 

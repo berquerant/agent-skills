@@ -166,6 +166,7 @@ sequenceDiagram
 
 All capabilities can be toggled via `--<feature-name>=true|false` or `AGENT_SKILLS_MCP_<FEATURE_NAME>=true|false`.
 
+<!-- BEGIN GENERATED: feature-class-diagram -->
 ```mermaid
 classDiagram
     class Feature {
@@ -181,8 +182,8 @@ classDiagram
         +cache_set
         +cache_exist
         +cache_delete
-        +cache_purge
         +cache_version
+        +cache_purge
     }
 
     class TaskDAGFeature {
@@ -241,6 +242,7 @@ classDiagram
     Feature <|.. PaceGuardFeature
     Feature <|.. WorktreeFeature
 ```
+<!-- END GENERATED: feature-class-diagram -->
 
 ### Module Summary
 

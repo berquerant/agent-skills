@@ -8,32 +8,49 @@ import (
 	"github.com/berquerant/agent-skills/internal/set"
 )
 
-func (r *docRenderer) renderDeveloperView() {
-	r.doc.Heading(2, "2. Developer View (Change Impact Analysis)")
-	r.doc.Paragraph("Shows which skills, original reference files, and repository docs are affected when you modify an MCP tool, skill, or reference file.")
+func (r *docRenderer) renderDeveloperGraphs() string {
+	var doc mdDoc
+	doc.Comment(generatedNotice)
+	doc.Heading(1, "Developer View: Change Impact Graphs")
+	doc.Paragraph(
+		"Visualizes repo-local skill references and reverse MCP tool impact across all skills (including `.agent/skills/*`).",
+		"See [developer-impact.md](developer-impact.md) for complete reverse impact tables and [README.md](README.md) for overview.",
+	)
 
-	r.doc.Heading(3, "2.1 Repo-Local Skills Reference Graph")
-	r.doc.Flowchart(r.buildRepoLocalFlowchart())
+	doc.Heading(2, "1. Repo-Local Skills Reference Graph")
+	doc.Flowchart(r.buildRepoLocalFlowchart())
 
-	r.doc.Heading(3, "2.2 MCP Tool & CLI Impact Graphs (Reverse)")
-	r.doc.Paragraph("Edges point from the modified tool to every skill (including `.agent/skills/*`) that directly references it.")
+	doc.Heading(2, "2. MCP Tool & CLI Impact Graphs (Reverse)")
+	doc.Paragraph("Edges point from the modified tool to every skill (including `.agent/skills/*`) that directly references it.")
 	for _, grp := range r.analysis.featureGroups(r.analysis.allSkills) {
-		r.doc.Heading(4, grp.Title+" Impact")
-		r.doc.Flowchart(r.buildMCPFlowchart(mcpGraphSpec{
+		doc.Heading(3, grp.Title+" Impact")
+		doc.Flowchart(r.buildMCPFlowchart(mcpGraphSpec{
 			Skills:   r.analysis.allSkills,
 			Features: grp.Features,
 			Reverse:  true,
 		}))
 	}
+	return doc.String()
+}
 
-	r.doc.Heading(3, "2.3 Impact Index: MCP Tool & CLI Changes")
-	r.doc.Table(r.buildDevToolImpactTable())
+func (r *docRenderer) renderDeveloperImpact() string {
+	var doc mdDoc
+	doc.Comment(generatedNotice)
+	doc.Heading(1, "Developer View: Change Impact Indexes")
+	doc.Paragraph(
+		"Reverse lookup tables showing which skills, original reference files, and repository docs are affected when you modify an MCP tool, skill, or reference file.",
+		"See [developer-graphs.md](developer-graphs.md) for visual diagrams and [README.md](README.md) for overview.",
+	)
 
-	r.doc.Heading(3, "2.4 Impact Index: Skill Changes")
-	r.doc.Table(r.buildDevSkillImpactTable())
+	doc.Heading(2, "1. Impact Index: MCP Tool & CLI Changes")
+	doc.Table(r.buildDevToolImpactTable())
 
-	r.doc.Heading(3, "2.5 Impact Index: Original Reference File Changes")
-	r.doc.Table(r.buildDevReferenceImpactTable())
+	doc.Heading(2, "2. Impact Index: Skill Changes")
+	doc.Table(r.buildDevSkillImpactTable())
+
+	doc.Heading(2, "3. Impact Index: Original Reference File Changes")
+	doc.Table(r.buildDevReferenceImpactTable())
+	return doc.String()
 }
 
 func (r *docRenderer) buildRepoLocalFlowchart() flowchart {
@@ -103,7 +120,7 @@ func (r *docRenderer) buildDevToolImpactTable() mdTable {
 				"`" + tool + "`",
 				formatCodeList(set.Sorted(direct)),
 				formatCodeList(indirect),
-				joinOrDash(docsReferencing(g.DocToTools, tool)),
+				joinOrDash(r.docsReferencing(g.DocToTools, tool)),
 			})
 		}
 	}
@@ -132,11 +149,11 @@ func (r *docRenderer) buildDevSkillImpactTable() mdTable {
 			ExcludeSelf: skill,
 		})
 		table.Rows = append(table.Rows, []string{
-			relLinkFromDocs(info.RelPath, skill),
+			r.link(info.RelPath, skill),
 			"`" + info.Scope + "`",
 			formatCodeList(set.Sorted(direct)),
 			formatCodeList(indirect),
-			joinOrDash(docsReferencing(g.DocToSkills, skill)),
+			joinOrDash(r.docsReferencing(g.DocToSkills, skill)),
 		})
 	}
 	return table
@@ -151,14 +168,14 @@ func (r *docRenderer) buildDevReferenceImpactTable() mdTable {
 	for _, ref := range g.AllReferences {
 		var inbound []string
 		for _, src := range set.Sorted(g.RefInbound[ref]) {
-			inbound = append(inbound, relLinkFromDocs(src, src))
+			inbound = append(inbound, r.link(src, src))
 		}
 		inboundCell := "— (unlinked)"
 		if len(inbound) > 0 {
 			inboundCell = strings.Join(inbound, ", ")
 		}
 		table.Rows = append(table.Rows, []string{
-			relLinkFromDocs(ref, ref),
+			r.link(ref, ref),
 			referenceOwner(ref),
 			inboundCell,
 		})
@@ -177,11 +194,11 @@ func referenceOwner(ref string) string {
 	return "`repo`"
 }
 
-func docsReferencing(docMap Adjacency, target string) []string {
+func (r *docRenderer) docsReferencing(docMap Adjacency, target string) []string {
 	var docs []string
 	for doc, items := range docMap {
 		if items.Has(target) {
-			docs = append(docs, relLinkFromDocs(doc, doc))
+			docs = append(docs, r.link(doc, doc))
 		}
 	}
 	slices.Sort(docs)

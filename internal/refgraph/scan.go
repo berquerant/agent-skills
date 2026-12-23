@@ -17,8 +17,9 @@ const (
 	// ScopeRepoLocal marks repository-maintenance skills under .agent/skills/.
 	ScopeRepoLocal = "repo-local"
 
-	docsDir          = "docs"
-	outputDocRelPath = "docs/reference-graph.md"
+	docsDir            = "docs"
+	outputDocRelPath   = "docs/reference-graph.md"
+	outputDirRelPrefix = "docs/reference-graph/"
 )
 
 var (

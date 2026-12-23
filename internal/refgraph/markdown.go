@@ -84,8 +84,8 @@ func writeTableRow(b *strings.Builder, cells []string) {
 	b.WriteString(" |\n")
 }
 
-func relLinkFromDocs(relPath, label string) string {
-	rel, err := filepath.Rel(docsDir, filepath.FromSlash(relPath))
+func relLink(baseDir, relPath, label string) string {
+	rel, err := filepath.Rel(filepath.FromSlash(baseDir), filepath.FromSlash(relPath))
 	if err != nil {
 		rel = relPath
 	}

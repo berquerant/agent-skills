@@ -8,36 +8,47 @@ import (
 	"github.com/berquerant/agent-skills/internal/set"
 )
 
-func (r *docRenderer) renderUserView() {
-	r.doc.Heading(2, "1. User View (Usage & Indirect Discovery)")
-	r.doc.Paragraph(
-		"Shows what you end up using directly and indirectly when activating a distributable skill (`skills/*`).",
-		"Repository-internal assets (`.agent/skills/*` and top-level repo maintenance docs) are excluded from this view.",
+func (r *docRenderer) renderUserGraphs() string {
+	var doc mdDoc
+	doc.Comment(generatedNotice)
+	doc.Heading(1, "User View: Reference Graphs")
+	doc.Paragraph(
+		"Shows direct references for distributable skills (`skills/*`). Repository-internal assets (`.agent/skills/*` and repo maintenance docs) are excluded.",
+		"See [README.md](README.md) for overview and [user-usage.md](user-usage.md) for the full direct/indirect usage table.",
 	)
 
-	r.doc.Heading(3, "1.1 Hub / Entry Skills Reference Graph")
-	r.doc.Paragraph("High-fan-out entrypoint/router skills are separated here to keep category graphs readable.")
-	r.doc.Flowchart(r.buildHubFlowchart())
+	doc.Heading(2, "1. Hub / Entry Skills Reference Graph")
+	doc.Paragraph("High-fan-out entrypoint/router skills are separated here to keep category graphs readable.")
+	doc.Flowchart(r.buildHubFlowchart())
 
-	r.doc.Heading(3, "1.2 Distributable Skill → Skill Reference Graphs (by Category)")
-	r.doc.Paragraph("Categories are parsed from `AGENTS.md` and automatically split when a category exceeds 5 skills. Each diagram shows direct outgoing references (`Source --> Referenced`).")
+	doc.Heading(2, "2. Distributable Skill → Skill Reference Graphs (by Category)")
+	doc.Paragraph("Categories are parsed from `AGENTS.md` and automatically split when a category exceeds 5 skills. Each diagram shows direct outgoing references (`Source --> Referenced`).")
 	for _, chunk := range r.analysis.domainChunks() {
-		r.doc.Heading(4, chunk.Title)
-		r.doc.Flowchart(r.buildCategoryFlowchart(chunk))
+		doc.Heading(3, chunk.Title)
+		doc.Flowchart(r.buildCategoryFlowchart(chunk))
 	}
 
-	r.doc.Heading(3, "1.3 Skill → MCP Tool & CLI Usage Graphs")
+	doc.Heading(2, "3. Skill → MCP Tool & CLI Usage Graphs")
 	for _, grp := range r.analysis.featureGroups(r.analysis.distSkills) {
-		r.doc.Heading(4, grp.Title)
-		r.doc.Flowchart(r.buildMCPFlowchart(mcpGraphSpec{
+		doc.Heading(3, grp.Title)
+		doc.Flowchart(r.buildMCPFlowchart(mcpGraphSpec{
 			Skills:   r.analysis.distSkills,
 			Features: grp.Features,
 		}))
 	}
+	return doc.String()
+}
 
-	r.doc.Heading(3, "1.4 Direct & Indirect Usage Table")
-	r.doc.Paragraph("Indirect columns follow one hop through non-hub direct skill references so results stay actionable.")
-	r.doc.Table(r.buildUserUsageTable())
+func (r *docRenderer) renderUserUsage() string {
+	var doc mdDoc
+	doc.Comment(generatedNotice)
+	doc.Heading(1, "User View: Direct & Indirect Usage Table")
+	doc.Paragraph(
+		"Shows what you end up using directly and indirectly when activating a distributable skill (`skills/*`).",
+		"Indirect columns follow one hop through non-hub direct skill references so results stay actionable. See [user-graphs.md](user-graphs.md) for visual diagrams and [README.md](README.md) for overview.",
+	)
+	doc.Table(r.buildUserUsageTable())
+	return doc.String()
 }
 
 func (r *docRenderer) buildHubFlowchart() flowchart {
@@ -137,7 +148,7 @@ func (r *docRenderer) buildUserUsageTable() mdTable {
 			ExcludeSelf: skill,
 		})
 		table.Rows = append(table.Rows, []string{
-			relLinkFromDocs(g.Skills[skill].RelPath, skill),
+			r.link(g.Skills[skill].RelPath, skill),
 			formatCodeList(set.Sorted(directSkills)),
 			formatCodeList(set.Sorted(directTools)),
 			joinOrDash(r.localRefLinks(skill)),
@@ -153,7 +164,7 @@ func (r *docRenderer) localRefLinks(skill string) []string {
 	var links []string
 	for _, ref := range set.Sorted(r.analysis.graph.SkillToRefs[skill]) {
 		if strings.HasPrefix(ref, prefix) {
-			links = append(links, relLinkFromDocs(ref, path.Base(ref)))
+			links = append(links, r.link(ref, path.Base(ref)))
 		}
 	}
 	return links
