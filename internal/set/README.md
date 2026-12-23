@@ -18,6 +18,7 @@ Generic, zero-overhead set utility backed by `map[T]struct{}` for internal packa
 - `(s Set[T]) Has(elem T) bool`
 - `(s Set[T]) Len() int`
 - `(s Set[T]) Slice() []T`
+- `(s Set[T]) Intersect(other Set[T]) Set[T]`
 - `Sorted[T cmp.Ordered](s Set[T]) []T`
 
 ## Invariants & Security Boundaries

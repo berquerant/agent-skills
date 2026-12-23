@@ -51,6 +51,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Check generated docs
+        run: mise run docs:diff
+
   docker-build:
     name: Docker Build
     runs-on: ubuntu-latest

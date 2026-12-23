@@ -64,3 +64,18 @@ func Sorted[T cmp.Ordered](s Set[T]) []T {
 	slices.Sort(out)
 	return out
 }
+
+// Intersect returns a new Set containing elements present in both s and other.
+func (s Set[T]) Intersect(other Set[T]) Set[T] {
+	small, large := s, other
+	if len(other) < len(s) {
+		small, large = other, s
+	}
+	out := WithCap[T](len(small))
+	for elem := range small {
+		if large.Has(elem) {
+			out.Add(elem)
+		}
+	}
+	return out
+}

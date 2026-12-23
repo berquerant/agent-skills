@@ -92,6 +92,15 @@ func (r *Registry) Names() []string {
 	return slices.Clone(r.order)
 }
 
+// Features returns all registered Feature implementations in registration order.
+func (r *Registry) Features() []Feature {
+	out := make([]Feature, 0, len(r.order))
+	for _, name := range r.order {
+		out = append(out, r.features[name])
+	}
+	return out
+}
+
 // Active holds the features that were enabled and registered on a server.
 type Active struct {
 	Features  []Feature

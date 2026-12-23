@@ -17,6 +17,7 @@ Assembles a configured `mcp.Server` instance, structured logger, and active feat
 - `func ServerInstructions(enabled map[string]bool) string` — Builds MCP `initialize` protocol gate instructions scoped to enabled features (`snippet-manager`, `cache`).
 - `type Options struct` — Optional dependencies (`Registry`, `Clock`, `ErrOut`) for `New`.
 - `type Instance struct` — Bundles `*mcp.Server`, `*feature.Active`, `*feature.Config`, and managed log file handle.
+- `func DefaultRegistry() (*feature.Registry, error)` — Constructs the canonical `feature.Registry` wired with all built-in MCP features.
 - `func New(cfg *feature.Config, opts Options) (*Instance, error)` — Builds and validates a runnable `Instance`.
 - `func (inst *Instance) Close() error` — Closes active features and any opened log file, returning the first error encountered.
 

@@ -36,5 +36,14 @@ func TestSetOperations(t *testing.T) {
 		assert.False(t, s.Has("x"))
 		assert.Empty(t, s.Slice())
 		assert.Empty(t, set.Sorted(s))
+		assert.Equal(t, 0, s.Intersect(set.New("x")).Len())
+	})
+
+	t.Run("Intersect", func(t *testing.T) {
+		a := set.New("a", "b", "c")
+		b := set.New("b", "c", "d", "e")
+		assert.Equal(t, []string{"b", "c"}, set.Sorted(a.Intersect(b)))
+		assert.Equal(t, []string{"b", "c"}, set.Sorted(b.Intersect(a)))
+		assert.Empty(t, set.Sorted(a.Intersect(set.New("z"))))
 	})
 }
