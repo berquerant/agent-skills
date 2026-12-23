@@ -21,8 +21,7 @@ jobs:
       contents: read
     uses: berquerant/reusable-workflows/.github/workflows/go-mise-ci.yml@v0.11.1
     with:
-      go-version-file: go.mod
-      cache-dependency-path: go.sum
+      lint-command: mise run mcp:lint
       test-command: mise run mcp:test
       build-command: mise run mcp:build
 
@@ -51,9 +50,6 @@ jobs:
         run: mise run check-skill-publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Run MCP lint
-        run: mise run mcp:lint
 
   docker-build:
     name: Docker Build
