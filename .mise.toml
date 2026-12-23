@@ -107,6 +107,7 @@ run = "go test -tags=e2e -v -count=1 ./e2e/..."
 
 [tasks."docs:gen"]
 description = "Generate docs/reference-graph/ and sync generated diagram blocks in docs/"
+depends = ["mcp:readme-gen"]
 run = "go run ./cmd/gen-docs"
 
 [tasks."docs:diff"]
