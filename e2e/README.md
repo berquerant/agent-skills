@@ -14,7 +14,7 @@ End-to-end container test suite for the rootless distroless `agent-skills-mcp` a
 | Suite | Target | Coverage |
 |---|---|---|
 | `TestCLIContainers` | `agent-skills-mcp`, `agent-skills-lint` | `version` output checks and `agent-skills-lint --strict` against a read-only mounted repository |
-| `TestMCPContainerAllToolsAndPersistence` | `agent-skills-mcp` | `initialize`, `tools/list` (all 36 tools), all 7 feature tool workflows, embedded security guardrail rejections, `/data` bind-mount file creation, cross-restart state restoration, and 100% tool call coverage assertion |
+| `TestMCPContainerAllToolsAndPersistence` | `agent-skills-mcp` | `initialize`, `tools/list` (all 37 tools), all 7 feature tool workflows, embedded security guardrail rejections, `/data` bind-mount file creation, cross-restart state restoration, and 100% tool call coverage assertion |
 
 ## Invariants & Security Boundaries
 
@@ -32,7 +32,7 @@ End-to-end container test suite for the rootless distroless `agent-skills-mcp` a
 | [`harness_test.go`](harness_test.go) | Hardened Docker container launcher (`mcp.CommandTransport`), JSON tool caller, and coverage tracker |
 | [`cli_test.go`](cli_test.go) | Container CLI tests for `agent-skills-mcp version` and `agent-skills-lint` |
 | [`lifecycle_test.go`](lifecycle_test.go) | Main E2E suite orchestrating `tools/list`, all 7 feature modules, `/data` mount checks, restart persistence, and full coverage verification |
-| [`cache_test.go`](cache_test.go) | E2E workflow for all 6 `cache_*` tools |
+| [`cache_test.go`](cache_test.go) | E2E workflow for all 7 `cache_*` tools |
 | [`checkpoint_test.go`](checkpoint_test.go) | E2E workflow for all 6 `checkpoint_*` tools |
 | [`taskdag_test.go`](taskdag_test.go) | E2E workflow for all 7 `dag_*` tools |
 | [`snippet_test.go`](snippet_test.go) | E2E workflow for `snippet_audit` and all 7 `snippet-manager` tools |

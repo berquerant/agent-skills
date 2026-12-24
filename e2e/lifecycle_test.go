@@ -18,7 +18,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const expectedToolCount = 36
+const expectedToolCount = 37
 
 // persistedHandles carries identifiers created during container session #1
 // that must remain readable after restarting a fresh container (#2) against
@@ -33,7 +33,7 @@ type persistedHandles struct {
 
 // TestMCPContainerAllToolsAndPersistence runs the end-to-end container scenario:
 //  1. Start container #1 with README hardened flags and a temporary host /data mount.
-//  2. Verify MCP initialize metadata and tools/list count (all 36 tools enabled by default).
+//  2. Verify MCP initialize metadata and tools/list count (all 37 tools enabled by default).
 //  3. Exercise every tool across all 7 feature modules, leaving one persisted artifact per
 //     stateful module while also testing delete/cleanup flows on separate temporary artifacts.
 //  4. Stop container #1 and verify the host bind mount contains the expected /data subdirectories.
@@ -55,7 +55,7 @@ func TestMCPContainerAllToolsAndPersistence(t *testing.T) {
 	advertisedTools := h1.listToolNames(t)
 	assert.Len(t, advertisedTools, expectedToolCount)
 
-	// Phase 2: Exercise all 7 feature modules (36 tools) in container #1.
+	// Phase 2: Exercise all 7 feature modules (37 tools) in container #1.
 	var persisted persistedHandles
 
 	t.Run("cache", func(t *testing.T) {
