@@ -25,6 +25,8 @@ type reasonedListConfig struct {
 
 type shellHazardRulesConfig struct {
 	ShellNames                  []string           `json:"shell_names"`
+	RemoteFetchCommands         []string           `json:"remote_fetch_commands"`
+	LocalFilterCommands         []string           `json:"local_filter_commands"`
 	DenseTextEngines            reasonedListConfig `json:"dense_text_engines"`
 	InlineScriptComplexTokens   []string           `json:"inline_script_complex_tokens"`
 	InlineScriptControlKeywords []string           `json:"inline_script_control_keywords"`
@@ -62,6 +64,8 @@ type compiledHazardRules struct {
 
 type compiledShellHazardRules struct {
 	shellNames                  set.Set[string]
+	remoteFetchCommands         set.Set[string]
+	localFilterCommands         set.Set[string]
 	denseTextEngines            set.Set[string]
 	denseTextEnginesReason      string
 	inlineScriptComplexTokens   []string
@@ -132,6 +136,14 @@ func compileShellHazardRules(cfg shellHazardRulesConfig) (compiledShellHazardRul
 	if shellNames.Len() == 0 {
 		return compiledShellHazardRules{}, fmt.Errorf("shell.shell_names must not be empty")
 	}
+	remoteFetch := toTrimmedSet(cfg.RemoteFetchCommands)
+	if remoteFetch.Len() == 0 {
+		return compiledShellHazardRules{}, fmt.Errorf("shell.remote_fetch_commands must not be empty")
+	}
+	localFilter := toTrimmedSet(cfg.LocalFilterCommands)
+	if localFilter.Len() == 0 {
+		return compiledShellHazardRules{}, fmt.Errorf("shell.local_filter_commands must not be empty")
+	}
 	engines, enginesReason, err := compileReasonedSet("shell.dense_text_engines", cfg.DenseTextEngines)
 	if err != nil {
 		return compiledShellHazardRules{}, err
@@ -144,6 +156,8 @@ func compileShellHazardRules(cfg shellHazardRulesConfig) (compiledShellHazardRul
 	}
 	return compiledShellHazardRules{
 		shellNames:                  shellNames,
+		remoteFetchCommands:         remoteFetch,
+		localFilterCommands:         localFilter,
 		denseTextEngines:            engines,
 		denseTextEnginesReason:      enginesReason,
 		inlineScriptComplexTokens:   cfg.InlineScriptComplexTokens,

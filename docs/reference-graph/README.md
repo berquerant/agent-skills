@@ -5,7 +5,7 @@
 Auto-generated map of direct and indirect reference relationships across skills, MCP tools / CLI, and original reference files.
 For high-level workflow narratives and sequential hand-off patterns, see [`skill-interoperability.md`](../skill-interoperability.md).
 
-- **Inventory**: 37 distributable skills (`skills/`), 2 repo-local skills (`.agent/skills/`), 37 MCP tools / CLI across 8 modules, and 76 original reference files.
+- **Inventory**: 37 distributable skills (`skills/`), 2 repo-local skills (`.agent/skills/`), 38 MCP tools / CLI across 8 modules, and 76 original reference files.
 - **Extraction Rules**:
   - **Skill → Skill**: Backticked skill names in prose (excluding YAML frontmatter and fenced code blocks) or direct Markdown links to `SKILL.md` across each skill's `SKILL.md` and local `references/`.
   - **Skill → MCP Tool / CLI**: Exact token matches for live tool names from `server.DefaultRegistry()` and `agent-skills-lint`.

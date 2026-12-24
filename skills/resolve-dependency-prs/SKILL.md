@@ -35,7 +35,7 @@ This skill supports two execution modes:
 
 ### 1.1 Cost-Aware Batch Collection
 - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
-- **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results (use 1–2 min TTL for active PR lists).
+- **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful raw upstream fetch results (before local filters such as `grep`/`jq`; use 1–2 min TTL for active PR lists).
 
 Retrieve open PRs/MRs along with files and body in a single query to avoid repetitive platform API calls. Encapsulate batch retrieval and local filtering into a self-contained data pipeline snippet (via `command-snippet`) and filter per [filter-criteria.md](references/filter-criteria.md):
 - **GitHub**: Fetch open PRs to `candidate_prs.json` via dedicated retrieval snippet.

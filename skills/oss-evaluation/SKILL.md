@@ -57,7 +57,7 @@ Gather primary data strictly from the user-approved sources without modifying wo
 
 1. **Query Approved Sources Efficiently**:
    - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
-   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results (e.g. release notes, immutable tags, advisories).
+   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful raw upstream fetch results (before local filters such as `grep`/`jq`; e.g. release notes, immutable tags, advisories).
    - Prefer batched, single-shot metadata queries over repetitive polling (e.g., fetching release notes, tag lists, recent issues, and security advisories cleanly).
 2. **Pin Every Observation**:
    - Attach an exact version tag, commit hash, and retrieval date to every collected fact. Never conflate behavior across versions or fill gaps from unverified memory.

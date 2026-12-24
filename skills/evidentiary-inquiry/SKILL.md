@@ -57,7 +57,7 @@ Execute the investigation focusing on the agreed sources, contextualize findings
 
 1. **Targeted Exploration**:
    - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
-   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results.
+   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful raw upstream fetch results (before local filters such as `grep`/`jq`).
    - Probe the prioritized sources first while respecting confirmed constraints and out-of-scope boundaries.
    - Record exact tool commands, file paths, line ranges, and raw tool outputs.
    - If investigation threatens to become prolonged or stalls, respect interval pacing or consult pacing guidelines.

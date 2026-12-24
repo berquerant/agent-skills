@@ -7,5 +7,6 @@
 //   - Files on disk are sharded into two-character subdirectories derived from baseKey[:2]
 //     (e.g. ab/) to prevent filesystem performance degradation with large numbers of cached entries.
 //   - Payloads are compressed using zstandard with a bounded memory decoder to guard against
-//     decompression resource exhaustion.
+//     decompression resource exhaustion, and can be queried via bounded RE2 regex search or
+//     1-based line slicing without returning full payloads.
 package cache

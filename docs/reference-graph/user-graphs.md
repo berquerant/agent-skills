@@ -190,6 +190,7 @@ flowchart LR
     S_edit_paced_execution --> S_user_notification
     S_checkpoint_log --> S_explore_plan_execute
     S_checkpoint_log --> S_step_gate
+    S_command_snippet --> S_command_cache
     S_command_snippet --> S_snippet_review
     S_command_snippet --> S_user_notification
 ```
@@ -480,6 +481,7 @@ flowchart LR
         T_cache_exist(["cache_exist"])
         T_cache_get(["cache_get"])
         T_cache_purge(["cache_purge"])
+        T_cache_search(["cache_search"])
         T_cache_set(["cache_set"])
         T_cache_version(["cache_version"])
     end
@@ -504,6 +506,7 @@ flowchart LR
     S_command_cache --> T_cache_exist
     S_command_cache --> T_cache_get
     S_command_cache --> T_cache_purge
+    S_command_cache --> T_cache_search
     S_command_cache --> T_cache_set
     S_command_cache --> T_cache_version
     S_evidentiary_inquiry --> T_cache_get

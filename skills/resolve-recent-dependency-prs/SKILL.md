@@ -39,7 +39,7 @@ If the user explicitly provided repository paths, URLs, or names:
 
 ### 1.2 Path B: Automated Discovery by Recent Activity (Time Window)
 - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
-- **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results.
+- **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful raw upstream fetch results (before local filters such as `grep`/`jq`).
 
 If no explicit repositories were provided:
 1. **Pre-flight Confirmation**: Ask the user whether to proceed with the default search duration (past 7 days / 1 week) or adjust the time window (e.g., 3 days, 14 days, or a specific date):

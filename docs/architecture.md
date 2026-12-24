@@ -179,6 +179,7 @@ classDiagram
 
     class CacheFeature {
         +cache_get
+        +cache_search
         +cache_set
         +cache_exist
         +cache_delete
@@ -248,7 +249,7 @@ classDiagram
 
 | Feature Name | Tools Registered | Primary Purpose | Associated Skill |
 |---|---|---|---|
-| `cache` | `cache_get`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version` | High-efficiency local key-value caching with zstd compression and TTL evictions. | [`command-cache`](../skills/command-cache/SKILL.md) |
+| `cache` | `cache_get`, `cache_search`, `cache_set`, `cache_exist`, `cache_delete`, `cache_purge`, `cache_version` | High-efficiency local key-value caching with zstd compression, bounded RE2/line-slice search, and TTL evictions. | [`command-cache`](../skills/command-cache/SKILL.md) |
 | `task-dag` | `dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete` | Directed Acyclic Graph state tracking, topological scheduling, and Mermaid rendering. | [`task-dependency-pipeline`](../skills/task-dependency-pipeline/SKILL.md) |
 | `snippet-analyzer` | `snippet_audit` | Multi-language syntax-tree inspection (Shell via `mvdan.cc/sh/v3`, Go via stdlib `go/ast`, Python via `gotreesitter` behind `internal/syntaxtree`), fail-closed syntax checking, and cognitive complexity scoring. | [`snippet-review`](../skills/snippet-review/SKILL.md) |
 | `snippet-manager` | `snippet_check_inline`, `snippet_create`, `snippet_get`, `snippet_list`, `snippet_record_invocation`, `snippet_deprecate`, `snippet_cleanup` | Inline-command extraction check, opaque immutable `0400` versioned snippet storage (`.sh`, `.py`, `.go`), SHA-256 verification on `snippet_get` with fixed-prefix host staging paths (and stage-time compiled binary invocation for `.go`), zstd-compressed listing index, and lifecycle cleanup. | [`command-snippet`](../skills/command-snippet/SKILL.md), [`cli-command-splitter`](../skills/cli-command-splitter/SKILL.md) |

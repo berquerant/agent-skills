@@ -37,6 +37,7 @@ type CheckInlineOutput struct {
 	SuggestedLanguage string              `json:"suggested_language"`
 	Audit             snippet.AuditReport `json:"audit"`
 	LightweightHint   string              `json:"lightweight_hint,omitempty"`
+	CacheHint         string              `json:"cache_hint,omitempty"`
 }
 
 // VersionRecord captures immutable metadata for a single saved snippet version.

@@ -11,6 +11,8 @@ func TestEmbeddedHazardRulesLoaded(t *testing.T) {
 	rules, err := parseEmbeddedHazardRules()
 	require.NoError(t, err)
 	assert.True(t, rules.shell.shellNames.Has("bash"))
+	assert.True(t, rules.shell.remoteFetchCommands.Has("curl"))
+	assert.True(t, rules.shell.localFilterCommands.Has("grep"))
 	assert.True(t, rules.shell.denseTextEngines.Has("awk"))
 	assert.NotEmpty(t, rules.shell.denseTextEnginesReason)
 	assert.Contains(t, rules.shell.inlineScriptComplexTokens, `\"`)
@@ -29,7 +31,9 @@ func TestEmbeddedHazardRulesLoaded(t *testing.T) {
 func validHazardRulesConfig() hazardRulesConfig {
 	return hazardRulesConfig{
 		Shell: shellHazardRulesConfig{
-			ShellNames: []string{"sh"},
+			ShellNames:          []string{"sh"},
+			RemoteFetchCommands: []string{"curl"},
+			LocalFilterCommands: []string{"grep"},
 			DenseTextEngines: reasonedListConfig{
 				Reason: "hard to audit",
 				Items:  []string{"awk"},
@@ -64,16 +68,28 @@ func validHazardRulesConfig() hazardRulesConfig {
 	}
 }
 
-func TestCompileHazardRulesValidation(t *testing.T) {
-	tests := []struct {
-		name    string
-		mutate  func(*hazardRulesConfig)
-		wantErr string
-	}{
+type hazardRulesValidationCase struct {
+	name    string
+	mutate  func(*hazardRulesConfig)
+	wantErr string
+}
+
+func hazardRulesValidationCases() []hazardRulesValidationCase {
+	return []hazardRulesValidationCase{
 		{
 			name:    "empty shell_names",
 			mutate:  func(c *hazardRulesConfig) { c.Shell.ShellNames = nil },
 			wantErr: "shell.shell_names",
+		},
+		{
+			name:    "empty remote_fetch_commands",
+			mutate:  func(c *hazardRulesConfig) { c.Shell.RemoteFetchCommands = nil },
+			wantErr: "shell.remote_fetch_commands",
+		},
+		{
+			name:    "empty local_filter_commands",
+			mutate:  func(c *hazardRulesConfig) { c.Shell.LocalFilterCommands = nil },
+			wantErr: "shell.local_filter_commands",
 		},
 		{
 			name:    "empty dense_text_engines items",
@@ -145,8 +161,10 @@ func TestCompileHazardRulesValidation(t *testing.T) {
 			wantErr: "python.async_calls",
 		},
 	}
+}
 
-	for _, tt := range tests {
+func TestCompileHazardRulesValidation(t *testing.T) {
+	for _, tt := range hazardRulesValidationCases() {
 		t.Run(tt.name, func(t *testing.T) {
 			cfg := validHazardRulesConfig()
 			tt.mutate(&cfg)
