@@ -8,6 +8,32 @@
       "dash",
       "ksh"
     ],
+    "remote_fetch_commands": [
+      "curl",
+      "wget",
+      "gh",
+      "glab",
+      "http",
+      "xh"
+    ],
+    "local_filter_commands": [
+      "grep",
+      "egrep",
+      "fgrep",
+      "rg",
+      "jq",
+      "yq",
+      "awk",
+      "gawk",
+      "sed",
+      "head",
+      "tail",
+      "cut",
+      "wc",
+      "sort",
+      "uniq",
+      "tr"
+    ],
     "dense_text_engines": {
       "reason": "long inline text-processing programs are difficult for reviewers to audit and should be decomposed",
       "items": [

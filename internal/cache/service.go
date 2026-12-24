@@ -149,6 +149,7 @@ func (s *Service) Set(in SetInput) SetOutput {
 	if stRes.Success {
 		out.EffectiveTTL = &effectiveTTL
 		out.TTLClamped = in.TTL > s.config.MaxTTL
+		out.Advisory = detectSetAdvisory(in)
 	}
 	return out
 }

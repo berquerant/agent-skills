@@ -60,6 +60,9 @@ func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 	if out.ShouldExtract && audit.Level < snippet.LevelComplex {
 		out.LightweightHint = "If strictly read-only and local, consider splitting into simple <120-char commands first; otherwise create a snippet."
 	}
+	if match, ok := snippet.DetectFetchFilterPipeline(cmd, lang); ok {
+		out.CacheHint = snippet.FormatCacheFilterAdvisory(match)
+	}
 	return out, nil
 }
 

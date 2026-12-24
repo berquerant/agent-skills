@@ -84,6 +84,7 @@ flowchart LR
         T_cache_exist(["cache_exist"])
         T_cache_get(["cache_get"])
         T_cache_purge(["cache_purge"])
+        T_cache_search(["cache_search"])
         T_cache_set(["cache_set"])
         T_cache_version(["cache_version"])
     end
@@ -108,6 +109,7 @@ flowchart LR
     T_cache_exist --> S_command_cache
     T_cache_get --> S_command_cache
     T_cache_purge --> S_command_cache
+    T_cache_search --> S_command_cache
     T_cache_set --> S_command_cache
     T_cache_version --> S_command_cache
     T_cache_get --> S_evidentiary_inquiry

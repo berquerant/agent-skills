@@ -45,6 +45,7 @@ func TestToolAnnotations(t *testing.T) {
 	expected := map[string]wantAnn{
 		// cache
 		"cache_get":     {readOnly: true, idempotent: true},
+		"cache_search":  {readOnly: true, idempotent: true},
 		"cache_set":     {readOnly: false, destructive: false, idempotent: false},
 		"cache_exist":   {readOnly: true, idempotent: true},
 		"cache_delete":  {readOnly: false, destructive: true, idempotent: true},

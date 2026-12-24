@@ -47,7 +47,7 @@ stateDiagram-v2
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`feature.go`](feature.go) | `Feature` implementation (`NewFeature`) and registration of the 7 `snippet_*` tools. |
 | [`models.go`](models.go) | `Scope`, `VersionStatus`, `AccessMode`, `Category`, `VersionRecord`, `InvocationRecord`, and tool input/output types. |
-| [`inline_check.go`](inline_check.go) | `CheckInline` threshold evaluation (length, line count, chained commands) and AST audit delegation. |
+| [`inline_check.go`](inline_check.go) | `CheckInline` threshold evaluation (length, line count, chained commands), AST audit delegation, and non-blocking `cache_hint` detection for fetch-filter pipelines. |
 | [`naming.go`](naming.go) | Snippet filename validation, language normalization (Shell/Go/Python), and header/hardening verification. |
 | [`metadata_validate.go`](metadata_validate.go) | Validation of structured discovery metadata (`tools`, `access_mode`, `categories`, `args`, `output`, `tags`). |
 | [`storage.go`](storage.go) | `Manager` directory layout, `0400` write-once file operations, SHA-256 helper, and atomic metadata persistence. |

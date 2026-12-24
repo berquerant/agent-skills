@@ -22,7 +22,7 @@ This workflow coordinates `snippet-review` to audit the cognitive intelligibilit
 
 ## Step 1: Detect Long, Complex, or Inline Interpreter Commands
 
-Invoke `snippet_check_inline` with the intended `command` (and optional `language`) to evaluate structural thresholds (≥4 chained commands, ≥120 chars, ≥3 lines, inline `-c`/`-e` scripts) and AST complexity deterministically, and also check for approval-friction patterns (infix variable arguments, trailing target files, broad CLI scope). If `should_extract` is `true` or an approval-friction pattern applies, halt inline execution and proceed to Step 2.
+Invoke `snippet_check_inline` with the intended `command` (and optional `language`) to evaluate structural thresholds (≥4 chained commands, ≥120 chars, ≥3 lines, inline `-c`/`-e` scripts) and AST complexity deterministically, and also check for approval-friction patterns (infix variable arguments, trailing target files, broad CLI scope). If `should_extract` is `true` or an approval-friction pattern applies, halt inline execution and proceed to Step 2. When `cache_hint` is returned (e.g. a remote fetch CLI piped into a local filter such as `curl ... | grep ...`), separate the raw upstream fetch for `command-cache` before filtering locally.
 
 If the command meets any of these criteria, **do not execute it inline**. Halt inline execution and proceed to create a snippet file (`.sh`, `.py`, or `.go`).
 

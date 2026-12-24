@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// runCacheE2E exercises all 6 cache tools:
-//   - Write v1 and v2 for a temporary key, then verify exist, version listing, get, delete, and purge.
+// runCacheE2E exercises all 7 cache tools:
+//   - Write v1 and v2 for a temporary key, then verify exist, version listing, get, search, delete, and purge.
 //   - Write a separate key left intact for the cross-restart persistence check.
 func runCacheE2E(t *testing.T, h *mcpHarness) string {
 	t.Helper()
@@ -65,6 +65,18 @@ func runCacheE2E(t *testing.T, h *mcpHarness) string {
 	assert.True(t, getOut.Hit)
 	require.NotNil(t, getOut.Data)
 	assert.Equal(t, "v2-output", getOut.Data.Stdout)
+
+	searchOut := callToolJSON[cache.SearchOutput](t, h, "cache_search", map[string]any{
+		"type":    "command",
+		"name":    "git",
+		"dir":     "/workspace/sample",
+		"args":    []string{"status", "--short"},
+		"pattern": "v2-",
+	})
+	assert.True(t, searchOut.Hit)
+	assert.Equal(t, 1, searchOut.MatchedCount)
+	require.Len(t, searchOut.Matches, 1)
+	assert.Equal(t, "v2-output", searchOut.Matches[0].Line)
 
 	// Step 3: Delete the temporary key and verify it no longer exists.
 	delOut := callToolJSON[cache.DeleteOutput](t, h, "cache_delete", baseQuery)

@@ -123,6 +123,7 @@ type SetOutput struct {
 	EffectiveTTL *int    `json:"effective_ttl,omitempty"`
 	TTLClamped   bool    `json:"ttl_clamped,omitempty"`
 	Message      *string `json:"message,omitempty"`
+	Advisory     string  `json:"advisory,omitempty"`
 }
 
 // ExistOutput is the typed output struct for cache_exist tool.

@@ -25,7 +25,7 @@ Determine the role and context:
 2. **Review Target / Thread**:
    - Target PR/MR URL, diff file, and line numbers.
    - For existing threads: read existing comments, identifying blocking vs. non-blocking concerns.
-   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab` PR/MR thread queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results (use a short 1–2 min TTL for active PR threads, or bypass when immediate freshness is required).
+   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab` PR/MR thread queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful raw upstream fetch results (before local filters such as `grep`/`jq`; use a short 1–2 min TTL for active PR threads, or bypass when immediate freshness is required).
 
 Verify: The role (reviewer or author) and target context or thread history are clearly identified.
 

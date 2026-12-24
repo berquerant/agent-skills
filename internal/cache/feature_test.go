@@ -21,7 +21,7 @@ func TestCacheFeatureMCPTools(t *testing.T) {
 
 	f := cache.NewFeature()
 	assert.Equal(t, "cache", f.Name())
-	assert.Len(t, f.Tools(), 6)
+	assert.Len(t, f.Tools(), 7)
 
 	srv := mcp.NewServer(&mcp.Implementation{Name: "cache-test", Version: "0.0.1"}, nil)
 	env := feature.Env{
@@ -61,6 +61,7 @@ func TestCacheFeatureMCPTools(t *testing.T) {
 	}{
 		{tool: "cache_exist", args: map[string]any{"key": "demo_key_1"}, want: `"hit":true`},
 		{tool: "cache_get", args: map[string]any{"key": "demo_key_1"}, want: `"hello"`},
+		{tool: "cache_search", args: map[string]any{"key": "demo_key_1", "pattern": "hel"}, want: `"matched_count":1`},
 		{tool: "cache_version", args: map[string]any{"key": "demo_key_1"}, want: `"version":1`},
 		{tool: "cache_delete", args: map[string]any{"key": "demo_key_1"}, want: `"deleted":true`},
 		{tool: "cache_purge", args: map[string]any{"all": true}, want: `"success":true`},

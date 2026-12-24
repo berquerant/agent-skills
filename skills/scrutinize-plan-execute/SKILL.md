@@ -28,7 +28,7 @@ and constraints.
 2. **Investigate Context**: Read relevant files, configurations, documentation,
    and git history. Do not modify files in this step.
    - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching project or `project: "global"` helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
-   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful results.
+   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful raw upstream fetch results (before local filters such as `grep`/`jq`).
 3. **Draft Plan**: Formulate an initial plan containing:
    - **Objective**: Clear restatement of the goal.
    - **Scope**: What will and will not be changed.

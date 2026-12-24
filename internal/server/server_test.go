@@ -338,6 +338,7 @@ func TestServerInstructions(t *testing.T) {
 			assert.Equal(t, server.ServerInstructions(cfg.Enabled), initRes.Instructions)
 			assert.Equal(t, tt.wantSnippet, strings.Contains(initRes.Instructions, "snippet_check_inline"))
 			assert.Equal(t, tt.wantCache, strings.Contains(initRes.Instructions, "cache_get"))
+			assert.Equal(t, tt.wantCache, strings.Contains(initRes.Instructions, "raw upstream"))
 		})
 	}
 }

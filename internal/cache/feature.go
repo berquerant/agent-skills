@@ -31,10 +31,11 @@ func (f *Feature) Name() string {
 	return "cache"
 }
 
-// Tools returns the 6 cache tool names.
+// Tools returns the 7 cache tool names.
 func (f *Feature) Tools() []string {
 	return []string{
 		"cache_get",
+		"cache_search",
 		"cache_set",
 		"cache_exist",
 		"cache_delete",
@@ -43,7 +44,7 @@ func (f *Feature) Tools() []string {
 	}
 }
 
-// Register initializes the cache service and registers the 6 cache MCP tools on s.
+// Register initializes the cache service and registers the 7 cache MCP tools on s.
 func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	cfg := f.cfg
 	if cfg.Dir == "" {
@@ -82,8 +83,16 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 	})
 
 	feature.AddSafeTool(s, env, &mcp.Tool{
+		Name:        "cache_search",
+		Description: "Search or slice cached stdout/stderr by RE2 regex pattern or line range without returning the full payload.",
+		Annotations: feature.ReadOnlyAnnotations(),
+	}, func(_ context.Context, _ *mcp.CallToolRequest, in SearchInput) (SearchOutput, error) {
+		return svc.Search(in), nil
+	})
+
+	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "cache_set",
-		Description: "Store command or MCP tool execution result as a new immutable cache version.",
+		Description: "Store raw upstream command or MCP tool execution output (before local filtering pipes like grep/jq) as a new immutable cache version.",
 		Annotations: feature.WriteAnnotations(false),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in SetInput) (SetOutput, error) {
 		return svc.Set(in), nil

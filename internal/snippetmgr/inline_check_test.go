@@ -10,13 +10,14 @@ import (
 )
 
 type checkInlineTestCase struct {
-	name           string
-	cmd            string
-	lang           string
-	wantExtract    bool
-	wantReasonSub  string
-	wantLang       string
-	wantHintSubstr string
+	name            string
+	cmd             string
+	lang            string
+	wantExtract     bool
+	wantReasonSub   string
+	wantLang        string
+	wantHintSubstr  string
+	wantCacheSubstr string
 }
 
 func checkInlineTestCases() []checkInlineTestCase {
@@ -70,6 +71,20 @@ func checkInlineTestCases() []checkInlineTestCase {
 			wantReasonSub: "complexity Level 4",
 			wantLang:      "bash",
 		},
+		{
+			name:            "short curl piped to grep emits non-blocking cache_hint",
+			cmd:             "curl -s https://example.com/data | grep foo",
+			wantExtract:     false,
+			wantLang:        "bash",
+			wantCacheSubstr: "cache the raw upstream fetch (curl)",
+		},
+		{
+			name:            "gh api piped to jq emits non-blocking cache_hint",
+			cmd:             "gh api repos/org/repo/releases | jq '.[0]'",
+			wantExtract:     false,
+			wantLang:        "bash",
+			wantCacheSubstr: "cache the raw upstream fetch (gh)",
+		},
 	}
 }
 
@@ -86,6 +101,11 @@ func TestCheckInline(t *testing.T) {
 			}
 			if tt.wantHintSubstr != "" {
 				assert.Contains(t, out.LightweightHint, tt.wantHintSubstr)
+			}
+			if tt.wantCacheSubstr != "" {
+				assert.Contains(t, out.CacheHint, tt.wantCacheSubstr)
+			} else {
+				assert.Empty(t, out.CacheHint)
 			}
 		})
 	}
