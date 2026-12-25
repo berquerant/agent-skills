@@ -5,11 +5,11 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
-        - 'berquerant/reusable-workflows@v0.11.1'
+        - 'berquerant/reusable-workflows@v0.12.0'
         - 'jdx/mise-action@v5.6.2'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
-        - 'berquerant/reusable-workflows@v0.11.1'
+        - 'berquerant/reusable-workflows@v0.12.0'
         - 'docker/bake-action@v7.5.0'
         - 'docker/login-action@v4.8.0'
         - 'sigstore/cosign-installer@v4.1.4'
@@ -19,9 +19,9 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'berquerant/reusable-workflows@v0.11.1':
-        ref: 'v0.11.1'
-        commit: 'sha1-0024f89b28c90899745c808861d55b0bb9ef8f70'
+    'berquerant/reusable-workflows@v0.12.0':
+        ref: 'v0.12.0'
+        commit: 'sha1-af028f175ea2fb2b8c69e5492613f0d8d74cab4c'
         owner_id: 41062858
         repo_id: 1467715772
         uses:
