@@ -25,9 +25,10 @@ const (
 	httpShutdownTimeout = 5 * time.Second
 )
 
-// NewHTTPHandler constructs an http.Handler serving the Streamable HTTP MCP transport
-// at Config.HTTPPath (defaulting to feature.DefaultHTTPPath) and GET /healthz when the
-// two paths do not collide.
+// NewHTTPHandler constructs an http.Handler serving the stateless Streamable HTTP MCP
+// transport at Config.HTTPPath (defaulting to feature.DefaultHTTPPath) and GET /healthz
+// when the two paths do not collide. Because the handler is always stateless, GET and
+// DELETE requests to the MCP endpoint return 405 Method Not Allowed.
 //
 // Cross-origin protection and the SDK's built-in localhost DNS rebinding protection
 // are enabled by default.

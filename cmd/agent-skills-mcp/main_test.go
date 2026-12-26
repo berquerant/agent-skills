@@ -3,7 +3,9 @@ package main
 import (
 	"bytes"
 	"context"
+	"io"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -182,23 +184,25 @@ func TestServeHTTPSubcommand(t *testing.T) {
 
 	// Wait for the startup log line confirming the ephemeral bound address.
 	require.Eventually(t, func() bool {
-		return bytes.Contains([]byte(errOut.String()), []byte("listening on http://"))
+		return strings.Contains(errOut.String(), "listening on http://")
 	}, 5*time.Second, 20*time.Millisecond)
 
 	logLine := errOut.String()
-	idx := bytes.Index([]byte(logLine), []byte("http://"))
-	require.GreaterOrEqual(t, idx, 0)
-	rest := logLine[idx:]
-	pathIdx := bytes.Index([]byte(rest), []byte("/mcp"))
-	require.Greater(t, pathIdx, 0)
-	baseURL := rest[:pathIdx]
+	_, afterScheme, found := strings.Cut(logLine, "http://")
+	require.True(t, found)
+	hostPort, _, found := strings.Cut(afterScheme, "/mcp")
+	require.True(t, found)
+	baseURL := "http://" + hostPort
 
 	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, baseURL+"/healthz", nil)
 	require.NoError(t, err)
 	resp, err := http.DefaultClient.Do(req)
 	require.NoError(t, err)
-	_ = resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
+	body, err := io.ReadAll(resp.Body)
+	require.NoError(t, err)
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.Contains(t, string(body), `{"status":"ok"}`)
 
 	cancel()
 	require.NoError(t, <-errCh)

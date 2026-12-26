@@ -231,6 +231,12 @@ func (c *Config) validateTransport() error {
 	if !strings.HasPrefix(c.HTTPPath, "/") {
 		return fmt.Errorf("--http-path must start with '/' (got %q)", c.HTTPPath)
 	}
+	if strings.ContainsAny(c.HTTPPath, " \t\r\n?#") {
+		return fmt.Errorf("--http-path must not contain whitespace, query, or fragment (got %q)", c.HTTPPath)
+	}
+	if strings.ContainsAny(c.HTTPPath, "{}") {
+		return fmt.Errorf("--http-path must not contain ServeMux wildcard braces (got %q)", c.HTTPPath)
+	}
 	return nil
 }
 

@@ -125,7 +125,7 @@ Pass feature toggles via `-e AGENT_SKILLS_MCP_<FEATURE>=false` or CLI flags afte
 
 ### Streamable HTTP Transport
 
-Run the server over Streamable HTTP (default listen address `127.0.0.1:7999`, MCP endpoint `/mcp`, health check `GET /healthz`):
+Run the server over stateless Streamable HTTP (default listen address `127.0.0.1:7999`, MCP endpoint `/mcp`, health check `GET /healthz`; `GET` and `DELETE` on the MCP endpoint return `405 Method Not Allowed`):
 
 ```bash
 agent-skills-mcp serve --transport=http

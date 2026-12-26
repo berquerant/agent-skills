@@ -289,6 +289,16 @@ func parseHTTPConfigTestCases() []parseConfigTestCase {
 			args:    []string{"--transport=http", "--http-path=mcp"},
 			wantErr: "--http-path must start with '/'",
 		},
+		{
+			name:    "http-path with query or whitespace fails when transport=http",
+			args:    []string{"--transport=http", "--http-path=/mcp?foo=bar"},
+			wantErr: "must not contain whitespace, query, or fragment",
+		},
+		{
+			name:    "http-path with wildcard braces fails when transport=http",
+			args:    []string{"--transport=http", "--http-path=/mcp/{id}"},
+			wantErr: "must not contain ServeMux wildcard braces",
+		},
 	}
 }
 

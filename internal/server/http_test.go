@@ -106,7 +106,8 @@ func TestHTTPTransportConcurrentClients(t *testing.T) {
 
 			client := mcp.NewClient(&mcp.Implementation{Name: "http-concurrent", Version: "1.0"}, nil)
 			session, err := client.Connect(ctx, &mcp.StreamableClientTransport{
-				Endpoint: ts.URL + feature.DefaultHTTPPath,
+				Endpoint:             ts.URL + feature.DefaultHTTPPath,
+				DisableStandaloneSSE: true,
 			}, nil)
 			if err != nil {
 				errCh <- err
