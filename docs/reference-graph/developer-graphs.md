@@ -69,6 +69,7 @@ flowchart LR
     S_skill_modernize --> S_step_gate
     S_skill_modernize --> S_user_notification
     S_skill_modernize -.-> T_agent_skills_lint
+    S_skill_modernize -.-> T_snippet_check_inline
 ```
 
 ## 2. MCP Tool & CLI Impact Graphs (Reverse)
@@ -175,6 +176,7 @@ flowchart LR
         S_sandbox_review["sandbox-review"]
         S_scrutinize_plan_execute["scrutinize-plan-execute"]
         S_skill_creator["skill-creator"]
+        S_skill_modernize["skill-modernize"]
         S_skill_review["skill-review"]
         S_snippet_review["snippet-review"]
         S_step_gate["step-gate"]
@@ -225,6 +227,7 @@ flowchart LR
     T_snippet_list --> S_scrutinize_plan_execute
     T_snippet_check_inline --> S_skill_creator
     T_snippet_list --> S_skill_creator
+    T_snippet_check_inline --> S_skill_modernize
     T_snippet_check_inline --> S_skill_review
     T_snippet_create --> S_skill_review
     T_snippet_list --> S_skill_review
