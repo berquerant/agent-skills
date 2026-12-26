@@ -84,10 +84,13 @@ func run(ctx context.Context, opts runOptions) error {
 			_ = inst.Close()
 		}()
 		t := opts.transport
-		if t == nil {
-			t = &mcp.StdioTransport{}
+		if t != nil {
+			return inst.MCPServer.Run(ctx, t)
 		}
-		return inst.MCPServer.Run(ctx, t)
+		if cfg.Transport == feature.TransportHTTP {
+			return inst.ServeHTTP(ctx, cfg.HTTPAddr)
+		}
+		return inst.MCPServer.Run(ctx, &mcp.StdioTransport{})
 
 	default:
 		return fmt.Errorf("unknown subcommand %q (supported: serve, version, help)", sub)

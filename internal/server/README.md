@@ -14,11 +14,15 @@ Assembles a configured `mcp.Server` instance, structured logger, and active feat
 ## Key Exported API
 
 - `const ServerName = "agent-skills-mcp"` — Canonical MCP implementation name.
+- `const HealthzPath = "/healthz"` — Fixed HTTP liveness endpoint path.
 - `func ServerInstructions(enabled map[string]bool) string` — Builds MCP `initialize` protocol gate instructions scoped to enabled features (`snippet-manager`, `cache`).
 - `type Options struct` — Optional dependencies (`Registry`, `Clock`, `ErrOut`) for `New`.
-- `type Instance struct` — Bundles `*mcp.Server`, `*feature.Active`, `*feature.Config`, and managed log file handle.
+- `type Instance struct` — Bundles `*mcp.Server`, `*feature.Active`, `*feature.Config`, structured logger, and managed log file handle.
 - `func DefaultRegistry() (*feature.Registry, error)` — Constructs the canonical `feature.Registry` wired with all built-in MCP features.
 - `func New(cfg *feature.Config, opts Options) (*Instance, error)` — Builds and validates a runnable `Instance`.
+- `func (inst *Instance) NewHTTPHandler() http.Handler` — Builds the Streamable HTTP MCP handler with cross-origin and localhost DNS rebinding protection plus `GET /healthz`.
+- `func (inst *Instance) ServeHTTP(ctx context.Context, addr string) error` — Listens on `addr` and serves Streamable HTTP until `ctx` cancellation.
+- `func (inst *Instance) ServeListener(ctx context.Context, ln net.Listener) error` — Serves Streamable HTTP on a bound listener with graceful shutdown.
 - `func (inst *Instance) Close() error` — Closes active features and any opened log file, returning the first error encountered.
 
 ## Invariants & Security Boundaries
@@ -33,6 +37,8 @@ Assembles a configured `mcp.Server` instance, structured logger, and active feat
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`server.go`](server.go) | `ServerName`, `ServerInstructions`, `Options`, `Instance`, `New`, logger setup (with `guard.CheckPathAllowed`), and default registry wiring. |
+| [`http.go`](http.go) | Streamable HTTP transport handler (`NewHTTPHandler`), `GET /healthz`, cross-origin/DNS rebinding protection, and graceful listener serving (`ServeHTTP`, `ServeListener`). |
+| [`http_test.go`](http_test.go) | Stateless Streamable HTTP sessions, concurrent clients, `/healthz`, `405` method checks, DNS rebinding rejection, and graceful shutdown tests. |
 | [`server_test.go`](server_test.go) / [`server_logging_test.go`](server_logging_test.go) | Lifecycle, feature toggling, log level/file handling, error paths, and startup summary tests. |
 | [`schema_test.go`](schema_test.go) | External (`server_test`) JSON Schema compliance tests ensuring all registered tools expose concrete typed schemas. |
 | [`annotations_test.go`](annotations_test.go) | Verifies every registered tool defines explicit MCP `ToolAnnotations`. |

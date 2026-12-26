@@ -15,6 +15,7 @@ End-to-end container test suite for the rootless distroless `agent-skills-mcp` a
 |---|---|---|
 | `TestCLIContainers` | `agent-skills-mcp`, `agent-skills-lint` | `version` output checks and `agent-skills-lint --strict` against a read-only mounted repository |
 | `TestMCPContainerAllToolsAndPersistence` | `agent-skills-mcp` | `initialize`, `tools/list` (all 37 tools), all 7 feature tool workflows, embedded security guardrail rejections, `/data` bind-mount file creation, cross-restart state restoration, and 100% tool call coverage assertion |
+| `TestMCPContainerHTTPTransport` | `agent-skills-mcp` | `--transport=http` (always stateless) on loopback-published port: `GET /healthz`, stateless `405` checks for `GET`/`DELETE /mcp`, `initialize`, `tools/list` (all 37 tools), and `tools/call` |
 
 ## Invariants & Security Boundaries
 
@@ -39,6 +40,7 @@ End-to-end container test suite for the rootless distroless `agent-skills-mcp` a
 | [`pace_test.go`](pace_test.go) | E2E workflow for all 6 `pace_*` tools |
 | [`worktree_test.go`](worktree_test.go) | E2E workflow for all 3 `worktree_*` tools |
 | [`guard_test.go`](guard_test.go) | Negative E2E tests verifying embedded security rules and snippet complexity gates |
+| [`http_test.go`](http_test.go) | Stateless Streamable HTTP container E2E tests (`/healthz`, `405` checks, tool execution) |
 
 ## Testing
 
