@@ -6,7 +6,7 @@ require (
 	github.com/berquerant/structconfig v0.13.0
 	github.com/expr-lang/expr v1.18.2
 	github.com/goccy/go-yaml v1.19.2
-	github.com/google/jsonschema-go v0.4.3
+	github.com/google/jsonschema-go v0.4.4
 	github.com/klauspost/compress v1.21.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/odvcencio/gotreesitter v0.59.0
