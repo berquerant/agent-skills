@@ -15,7 +15,9 @@ import (
 )
 
 const (
-	staleTmpAgeSec           = 60
+	// staleTmpAgeSec avoids removing in-flight .tmp_ writes while reclaiming orphaned files quickly.
+	staleTmpAgeSec = 60
+	// minDecoderMaxMemoryBytes gives zstd decoder headroom for small MaxCacheSize configs while capping bomb attacks.
 	minDecoderMaxMemoryBytes = 16 * 1024 * 1024
 )
 
@@ -23,7 +25,7 @@ const (
 type Storage struct {
 	config              Config
 	lock                *store.FileLock
-	totalCompressedSize int64
+	totalCompressedSize int64 // In-memory ledger of tracked .zst file bytes; guarded by lock.
 	enc                 *zstd.Encoder
 	dec                 *zstd.Decoder
 }

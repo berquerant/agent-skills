@@ -8,6 +8,7 @@ import (
 	"strings"
 )
 
+// Agent Skills Specification bounds (max*) and Layer 1/2 context-budget recommendations (*Recommended*).
 const (
 	maxSkillLines            = 500
 	minRecommendedSkillLines = 80
@@ -21,7 +22,7 @@ const (
 	minRecommendedDescChars = 100
 	maxRecommendedDescChars = 350
 
-	maxStep1Line = 100
+	maxStep1Line = 100 // Keep primary workflow top-loaded for progressive disclosure.
 )
 
 var (

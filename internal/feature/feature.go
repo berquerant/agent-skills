@@ -27,11 +27,11 @@ type Env struct {
 	CacheDir      string
 	CheckpointDir string
 	SnippetDir    string
-	MaxOutputSize int
+	MaxOutputSize int // Maximum serialized tool response size in bytes.
 
-	CacheMaxTTL       int
-	CacheMaxEntrySize int64
-	CacheMaxTotalSize int64
+	CacheMaxTTL       int   // Maximum allowed cache entry TTL in seconds.
+	CacheMaxEntrySize int64 // Maximum uncompressed cache entry size in bytes.
+	CacheMaxTotalSize int64 // Maximum total compressed cache budget in bytes.
 }
 
 // EffectiveClock returns e.Clock when non-nil, falling back to SystemClock.
@@ -42,7 +42,8 @@ func (e Env) EffectiveClock() Clock {
 	return SystemClock{}
 }
 
-// DefaultMaxOutputBytes is the default cap on serialized tool response size in bytes (32 KiB).
+// DefaultMaxOutputBytes is the default cap on serialized tool response size in bytes (32 KiB)
+// to protect caller LLM context windows from oversized payloads.
 const DefaultMaxOutputBytes = 32 * 1024
 
 // Feature represents a toggleable capability in agent-skills-mcp.

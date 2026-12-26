@@ -51,6 +51,7 @@ type latestQuery struct {
 	DocType DocType
 }
 
+// Pagination caps for checkpoint_list prevent unbounded responses while returning useful history by default.
 const (
 	defaultListLimitEntries = 20
 	maxListLimitEntries     = 100

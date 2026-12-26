@@ -8,6 +8,7 @@ import (
 	"github.com/berquerant/agent-skills/internal/syntaxtree"
 )
 
+// denseTextEngineMinChars flags awk/sed/perl scripts >= 40 chars as dense enough to warrant extraction.
 const denseTextEngineMinChars = 40
 
 type callContext struct {

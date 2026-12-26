@@ -13,8 +13,10 @@ import (
 )
 
 const (
+	// activeCPUPercentThreshold treats CPU <= 0.1% as effectively idle for stall classification.
 	activeCPUPercentThreshold = 0.1
-	maxModTimeBytes           = 128
+	// maxModTimeBytes bounds opaque timestamp/token inputs stored per watch entry.
+	maxModTimeBytes = 128
 )
 
 func validateWatchInput(in WatchInput) error {

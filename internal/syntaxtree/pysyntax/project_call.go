@@ -88,6 +88,7 @@ func (p *projector) extractCallArgs(qualifier, name string, argsNode *gotreesitt
 			out = append(out, p.extractKeywordArg(ch, flattenCmdList)...)
 			continue
 		}
+		// Fail closed on **kwargs in subprocess.* calls because it may conceal shell=True.
 		if flattenCmdList && nt == "dictionary_splat" {
 			out = append(out, syntaxtree.ArgInfo{Keyword: "shell", Value: "**kwargs", IsDynamic: true})
 			continue

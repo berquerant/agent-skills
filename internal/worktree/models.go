@@ -4,9 +4,9 @@ package worktree
 type PathMode string
 
 const (
-	ModeShared   PathMode = "shared"
-	ModeLocal    PathMode = "local"
-	ModeExternal PathMode = "external"
+	ModeShared   PathMode = "shared"   // <WORKTREE_ROOT>/<owner>/<repo>/<branch>
+	ModeLocal    PathMode = "local"    // <anchor>/.git-worktree/<branch>
+	ModeExternal PathMode = "external" // <anchor>/.git-worktree/_external/<repo>/<branch>
 )
 
 // SkillName identifies which worktree skill is requesting command synthesis.
@@ -30,9 +30,9 @@ const (
 type StagingMode string
 
 const (
-	StagingDetach     StagingMode = "worktree_detach"
-	StagingBranch     StagingMode = "worktree_branch"
-	StagingLocalClone StagingMode = "local_clone"
+	StagingDetach     StagingMode = "worktree_detach" // Detached git worktree sharing the target object store.
+	StagingBranch     StagingMode = "worktree_branch" // New-branch git worktree sharing the target object store.
+	StagingLocalClone StagingMode = "local_clone"     // Isolated local clone fetched via file:// URL.
 )
 
 // ResolvePathInput specifies parameters for worktree_resolve_path.

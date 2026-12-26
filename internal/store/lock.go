@@ -11,9 +11,10 @@ import (
 )
 
 const (
-	// DefaultLockTimeout is the default timeout used when a non-positive duration is supplied.
+	// DefaultLockTimeout is the default timeout used when a non-positive duration is supplied (long enough for concurrent local tool calls).
 	DefaultLockTimeout = 10 * time.Second
-	defaultLockPoll    = 10 * time.Millisecond
+	// defaultLockPoll balances lock acquisition latency against CPU overhead during contention retries.
+	defaultLockPoll = 10 * time.Millisecond
 )
 
 // ErrLockTimeout is returned when acquiring a file lock exceeds the configured timeout.

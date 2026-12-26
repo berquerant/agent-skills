@@ -9,6 +9,7 @@ import (
 	"github.com/berquerant/agent-skills/internal/guard"
 )
 
+// defaultPollCooldownSec sets the anti-polling cooldown when poll_after_sec is omitted (0).
 const defaultPollCooldownSec = 30
 
 // ApplyTransition validates and applies a state transition to in.TaskID in dag.

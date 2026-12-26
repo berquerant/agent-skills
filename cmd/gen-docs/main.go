@@ -12,11 +12,26 @@ import (
 	"github.com/berquerant/agent-skills/internal/server"
 )
 
-const standaloneLintCLI = "agent-skills-lint"
+const (
+	// standaloneLintCLI names the CLI binary synthesized alongside MCP features in refgraph docs.
+	standaloneLintCLI = "agent-skills-lint"
+	// Output directory and file modes for committed documentation artifacts (world-readable).
+	docDirPerm  = 0o755
+	docFilePerm = 0o644
+	// Default target values and repository documentation paths updated by gen-docs.
+	defaultOutDir  = "docs/reference-graph"
+	targetAll      = "all"
+	targetRefGraph = "refgraph"
+	targetSync     = "sync"
+	archDocPath    = "docs/architecture.md"
+	archMarker     = "feature-class-diagram"
+	interopDocPath = "docs/skill-interoperability.md"
+	interopMarker  = "category-overview"
+)
 
 type collectedFeatures struct {
-	mcpOnly []refgraph.FeatureSpec
-	all     []refgraph.FeatureSpec
+	mcpOnly []refgraph.FeatureSpec // MCP server features only (used for architecture diagram).
+	all     []refgraph.FeatureSpec // MCP features plus standalone CLIs when present (used for refgraph scan).
 }
 
 func collectFeatures(repoRoot string) (collectedFeatures, error) {
@@ -33,6 +48,7 @@ func collectFeatures(repoRoot string) (collectedFeatures, error) {
 		})
 	}
 	allSpecs := slices.Clone(mcpSpecs)
+	// Include the standalone linter CLI only when its cmd/ directory exists in repoRoot.
 	if info, err := os.Stat(filepath.Join(repoRoot, "cmd", standaloneLintCLI)); err == nil && info.IsDir() {
 		allSpecs = append(allSpecs, refgraph.FeatureSpec{
 			Name:  standaloneLintCLI,
@@ -47,6 +63,7 @@ func validateOutDir(raw string) (string, error) {
 	if trimmed == "" {
 		return "", fmt.Errorf("invalid --out-dir %q: must be a non-empty path relative to repo-root", raw)
 	}
+	// Reject both POSIX and Windows-style absolute prefixes plus "." before filepath.IsLocal check.
 	if filepath.IsAbs(trimmed) || strings.HasPrefix(trimmed, "/") || strings.HasPrefix(trimmed, `\`) {
 		return "", fmt.Errorf("invalid --out-dir %q: absolute paths are not allowed", raw)
 	}
@@ -65,7 +82,7 @@ func writeRefGraphFiles(repoRoot, outDir string, g *refgraph.Graph) error {
 	defer func() { _ = root.Close() }()
 
 	outDirFS := filepath.FromSlash(outDir)
-	if err := root.MkdirAll(outDirFS, 0o755); err != nil {
+	if err := root.MkdirAll(outDirFS, docDirPerm); err != nil {
 		return fmt.Errorf("create %s: %w", outDir, err)
 	}
 	files := refgraph.RenderFiles(g, outDir)
@@ -76,7 +93,7 @@ func writeRefGraphFiles(repoRoot, outDir string, g *refgraph.Graph) error {
 	slices.Sort(names)
 	for _, name := range names {
 		dest := filepath.Join(outDirFS, name)
-		if err := root.WriteFile(dest, []byte(files[name]), 0o644); err != nil {
+		if err := root.WriteFile(dest, []byte(files[name]), docFilePerm); err != nil {
 			return fmt.Errorf("write %s: %w", dest, err)
 		}
 	}
@@ -96,13 +113,13 @@ func syncGeneratedBlocks(repoRoot string, feats collectedFeatures, g *refgraph.G
 		replacement string
 	}{
 		{
-			relPath:     "docs/architecture.md",
-			marker:      "feature-class-diagram",
+			relPath:     archDocPath,
+			marker:      archMarker,
 			replacement: refgraph.RenderFeatureClassDiagram(feats.mcpOnly),
 		},
 		{
-			relPath:     "docs/skill-interoperability.md",
-			marker:      "category-overview",
+			relPath:     interopDocPath,
+			marker:      interopMarker,
 			replacement: refgraph.RenderCategoryOverview(g.Categories),
 		},
 	}
@@ -116,7 +133,7 @@ func syncGeneratedBlocks(repoRoot string, feats collectedFeatures, g *refgraph.G
 		if err != nil {
 			return fmt.Errorf("update %s: %w", u.relPath, err)
 		}
-		if err := root.WriteFile(relFS, []byte(updated), 0o644); err != nil {
+		if err := root.WriteFile(relFS, []byte(updated), docFilePerm); err != nil {
 			return fmt.Errorf("write %s: %w", u.relPath, err)
 		}
 	}
@@ -126,12 +143,12 @@ func syncGeneratedBlocks(repoRoot string, feats collectedFeatures, g *refgraph.G
 func run(args []string) error {
 	fs := flag.NewFlagSet("gen-docs", flag.ContinueOnError)
 	repoRoot := fs.String("repo-root", ".", "Path to the repository root")
-	outDir := fs.String("out-dir", "docs/reference-graph", "Output directory relative to repo-root")
-	target := fs.String("target", "all", "Generation target: all, refgraph, or sync")
+	outDir := fs.String("out-dir", defaultOutDir, "Output directory relative to repo-root")
+	target := fs.String("target", targetAll, "Generation target: all, refgraph, or sync")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if *target != "all" && *target != "refgraph" && *target != "sync" {
+	if *target != targetAll && *target != targetRefGraph && *target != targetSync {
 		return fmt.Errorf("invalid --target %q (expected all, refgraph, or sync)", *target)
 	}
 	cleanOutDir, err := validateOutDir(*outDir)
@@ -151,12 +168,12 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	if *target == "all" || *target == "refgraph" {
+	if *target == targetAll || *target == targetRefGraph {
 		if err := writeRefGraphFiles(*repoRoot, cleanOutDir, g); err != nil {
 			return err
 		}
 	}
-	if *target == "all" || *target == "sync" {
+	if *target == targetAll || *target == targetSync {
 		if err := syncGeneratedBlocks(*repoRoot, feats, g); err != nil {
 			return err
 		}

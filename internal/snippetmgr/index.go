@@ -17,10 +17,10 @@ import (
 // may acquire indexLockKey, never the reverse. List and rebuild paths only acquire
 // indexLockKey, preventing lock-order deadlocks.
 const (
-	indexFileName          = "index.json.zst"
-	indexLockKey           = "__index__"
-	indexSchemaVersion     = 3
-	maxIndexDecodeMemBytes = 64 * 1024 * 1024
+	indexFileName          = "index.json.zst" // Compressed snippet metadata index file name.
+	indexLockKey           = "__index__"      // Dedicated LockPool key serializing index writes.
+	indexSchemaVersion     = 3                // Bumped whenever indexEntry layout changes to trigger rebuild.
+	maxIndexDecodeMemBytes = 64 * 1024 * 1024 // 64 MiB zstd decoder cap preventing decompression bombs.
 )
 
 type indexEntry struct {

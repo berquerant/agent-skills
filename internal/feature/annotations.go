@@ -8,6 +8,7 @@ func ReadOnlyAnnotations() *mcp.ToolAnnotations {
 		ReadOnlyHint:   true,
 		IdempotentHint: true,
 		OpenWorldHint:  new(false),
+		// DestructiveHint is intentionally left nil because MCP defines it only when ReadOnlyHint is false.
 	}
 }
 

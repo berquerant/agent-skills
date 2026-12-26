@@ -25,6 +25,7 @@ func resolveVariant(dialect string) syntax.LangVariant {
 		return syntax.LangPOSIX
 	case "mksh":
 		return syntax.LangMirBSDKorn
+	// mvdan.cc/sh has no native Zsh dialect; default to LangBash (best-effort; Zsh-only syntax fails closed).
 	default:
 		return syntax.LangBash
 	}

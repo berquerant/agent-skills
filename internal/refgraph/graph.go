@@ -7,11 +7,13 @@ import (
 	"github.com/berquerant/agent-skills/internal/set"
 )
 
+// Graph-shaping heuristics that keep generated Mermaid diagrams readable by separating
+// cross-cutting hub skills from normal skill clusters and splitting large categories.
 const (
-	hubMinOutDegree    = 10
-	hubMaxInDegree     = 2
-	maxSkillsPerGraph  = 5
-	highFanInFeatureAt = 6
+	hubMinOutDegree    = 10 // Minimum outgoing refs to classify a skill as a hub.
+	hubMaxInDegree     = 2  // Maximum incoming refs for a hub (distinguishes routers/auditors from core leaves).
+	maxSkillsPerGraph  = 5  // Maximum skills per category diagram before splitting into balanced parts.
+	highFanInFeatureAt = 6  // Fan-in threshold highlighting heavily depended-on features in dev impact docs.
 )
 
 // Adjacency maps a node name to its set of outgoing neighbor names.

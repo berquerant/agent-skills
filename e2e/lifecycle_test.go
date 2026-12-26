@@ -18,7 +18,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// expectedToolCount pins the total registered MCP tool count across all 7 features
+// (cache: 7, checkpoint: 6, task-dag: 7, snippet-analyzer: 1, snippet-manager: 7, pace-guard: 6, worktree: 3).
 const expectedToolCount = 37
+
+// dataSubdirs lists the four /data roots initialized by the container image.
+var dataSubdirs = []string{"cache", "checkpoints", "state", "snippets"}
 
 // persistedHandles carries identifiers created during container session #1
 // that must remain readable after restarting a fresh container (#2) against
@@ -105,7 +110,7 @@ func TestMCPContainerAllToolsAndPersistence(t *testing.T) {
 // while restart-persistence proves their contents are intact.
 func assertDataDirPopulated(t *testing.T, dataDir string) {
 	t.Helper()
-	for _, sub := range []string{"cache", "checkpoints", "state", "snippets"} {
+	for _, sub := range dataSubdirs {
 		dirPath := filepath.Join(dataDir, sub)
 		info, err := os.Stat(dirPath)
 		require.NoError(t, err, "expected container to create %s", dirPath)

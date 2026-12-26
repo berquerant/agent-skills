@@ -45,6 +45,7 @@ type EvalEnv struct {
 	Body            string        `expr:"body"`
 }
 
+// maxFilterASTNodes caps expr-lang AST node count to bound compilation and evaluation CPU cost.
 const maxFilterASTNodes = 256
 
 type exprFilter struct {

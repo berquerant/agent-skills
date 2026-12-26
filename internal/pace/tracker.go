@@ -13,6 +13,7 @@ import (
 	"github.com/berquerant/agent-skills/internal/store"
 )
 
+// Default session ID, cyclic-failure halt count, and profile/watch thresholds aligned with pace-monitoring-guide.md.
 const (
 	defaultPaceID         = "default"
 	maxCyclicFailureCount = 3

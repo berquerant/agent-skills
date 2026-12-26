@@ -12,6 +12,8 @@ import (
 	"github.com/berquerant/agent-skills/internal/store"
 )
 
+// Size limits cap individual append entries (16 KiB), header text fields (2 KiB), and full log files (256 KiB)
+// so logs remain readable in a single MCP round-trip; timestamp layout is compact UTC human-readable text.
 const (
 	maxEntryBytes             = 16 * 1024
 	maxHeaderTextBytes        = 2 * 1024

@@ -11,6 +11,7 @@ import (
 	"github.com/berquerant/agent-skills/internal/store"
 )
 
+// maxInvocationHistoryEntries caps retained invocation records per snippet to bound .meta.json growth.
 const maxInvocationHistoryEntries = 200
 
 // RecordInvocation appends an execution record to the snippet metadata ledger.

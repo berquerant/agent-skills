@@ -11,11 +11,19 @@ import (
 	"github.com/berquerant/agent-skills/internal/guard"
 )
 
-const maxInlineShellCmdChars = 120
+const (
+	// maxInlineShellCmdChars flags inline shell lines >= 120 chars to stay aligned with command-snippet.
+	maxInlineShellCmdChars = 120
+	// ownerExecBit is the POSIX owner-execute permission bit required for files under scripts/.
+	ownerExecBit = 0o100
+)
 
 var (
-	absMachinePathRegex  = regexp.MustCompile(`\]\((/|file://)|/Users/|/home/[a-z]|[A-Z]:[/\\]`)
-	externalURLRegex     = regexp.MustCompile(`https?://[^\s)>` + "`" + `"]+`)
+	// absMachinePathRegex flags absolute/home/drive paths that break cross-machine skill portability.
+	absMachinePathRegex = regexp.MustCompile(`\]\((/|file://)|/Users/|/home/[a-z]|[A-Z]:[/\\]`)
+	// externalURLRegex locates HTTP(S) URLs reported as informational metadata under Check J.
+	externalURLRegex = regexp.MustCompile(`https?://[^\s)>` + "`" + `"]+`)
+	// manualCoTPhraseRegex flags legacy manual chain-of-thought prompting replaced by Verify: checkpoints.
 	manualCoTPhraseRegex = regexp.MustCompile(`(?i)think step[- ]by[- ]step`)
 )
 
@@ -148,7 +156,7 @@ func checkFScriptPermissions(skillDirAbs string, relFiles []string) []Finding {
 		if statErr != nil || info.IsDir() {
 			continue
 		}
-		if info.Mode()&0o100 == 0 {
+		if info.Mode()&ownerExecBit == 0 {
 			findings = append(findings, Finding{
 				Check:    CheckF,
 				Severity: SeverityError,

@@ -12,7 +12,13 @@ import (
 	"github.com/spf13/pflag"
 )
 
-const cliName = "agent-skills-lint"
+const (
+	// cliName is the canonical binary name used in flag sets, usage text, and error prefixes.
+	cliName = "agent-skills-lint"
+	// Output format names accepted by --format; kept as constants to share validation and defaults.
+	formatMarkdown = "markdown"
+	formatJSON     = "json"
+)
 
 type lintOptions struct {
 	strict           bool
@@ -46,6 +52,7 @@ func run(args []string, out io.Writer) error {
 
 	var opts lintOptions
 	fs := newFlagSet(&opts)
+	// Suppress pflag's default stderr printing so run/mainExit owns all usage and error routing.
 	fs.SetOutput(io.Discard)
 	fs.Usage = func() {}
 
@@ -57,8 +64,8 @@ func run(args []string, out io.Writer) error {
 	}
 
 	opts.format = strings.ToLower(strings.TrimSpace(opts.format))
-	if opts.format != "markdown" && opts.format != "json" {
-		return fmt.Errorf("invalid format %q: must be 'markdown' or 'json'", opts.format)
+	if opts.format != formatMarkdown && opts.format != formatJSON {
+		return fmt.Errorf("invalid format %q: must be '%s' or '%s'", opts.format, formatMarkdown, formatJSON)
 	}
 
 	batch, err := skilllint.LintTargetsWithOptions(fs.Args(), skilllint.Options{
@@ -70,6 +77,7 @@ func run(args []string, out io.Writer) error {
 		return err
 	}
 
+	// RenderOutput handles an empty cwd by displaying absolute paths safely.
 	cwd, _ := os.Getwd()
 	if err := skilllint.RenderOutput(out, batch, opts.format, cwd); err != nil {
 		return err
@@ -84,7 +92,7 @@ func run(args []string, out io.Writer) error {
 func newFlagSet(opts *lintOptions) *pflag.FlagSet {
 	fs := pflag.NewFlagSet(cliName, pflag.ContinueOnError)
 	fs.BoolVar(&opts.strict, "strict", false, "treat warnings as failures")
-	fs.StringVar(&opts.format, "format", "markdown", "output format: markdown or json")
+	fs.StringVar(&opts.format, "format", formatMarkdown, "output format: markdown or json")
 	fs.StringArrayVar(&opts.registrationDocs, "registration-doc", nil, "additional repo-relative doc that must list each skill (repeatable)")
 	fs.StringVar(&opts.protocolRules, "protocol-rules", "", "optional path to JSON rules file for Check L protocol gates")
 	return fs

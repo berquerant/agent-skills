@@ -7,6 +7,8 @@ import (
 	"unicode/utf8"
 )
 
+// Bounds for cache_search keep bounded slices and regex matches well inside default MCP output
+// caps (32 KiB) and LLM context windows while allowing callers to inspect large cached outputs.
 const (
 	defaultSearchMaxLines   = 100
 	maxSearchLines          = 500

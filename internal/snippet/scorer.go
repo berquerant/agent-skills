@@ -5,6 +5,7 @@ import (
 	"strings"
 )
 
+// maxSnippetCodeBytes caps analyzed source size at 1 MiB to bound parser CPU and memory usage.
 const maxSnippetCodeBytes = 1024 * 1024
 
 // rubricProfile parameterizes language-specific SLOC, helper-length, and branch

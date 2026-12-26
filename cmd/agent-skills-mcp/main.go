@@ -40,10 +40,10 @@ func mainExit() int {
 
 type runOptions struct {
 	args      []string
-	homeDir   string
+	homeDir   string // Falls back to os.UserHomeDir() when empty.
 	out       io.Writer
 	errOut    io.Writer
-	transport mcp.Transport
+	transport mcp.Transport // Defaults to mcp.StdioTransport when nil.
 }
 
 // run parses CLI subcommands ("serve", "version", "help"), initializes the MCP server
@@ -52,6 +52,7 @@ type runOptions struct {
 func run(ctx context.Context, opts runOptions) error {
 	sub := "serve"
 	rest := opts.args
+	// Treat leading '-' flags as implicit "serve" flags so `agent-skills-mcp --flag` works.
 	if len(opts.args) > 0 && !strings.HasPrefix(opts.args[0], "-") {
 		sub = opts.args[0]
 		rest = opts.args[1:]

@@ -7,10 +7,11 @@ import (
 )
 
 // inferNormalizedSchema infers a JSON schema for T and rewrites multi-type arrays
-// (such as ["null", "array"]) into single-type anyOf branches for portability.
+// (such as ["null", "array"]) into single-type anyOf branches for strict MCP client portability.
 func inferNormalizedSchema[T any](isOutput bool) (*jsonschema.Schema, error) {
 	rt := reflect.TypeFor[T]()
 	if rt == reflect.TypeFor[any]() {
+		// Output schemas may be omitted for unconstrained any; input schemas require an object root per MCP spec.
 		if isOutput {
 			return nil, nil
 		}

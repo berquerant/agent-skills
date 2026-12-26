@@ -11,6 +11,7 @@ import (
 	"github.com/berquerant/agent-skills/internal/syntaxtree"
 )
 
+// inlinePayloadMinChars flags static inline -c/-e payloads >= 50 chars as complex enough to extract.
 const inlinePayloadMinChars = 50
 
 func callArgsWithCallee(call *syntaxtree.CallDetail) []syntaxtree.ArgInfo {
