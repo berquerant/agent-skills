@@ -7,6 +7,9 @@ Every feature module can be independently enabled or disabled via CLI flags or e
 # Run MCP server over stdio (default subcommand)
 agent-skills-mcp [serve] [flags]
 
+# Run MCP server over Streamable HTTP (default: http://127.0.0.1:7999/mcp, healthz: /healthz)
+agent-skills-mcp serve --transport=http
+
 # Disable specific features
 agent-skills-mcp serve --pace-guard=false --worktree=false
 

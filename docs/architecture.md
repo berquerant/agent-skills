@@ -21,7 +21,7 @@ flowchart TD
 
     subgraph MCPServer ["Companion MCP Server (agent-skills-mcp)"]
         direction TB
-        Stdio["Stdio JSON-RPC Transport<br/>(stdout: JSON-RPC | stderr: Logs)"]
+        Stdio["Stdio / Streamable HTTP Transport<br/>(stdio: stdout JSON-RPC | http: /mcp, /healthz)"]
         Dispatcher["Safe Tool Dispatcher<br/>(Panic recovery, Output truncation)"]
         Features["Pluggable Feature Modules<br/>(Independently toggleable via CLI/Env)"]
         Stdio --> Dispatcher --> Features
@@ -57,7 +57,7 @@ flowchart TD
     subgraph L1 ["1. Transport & CLI Entrypoint (cmd/agent-skills-mcp)"]
         CLI["CLI Command Parser<br/>(serve, version, help)"]
         Signals["Signal Handler<br/>(SIGINT / SIGTERM graceful shutdown)"]
-        StdioTransport["Stdio Transport Layer<br/>(stdout = protocol only, stderr = diagnostics)"]
+        StdioTransport["Stdio / Streamable HTTP Transport<br/>(stdout = protocol only, stderr = diagnostics)"]
     end
 
     subgraph L2 ["2. Server Core & Lifecycle (internal/server, internal/feature)"]

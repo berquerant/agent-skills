@@ -16,6 +16,16 @@ import (
 // EnvPrefix is the prefix for all structconfig-managed environment variables.
 const EnvPrefix = "AGENT_SKILLS_MCP_"
 
+const (
+	// Supported MCP server transport modes selected via --transport.
+	TransportStdio = "stdio"
+	TransportHTTP  = "http"
+
+	// Default Streamable HTTP endpoint settings; loopback-only bind limits exposure by default.
+	DefaultHTTPAddr = "127.0.0.1:7999"
+	DefaultHTTPPath = "/mcp"
+)
+
 // FeatureNames lists all 7 features in canonical order.
 var FeatureNames = []string{
 	"cache",
@@ -52,6 +62,11 @@ type Config struct {
 	MaxOutputSize int    `name:"max-output-size" default:"32768" usage:"maximum serialized tool output size in bytes"`
 	LogLevel      string `name:"log-level" default:"warn" usage:"log level (debug, info, warn, error)"`
 	LogFile       string `name:"log-file" default:"" usage:"optional log file path (default: stderr)"`
+
+	// Streamable HTTP transport settings (used when --transport=http; always stateless).
+	Transport string `name:"transport" default:"stdio" usage:"MCP transport mode (stdio, http)"`
+	HTTPAddr  string `name:"http-addr" default:"127.0.0.1:7999" usage:"HTTP listen address when --transport=http"`
+	HTTPPath  string `name:"http-path" default:"/mcp" usage:"HTTP endpoint path when --transport=http"`
 
 	// Enabled maps each canonical feature name to its resolved boolean state.
 	Enabled map[string]bool `name:"-"`
@@ -193,6 +208,28 @@ func (c *Config) validateLimits() error {
 		if err := guard.CheckPathAllowed(p); err != nil {
 			return err
 		}
+	}
+	return c.validateTransport()
+}
+
+func (c *Config) validateTransport() error {
+	mode := strings.ToLower(strings.TrimSpace(c.Transport))
+	if mode == "" {
+		mode = TransportStdio
+	}
+	if mode != TransportStdio && mode != TransportHTTP {
+		return fmt.Errorf("invalid --transport %q (expected stdio, http)", c.Transport)
+	}
+	c.Transport = mode
+
+	if mode != TransportHTTP {
+		return nil
+	}
+	if strings.TrimSpace(c.HTTPAddr) == "" {
+		return fmt.Errorf("--http-addr must not be empty when --transport=http")
+	}
+	if !strings.HasPrefix(c.HTTPPath, "/") {
+		return fmt.Errorf("--http-path must start with '/' (got %q)", c.HTTPPath)
 	}
 	return nil
 }

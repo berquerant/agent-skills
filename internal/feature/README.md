@@ -14,7 +14,7 @@ Defines the pluggable feature contract, configuration resolution, safe tool disp
 ## Key Exported API
 
 - **Feature Contract**: `Feature`, `Env` (with `EffectiveClock`), `Clock`, `SystemClock`, `Registry`, `NewRegistry`, `Active`.
-- **Configuration**: `EnvPrefix` (`"AGENT_SKILLS_MCP_"`), `FeatureNames`, `Config`, `ParseConfig`, `SetFlags`, `FlagUsages`, `(*Config).ValidateDirs`, `(*Config).ToEnv`.
+- **Configuration**: `EnvPrefix` (`"AGENT_SKILLS_MCP_"`), `TransportStdio`, `TransportHTTP`, `DefaultHTTPAddr` (`"127.0.0.1:7999"`), `DefaultHTTPPath` (`"/mcp"`), `FeatureNames`, `Config`, `ParseConfig`, `SetFlags`, `FlagUsages`, `(*Config).ValidateDirs`, `(*Config).ToEnv`.
 - **Safe Tool Registration & Schema Normalization**: `SafeToolOptions`, `AddSafeTool[In, Out any]`, `AddSafeToolWithMax[In, Out any]`, `NormalizeSchema`, `DefaultMaxOutputBytes`.
 - **Tool Annotations**: `ReadOnlyAnnotations()`, `WriteAnnotations(idempotent bool)`, `DestructiveAnnotations(idempotent bool)`.
 - **Help Output**: `HelpMarkdown()`, `Usage()`.

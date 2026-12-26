@@ -186,6 +186,9 @@ func parseConfigTestCases(home string) []parseConfigTestCase {
 				assert.Equal(t, filepath.Join(home, ".cache", "agent-skills-mcp", "checkpoints"), cfg.CheckpointRoot)
 				assert.Equal(t, filepath.Join(home, ".local", "state", "agent-skills-mcp", "snippets"), cfg.SnippetRoot)
 				assert.Equal(t, 3600, cfg.CacheMaxTTL)
+				assert.Equal(t, feature.TransportStdio, cfg.Transport)
+				assert.Equal(t, feature.DefaultHTTPAddr, cfg.HTTPAddr)
+				assert.Equal(t, feature.DefaultHTTPPath, cfg.HTTPPath)
 			},
 		},
 		{
@@ -256,10 +259,44 @@ func parseConfigTestCases(home string) []parseConfigTestCase {
 	}
 }
 
+func parseHTTPConfigTestCases() []parseConfigTestCase {
+	return []parseConfigTestCase{
+		{
+			name: "valid http transport configuration",
+			args: []string{
+				"--transport=HTTP",
+				"--http-addr=127.0.0.1:9000",
+				"--http-path=/custom/mcp",
+			},
+			check: func(t *testing.T, cfg *feature.Config) {
+				assert.Equal(t, feature.TransportHTTP, cfg.Transport)
+				assert.Equal(t, "127.0.0.1:9000", cfg.HTTPAddr)
+				assert.Equal(t, "/custom/mcp", cfg.HTTPPath)
+			},
+		},
+		{
+			name:    "invalid transport fails",
+			args:    []string{"--transport=sse"},
+			wantErr: "invalid --transport",
+		},
+		{
+			name:    "empty http-addr fails when transport=http",
+			args:    []string{"--transport=http", "--http-addr="},
+			wantErr: "--http-addr must not be empty",
+		},
+		{
+			name:    "http-path without leading slash fails when transport=http",
+			args:    []string{"--transport=http", "--http-path=mcp"},
+			wantErr: "--http-path must start with '/'",
+		},
+	}
+}
+
 func TestParseConfig(t *testing.T) {
 	home := "/path/to/home"
+	cases := append(parseConfigTestCases(home), parseHTTPConfigTestCases()...)
 
-	for _, tt := range parseConfigTestCases(home) {
+	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
 			for k, v := range tt.env {
 				t.Setenv(k, v)

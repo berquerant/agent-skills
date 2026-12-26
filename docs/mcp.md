@@ -9,6 +9,9 @@ Every feature module can be independently enabled or disabled via CLI flags or e
 # Run MCP server over stdio (default subcommand)
 agent-skills-mcp [serve] [flags]
 
+# Run MCP server over Streamable HTTP (default: http://127.0.0.1:7999/mcp, healthz: /healthz)
+agent-skills-mcp serve --transport=http
+
 # Disable specific features
 agent-skills-mcp serve --pace-guard=false --worktree=false
 
@@ -36,6 +39,8 @@ e.g. `--snippet-analyzer` -> `AGENT_SKILLS_MCP_SNIPPET_ANALYZER`
       --cache-max-ttl int               maximum allowed cache TTL in seconds (default 3600)
       --checkpoint[=true|false]         enable checkpoint feature (default true)
       --checkpoint-root string          checkpoint root directory (default: $XDG_CACHE_HOME/agent-skills-mcp/checkpoints)
+      --http-addr string                HTTP listen address when --transport=http (default "127.0.0.1:7999")
+      --http-path string                HTTP endpoint path when --transport=http (default "/mcp")
       --log-file string                 optional log file path (default: stderr)
       --log-level string                log level (debug, info, warn, error) (default "warn")
       --max-output-size int             maximum serialized tool output size in bytes (default 32768)
@@ -45,6 +50,7 @@ e.g. `--snippet-analyzer` -> `AGENT_SKILLS_MCP_SNIPPET_ANALYZER`
       --snippet-root string             snippet root directory (default: $XDG_STATE_HOME/agent-skills-mcp/snippets)
       --state-dir string                state directory (default: $XDG_STATE_HOME/agent-skills-mcp)
       --task-dag[=true|false]           enable task-dag feature (default true)
+      --transport string                MCP transport mode (stdio, http) (default "stdio")
       --worktree[=true|false]           enable worktree feature (default true)
 ```
 
@@ -112,6 +118,24 @@ Pass feature toggles via `-e AGENT_SKILLS_MCP_<FEATURE>=false` or CLI flags afte
     "agent-skills": {
       "command": "agent-skills-mcp",
       "args": ["serve", "--pace-guard=false"]
+    }
+  }
+}
+```
+
+### Streamable HTTP Transport
+
+Run the server over Streamable HTTP (default listen address `127.0.0.1:7999`, MCP endpoint `/mcp`, health check `GET /healthz`):
+
+```bash
+agent-skills-mcp serve --transport=http
+```
+
+```json
+{
+  "mcpServers": {
+    "agent-skills": {
+      "url": "http://127.0.0.1:7999/mcp"
     }
   }
 }

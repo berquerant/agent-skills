@@ -57,6 +57,8 @@ type Instance struct {
 	MCPServer *mcp.Server
 	Active    *feature.Active
 	Config    *feature.Config
+	logger    *slog.Logger
+	logWriter io.Writer
 	logFile   *os.File
 }
 
@@ -133,6 +135,8 @@ func New(cfg *feature.Config, opts Options) (*Instance, error) {
 		MCPServer: mcpSrv,
 		Active:    active,
 		Config:    cfg,
+		logger:    logSetup.logger,
+		logWriter: logSetup.writer,
 		logFile:   logSetup.file,
 	}, nil
 }

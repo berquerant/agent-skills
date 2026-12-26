@@ -3,7 +3,10 @@ package main
 import (
 	"bytes"
 	"context"
+	"net/http"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/assert"
@@ -137,4 +140,67 @@ func runServeOverInMemoryTransport(t *testing.T, opts inMemoryServeOptions) {
 	if runErr := <-errCh; runErr != nil {
 		assert.ErrorIs(t, runErr, context.Canceled)
 	}
+}
+
+type syncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *syncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *syncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
+func TestServeHTTPSubcommand(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+
+	var out bytes.Buffer
+	var errOut syncBuffer
+	home := t.TempDir()
+	errCh := make(chan error, 1)
+	go func() {
+		errCh <- run(ctx, runOptions{
+			args: []string{
+				"serve",
+				"--transport=http",
+				"--http-addr=127.0.0.1:0",
+			},
+			homeDir: home,
+			out:     &out,
+			errOut:  &errOut,
+		})
+	}()
+
+	// Wait for the startup log line confirming the ephemeral bound address.
+	require.Eventually(t, func() bool {
+		return bytes.Contains([]byte(errOut.String()), []byte("listening on http://"))
+	}, 5*time.Second, 20*time.Millisecond)
+
+	logLine := errOut.String()
+	idx := bytes.Index([]byte(logLine), []byte("http://"))
+	require.GreaterOrEqual(t, idx, 0)
+	rest := logLine[idx:]
+	pathIdx := bytes.Index([]byte(rest), []byte("/mcp"))
+	require.Greater(t, pathIdx, 0)
+	baseURL := rest[:pathIdx]
+
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, baseURL+"/healthz", nil)
+	require.NoError(t, err)
+	resp, err := http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	_ = resp.Body.Close()
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+	cancel()
+	require.NoError(t, <-errCh)
+	assert.Empty(t, out.String(), "stdout must remain empty in HTTP mode")
 }
