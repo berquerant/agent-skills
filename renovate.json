@@ -8,17 +8,5 @@
   ],
   "postUpdateOptions": [
     "gomodTidy"
-  ],
-  "packageRules": [
-    {
-      "description": "Group go dependencies",
-      "groupName": "go({{updateType}})",
-      "addLabels": [
-        "go"
-      ],
-      "matchDatasources": [
-        "go"
-      ]
-    }
   ]
 }
