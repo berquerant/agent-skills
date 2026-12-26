@@ -8,6 +8,7 @@ import (
 	"github.com/berquerant/agent-skills/internal/snippet"
 )
 
+// Inline command avoidance thresholds matching the command-snippet skill specification.
 const (
 	maxInlineChars       = 120
 	maxInlineLines       = 3
@@ -58,7 +59,7 @@ func CheckInline(in CheckInlineInput) (CheckInlineOutput, error) {
 		Audit:             audit,
 	}
 	if out.ShouldExtract && audit.Level < snippet.LevelComplex {
-		out.LightweightHint = "If strictly read-only and local, consider splitting into simple <120-char commands first; otherwise create a snippet."
+		out.LightweightHint = fmt.Sprintf("If strictly read-only and local, consider splitting into simple <%d-char commands first; otherwise create a snippet.", maxInlineChars)
 	}
 	if match, ok := snippet.DetectFetchFilterPipeline(cmd, lang); ok {
 		out.CacheHint = snippet.FormatCacheFilterAdvisory(match)

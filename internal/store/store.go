@@ -21,6 +21,15 @@ func WriteAtomic(targetPath string, data []byte, perm os.FileMode) error {
 	return WriteAtomicRoot(filepath.Dir(targetPath), filepath.Base(targetPath), data, perm)
 }
 
+// EnsurePrivateDir creates dir (and any missing parents) with mode 0700 and enforces
+// mode 0700 on pre-existing directories.
+func EnsurePrivateDir(dir string) error {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	return os.Chmod(dir, 0o700)
+}
+
 // WithRoot opens rootDir with os.OpenRoot, invokes fn, and guarantees closure.
 func WithRoot(rootDir string, fn func(root *os.Root) error) error {
 	root, err := os.OpenRoot(rootDir)

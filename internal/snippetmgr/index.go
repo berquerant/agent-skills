@@ -17,10 +17,10 @@ import (
 // may acquire indexLockKey, never the reverse. List and rebuild paths only acquire
 // indexLockKey, preventing lock-order deadlocks.
 const (
-	indexFileName          = "index.json.zst"
-	indexLockKey           = "__index__"
-	indexSchemaVersion     = 3
-	maxIndexDecodeMemBytes = 64 * 1024 * 1024
+	indexFileName          = "index.json.zst" // Compressed snippet metadata index file name.
+	indexLockKey           = "__index__"      // Dedicated LockPool key serializing index writes.
+	indexSchemaVersion     = 3                // Bumped whenever indexEntry layout changes to trigger rebuild.
+	maxIndexDecodeMemBytes = 64 * 1024 * 1024 // 64 MiB zstd decoder cap preventing decompression bombs.
 )
 
 type indexEntry struct {
@@ -286,6 +286,10 @@ func (m *Manager) readEntryBody(s SnippetSummary) string {
 	relPath := filepath.Join(s.Project, s.Branch, string(s.Scope), filepath.Base(s.LatestFilename))
 	var body string
 	_ = m.withRoot(func(root *os.Root) error {
+		info, err := root.Lstat(relPath)
+		if err != nil || !info.Mode().IsRegular() {
+			return err
+		}
 		data, err := root.ReadFile(relPath)
 		if err != nil {
 			return err

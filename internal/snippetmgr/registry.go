@@ -14,9 +14,9 @@ import (
 )
 
 const (
-	snippetFilePerm os.FileMode = 0o400
-	metaFilePerm    os.FileMode = 0o600
-	anyWriteBits    os.FileMode = 0o222
+	snippetFilePerm os.FileMode = 0o400 // Read-only owner mode enforcing write-once snippet immutability.
+	metaFilePerm    os.FileMode = 0o600 // Owner-only read/write mode for mutable metadata ledgers.
+	anyWriteBits    os.FileMode = 0o222 // Bitmask used to detect tampered write bits on saved snippets.
 )
 
 // Manager coordinates immutable snippet storage, versioning, verification, and lifecycle operations.

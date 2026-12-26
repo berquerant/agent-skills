@@ -13,6 +13,7 @@ import (
 	"github.com/berquerant/agent-skills/internal/store"
 )
 
+// Default session ID, cyclic-failure halt count, and profile/watch thresholds aligned with pace-monitoring-guide.md.
 const (
 	defaultPaceID         = "default"
 	maxCyclicFailureCount = 3
@@ -63,7 +64,7 @@ func NewTracker(stateDir string) (*Tracker, error) {
 	if err != nil {
 		return nil, fmt.Errorf("resolve pace state dir: %w", err)
 	}
-	if err := os.MkdirAll(absDir, 0o700); err != nil {
+	if err := store.EnsurePrivateDir(absDir); err != nil {
 		return nil, fmt.Errorf("create pace state dir: %w", err)
 	}
 	return &Tracker{

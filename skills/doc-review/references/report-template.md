@@ -8,7 +8,7 @@ Use these templates to structure reports produced during `doc-review`.
 
 Every finding must include four core components:
 
-```markdown
+````markdown
 ### [Severity Badge] Finding Summary
 
 - **Where**: [document.md#Lxx-Lyy](<accessible-target>)
@@ -18,7 +18,7 @@ Every finding must include four core components:
   ```markdown
   // Concrete drop-in replacement or structural revision
   ```
-```
+````
 
 ---
 

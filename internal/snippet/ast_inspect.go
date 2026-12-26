@@ -8,6 +8,7 @@ import (
 	"github.com/berquerant/agent-skills/internal/syntaxtree"
 )
 
+// denseTextEngineMinChars flags awk/sed/perl scripts >= 40 chars as dense enough to warrant extraction.
 const denseTextEngineMinChars = 40
 
 type callContext struct {
@@ -43,13 +44,13 @@ func extractStageShellTarget(stage syntaxtree.Node) string {
 		return ""
 	}
 	if stage.Kind() == syntaxtree.KindCall {
-		return shellTargetFromCall(stage.Detail().Call)
+		if target := shellTargetFromCall(stage.Detail().Call); target != "" {
+			return target
+		}
 	}
 	for _, ch := range stage.Children() {
-		if ch.Kind() == syntaxtree.KindCall {
-			if target := shellTargetFromCall(ch.Detail().Call); target != "" {
-				return target
-			}
+		if target := extractStageShellTarget(ch); target != "" {
+			return target
 		}
 	}
 	return ""

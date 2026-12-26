@@ -51,6 +51,5 @@ mise run docker:e2e-test
 Or run against pre-built images directly (using the same `IMAGE_REGISTRY`, `IMAGE_TAG`, and `VERSION` variables as `docker-bake.hcl`; defaults to `local`, `ci`, and `IMAGE_TAG`):
 
 ```bash
-cd mcp
 IMAGE_REGISTRY=local IMAGE_TAG=ci VERSION=ci go test -tags=e2e -v -count=1 ./e2e/...
 ```

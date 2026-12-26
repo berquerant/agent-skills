@@ -151,6 +151,8 @@ func (p *projector) projectSimpleStmt(stmt ast.Stmt) []syntaxtree.Node {
 		return p.projectStmt(s.Stmt)
 	case *ast.SendStmt:
 		return append(p.projectExpr(s.Chan), p.projectExpr(s.Value)...)
+	case *ast.IncDecStmt:
+		return p.projectExpr(s.X)
 	default:
 		return nil
 	}
@@ -191,7 +193,11 @@ func (p *projector) projectForStmt(fs *ast.ForStmt) syntaxtree.Node {
 }
 
 func (p *projector) projectRangeStmt(rs *ast.RangeStmt) syntaxtree.Node {
-	children := append(p.projectExpr(rs.X), p.projectStmt(rs.Body)...)
+	var children []syntaxtree.Node
+	children = append(children, p.projectExpr(rs.Key)...)
+	children = append(children, p.projectExpr(rs.Value)...)
+	children = append(children, p.projectExpr(rs.X)...)
+	children = append(children, p.projectStmt(rs.Body)...)
 	return syntaxtree.NewNode(syntaxtree.KindBranchBlock, p.spanOf(rs), syntaxtree.NodeDetail{}, children...)
 }
 

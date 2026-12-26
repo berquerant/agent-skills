@@ -66,7 +66,7 @@ run = "git diff --exit-code docs/mcp.md"
 
 [tasks.lizard]
 description = "Run lizard complexity check"
-run = "lizard -w -C 15 -L 100 -s cyclomatic_complexity"
+run = "lizard -w -C 15 -L 100 -s cyclomatic_complexity cmd internal e2e"
 
 [tasks."mcp:file-lines"]
 description = "Verify Go source files stay within the per-file line limit"

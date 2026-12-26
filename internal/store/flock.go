@@ -1,3 +1,5 @@
+//go:build unix
+
 package store
 
 import (
@@ -5,6 +7,7 @@ import (
 	"syscall"
 )
 
+// flockExclusive/flockShared use LOCK_NB so acquireOSFlock can poll with a timeout deadline.
 func flockExclusive(fd int) error {
 	return syscall.Flock(fd, syscall.LOCK_EX|syscall.LOCK_NB)
 }

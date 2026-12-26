@@ -7,7 +7,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// getOutputEnvelopeAllowanceBytes reserves headroom for JSON envelope metadata around cached payloads.
+// getOutputEnvelopeAllowanceBytes reserves 16 KiB headroom for JSON envelope metadata around
+// cached payloads so entries at MaxCacheSize are not truncated during serialization.
 const getOutputEnvelopeAllowanceBytes = 16 * 1024
 
 // Feature implements feature.Feature for the cache module.

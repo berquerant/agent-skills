@@ -99,15 +99,17 @@ func TestToolSchemas(t *testing.T) {
 	for _, tool := range listRes.Tools {
 		if tool.InputSchema != nil {
 			var inMap any
-			inJSON, _ := json.Marshal(tool.InputSchema)
-			_ = json.Unmarshal(inJSON, &inMap)
+			inJSON, err := json.Marshal(tool.InputSchema)
+			require.NoError(t, err)
+			require.NoError(t, json.Unmarshal(inJSON, &inMap))
 			issues := findUntypedProperties(tool.Name+"(IN)", inMap)
 			allIssues = append(allIssues, issues...)
 		}
 		if tool.OutputSchema != nil {
 			var outMap any
-			outJSON, _ := json.Marshal(tool.OutputSchema)
-			_ = json.Unmarshal(outJSON, &outMap)
+			outJSON, err := json.Marshal(tool.OutputSchema)
+			require.NoError(t, err)
+			require.NoError(t, json.Unmarshal(outJSON, &outMap))
 			issues := findUntypedProperties(tool.Name+"(OUT)", outMap)
 			allIssues = append(allIssues, issues...)
 		}

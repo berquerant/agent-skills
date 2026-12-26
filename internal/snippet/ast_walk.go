@@ -45,11 +45,14 @@ func analyzeWithParser(p syntaxtree.Parser, lang, code string) (analysisResult, 
 	}, nil
 }
 
+// maxASTWalkDepth caps tree traversal depth to prevent stack exhaustion on deeply nested inputs.
+const maxASTWalkDepth = 256
+
 // walk traverses the normalized syntax tree depth-first. Only KindBranchBlock
 // and KindSubshell increment nextDepth; sibling arms (KindBranchArm) and inline
 // boolean operators (KindBranchOp) add to BranchCount at the current depth.
 func (c *treeCollector) walk(n syntaxtree.Node, depth int) {
-	if n == nil {
+	if n == nil || depth > maxASTWalkDepth {
 		return
 	}
 	if depth > c.metrics.MaxNestingDepth {

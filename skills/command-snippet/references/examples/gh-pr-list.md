@@ -5,7 +5,7 @@
 Retrieves open pull requests along with metadata (PR number, title, head branch, author, labels, modified files, body text, and URL) from GitHub CLI in structured JSON format within a single query.
 
 ### Triggers & Avoidance Thresholds
-- **Character Length**: An inline `gh pr list --state open --json number,title,headRefName,author,labels,files,body,url` exceeds the 120-character threshold.
+- **Approval Scope & Batch Query**: Running `gh pr list --state open --json number,title,headRefName,author,labels,files,body,url` is concise as a single command, yet extracting it encapsulates directory navigation and enables persistent read-only approval.
 - **Infix Argument & Directory Portability**: Avoids `gh -C <dir>` inconsistencies across different platforms and CLI versions by encapsulating directory navigation inside the script.
 - **Cost-Aware Batch Retrieval**: Replaces multiple fine-grained PR inspection calls with a single batch query, saving API rate limits and execution turns.
 
@@ -115,6 +115,9 @@ if [[ ! -d "${repo_dir}" ]]; then
   exit 1
 fi
 
-cd -- "${repo_dir}"
-gh pr list --state open --json number,title,headRefName,author,labels,files,body,url > "${output_file}"
+(
+  cd -- "${repo_dir}"
+  exec gh pr list --state open \
+    --json number,title,headRefName,author,labels,files,body,url
+) > "${output_file}"
 ```

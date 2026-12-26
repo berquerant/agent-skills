@@ -2,7 +2,7 @@
   "prose_forbidden_patterns": [
     {
       "name": "duplicated-inline-shell-threshold",
-      "pattern": "(?i)(?:≥|>=)\\s*120\\b|\\b120\\s*char(?:acter)?s?\\b",
+      "pattern": "(?i)(?:≥|>=|\\\\ge(?:q)?)\\s*120\\b|\\b120\\s*char(?:acter)?s?\\b",
       "exclude_skills": [
         "command-snippet",
         "skill-review"

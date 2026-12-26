@@ -51,8 +51,8 @@ flowchart TD
 
 ## 2. Table-Driven Design & Catalog Separation
 
-- **Table-Driven Everything**:
-  All unit tests, integration tests, and classification rules must follow declarative, table-driven patterns (`tests := []struct{ ... }`). Tests must systematically cover boundary conditions, edge cases, error cases, and happy paths.
+- **Table-Driven Everything (Default Principle)**:
+  Unit tests, integration tests, and classification rules must follow declarative, table-driven patterns (`tests := []struct{ ... }`) by default, systematically covering boundary conditions, edge cases, error cases, and happy paths. Use a non-table test only when a table would obscure a single-scenario stateful lifecycle or concurrency invariant.
 - **Catalog & Rule Decoupling (JSON Externalization Criteria)**:
   Never embed ad-hoc procedural `if-else` chains, hardcoded string lists, or inline regexes for security boundaries, hazard dictionaries, or evolving policy rules into execution logic. Apply this classification consistently:
   - **Must externalize to embedded JSON (`//go:embed`)**:
@@ -116,8 +116,15 @@ flowchart TD
 - **Function & Method Signature Clarity**:
   - **Refactor High-Arity Signatures with Structs**: Functions or methods with many parameters (as a guideline, **>= 5 parameters**) or many return values (as a guideline, **>= 4 return values**) must be refactored using dedicated parameter/options `struct` or result `struct` types.
   - **Clarify Ambiguous Signatures with Structs or Comments**: Regardless of parameter or return count, when arguments or return values are hard to understand at call sites (e.g., consecutive same-typed primitives such as `(string, string)` or `(int, int64, int64)`), refactor them using descriptive `struct` types or document their semantics explicitly with Go doc comments.
-- **Unit-Explicit Constants**:
-  Any constant representing a physical or logical quantity (e.g., byte sizes, character/line limits, counts, or numeric durations) MUST encode its unit in the identifier name (e.g., `...Bytes`, `...Chars`, `...Lines`, `...Entries`, `...Sec`) or use `time.Duration`; if an exported name cannot include the unit, document the unit explicitly in its doc comment.
+- **Unit-Explicit & Documented Constants**:
+  - Any constant representing a physical or logical quantity (e.g., byte sizes, character/line limits, counts, or numeric durations) MUST encode its unit in the identifier name (e.g., `...Bytes`, `...Chars`, `...Lines`, `...Entries`, `...Sec`) or use `time.Duration`; if an exported name cannot include the unit, document the unit explicitly in its doc comment.
+  - Every constant MUST carry a concise comment explaining both **what the value represents (meaning)** and **why that specific value was chosen (rationale)**—e.g., protocol limits, safety margins, or performance trade-offs—either on the constant itself or on a cohesive `const (...)` group when entries share a single rationale.
+- **Avoid Arbitrary Hardcoding**:
+  - Avoid hardcoding magic numbers, literal limits, paths, strings, or policy lists directly in logic unless there is a concrete reason (e.g., externalize catalogs/rules per Section 2, extract named constants, or derive from configuration/schema).
+  - When a literal value MUST remain hardcoded for a specific reason (such as a protocol invariant, fixed wire format, or OS constraint), attach an inline comment explaining **why** it is intentionally hardcoded.
+- **Comments for Non-Obvious Identifiers & Logic**:
+  - **Non-Small-Scope Identifiers**: Whenever the role or meaning of an identifier is not self-evident from its name and local context—and its scope is not tiny (e.g., `struct` fields, `interface` definitions, methods, functions, package-level variables, or broader-scope local variables)—add a comment explaining its role, invariants, or contract. Skip trivial comments that merely restate obvious names.
+  - **Non-Obvious Logic**: Whenever the reason or semantics of a code block, branch, ordering constraint, workaround, or guard condition is not obvious from reading the code alone, add a concise **Why-first** comment explaining the intent and invariant.
 - **Prohibited Tool Mentions**:
   Never mention the names of external complexity or line-counting analysis commands (or their flags) in commit messages or code comments.
 - **Verification Gate**:

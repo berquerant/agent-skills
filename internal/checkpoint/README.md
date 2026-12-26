@@ -48,4 +48,4 @@ Implements the `checkpoint` MCP feature for structured, append-only milestone lo
 
 ## Testing
 
-[`checkpoint_test.go`](checkpoint_test.go) tests UUIDv7 traversal rejection, multi-step append/read/resume round-trips, zero path leakage, status updates, and latest-ID resolution with [`internal/testutil`](../testutil/README.md).
+[`checkpoint_test.go`](checkpoint_test.go) and [`hardening_test.go`](hardening_test.go) test UUIDv7 traversal rejection, multi-step append/read/resume round-trips, zero path leakage, status updates, concurrent appends, and latest-ID resolution with [`internal/testutil`](../testutil/README.md).

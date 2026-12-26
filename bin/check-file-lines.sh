@@ -2,6 +2,10 @@
 set -euo pipefail
 
 readonly max_lines="${1:-400}"
+if [[ ! "${max_lines}" =~ ^[1-9][0-9]*$ ]]; then
+  printf 'usage: %s [positive-int-max-lines] [dir...]\n' "$0" >&2
+  exit 2
+fi
 if (($# > 0)); then
   shift
 fi

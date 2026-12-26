@@ -45,6 +45,7 @@ type EvalEnv struct {
 	Body            string        `expr:"body"`
 }
 
+// maxFilterASTNodes caps expr-lang AST node count to bound compilation and evaluation CPU cost.
 const maxFilterASTNodes = 256
 
 type exprFilter struct {
@@ -69,6 +70,7 @@ func (v *filterASTVisitor) Visit(node *ast.Node) {
 			v.usesBody = true
 		}
 	case *ast.BinaryNode:
+		// Reject range operator ("..") to prevent CPU/OOM exhaustion from huge ranges like 1..1000000.
 		if n.Operator == ".." {
 			v.hasRange = true
 		}

@@ -65,12 +65,22 @@ func TestRunAllAndTargets(t *testing.T) {
 	if !strings.Contains(string(interopRaw), "demo") {
 		t.Errorf("skill-interoperability.md missing synced demo skill:\n%s", string(interopRaw))
 	}
+}
 
-	if err := run([]string{"--target", "bogus"}); err == nil {
-		t.Errorf("expected error for invalid --target")
+func TestRunInvalidArgs(t *testing.T) {
+	tests := []struct {
+		name string
+		args []string
+	}{
+		{name: "invalid target", args: []string{"--target", "bogus"}},
+		{name: "unknown flag", args: []string{"--unknown-flag"}},
 	}
-	if err := run([]string{"--unknown-flag"}); err == nil {
-		t.Errorf("expected error for unknown flag")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := run(tt.args); err == nil {
+				t.Errorf("expected error for args %v", tt.args)
+			}
+		})
 	}
 }
 

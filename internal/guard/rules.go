@@ -38,16 +38,16 @@ type dynamicCommandRulesConfig struct {
 
 // MultiSubcommandCLISpec describes value-taking flags and two-level subcommand groups for a CLI.
 type MultiSubcommandCLISpec struct {
-	ValueFlags     set.Set[string]
-	TwoLevelGroups set.Set[string]
-	AnyTwoLevel    bool
+	ValueFlags     set.Set[string] // Flags that consume the following argument token (e.g. git -C <dir>).
+	TwoLevelGroups set.Set[string] // Top-level groups requiring a second subcommand token (e.g. gh pr list).
+	AnyTwoLevel    bool            // True when any two tokens form a subcommand pair (e.g. aws s3 ls).
 }
 
 // DynamicCommandRuleSet holds compiled rules loaded from rules.json for dynamic_command detection.
 type DynamicCommandRuleSet struct {
-	TransparentWrappers map[string]set.Set[string]
+	TransparentWrappers map[string]set.Set[string] // Wrapper CLI name mapped to its value-taking flags.
 	MultiSubcommandCLIs map[string]MultiSubcommandCLISpec
-	InlineInterpreters  []string
+	InlineInterpreters  []string // Interpreters audited for inline -c/-e script payloads.
 }
 
 type rulesConfig struct {
@@ -114,8 +114,19 @@ func applyRulesConfig(cfg rulesConfig) error {
 	if err != nil {
 		return err
 	}
+	if len(pathPatterns) == 0 {
+		return fmt.Errorf("sensitive_path_patterns must not be empty")
+	}
+	if len(secretPatterns) == 0 {
+		return fmt.Errorf("secret_value_patterns must not be empty")
+	}
 	if len(cfg.SensitiveKeySubstrings) == 0 {
 		return fmt.Errorf("sensitive_key_substrings must not be empty")
+	}
+	for i, s := range cfg.SensitiveKeySubstrings {
+		if strings.TrimSpace(s) == "" {
+			return fmt.Errorf("sensitive_key_substrings[%d]: must not be empty", i)
+		}
 	}
 	dynRules, err := compileDynamicCommandRules(cfg.DynamicCommandRules)
 	if err != nil {
@@ -217,6 +228,9 @@ func compileNamedRules(section string, items []namedPatternConfig) ([]compiledRu
 		reason := strings.TrimSpace(item.Reason)
 		if reason == "" {
 			return nil, fmt.Errorf("%s[%d] (%s): reason must not be empty", section, i, name)
+		}
+		if strings.TrimSpace(item.Pattern) == "" {
+			return nil, fmt.Errorf("%s[%d] (%s): pattern must not be empty", section, i, name)
 		}
 		re, err := regexp.Compile(item.Pattern)
 		if err != nil {

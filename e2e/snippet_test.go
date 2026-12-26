@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// Minimal Level 1 (Transparent) fixtures for Bash, Python, and Go E2E snippet lifecycle tests.
 const sampleSnippetCode = `#!/usr/bin/env bash
 # Purpose: List repository files for E2E verification.
 # Usage: e2e_snippet.sh <dir>

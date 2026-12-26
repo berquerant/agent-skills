@@ -4,26 +4,26 @@ package skilllint
 type Severity string
 
 const (
-	SeverityError   Severity = "error"
-	SeverityWarning Severity = "warning"
+	SeverityError   Severity = "error"   // Hard failure regardless of --strict.
+	SeverityWarning Severity = "warning" // Advisory unless --strict is enabled.
 )
 
 // CheckID identifies one of the automated skill checks (A through L).
 type CheckID string
 
 const (
-	CheckA CheckID = "A"
-	CheckB CheckID = "B"
-	CheckC CheckID = "C"
-	CheckD CheckID = "D"
-	CheckE CheckID = "E"
-	CheckF CheckID = "F"
-	CheckG CheckID = "G"
-	CheckH CheckID = "H"
-	CheckI CheckID = "I"
-	CheckJ CheckID = "J"
-	CheckK CheckID = "K"
-	CheckL CheckID = "L"
+	CheckA CheckID = "A" // Inventory, SKILL.md line budget, and orphan auxiliary files.
+	CheckB CheckID = "B" // Frontmatter YAML validity and skill name constraints.
+	CheckC CheckID = "C" // Frontmatter description length budget and trigger opener.
+	CheckD CheckID = "D" // Section ordering, Step 1 position, and Verify: checkpoints.
+	CheckE CheckID = "E" // Relative link containment/existence, machine paths, and secrets.
+	CheckF CheckID = "F" // Executable permission checks for files under scripts/.
+	CheckG CheckID = "G" // Sibling skill mentions and cross-skill ../<sibling>/ path checks.
+	CheckH CheckID = "H" // Registration presence in README, AGENTS.md, and --registration-doc.
+	CheckI CheckID = "I" // Duplicate reference headings across sibling skills (informational).
+	CheckJ CheckID = "J" // External HTTP(S) URL discovery (informational).
+	CheckK CheckID = "K" // Long inline shell commands and manual CoT phrase checks.
+	CheckL CheckID = "L" // Opt-in external protocol rules (--protocol-rules).
 )
 
 // Finding represents a single lint error or warning in a skill directory.

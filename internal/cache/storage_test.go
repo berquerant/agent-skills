@@ -201,11 +201,11 @@ func TestStorageConcurrency(t *testing.T) {
 		go func(id int) {
 			defer wg.Done()
 			res, setErr := st.Set("shared_key", makeEntry(fmt.Sprintf("out-%d", id), 2000+int64(id), 300))
-			require.NoError(t, setErr)
+			assert.NoError(t, setErr)
 			assert.True(t, res.Success)
 
 			got, getErr := st.Get("shared_key", nil)
-			require.NoError(t, getErr)
+			assert.NoError(t, getErr)
 			assert.True(t, got.Hit)
 		}(i)
 	}

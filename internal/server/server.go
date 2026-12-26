@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/berquerant/agent-skills/internal/buildinfo"
@@ -24,6 +25,7 @@ import (
 const ServerName = "agent-skills-mcp"
 
 const (
+	// Gate instructions injected into MCP initialize responses only when the corresponding feature is enabled.
 	snippetGateInstruction = "Before running shell commands, call snippet_list and snippet_check_inline; when should_extract is true or approval friction applies, follow command-snippet."
 	cacheGateInstruction   = "Before high-cost or remote read-only fetches (APIs, gh/glab, registry queries), call cache_get first and store only idempotent exit-0 raw upstream fetch results (before local pipes like grep/jq) via cache_set per command-cache."
 )
@@ -45,9 +47,9 @@ func ServerInstructions(enabled map[string]bool) string {
 
 // Options configures optional dependencies for server.New.
 type Options struct {
-	Registry *feature.Registry
-	Clock    feature.Clock
-	ErrOut   io.Writer
+	Registry *feature.Registry // Defaults to DefaultRegistry when nil.
+	Clock    feature.Clock     // Defaults to feature.SystemClock when nil.
+	ErrOut   io.Writer         // Defaults to os.Stderr when nil.
 }
 
 // Instance bundles a configured MCP server and its active features.
@@ -75,7 +77,7 @@ func (inst *Instance) Close() error {
 }
 
 // New constructs and validates a server Instance from Config, registering all enabled features
-// from opts.Registry (or the default feature set wired by ensureRegistry if nil) and writing a single startup summary line to opts.ErrOut.
+// from opts.Registry (or DefaultRegistry if nil) and writing a single startup summary line to cfg.LogFile (or opts.ErrOut if unset).
 func New(cfg *feature.Config, opts Options) (*Instance, error) {
 	errOut := opts.ErrOut
 	if errOut == nil {
@@ -148,8 +150,14 @@ func setupLogger(cfg *feature.Config, errOut io.Writer) (loggerSetup, error) {
 		if err := guard.CheckPathAllowed(cfg.LogFile); err != nil {
 			return loggerSetup{}, fmt.Errorf("log file path denied: %w", err)
 		}
-		// #nosec G304 -- user-configured log file path validated by guard.CheckPathAllowed
-		f, err := os.OpenFile(cfg.LogFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+		logDir := filepath.Dir(cfg.LogFile)
+		logBase := filepath.Base(cfg.LogFile)
+		root, err := os.OpenRoot(logDir)
+		if err != nil {
+			return loggerSetup{}, fmt.Errorf("open log file %s: %w", cfg.LogFile, err)
+		}
+		f, err := root.OpenFile(logBase, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+		_ = root.Close()
 		if err != nil {
 			return loggerSetup{}, fmt.Errorf("open log file %s: %w", cfg.LogFile, err)
 		}

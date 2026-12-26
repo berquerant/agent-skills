@@ -26,5 +26,5 @@ Zero-dependency package exposing the link-time or VCS-derived build version shar
 ## Testing
 
 ```bash
-cd mcp && go test -v -race ./internal/buildinfo/...
+go test -v -race ./internal/buildinfo/...
 ```

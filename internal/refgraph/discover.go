@@ -44,6 +44,9 @@ func discoverSkills(absRoot string) (map[string]SkillInfo, error) {
 			if err != nil {
 				return nil, err
 			}
+			if prev, exists := found[entry.Name()]; exists {
+				return nil, fmt.Errorf("duplicate skill name %q at %s and %s", entry.Name(), prev.RelPath, relPath)
+			}
 			found[entry.Name()] = SkillInfo{
 				Name:       entry.Name(),
 				RelPath:    relPath,

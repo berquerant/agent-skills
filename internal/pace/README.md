@@ -54,4 +54,4 @@ stateDiagram-v2
 
 ## Testing
 
-[`pace_test.go`](pace_test.go) uses [`internal/testutil`](../testutil/README.md) (`ManualClock`) to verify time/call limit breaches, edit baseline resets, cyclic failure halts, and 2-round-trip agent-delegated liveness classification without wall-clock sleeps or subprocesses.
+[`pace_test.go`](pace_test.go) and [`hardening_test.go`](hardening_test.go) use [`internal/testutil`](../testutil/README.md) (`ManualClock`) to verify time/call limit breaches, edit baseline resets, cyclic failure halts, concurrent ticks, and 2-round-trip agent-delegated liveness classification without wall-clock sleeps or subprocesses.

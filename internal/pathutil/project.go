@@ -6,12 +6,14 @@ import (
 	"strings"
 )
 
+// maxSlugBytes caps sanitized slug lengths to match safeIDRegex (1 + 127 = 128) and stay well under 255-byte FS limits.
 const maxSlugBytes = 128
 
 var (
 	unsafeSlugChars = regexp.MustCompile(`[^a-zA-Z0-9_-]+`)
-	safeIDRegex     = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$`)
-	singleLineRepl  = strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ")
+	// safeIDRegex requires an alphanumeric start (no hidden '.', flag '-', or leading '_') and caps length at 128 bytes.
+	safeIDRegex    = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$`)
+	singleLineRepl = strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ")
 )
 
 // IsSafeID reports whether id is a safe local identifier matching ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$.

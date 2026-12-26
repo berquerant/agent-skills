@@ -36,7 +36,7 @@ Identify what has changed in model capabilities, harness mechanics, or ecosystem
      2. **Context & Token Economy**: Enforce Layer 1 `description` budgets (100–350 chars), top-loaded Layer 2 `SKILL.md` files (80–250 lines, `## Step 1` $\le$ line 100), and 1-hop Layer 3 `references/` links.
      3. **Tool Use & Risk-Proportional Guardrails**: Allow low-friction parallel read batches during exploration while enforcing strict approval gates on state-mutating or high-cost operations.
      4. **Instruction Framing & Contracts**: Convert unexplained negative prohibitions into affirmative, **Why-first** principles in `## Guidelines`.
-     5. **Ecosystem, SDK & Output Hygiene**: Pin external spec snapshots to versions/dates, unify SDK versions across `SKILL.md` / `references/` / `examples/`, keep inline shell commands $<120$ chars, and enforce clean clickable Markdown link hygiene.
+     5. **Ecosystem, SDK & Output Hygiene**: Pin external spec snapshots to versions/dates, unify SDK versions across `SKILL.md` / `references/` / `examples/`, keep inline shell commands within `command-snippet` / `snippet_check_inline` limits, and enforce clean clickable Markdown link hygiene.
 3. **Confirm Modernization Scope**:
    - Present the proposed criteria updates and affected skill scope to the user (notifying via `user-notification`) and obtain approval before editing files.
 
@@ -84,7 +84,7 @@ Audit all skills in the repository using the locked `skill-review` baseline and 
    - Persist the complete batch review report (with a Verdict Matrix, Cross-Skill Issues, and per-skill findings) in an opaque UUIDv7 `checkpoint-log` ledger (`doc_type: "report"`), confirming a workspace path only if exporting a copy.
 2. **Structure the Three-Phase Remediation Plan**:
    - Group all findings using the **Three-Phase Repository Remediation Template** in [modernization-playbook.md](references/modernization-playbook.md):
-     - **Phase 1 (Priority 0 — `step-gate`)**: Resolve all `[F]` errors, SDK contradictions, orphan/multi-hop links, $>350$-char descriptions, $\ge 120$-char commands, duplicate headings, and registration gaps.
+     - **Phase 1 (Priority 0 — `step-gate`)**: Resolve all `[F]` errors, SDK contradictions, orphan/multi-hop links, $>350$-char descriptions, overly long inline shell commands (per `command-snippet`), duplicate headings, and registration gaps.
      - **Phase 2 (Priority 1 — `refactor`)**: Extract heavy inline templates to `references/` and calibrate risk-proportional guardrails.
      - **Phase 3 (Priority 2 — `doc-refactor`)**: Standardize clean Markdown links and affirmative Why-first `## Guidelines` across all skills.
 3. **Request User Approval**:

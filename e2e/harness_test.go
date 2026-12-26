@@ -19,11 +19,13 @@ import (
 )
 
 const (
+	// Default local image coordinates matching docker-bake.hcl for CI E2E runs.
 	defaultImageRegistry = "local"
 	defaultImageTag      = "ci"
-	containerStopWait    = 5 * time.Second
-	connectTimeout       = 30 * time.Second
-	toolCallTimeout      = 30 * time.Second
+	// Graceful container shutdown wait and generous MCP handshake/call timeouts for slow CI runners.
+	containerStopWait = 5 * time.Second
+	connectTimeout    = 30 * time.Second
+	toolCallTimeout   = 30 * time.Second
 )
 
 func envOrDefault(key, fallback string) string {

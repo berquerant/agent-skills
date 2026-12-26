@@ -129,9 +129,30 @@ func TestCheckPathAllowed_Symlink(t *testing.T) {
 	linkToSafe := filepath.Join(tmp, "safe_link.log")
 	require.NoError(t, os.Symlink(safeFile, linkToSafe))
 
-	require.Error(t, guard.CheckPathAllowed(linkToSSHFile))
-	require.Error(t, guard.CheckPathAllowed(filepath.Join(linkToSSHDir, "nonexistent_file")))
-	require.NoError(t, guard.CheckPathAllowed(linkToSafe))
+	danglingLink := filepath.Join(tmp, "dangling_env.log")
+	require.NoError(t, os.Symlink(filepath.Join(tmp, ".env"), danglingLink))
+
+	tests := []struct {
+		name    string
+		path    string
+		wantErr bool
+	}{
+		{name: "symlink to ssh config denied", path: linkToSSHFile, wantErr: true},
+		{name: "flag-prefixed symlink to ssh config denied", path: "--config=" + linkToSSHFile, wantErr: true},
+		{name: "dangling symlink to env denied", path: danglingLink, wantErr: true},
+		{name: "symlink to ssh dir child denied", path: filepath.Join(linkToSSHDir, "nonexistent_file"), wantErr: true},
+		{name: "symlink to safe file allowed", path: linkToSafe, wantErr: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := guard.CheckPathAllowed(tt.path)
+			if tt.wantErr {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
+			}
+		})
+	}
 }
 
 func TestDynamicCommandRulesLoaded(t *testing.T) {

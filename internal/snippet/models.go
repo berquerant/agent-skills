@@ -2,16 +2,17 @@ package snippet
 
 // Intelligibility complexity tiers defined by the 4-level snippet-review rubric.
 const (
-	LevelTransparent = 1
-	LevelModerate    = 2
-	LevelComplex     = 3
-	LevelOpaque      = 4
+	LevelTransparent = 1 // Low complexity; auto-cleared without consultation.
+	LevelModerate    = 2 // Moderate complexity; auto-cleared with standard review notice.
+	LevelComplex     = 3 // High complexity; simplify or consult user before running.
+	LevelOpaque      = 4 // Opaque or high-severity hazard; mandatory user consultation.
 )
 
 // Confidence indicates the parsing confidence level of extracted snippet metrics.
 type Confidence string
 
 const (
+	// ConfidenceAST indicates metrics were extracted from a real syntax tree (fail-closed, no heuristic fallback).
 	ConfidenceAST Confidence = "ast"
 )
 
@@ -19,15 +20,15 @@ const (
 type HazardKind string
 
 const (
-	HazardEval                  HazardKind = "eval"
-	HazardSource                HazardKind = "source"
-	HazardProcessSubstitution   HazardKind = "process_substitution"
-	HazardInlineInterpreter     HazardKind = "inline_interpreter"
-	HazardPipeToShell           HazardKind = "pipe_to_shell"
-	HazardDenseTextEngine       HazardKind = "dense_text_engine"
-	HazardObscureParamExpansion HazardKind = "obscure_param_expansion"
-	HazardDynamicCommand        HazardKind = "dynamic_command"
-	HazardUnsafeConstruct       HazardKind = "unsafe_construct"
+	HazardEval                  HazardKind = "eval"                    // Dynamic code evaluation (e.g. eval, exec).
+	HazardSource                HazardKind = "source"                  // Sourcing external scripts into current scope.
+	HazardProcessSubstitution   HazardKind = "process_substitution"    // Process substitution (<(...) / >(...)).
+	HazardInlineInterpreter     HazardKind = "inline_interpreter"      // Complex inline -c/-e interpreter script.
+	HazardPipeToShell           HazardKind = "pipe_to_shell"           // Piping command output directly into a shell.
+	HazardDenseTextEngine       HazardKind = "dense_text_engine"       // Long inline awk/sed/perl transformation.
+	HazardObscureParamExpansion HazardKind = "obscure_param_expansion" // Indirect/replacement parameter expansion.
+	HazardDynamicCommand        HazardKind = "dynamic_command"         // Unpinned or dynamically dispatched command/verb.
+	HazardUnsafeConstruct       HazardKind = "unsafe_construct"        // Language-specific unsafe API/construct from catalog.
 )
 
 // Hazard represents a specific construct detected in the snippet with its 1-based line number.

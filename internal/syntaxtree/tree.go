@@ -1,5 +1,7 @@
 package syntaxtree
 
+import "slices"
+
 // BasicNode is an immutable, value-backed implementation of Node used by parser adapters.
 type BasicNode struct {
 	kind     NodeKind
@@ -24,8 +26,8 @@ func (n *BasicNode) Kind() NodeKind { return n.kind }
 // Span returns the 1-based inclusive line span.
 func (n *BasicNode) Span() Span { return n.span }
 
-// Children returns the ordered child nodes.
-func (n *BasicNode) Children() []Node { return n.children }
+// Children returns a defensive copy of the ordered child nodes.
+func (n *BasicNode) Children() []Node { return slices.Clone(n.children) }
 
 // Detail returns the optional semantic payload.
 func (n *BasicNode) Detail() NodeDetail { return n.detail }

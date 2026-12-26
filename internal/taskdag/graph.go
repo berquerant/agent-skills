@@ -60,6 +60,7 @@ func validateDependencies(tasks []Task, byID map[string]int) error {
 	for _, t := range tasks {
 		seen := set.WithCap[string](len(t.DependsOn))
 		for _, dep := range t.DependsOn {
+			dep = strings.TrimSpace(dep)
 			if dep == t.ID {
 				return fmt.Errorf("task %q cannot depend on itself", t.ID)
 			}

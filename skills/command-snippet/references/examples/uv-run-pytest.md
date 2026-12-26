@@ -53,7 +53,9 @@ if [[ ! -d "${repo_dir}" ]]; then
   exit 1
 fi
 
-if [[ ! "${test_path}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ || "${test_path}" == *".."* ]]; then
+if [[ ! "${test_path}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] \
+  || [[ "${test_path}" == *".."* || "${test_path}" == *"//"* ]] \
+  || [[ "${test_path}" == *"/" || "${test_path}" == *"/."* ]]; then
   echo "Error: Invalid relative test path: ${test_path}" >&2
   exit 1
 fi
@@ -134,7 +136,9 @@ if [[ ! -d "${repo_dir}" ]]; then
   exit 1
 fi
 
-if [[ ! "${target_path}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ || "${target_path}" == *".."* ]]; then
+if [[ ! "${target_path}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] \
+  || [[ "${target_path}" == *".."* || "${target_path}" == *"//"* ]] \
+  || [[ "${target_path}" == *"/" || "${target_path}" == *"/."* ]]; then
   echo "Error: Invalid relative target path: ${target_path}" >&2
   exit 1
 fi

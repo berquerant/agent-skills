@@ -11,6 +11,7 @@ import (
 	"github.com/berquerant/agent-skills/internal/store"
 )
 
+// maxInvocationHistoryEntries caps retained invocation records per snippet to bound .meta.json growth.
 const maxInvocationHistoryEntries = 200
 
 // RecordInvocation appends an execution record to the snippet metadata ledger.
@@ -187,6 +188,9 @@ func (m *Manager) cleanupSingleSnippet(meta SnippetMeta, opts cleanupOpts) ([]st
 			return err
 		}
 		cur := *loaded
+		if cur.Project != target.Project || cur.Branch != target.Branch || cur.Scope != target.Scope {
+			return fmt.Errorf("snippet metadata scope mismatch for %s/%s/%s/%s", target.Project, target.Branch, target.Scope, target.Name)
+		}
 		changed := false
 		for i := range cur.Versions {
 			v := &cur.Versions[i]

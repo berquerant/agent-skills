@@ -57,4 +57,4 @@ Implements the `cache` MCP feature for local, zstd-compressed, versioned, TTL-bo
 
 ## Testing
 
-Table-driven tests ([`key_test.go`](key_test.go), [`storage_test.go`](storage_test.go), [`service_test.go`](service_test.go), [`feature_test.go`](feature_test.go)) use [`internal/testutil`](../testutil/README.md) (`ManualClock`) to verify TTL expiration, version selection, eviction order, secret rejection, corrupt zstd handling, and concurrent access under `-race`.
+Table-driven tests ([`key_test.go`](key_test.go), [`storage_test.go`](storage_test.go), [`service_test.go`](service_test.go), [`search_test.go`](search_test.go), [`advisory_test.go`](advisory_test.go), [`feature_test.go`](feature_test.go)) use [`internal/testutil`](../testutil/README.md) (`ManualClock`) to verify TTL expiration, version selection, eviction order, secret rejection, corrupt zstd handling, bounded search, advisories, and concurrent access under `-race`.

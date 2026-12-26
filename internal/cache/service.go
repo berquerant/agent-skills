@@ -3,6 +3,7 @@ package cache
 import (
 	"errors"
 	"path/filepath"
+	"strings"
 
 	"github.com/berquerant/agent-skills/internal/guard"
 	"github.com/berquerant/agent-skills/internal/store"
@@ -72,6 +73,10 @@ func (s *Service) Get(in QueryInput) GetOutput {
 func (s *Service) Set(in SetInput) SetOutput {
 	resolvedKey := in.Key
 	if resolvedKey == "" {
+		if strings.TrimSpace(in.Type) == "" || strings.TrimSpace(in.Name) == "" {
+			msg := "type and name are required when key is omitted"
+			return SetOutput{Success: false, Message: &msg}
+		}
 		if !filepath.IsAbs(in.Dir) {
 			msg := "dir must be an absolute path when key is omitted"
 			return SetOutput{Success: false, Message: &msg}
@@ -308,8 +313,11 @@ func validateSetSensitivity(in SetInput) error {
 	if err := validatePathArgs(in.Dir, in.Args); err != nil {
 		return err
 	}
-	texts := []string{in.Name, in.Stdout, in.Stderr}
+	texts := []string{in.Type, in.Dir, in.Name, in.Stdout, in.Stderr}
 	texts = append(texts, in.Args...)
+	if in.StatusString != nil {
+		texts = append(texts, *in.StatusString)
+	}
 	if in.Stdin != nil {
 		texts = append(texts, *in.Stdin)
 	}

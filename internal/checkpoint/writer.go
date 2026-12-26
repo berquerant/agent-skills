@@ -12,6 +12,8 @@ import (
 	"github.com/berquerant/agent-skills/internal/store"
 )
 
+// Size limits cap individual append entries (16 KiB), header text fields (2 KiB), and full log files (256 KiB)
+// so logs remain readable in a single MCP round-trip; timestamp layout is compact UTC human-readable text.
 const (
 	maxEntryBytes             = 16 * 1024
 	maxHeaderTextBytes        = 2 * 1024
@@ -39,11 +41,11 @@ func NewManager(rootDir string) (*Manager, error) {
 	if err != nil {
 		return nil, fmt.Errorf("resolve checkpoint root: %w", err)
 	}
-	if err := os.MkdirAll(absRoot, 0o700); err != nil {
+	if err := store.EnsurePrivateDir(absRoot); err != nil {
 		return nil, fmt.Errorf("create checkpoint root: %w", err)
 	}
 	locksDir := filepath.Join(absRoot, ".locks")
-	if err := os.MkdirAll(locksDir, 0o700); err != nil {
+	if err := store.EnsurePrivateDir(locksDir); err != nil {
 		return nil, fmt.Errorf("create checkpoint locks dir: %w", err)
 	}
 	return &Manager{
@@ -179,7 +181,10 @@ func (m *Manager) Append(in AppendInput, now time.Time) (AppendOutput, error) {
 		}
 
 		stepNum := in.Step
-		if stepNum <= 0 {
+		if stepNum < 0 {
+			return fmt.Errorf("step must be >= 0 (got %d)", stepNum)
+		}
+		if stepNum == 0 {
 			parsed := ParseLogMarkdown(string(existingBytes))
 			stepNum = len(parsed.Entries) + 1
 			for _, e := range parsed.Entries {

@@ -9,7 +9,7 @@ Communicate all navigable file paths, repository directories, worktree paths, an
 
 Present this report before creating any worktrees, branches, or modifying files.
 
-```markdown
+````markdown
 ## Multi-Repository Change Plan
 
 ### Candidate Repositories
@@ -58,7 +58,7 @@ Present this report before creating any worktrees, branches, or modifying files.
 1. Create isolated worktree & branch from `origin/<default-branch>` for each target repo.
 2. Apply changes and execute verification commands.
 3. Present diff stats and commit review for Gate 2.
-```
+````
 
 ---
 
@@ -66,7 +66,7 @@ Present this report before creating any worktrees, branches, or modifying files.
 
 Present this review after applying changes and executing local verification in each isolated worktree.
 
-```markdown
+````markdown
 ## Pre-Commit Review
 
 ### `<repo-1>`
@@ -90,7 +90,7 @@ Present this review after applying changes and executing local verification in e
 
 ### Request
 Approve committing changes with the messages above across target repositories?
-```
+````
 
 ---
 
@@ -98,7 +98,7 @@ Approve committing changes with the messages above across target repositories?
 
 Present this review after commits are created locally.
 
-```markdown
+````markdown
 ## Pre-Push Review
 
 ### `<repo-1>`
@@ -121,7 +121,7 @@ Present this review after commits are created locally.
 
 ### Request
 Approve pushing the branches to remotes?
-```
+````
 
 ---
 
@@ -129,7 +129,7 @@ Approve pushing the branches to remotes?
 
 Present this review after remote branches have been pushed successfully.
 
-```markdown
+````markdown
 ## Change Request (PR / MR) Creation Plan
 
 ### `<repo-1>`
@@ -155,7 +155,7 @@ Present this review after remote branches have been pushed successfully.
 
 ### Request
 Approve opening these Change Requests?
-```
+````
 
 ---
 

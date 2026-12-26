@@ -111,9 +111,10 @@ func runServeOverInMemoryTransport(t *testing.T, opts inMemoryServeOptions) {
 	t.Helper()
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
 	done := make(chan struct{})
+	errCh := make(chan error, 1)
 	go func() {
 		defer close(done)
-		_ = run(opts.ctx, runOptions{
+		errCh <- run(opts.ctx, runOptions{
 			args:      opts.args,
 			homeDir:   opts.home,
 			out:       opts.out,
@@ -133,4 +134,7 @@ func runServeOverInMemoryTransport(t *testing.T, opts inMemoryServeOptions) {
 	_ = session.Close()
 	opts.cancel()
 	<-done
+	if runErr := <-errCh; runErr != nil {
+		assert.ErrorIs(t, runErr, context.Canceled)
+	}
 }

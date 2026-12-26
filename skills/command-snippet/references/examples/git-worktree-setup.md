@@ -38,7 +38,10 @@ set -euo pipefail
 branch_name="${1:?Error: branch name is required}"
 repo_dir="${2:-.}"
 
-if [[ ! "${branch_name}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ || "${branch_name}" == *".."* ]]; then
+if [[ ! "${branch_name}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] \
+  || [[ "${branch_name}" == *".."* || "${branch_name}" == *"//"* ]] \
+  || [[ "${branch_name}" == *"/" || "${branch_name}" == *"/."* ]] \
+  || [[ "${branch_name}" == *.lock ]]; then
   echo "Error: Invalid branch name: ${branch_name}" >&2
   exit 1
 fi

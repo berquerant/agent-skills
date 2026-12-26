@@ -14,7 +14,7 @@ import (
 // SafeToolOptions configures environment, metadata, and output size bounds for AddSafeToolWithMax.
 type SafeToolOptions struct {
 	Env      Env
-	MaxBytes int
+	MaxBytes int // Output cap in bytes; when <= 0 falls back to Env.MaxOutputSize then DefaultMaxOutputBytes.
 	Tool     *mcp.Tool
 }
 
@@ -97,6 +97,9 @@ func AddSafeToolWithMax[In, Out any](
 		return nil, out, nil
 	}
 
+	if opts.Tool == nil {
+		panic("feature.AddSafeToolWithMax: opts.Tool must not be nil")
+	}
 	tool := *opts.Tool
 	if tool.InputSchema == nil {
 		if schema, err := inferNormalizedSchema[In](false); err == nil && schema != nil {

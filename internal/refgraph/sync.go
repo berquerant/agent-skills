@@ -127,11 +127,17 @@ func ReplaceGeneratedBlock(content, markerName, replacement string) (string, err
 		return "", fmt.Errorf("missing marker %q", begin)
 	}
 	afterBegin := startIdx + len(begin)
+	if strings.Contains(content[afterBegin:], begin) {
+		return "", fmt.Errorf("duplicate marker %q", begin)
+	}
 	endRel := strings.Index(content[afterBegin:], end)
 	if endRel < 0 {
 		return "", fmt.Errorf("missing marker %q", end)
 	}
 	endIdx := afterBegin + endRel
+	if strings.Contains(content[endIdx+len(end):], end) {
+		return "", fmt.Errorf("duplicate marker %q", end)
+	}
 
 	var b strings.Builder
 	b.WriteString(content[:afterBegin])

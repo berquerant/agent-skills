@@ -15,7 +15,9 @@ import (
 )
 
 const (
-	staleTmpAgeSec           = 60
+	// staleTmpAgeSec avoids removing in-flight .tmp_ writes while reclaiming orphaned files quickly.
+	staleTmpAgeSec = 60
+	// minDecoderMaxMemoryBytes gives zstd decoder headroom for small MaxCacheSize configs while capping bomb attacks.
 	minDecoderMaxMemoryBytes = 16 * 1024 * 1024
 )
 
@@ -23,7 +25,7 @@ const (
 type Storage struct {
 	config              Config
 	lock                *store.FileLock
-	totalCompressedSize int64
+	totalCompressedSize int64 // In-memory ledger of tracked .zst file bytes; guarded by lock.
 	enc                 *zstd.Encoder
 	dec                 *zstd.Decoder
 }
@@ -43,10 +45,9 @@ func NewStorage(cfg Config) (*Storage, error) {
 	}
 	cfg.Dir = absDir
 
-	if err := os.MkdirAll(cfg.Dir, 0o700); err != nil {
+	if err := store.EnsurePrivateDir(cfg.Dir); err != nil {
 		return nil, fmt.Errorf("create cache dir: %w", err)
 	}
-	_ = os.Chmod(cfg.Dir, 0o700)
 
 	enc, err := zstd.NewWriter(nil, zstd.WithEncoderLevel(zstd.SpeedDefault))
 	if err != nil {
@@ -84,7 +85,11 @@ func (s *Storage) Close() error {
 
 // TotalCompressedSize returns the tracked total compressed size in bytes.
 func (s *Storage) TotalCompressedSize() int64 {
-	return s.totalCompressedSize
+	var total int64
+	_ = s.withLockedRoot(func(_ *os.Root) {
+		total = s.totalCompressedSize
+	})
+	return total
 }
 
 func (s *Storage) withLockedRoot(fn func(root *os.Root)) error {
@@ -253,9 +258,13 @@ func (s *Storage) Version(key string) (VersionResult, error) {
 
 // Set compresses and writes a new immutable version of entry for key.
 func (s *Storage) Set(key string, entry CacheEntry) (StorageResult, error) {
-	baseKey, _, ok := ParseVersionedKey(key)
+	baseKey, keyVer, ok := ParseVersionedKey(key)
 	if !ok {
 		msg := fmt.Sprintf("Invalid cache key format: %s", key)
+		return StorageResult{Success: false, Key: &key, Message: &msg}, nil
+	}
+	if keyVer.Kind != VersionNone {
+		msg := fmt.Sprintf("Cache key must not include a @version suffix on set: %s", key)
 		return StorageResult{Success: false, Key: &key, Message: &msg}, nil
 	}
 

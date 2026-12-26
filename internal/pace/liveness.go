@@ -13,8 +13,10 @@ import (
 )
 
 const (
+	// activeCPUPercentThreshold treats CPU <= 0.1% as effectively idle for stall classification.
 	activeCPUPercentThreshold = 0.1
-	maxModTimeBytes           = 128
+	// maxModTimeBytes bounds opaque timestamp/token inputs stored per watch entry.
+	maxModTimeBytes = 128
 )
 
 func validateWatchInput(in WatchInput) error {
@@ -216,6 +218,9 @@ func isModTimeNewer(newMod, oldMod string) bool {
 	if newOK && oldOK {
 		return newTS.After(oldTS)
 	}
+	if oldOK && !newOK {
+		return false
+	}
 	return true
 }
 
@@ -262,7 +267,7 @@ type processStatus struct {
 }
 
 func secondsBetween(startRFC3339 string, now time.Time) int {
-	ts, err := time.Parse(time.RFC3339, startRFC3339)
+	ts, err := time.Parse(time.RFC3339Nano, startRFC3339)
 	if err != nil || !now.After(ts) {
 		return 0
 	}

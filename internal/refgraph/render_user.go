@@ -22,7 +22,7 @@ func (r *docRenderer) renderUserGraphs() string {
 	doc.Flowchart(r.buildHubFlowchart())
 
 	doc.Heading(2, "2. Distributable Skill → Skill Reference Graphs (by Category)")
-	doc.Paragraph("Categories are parsed from `AGENTS.md` and automatically split when a category exceeds 5 skills. Each diagram shows direct outgoing references (`Source --> Referenced`).")
+	doc.Paragraph(fmt.Sprintf("Categories are parsed from `AGENTS.md` and automatically split when a category exceeds %d skills. Each diagram shows direct outgoing references (`Source --> Referenced`).", maxSkillsPerGraph))
 	for _, chunk := range r.analysis.domainChunks() {
 		doc.Heading(3, chunk.Title)
 		doc.Flowchart(r.buildCategoryFlowchart(chunk))

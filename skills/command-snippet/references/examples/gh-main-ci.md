@@ -5,7 +5,7 @@
 Monitors the latest GitHub Actions workflow runs on the default branch (`main`) or for a specific commit SHA following a merge.
 
 ### Triggers & Avoidance Thresholds
-- **Character Length Threshold**: Running `gh run list --branch main --limit 3 --json status,conclusion,name,databaseId,headSha,event,url` inline exceeds 120 characters.
+- **Approval Scope & Read-Only Probe**: Running `gh run list --branch main --limit 3 --json status,conclusion,name,databaseId,headSha,event,url` is concise as a single command, yet extracting it encapsulates directory navigation and enables persistent read-only approval.
 - **Sequential Stability Gate**: In automated PR triage, confirming that the default branch CI passes before rebasing the next candidate PR is mandatory. This snippet provides a stable read-only probe.
 - **Directory Portability**: Encapsulates target directory navigation so external repositories can be inspected without global path flags.
 

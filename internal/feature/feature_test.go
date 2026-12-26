@@ -123,11 +123,12 @@ func TestRegistryRegisterEnabled(t *testing.T) {
 			wantErr: "unknown feature",
 		},
 		{
-			name:    "tool name collision returns error",
-			f1:      &mockFeature{name: "f1", tools: []string{"dup"}},
-			f2:      &mockFeature{name: "f2", tools: []string{"dup"}},
-			enabled: map[string]bool{"f1": true, "f2": true},
-			wantErr: "collision",
+			name:         "tool name collision returns error",
+			f1:           &mockFeature{name: "f1", tools: []string{"dup"}},
+			f2:           &mockFeature{name: "f2", tools: []string{"dup"}},
+			enabled:      map[string]bool{"f1": true, "f2": true},
+			wantErr:      "collision",
+			wantF1Closed: true,
 		},
 		{
 			name:         "registration error closes already registered features",

@@ -12,15 +12,16 @@ import (
 	"strings"
 )
 
+// cacheKeyRegex requires 2..64 safe chars: min 2 for the 2-char shard directory, max 64 for SHA-256 hex.
 var cacheKeyRegex = regexp.MustCompile(`^[0-9a-zA-Z_-]{2,64}$`)
 
 // VersionKind identifies what kind of version target was requested.
 type VersionKind int
 
 const (
-	VersionNone VersionKind = iota
-	VersionLatest
-	VersionSpecific
+	VersionNone     VersionKind = iota // No @version suffix (latest on Get/Exist, all versions on Delete).
+	VersionLatest                      // Explicit @latest selector.
+	VersionSpecific                    // Explicit integer @<N> version selector.
 )
 
 // VersionTarget represents a parsed version selector (omitted/None, "latest", or integer version).

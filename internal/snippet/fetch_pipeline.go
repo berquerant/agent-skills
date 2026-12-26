@@ -101,13 +101,13 @@ func extractStageCommandName(stage syntaxtree.Node) string {
 		return ""
 	}
 	if stage.Kind() == syntaxtree.KindCall {
-		return effectiveCommandNameFromCall(stage.Detail().Call)
+		if name := effectiveCommandNameFromCall(stage.Detail().Call); name != "" {
+			return name
+		}
 	}
 	for _, ch := range stage.Children() {
-		if ch.Kind() == syntaxtree.KindCall {
-			if name := effectiveCommandNameFromCall(ch.Detail().Call); name != "" {
-				return name
-			}
+		if name := extractStageCommandName(ch); name != "" {
+			return name
 		}
 	}
 	return ""

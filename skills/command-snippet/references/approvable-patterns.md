@@ -104,7 +104,7 @@ if [[ ! -d "${target_dir}" ]]; then
   echo "Error: Directory not found: ${target_dir}" >&2
   exit 1
 fi
-cd "${target_dir}"
+cd -- "${target_dir}"
 ```
 
 This guarantees that subsequent commands (`gh`, `go`, `make`, `npm`, `cargo`) execute within the intended workspace context cleanly.
@@ -234,7 +234,7 @@ if [[ ! -d "${repo_dir}" ]]; then
   exit 1
 fi
 
-cd "${repo_dir}"
+cd -- "${repo_dir}"
 exec gh pr list --state open --json number,title,headRefName,author,labels,files,body
 ```
 
@@ -268,7 +268,7 @@ if [[ ! -d "${worktree_dir}" ]]; then
   exit 1
 fi
 
-cd "${worktree_dir}"
+cd -- "${worktree_dir}"
 
 echo "=== Step 1: Tidying Go dependencies ==="
 go mod tidy
@@ -309,7 +309,7 @@ Curries the target file path internally so that users or automated harnesses can
 #
 # Arguments:
 #   $1 - pattern    (regular expression or string to search)
-#   $@ - extra_opts (optional grep flags, e.g., -i, -n, -C 3, -m 50)
+#   $@ - extra_opts (allowlisted grep flags only: -i, -n, -v, -c, -F, -E, -C <N>, -m <N>)
 #
 # Usage:
 #   ./search_app_log.sh "ERROR"
@@ -324,17 +324,40 @@ readonly TARGET_FILE="/var/log/app.log"
 pattern="${1:?Error: search pattern is required}"
 shift
 
+grep_opts=()
+while (($# > 0)); do
+  case "$1" in
+    -i | -n | -v | -c | -F | -E)
+      grep_opts+=("$1")
+      shift
+      ;;
+    -C | -m)
+      val="${2:?Error: numeric value required for $1}"
+      if [[ ! "${val}" =~ ^[0-9]+$ ]]; then
+        echo "Error: $1 requires a non-negative integer, got: ${val}" >&2
+        exit 1
+      fi
+      grep_opts+=("$1" "${val}")
+      shift 2
+      ;;
+    *)
+      echo "Error: disallowed grep argument: $1" >&2
+      exit 1
+      ;;
+  esac
+done
+
 if [[ ! -f "${TARGET_FILE}" ]]; then
   echo "Error: Target file not found: ${TARGET_FILE}" >&2
   exit 1
 fi
 
-exec grep "$@" -e "${pattern}" "${TARGET_FILE}"
+exec grep ${grep_opts[@]+"${grep_opts[@]}"} -e "${pattern}" -- "${TARGET_FILE}"
 ```
 
 ---
 
-### Example E: Self-Contained Structured Data Pipeline (Bash + `jq`)
+### Example E: Self-Contained Structured Data Pipeline (Bash + `gh --jq`)
 Fetches and filters structured JSON data (e.g. GitHub PRs) in a single self-contained shell snippet with a self-descriptive filename, avoiding multi-file pipeline fragmentation (`list.sh` -> `temp.json` -> `parse.sh`).
 
 ```bash
@@ -350,7 +373,7 @@ Fetches and filters structured JSON data (e.g. GitHub PRs) in a single self-cont
 #   /tmp/agent-skills-snippets/<project>--<branch>--reusable--filter_candidate_prs-v1-<id8>.sh /path/to/repo
 #
 # Prerequisites:
-#   gh CLI (authenticated), jq
+#   gh CLI (authenticated; uses built-in --jq filter)
 set -euo pipefail
 
 repo_dir="${1:?Error: target repository directory required}"
@@ -359,7 +382,7 @@ if [[ ! -d "${repo_dir}" ]]; then
   exit 1
 fi
 
-cd "${repo_dir}"
+cd -- "${repo_dir}"
 jq_filter='[.[] | select(.labels | map(.name | ascii_downcase)'
 jq_filter+=' | any(contains("dependencies") or contains("renovate")))'
 jq_filter+=' | {number, title, branch: .headRefName}]'
@@ -406,7 +429,7 @@ if [[ ! "${pr_number}" =~ ^[0-9]+$ ]]; then
   exit 1
 fi
 
-cd "${repo_dir}"
+cd -- "${repo_dir}"
 exec gh pr view "${pr_number}" --json number,title,state,author,url
 ```
 

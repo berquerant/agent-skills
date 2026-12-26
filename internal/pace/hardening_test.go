@@ -111,6 +111,14 @@ func TestPaceLastEditedFileSanitizationAndMCP(t *testing.T) {
 	}
 	wg.Wait()
 
+	statusRes, err := client.CallTool(context.Background(), &mcp.CallToolParams{
+		Name:      "pace_status",
+		Arguments: map[string]any{"pace_id": "mcp-race"},
+	})
+	require.NoError(t, err)
+	require.False(t, statusRes.IsError)
+	assert.Contains(t, statusRes.Content[0].(*mcp.TextContent).Text, `"non_edit_calls":4`)
+
 	tr, err := pace.NewTracker(dir)
 	require.NoError(t, err)
 	t0 := time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)
