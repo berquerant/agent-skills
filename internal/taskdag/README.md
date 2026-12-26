@@ -35,6 +35,7 @@ stateDiagram-v2
     WAITING --> RUNNING : resume poll / execute
     WAITING --> COMPLETED : external check passed
     RUNNING --> COMPLETED : finished
+    READY --> HALTED : error / blocker
     RUNNING --> HALTED : error / blocker
     WAITING --> HALTED : external failure
 ```
@@ -43,7 +44,7 @@ stateDiagram-v2
 
 - **Strict acyclicity**: `dag_create` rejects cyclic dependencies or unknown upstream task IDs before writing state.
 - **Resource mutual exclusion**: Two tasks sharing the same `resource` key cannot be `RUNNING` simultaneously.
-- **Secret & persistence safety**: Task notes and metadata are checked with [`internal/guard`](../guard/README.md) (`CheckNoSecrets`); all mutations use [`internal/store`](../store/README.md) atomic writes and `LockPool`.
+- **Secret & persistence safety**: Task notes and metadata are checked with [`internal/guard`](../guard/README.md) (`CheckNoSecrets` and `CheckPathAllowed` on `resource`); all mutations use [`internal/store`](../store/README.md) atomic writes and `LockPool`.
 
 ## File Layout
 

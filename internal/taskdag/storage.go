@@ -34,7 +34,7 @@ func NewStorage(baseDir string) (*Storage, error) {
 	if err != nil {
 		return nil, fmt.Errorf("resolve task-dag dir: %w", err)
 	}
-	if err := os.MkdirAll(absDir, 0o700); err != nil {
+	if err := store.EnsurePrivateDir(absDir); err != nil {
 		return nil, fmt.Errorf("create task-dag dir: %w", err)
 	}
 	return &Storage{
@@ -69,12 +69,17 @@ func (s *Storage) withDAGRLock(dagID string, fn func() error) error {
 
 // Create stores a newly validated DAG and writes its initial snapshot, rejecting duplicate dag_id values.
 func (s *Storage) Create(dag DAG) error {
-	return s.withDAGLock(dag.DAGID, func() error {
+	if err := s.withDAGLock(dag.DAGID, func() error {
 		if _, err := s.readSnapshotUnlocked(dag.DAGID); err == nil {
 			return fmt.Errorf("dag %q already exists", dag.DAGID)
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return err
 		}
 		return s.writeSnapshotUnlocked(dag)
-	})
+	}); err != nil {
+		return err
+	}
+	return nil
 }
 
 // Load reads a DAG snapshot from disk under a shared file lock.
@@ -190,7 +195,7 @@ func (s *Storage) readSnapshotUnlocked(dagID string) (DAG, error) {
 	dag, err := store.ReadJSONRoot[DAG](s.baseDir, snapshotFile(dagID))
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return DAG{}, fmt.Errorf("dag %q not found", dagID)
+			return DAG{}, fmt.Errorf("dag %q not found: %w", dagID, os.ErrNotExist)
 		}
 		return DAG{}, fmt.Errorf("load dag %q: %w", dagID, err)
 	}

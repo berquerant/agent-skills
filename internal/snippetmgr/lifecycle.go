@@ -187,6 +187,9 @@ func (m *Manager) cleanupSingleSnippet(meta SnippetMeta, opts cleanupOpts) ([]st
 			return err
 		}
 		cur := *loaded
+		if cur.Project != target.Project || cur.Branch != target.Branch || cur.Scope != target.Scope {
+			return fmt.Errorf("snippet metadata scope mismatch for %s/%s/%s/%s", target.Project, target.Branch, target.Scope, target.Name)
+		}
 		changed := false
 		for i := range cur.Versions {
 			v := &cur.Versions[i]

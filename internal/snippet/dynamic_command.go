@@ -227,30 +227,45 @@ func (c *treeCollector) checkInlineInterpreter(cmdName string, cmdIdx int, args 
 	if !slices.Contains(guard.DynamicCommandRules.InlineInterpreters, cmdName) {
 		return
 	}
-	for i := cmdIdx + 1; i < len(args)-1; i++ {
+	for i := cmdIdx + 1; i < len(args); i++ {
 		flag := args[i].Value
-		if !isInlineExecFlag(flag) {
+		if strings.HasPrefix(flag, "-c") || strings.HasPrefix(flag, "-e") {
+			if len(flag) > 2 {
+				payload := syntaxtree.ArgInfo{Value: flag[2:], IsDynamic: args[i].IsDynamic}
+				if c.recordInlinePayload(cmdName, flag[:2], payload, line) {
+					return
+				}
+				continue
+			}
+		}
+		if !isInlineExecFlag(flag) || i+1 >= len(args) {
 			continue
 		}
-		payloadArg := args[i+1]
-		if payloadArg.IsDynamic {
-			c.addHazard(Hazard{
-				Kind:    HazardDynamicCommand,
-				Line:    line,
-				Detail:  fmt.Sprintf("dynamic %s %s script via %s", cmdName, flag, payloadArg.Value),
-				HighSev: true,
-			})
+		if c.recordInlinePayload(cmdName, flag, args[i+1], line) {
 			return
 		}
-		if isComplexInlinePayload(payloadArg.Value) {
-			c.addHazard(Hazard{
-				Kind:   HazardInlineInterpreter,
-				Line:   line,
-				Detail: fmt.Sprintf("inline %s %s script (%d chars)", cmdName, flag, len(payloadArg.Value)),
-			})
-			return
-		}
+		i++
 	}
+}
+
+func (c *treeCollector) recordInlinePayload(cmdName, flag string, payloadArg syntaxtree.ArgInfo, line int) bool {
+	if payloadArg.IsDynamic {
+		c.addHazard(Hazard{
+			Kind:    HazardDynamicCommand,
+			Line:    line,
+			Detail:  fmt.Sprintf("dynamic %s %s script via %s", cmdName, flag, payloadArg.Value),
+			HighSev: true,
+		})
+		return true
+	}
+	if isComplexInlinePayload(payloadArg.Value) {
+		c.addHazard(Hazard{
+			Kind:   HazardInlineInterpreter,
+			Line:   line,
+			Detail: fmt.Sprintf("inline %s %s script (%d chars)", cmdName, flag, len(payloadArg.Value)),
+		})
+	}
+	return false
 }
 
 func isComplexInlinePayload(payload string) bool {

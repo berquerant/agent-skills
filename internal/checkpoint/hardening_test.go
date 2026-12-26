@@ -134,4 +134,8 @@ func TestCheckpointMCPIntegrationAndConcurrency(t *testing.T) {
 	})
 	require.NoError(t, err)
 	require.False(t, readRes.IsError)
+	var readOut checkpoint.ReadOutput
+	require.NoError(t, json.Unmarshal([]byte(readRes.Content[0].(*mcp.TextContent).Text), &readOut))
+	parsed := checkpoint.ParseLogMarkdown(readOut.Body)
+	assert.Len(t, parsed.Entries, 4)
 }

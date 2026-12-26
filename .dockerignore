@@ -1,5 +1,4 @@
 .git
-.git/
 .git-worktree/
 .github/
 .agent/
@@ -7,6 +6,8 @@ skills/
 docs/
 bin/
 tmp/
+cmd/gen-docs/
+e2e/
 internal/testutil/
 **/*.md
 **/*_test.go

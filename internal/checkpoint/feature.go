@@ -2,6 +2,7 @@ package checkpoint
 
 import (
 	"context"
+	"slices"
 
 	"github.com/berquerant/agent-skills/internal/feature"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -9,7 +10,7 @@ import (
 
 const (
 	featureName          = "checkpoint"
-	resumeMaxOutputBytes = 256 * 1024
+	resumeMaxOutputBytes = 512*1024 + 64*1024
 )
 
 var toolNames = []string{
@@ -45,7 +46,7 @@ func (f *Feature) Name() string {
 
 // Tools returns the registered tool names for checkpoint.
 func (f *Feature) Tools() []string {
-	return toolNames
+	return slices.Clone(toolNames)
 }
 
 // Register initializes the checkpoint Manager under env.CheckpointDir and registers the 6 checkpoint tools.

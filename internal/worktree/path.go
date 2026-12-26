@@ -177,6 +177,9 @@ func validatePathInput(field, val string) error {
 			return fmt.Errorf("%s must not contain '..' traversal", field)
 		}
 	}
+	if strings.HasPrefix(strings.TrimSpace(val), "-") {
+		return fmt.Errorf("%s must not start with '-'", field)
+	}
 	if strings.TrimSpace(val) != "" {
 		if err := guard.CheckPathAllowed(val); err != nil {
 			return fmt.Errorf("%s: %w", field, err)

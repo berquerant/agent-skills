@@ -139,11 +139,12 @@ Instead of pasting verbose static rules into your system prompt, add this 2-line
 
 ```markdown
 At session start, load `agent-skills-setup` once and enforce its trigger table as mandatory pre-action gates:
-Before **shell commands**, **file edits**, **investigations**, **commits/PRs**, or **approvals/completion**, load and follow the matching skill first.
+Before **shell commands**, **remote/high-cost fetches**, **file edits**, **investigations**, **commits/PRs**, **path/URL outputs**, or **approvals/completion**, load and follow the matching skill first.
 ```
 
-This routes on demand to five core operational protocols (while enforcing clean clickable Markdown link formatting inline):
+This routes on demand to six core operational protocols (while enforcing clean clickable Markdown link formatting inline):
 - **Command Execution & Scripting**: `command-snippet`, `snippet-review`
+- **Remote Fetch Caching**: `command-cache`
 - **Investigation & Fact Verification**: `evidentiary-inquiry`
 - **Task Planning & Approval**: `explore-plan-execute`, `scrutinize-plan-execute`
 - **Commits, PRs, & Discussions**: `change-message`, `review-discussion`

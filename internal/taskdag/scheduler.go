@@ -133,10 +133,16 @@ func resolveNextPollAt(pollAfterSec int, explicitNextPollAt string, now time.Tim
 		if err != nil {
 			return "", fmt.Errorf("invalid next_poll_at RFC3339 timestamp %q: %w", explicitNextPollAt, err)
 		}
+		if ts.Before(now) {
+			return "", fmt.Errorf("next_poll_at %q must not be in the past", explicitNextPollAt)
+		}
 		return ts.UTC().Format(time.RFC3339), nil
 	}
+	if pollAfterSec < 0 {
+		return "", fmt.Errorf("poll_after_sec must be >= 0 (got %d)", pollAfterSec)
+	}
 	sec := pollAfterSec
-	if sec <= 0 {
+	if sec == 0 {
 		sec = defaultPollCooldownSec
 	}
 	return now.UTC().Add(time.Duration(sec) * time.Second).Format(time.RFC3339), nil

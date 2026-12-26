@@ -16,7 +16,13 @@ func RenderMermaid(dag *DAG) string {
 		if t.Title != "" {
 			label = fmt.Sprintf("%s: %s", t.ID, sanitizeMermaidLabel(t.Title))
 		}
-		_, _ = fmt.Fprintf(&b, "    %s[\"%s [%s]\"]:::%s\n", nodeID, label, t.State, strings.ToLower(string(t.State)))
+		stateClass := strings.ToLower(string(t.State))
+		switch stateClass {
+		case "completed", "running", "ready", "waiting", "blocked", "halted":
+		default:
+			stateClass = "blocked"
+		}
+		_, _ = fmt.Fprintf(&b, "    %s[\"%s [%s]\"]:::%s\n", nodeID, label, t.State, stateClass)
 	}
 
 	idxByID := make(map[string]int, len(dag.Tasks))
@@ -43,6 +49,6 @@ func RenderMermaid(dag *DAG) string {
 }
 
 func sanitizeMermaidLabel(s string) string {
-	r := strings.NewReplacer(`"`, `'`, `\`, `/`, "\n", " ", "\r", " ")
+	r := strings.NewReplacer(`"`, `'`, `\`, `/`, "\n", " ", "\r", " ", "<", "&lt;", ">", "&gt;", "[", "(", "]", ")", "%", "&#37;")
 	return strings.TrimSpace(r.Replace(s))
 }

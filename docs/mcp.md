@@ -55,7 +55,7 @@ e.g. `--snippet-analyzer` -> `AGENT_SKILLS_MCP_SNIPPET_ANALYZER`
 
 ## Installation
 
-Install the **same release version (`<version>`, e.g. `v0.21.0`) as your installed skills**.
+Install the **same release version (`<version>`) as your installed skills**.
 
 - **`agent-skills-mcp`**: Running the **rootless distroless container image is recommended** for data-only isolation, though the standalone binary is also supported.
 - **`agent-skills-lint`**: **Either** the rootless distroless container image or the standalone binary is fine.

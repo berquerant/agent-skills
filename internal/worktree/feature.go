@@ -2,6 +2,7 @@ package worktree
 
 import (
 	"context"
+	"slices"
 
 	"github.com/berquerant/agent-skills/internal/feature"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -30,7 +31,7 @@ func (f *Feature) Name() string {
 
 // Tools returns the registered tool names for worktree.
 func (f *Feature) Tools() []string {
-	return toolNames
+	return slices.Clone(toolNames)
 }
 
 // Register adds the worktree tools to the MCP server.

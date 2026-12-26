@@ -129,7 +129,12 @@ func TestCheckPathAllowed_Symlink(t *testing.T) {
 	linkToSafe := filepath.Join(tmp, "safe_link.log")
 	require.NoError(t, os.Symlink(safeFile, linkToSafe))
 
+	danglingLink := filepath.Join(tmp, "dangling_env.log")
+	require.NoError(t, os.Symlink(filepath.Join(tmp, ".env"), danglingLink))
+
 	require.Error(t, guard.CheckPathAllowed(linkToSSHFile))
+	require.Error(t, guard.CheckPathAllowed("--config="+linkToSSHFile))
+	require.Error(t, guard.CheckPathAllowed(danglingLink))
 	require.Error(t, guard.CheckPathAllowed(filepath.Join(linkToSSHDir, "nonexistent_file")))
 	require.NoError(t, guard.CheckPathAllowed(linkToSafe))
 }

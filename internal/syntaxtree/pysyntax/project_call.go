@@ -83,8 +83,18 @@ func (p *projector) extractCallArgs(qualifier, name string, argsNode *gotreesitt
 		if ch == nil || !ch.IsNamed() {
 			continue
 		}
-		if p.nodeType(ch) == "keyword_argument" {
+		nt := p.nodeType(ch)
+		if nt == "keyword_argument" {
 			out = append(out, p.extractKeywordArg(ch, flattenCmdList)...)
+			continue
+		}
+		if flattenCmdList && nt == "dictionary_splat" {
+			out = append(out, syntaxtree.ArgInfo{Keyword: "shell", Value: "**kwargs", IsDynamic: true})
+			continue
+		}
+		if flattenCmdList && nt == "list_splat" {
+			out = append(out, syntaxtree.ArgInfo{Value: "*args", IsDynamic: true})
+			posIdx++
 			continue
 		}
 		if flattenCmdList && posIdx == 0 {

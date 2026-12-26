@@ -41,7 +41,7 @@ The linter runs read-only inspection commands and prints a structured report cov
 
 ### D. Section Structure, Top-Loaded Workflow & Verify Checkpoints (Dimensions 2 & 3)
 - **Check**: Prints section headings with line numbers, checks that `## Step 1` starts at or before line 100, verifies that `## Guidelines` is the final top-level section, and confirms that every `## Step N` section contains an explicit `Verify:` checkpoint.
-- **Criteria**: Every step ends with an observable `Verify:` checkpoint `[F]`/`[W]`. `## Step 1` begins within the first 100 lines `[W]`. Standard section ordering ending with `## Guidelines` followed `[W]`.
+- **Criteria**: Every step ends with an observable `Verify:` checkpoint `[F]`. `## Step 1` begins within the first 100 lines `[W]`. Standard section ordering ending with `## Guidelines` followed `[W]`.
 
 ### E. Links, Path Portability & Credential Sanitization (Dimension 2)
 - **Check**: Validates internal relative markdown links outside code blocks (verifying both target existence and that resolved paths stay within the skill directory boundary), scans for hardcoded absolute or machine-specific paths, and scans for high-entropy secret/credential patterns.
@@ -49,11 +49,11 @@ The linter runs read-only inspection commands and prints a structured report cov
 
 ### F. Script Permissions (Dimension 2)
 - **Check**: Verifies executable permission (`u+x`) on all files under `scripts/`.
-- **Criteria**: Every script in `scripts/` is executable `[F]`/`[W]`.
+- **Criteria**: Every script in `scripts/` is executable `[F]`.
 
 ### G. Sibling References & Coupling (Dimensions 4 & 5)
 - **Check**: Counts mentions of sibling skills and flags relative cross-skill path patterns (`../<sibling>/`, including inside fenced code blocks/templates) that target an existing sibling skill.
-- **Criteria**: Uses loosely coupled sequential hand-offs `[W]`; zero mandatory nested subroutine calls `[F]`; zero cross-skill `references/` or auxiliary file links (active out-of-scope Markdown links fail Check E `[F]`, while raw or fenced-block `../<sibling>/` patterns raise Check G warnings `[W]` and fail under `--strict`).
+- **Criteria**: Uses loosely coupled sequential hand-offs (manual check); zero mandatory nested subroutine calls (manual check); zero cross-skill `references/` or auxiliary file links (active out-of-scope Markdown links fail Check E `[F]`, while raw or fenced-block `../<sibling>/` patterns raise Check G warnings `[W]` and fail under `--strict`).
 
 ### H. Repository Registration (Dimension 5)
 - **Check**: Locates the repository root and checks registration counts across `README.md`, `AGENTS.md`, and `skills/skill-router/references/intent-matrix.md` when present.
@@ -61,11 +61,11 @@ The linter runs read-only inspection commands and prints a structured report cov
 
 ### I. Cross-Skill Duplicate Reference Headings (Dimension 5)
 - **Check**: Scans `references/*.md` across sibling skills in the same skills root to identify duplicate markdown headings that appear in the target skill's `references/` and at least one sibling skill.
-- **Criteria**: Overlapping criteria are kept concise and self-contained within each skill's own `references/` without cross-skill relative file links `[F]`.
+- **Criteria**: Reports overlapping reference headings as informational metadata for manual review; overlapping criteria should be kept concise and self-contained within each skill's own `references/` without cross-skill relative file links.
 
 ### J. External Hyperlinks & Self-Containment (Dimensions 2 & 5)
 - **Check**: Scans markdown files in the target skill for `https?://` URLs.
-- **Criteria**: Core procedures and specifications are self-contained locally `[F]`. Any external URLs are strictly human-only citations accompanied by an explicit notice forbidding autonomous agent access and a version/verification note `[W]`.
+- **Criteria**: Reports discovered external URLs as informational metadata for manual review; core procedures and specifications must stay self-contained locally, and any external URLs must remain human-only citations with a version/verification note.
 
 ### K. Inline Shell Command Modularity & Prompt Hygiene (Dimension 3)
 - **Check**: Scans fenced shell code blocks (`sh`, `bash`, `zsh`) for non-comment single-line commands reaching or exceeding 120 characters and flags manual chain-of-thought phrases (`think step by step`).

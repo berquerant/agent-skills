@@ -23,6 +23,8 @@ var ErrLockTimeout = errors.New("acquire file lock timed out")
 // mutual exclusion with a configurable timeout.
 type FileLock struct {
 	path         string
+	rootDir      string
+	relPath      string
 	timeout      time.Duration
 	pollInterval time.Duration
 	initErr      error
@@ -148,12 +150,9 @@ func (l *FileLock) acquireOSFlock(
 	poll time.Duration,
 	flockFn func(fd int) error,
 ) (*os.File, error) {
-	if err := os.MkdirAll(filepath.Dir(l.path), 0o700); err != nil {
-		return nil, fmt.Errorf("create lock dir for %s: %w", filepath.Base(l.path), unwrapPathErr(err))
-	}
-	f, err := os.OpenFile(l.path, os.O_CREATE|os.O_RDWR, 0o600)
+	f, err := l.openLockFile()
 	if err != nil {
-		return nil, fmt.Errorf("open lock file %s: %w", filepath.Base(l.path), unwrapPathErr(err))
+		return nil, err
 	}
 
 	for {
@@ -252,11 +251,47 @@ func validateLockKey(key string) error {
 	return nil
 }
 
+func (l *FileLock) openLockFile() (*os.File, error) {
+	rootDir := l.rootDir
+	relPath := l.relPath
+	if rootDir == "" {
+		rootDir = filepath.Dir(l.path)
+		relPath = filepath.Base(l.path)
+	}
+	if err := EnsurePrivateDir(rootDir); err != nil {
+		return nil, fmt.Errorf("create lock dir for %s: %w", filepath.Base(l.path), unwrapPathErr(err))
+	}
+	root, err := os.OpenRoot(rootDir)
+	if err != nil {
+		return nil, fmt.Errorf("open lock root for %s: %w", filepath.Base(l.path), unwrapPathErr(err))
+	}
+	defer func() { _ = root.Close() }()
+	subDir := filepath.Dir(relPath)
+	if subDir != "." && subDir != "" {
+		if err := root.MkdirAll(subDir, 0o700); err != nil {
+			return nil, fmt.Errorf("create lock dir for %s: %w", filepath.Base(l.path), unwrapPathErr(err))
+		}
+	}
+	f, err := root.OpenFile(relPath, os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return nil, fmt.Errorf("open lock file %s: %w", filepath.Base(l.path), unwrapPathErr(err))
+	}
+	return f, nil
+}
+
+func newRootFileLock(rootDir, relPath string, timeout time.Duration) *FileLock {
+	l := NewFileLock(filepath.Join(rootDir, relPath), timeout)
+	l.rootDir = rootDir
+	l.relPath = relPath
+	return l
+}
+
 // LockFor returns the shared in-process FileLock instance for key and pins it in the pool.
 func (p *LockPool) LockFor(key string) *FileLock {
 	if err := validateLockKey(key); err != nil {
 		return &FileLock{initErr: err}
 	}
+	key = filepath.Clean(key)
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if e, ok := p.locks[key]; ok {
@@ -264,7 +299,7 @@ func (p *LockPool) LockFor(key string) *FileLock {
 		return e.lock
 	}
 	e := &poolEntry{
-		lock:   NewFileLock(filepath.Join(p.baseDir, key+".lock"), p.timeout),
+		lock:   newRootFileLock(p.baseDir, key+".lock", p.timeout),
 		pinned: true,
 	}
 	p.locks[key] = e
@@ -272,6 +307,7 @@ func (p *LockPool) LockFor(key string) *FileLock {
 }
 
 func (p *LockPool) acquireEntry(key string) *poolEntry {
+	key = filepath.Clean(key)
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if e, ok := p.locks[key]; ok {
@@ -279,7 +315,7 @@ func (p *LockPool) acquireEntry(key string) *poolEntry {
 		return e
 	}
 	e := &poolEntry{
-		lock: NewFileLock(filepath.Join(p.baseDir, key+".lock"), p.timeout),
+		lock: newRootFileLock(p.baseDir, key+".lock", p.timeout),
 		refs: 1,
 	}
 	p.locks[key] = e

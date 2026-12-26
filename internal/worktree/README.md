@@ -36,4 +36,4 @@ Implements the stateless `worktree` MCP feature providing deterministic path res
 
 ## Testing
 
-[`worktree_test.go`](worktree_test.go) verifies SSH/HTTPS remote parsing, all three `PathMode` layouts, `cross-repo-worktree` staging modes (including shallow vs. full `local_clone`), and porcelain edge cases.
+[`worktree_test.go`](worktree_test.go) and [`hardening_test.go`](hardening_test.go) verify SSH/HTTPS remote parsing, all three `PathMode` layouts, `cross-repo-worktree` staging modes (including shallow vs. full `local_clone`), containment guards, and porcelain edge cases.

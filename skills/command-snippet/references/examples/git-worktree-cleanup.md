@@ -38,7 +38,10 @@ set -euo pipefail
 branch_name="${1:?Error: branch name is required}"
 repo_dir="${2:-.}"
 
-if [[ ! "${branch_name}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ || "${branch_name}" == *".."* ]]; then
+if [[ ! "${branch_name}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] \
+  || [[ "${branch_name}" == *".."* || "${branch_name}" == *"//"* ]] \
+  || [[ "${branch_name}" == *"/" || "${branch_name}" == *"/."* ]] \
+  || [[ "${branch_name}" == *.lock ]]; then
   echo "Error: Invalid branch name: ${branch_name}" >&2
   exit 1
 fi
@@ -51,8 +54,9 @@ fi
 cd -- "${repo_dir}"
 worktree_path=".git-worktree/${branch_name}"
 
-git worktree remove --force "${worktree_path}"
-git branch -D "${branch_name}"
+# Remove safely (fails if dirty or unmerged; pass --force / -D only after explicit user confirmation)
+git worktree remove -- "${worktree_path}"
+git branch -d -- "${branch_name}"
 echo "Worktree cleanup completed for ${branch_name}."
 ```
 

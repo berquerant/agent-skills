@@ -3,6 +3,7 @@ package taskdag
 import (
 	"context"
 	"path/filepath"
+	"slices"
 
 	"github.com/berquerant/agent-skills/internal/feature"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -44,7 +45,7 @@ func (f *Feature) Name() string {
 
 // Tools returns the registered tool names for task-dag.
 func (f *Feature) Tools() []string {
-	return toolNames
+	return slices.Clone(toolNames)
 }
 
 // Register initializes storage and adds the 7 task-dag tools to the MCP server.

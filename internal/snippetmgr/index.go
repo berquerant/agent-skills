@@ -286,6 +286,10 @@ func (m *Manager) readEntryBody(s SnippetSummary) string {
 	relPath := filepath.Join(s.Project, s.Branch, string(s.Scope), filepath.Base(s.LatestFilename))
 	var body string
 	_ = m.withRoot(func(root *os.Root) error {
+		info, err := root.Lstat(relPath)
+		if err != nil || !info.Mode().IsRegular() {
+			return err
+		}
 		data, err := root.ReadFile(relPath)
 		if err != nil {
 			return err

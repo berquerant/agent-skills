@@ -107,7 +107,7 @@ type Active struct {
 	ToolNames []string
 }
 
-// Close closes all active features, aggregating any errors.
+// Close closes all active features, returning the first error encountered.
 func (a *Active) Close() error {
 	var firstErr error
 	for _, f := range a.Features {
@@ -137,6 +137,7 @@ func (r *Registry) RegisterEnabled(s *mcp.Server, env Env, enabled map[string]bo
 		f := r.features[name]
 		for _, tName := range f.Tools() {
 			if prev, clash := seenTools[tName]; clash {
+				_ = active.Close()
 				return nil, fmt.Errorf("tool name collision %q between features %q and %q", tName, prev, name)
 			}
 			seenTools[tName] = name

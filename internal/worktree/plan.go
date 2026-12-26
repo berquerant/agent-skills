@@ -2,47 +2,59 @@ package worktree
 
 import (
 	"fmt"
+	"net/url"
 	"path/filepath"
 	"strings"
 )
 
-// PlanCommands synthesizes shell-safe commands and sandbox boundary metadata
-// for git-worktree or cross-repo-worktree without executing git.
-func PlanCommands(in PlanCommandsInput) (PlanCommandsOutput, error) {
+func validatePlanInput(in PlanCommandsInput) (StagingMode, error) {
 	if len(in.Targets) == 0 {
-		return PlanCommandsOutput{}, fmt.Errorf("at least one target is required")
+		return "", fmt.Errorf("at least one target is required")
 	}
 	if in.Skill != SkillGitWorktree && in.Skill != SkillCrossRepoWorktree {
-		return PlanCommandsOutput{}, fmt.Errorf("invalid skill %q (expected git-worktree or cross-repo-worktree)", in.Skill)
+		return "", fmt.Errorf("invalid skill %q (expected git-worktree or cross-repo-worktree)", in.Skill)
 	}
 	if in.Skill == SkillCrossRepoWorktree && strings.TrimSpace(in.AnchorRoot) == "" {
-		return PlanCommandsOutput{}, fmt.Errorf("anchor_root is required for cross-repo-worktree")
+		return "", fmt.Errorf("anchor_root is required for cross-repo-worktree")
 	}
 	if err := validatePathInput("anchor_root", in.AnchorRoot); err != nil {
-		return PlanCommandsOutput{}, err
+		return "", err
 	}
-
 	mode := in.StagingMode
 	switch mode {
 	case "", StagingDetach, StagingBranch, StagingLocalClone:
 	default:
-		return PlanCommandsOutput{}, fmt.Errorf("invalid staging_mode %q (expected detach, branch, or local_clone)", mode)
+		return "", fmt.Errorf("invalid staging_mode %q (expected worktree_detach, worktree_branch, or local_clone)", mode)
+	}
+	if in.Skill == SkillGitWorktree && mode == StagingLocalClone {
+		return "", fmt.Errorf("staging_mode %q is only supported for cross-repo-worktree", mode)
 	}
 	if in.Skill == SkillCrossRepoWorktree && mode == "" {
 		mode = StagingDetach
 	}
+	return mode, nil
+}
+
+// PlanCommands synthesizes shell-safe commands and sandbox boundary metadata
+// for git-worktree or cross-repo-worktree without executing git.
+func PlanCommands(in PlanCommandsInput) (PlanCommandsOutput, error) {
+	mode, err := validatePlanInput(in)
+	if err != nil {
+		return PlanCommandsOutput{}, err
+	}
 
 	pctx := planContext{
-		skill:  in.Skill,
-		action: in.Action,
-		mode:   mode,
+		skill:      in.Skill,
+		action:     in.Action,
+		mode:       mode,
+		anchorRoot: in.AnchorRoot,
 	}
 
 	var out PlanCommandsOutput
 	if pctx.skill == SkillCrossRepoWorktree && pctx.action == ActionSetup {
 		qa := shellQuote(filepath.Clean(in.AnchorRoot))
 		out.ExcludeSnippet = fmt.Sprintf(
-			"exclude=$(git -C %s rev-parse --git-path info/exclude) && mkdir -p \"$(dirname \"$exclude\")\" && (grep -qxF '/.git-worktree/' \"$exclude\" 2>/dev/null || printf '\\n/.git-worktree/\\n' >> \"$exclude\")",
+			"(cd -- %s && exclude=$(git rev-parse --git-path info/exclude) && mkdir -p -- \"$(dirname \"$exclude\")\" && (grep -qxF '/.git-worktree/' \"$exclude\" 2>/dev/null || printf '\\n/.git-worktree/\\n' >> \"$exclude\"))",
 			qa,
 		)
 	}
@@ -60,9 +72,21 @@ func PlanCommands(in PlanCommandsInput) (PlanCommandsOutput, error) {
 }
 
 type planContext struct {
-	skill  SkillName
-	action PlanAction
-	mode   StagingMode
+	skill      SkillName
+	action     PlanAction
+	mode       StagingMode
+	anchorRoot string
+}
+
+func validateExternalMountPath(anchorRoot, mount string) error {
+	cleanAnchor := filepath.Clean(strings.TrimSpace(anchorRoot))
+	cleanMount := filepath.Clean(strings.TrimSpace(mount))
+	extRoot := filepath.Join(cleanAnchor, ".git-worktree", "_external")
+	rel, err := filepath.Rel(extRoot, cleanMount)
+	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
+		return fmt.Errorf("mount_path %q must reside strictly inside %q", mount, extRoot)
+	}
+	return nil
 }
 
 func (c planContext) planTarget(t TargetSpec) ([]PlannedCommand, error) {
@@ -128,6 +152,11 @@ func (c planContext) planSetup(quotedTarget string, t TargetSpec) ([]PlannedComm
 	if err := validatePathInput("mount_path", mount); err != nil {
 		return nil, err
 	}
+	if c.skill == SkillCrossRepoWorktree {
+		if err := validateExternalMountPath(c.anchorRoot, mount); err != nil {
+			return nil, err
+		}
+	}
 	cleanMount := filepath.Clean(mount)
 	qm := shellQuote(cleanMount)
 	parentDir := shellQuote(filepath.Dir(cleanMount))
@@ -135,7 +164,7 @@ func (c planContext) planSetup(quotedTarget string, t TargetSpec) ([]PlannedComm
 	cmds := []PlannedCommand{
 		{
 			Step:               "mkdir_parent",
-			Command:            fmt.Sprintf("mkdir -p %s", parentDir),
+			Command:            fmt.Sprintf("mkdir -p -- %s", parentDir),
 			TouchesExternalGit: false,
 		},
 	}
@@ -193,13 +222,18 @@ func (c planContext) planTeardown(quotedTarget string, t TargetSpec) ([]PlannedC
 	if err := validatePathInput("mount_path", mount); err != nil {
 		return nil, err
 	}
+	if c.skill == SkillCrossRepoWorktree {
+		if err := validateExternalMountPath(c.anchorRoot, mount); err != nil {
+			return nil, err
+		}
+	}
 	qm := shellQuote(filepath.Clean(mount))
 
 	if c.skill == SkillCrossRepoWorktree && c.mode == StagingLocalClone {
 		return []PlannedCommand{
 			{
 				Step:                   "remove_local_clone",
-				Command:                fmt.Sprintf("rm -rf %s", qm),
+				Command:                fmt.Sprintf("rm -rf -- %s", qm),
 				TouchesExternalGit:     false,
 				RequiresConfirmIfDirty: true,
 				Note:                   "Confirm with user before deleting local clone directory.",
@@ -210,7 +244,7 @@ func (c planContext) planTeardown(quotedTarget string, t TargetSpec) ([]PlannedC
 	return []PlannedCommand{
 		{
 			Step:                   "worktree_remove",
-			Command:                fmt.Sprintf("git -C %s worktree remove %s", quotedTarget, qm),
+			Command:                fmt.Sprintf("git -C %s worktree remove -- %s", quotedTarget, qm),
 			TouchesExternalGit:     c.skill == SkillCrossRepoWorktree,
 			RequiresConfirmIfDirty: true,
 			Note:                   "Fails safely if dirty; confirm with user before passing --force.",
@@ -262,7 +296,10 @@ func localCloneCommands(spec localCloneSpec) ([]PlannedCommand, error) {
 	if !filepath.IsAbs(clean) {
 		return nil, fmt.Errorf("local_clone mode requires an absolute target_path, got %q", spec.targetPath)
 	}
-	fileURL := shellQuote("file://" + filepath.ToSlash(clean))
+	if strings.ContainsAny(spec.baseRef, ": \t\r\n") || strings.HasPrefix(spec.baseRef, "+") {
+		return nil, fmt.Errorf("invalid base_ref %q: refspec metacharacters are not allowed", spec.baseRef)
+	}
+	fileURL := shellQuote((&url.URL{Scheme: "file", Path: filepath.ToSlash(clean)}).String())
 	refspec := spec.baseRef
 	if strings.HasPrefix(spec.baseRef, "origin/") {
 		refspec = "refs/remotes/" + spec.baseRef
@@ -274,7 +311,7 @@ func localCloneCommands(spec localCloneSpec) ([]PlannedCommand, error) {
 	return []PlannedCommand{
 		{
 			Step:               "local_clone_init",
-			Command:            fmt.Sprintf("git init -q %s", spec.quotedMount),
+			Command:            fmt.Sprintf("git init -q -- %s", spec.quotedMount),
 			TouchesExternalGit: false,
 			Note:               "Ensure the mount path does not already exist; git init silently reinitializes existing repositories.",
 		},

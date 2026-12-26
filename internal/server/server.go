@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/berquerant/agent-skills/internal/buildinfo"
@@ -75,7 +76,7 @@ func (inst *Instance) Close() error {
 }
 
 // New constructs and validates a server Instance from Config, registering all enabled features
-// from opts.Registry (or the default feature set wired by ensureRegistry if nil) and writing a single startup summary line to opts.ErrOut.
+// from opts.Registry (or DefaultRegistry if nil) and writing a single startup summary line to cfg.LogFile (or opts.ErrOut if unset).
 func New(cfg *feature.Config, opts Options) (*Instance, error) {
 	errOut := opts.ErrOut
 	if errOut == nil {
@@ -148,8 +149,14 @@ func setupLogger(cfg *feature.Config, errOut io.Writer) (loggerSetup, error) {
 		if err := guard.CheckPathAllowed(cfg.LogFile); err != nil {
 			return loggerSetup{}, fmt.Errorf("log file path denied: %w", err)
 		}
-		// #nosec G304 -- user-configured log file path validated by guard.CheckPathAllowed
-		f, err := os.OpenFile(cfg.LogFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+		logDir := filepath.Dir(cfg.LogFile)
+		logBase := filepath.Base(cfg.LogFile)
+		root, err := os.OpenRoot(logDir)
+		if err != nil {
+			return loggerSetup{}, fmt.Errorf("open log file %s: %w", cfg.LogFile, err)
+		}
+		f, err := root.OpenFile(logBase, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+		_ = root.Close()
 		if err != nil {
 			return loggerSetup{}, fmt.Errorf("open log file %s: %w", cfg.LogFile, err)
 		}

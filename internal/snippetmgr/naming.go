@@ -176,7 +176,7 @@ func checkDocumentationHeader(code string) error {
 }
 
 // checkShellHardening requires fail-fast shell options (`set -eu` for POSIX sh,
-// `set -euo pipefail` for bash/zsh/mksh) in at least one non-comment line.
+// `set -euo pipefail` for bash/zsh/mksh) as a standalone set command line.
 func checkShellHardening(code, lang string) error {
 	target := "set -euo pipefail"
 	if lang == "sh" {
@@ -187,7 +187,7 @@ func checkShellHardening(code, lang string) error {
 		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
 			continue
 		}
-		if strings.Contains(trimmed, target) {
+		if trimmed == target || strings.HasPrefix(trimmed, target+" ") || strings.HasPrefix(trimmed, target+";") || strings.HasPrefix(trimmed, target+"\t") {
 			return nil
 		}
 	}

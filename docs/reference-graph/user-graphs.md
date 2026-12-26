@@ -521,6 +521,7 @@ flowchart LR
     S_resolve_dependency_prs --> T_cache_exist
     S_resolve_dependency_prs --> T_cache_get
     S_resolve_dependency_prs --> T_cache_purge
+    S_resolve_dependency_prs --> T_cache_search
     S_resolve_dependency_prs --> T_cache_set
     S_resolve_dependency_prs --> T_cache_version
     S_resolve_recent_dependency_prs --> T_cache_get

@@ -220,6 +220,7 @@ func (s *Storage) evictExpiredAcrossShards(root *os.Root, now int64) []cacheFile
 			}
 			rec, ok := parseCacheFileInfo(e.relPath, e.fileName, e.info.Size())
 			if !ok {
+				currentTotalSize += e.info.Size()
 				return
 			}
 			if rec.ttlTS <= now {

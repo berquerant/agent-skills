@@ -97,6 +97,9 @@ func AddSafeToolWithMax[In, Out any](
 		return nil, out, nil
 	}
 
+	if opts.Tool == nil {
+		panic("feature.AddSafeToolWithMax: opts.Tool must not be nil")
+	}
 	tool := *opts.Tool
 	if tool.InputSchema == nil {
 		if schema, err := inferNormalizedSchema[In](false); err == nil && schema != nil {

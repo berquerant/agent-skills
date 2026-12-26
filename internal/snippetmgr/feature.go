@@ -54,7 +54,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_check_inline",
-		Description: "Evaluate whether an inline shell command exceeds command-snippet avoidance thresholds and should be extracted into a snippet file.",
+		Description: "Evaluate whether an inline command or snippet (Shell, Go, or Python) exceeds command-snippet avoidance thresholds and should be extracted into a snippet file.",
 		Annotations: feature.ReadOnlyAnnotations(),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in CheckInlineInput) (CheckInlineOutput, error) {
 		return CheckInline(in)
@@ -62,7 +62,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 
 	feature.AddSafeTool(s, env, &mcp.Tool{
 		Name:        "snippet_create",
-		Description: "Validate, audit, and save an immutable versioned shell snippet (mode 0400) with optional structured discovery metadata, auto-deprecating prior versions and returning a compact Pre-Execution Notice and fixed-prefix temp_script_path.",
+		Description: "Validate, audit, and save an immutable versioned snippet (Shell, Go, or Python; mode 0400) with optional structured discovery metadata, auto-deprecating prior versions and returning a compact Pre-Execution Notice and fixed-prefix temp_script_path.",
 		Annotations: feature.WriteAnnotations(false),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in CreateInput) (CreateOutput, error) {
 		return mgr.Create(in, clock.Now())

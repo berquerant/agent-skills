@@ -55,7 +55,10 @@ func collectImportAliases(file *ast.File) map[string]string {
 			continue
 		}
 		localName := path.Base(importPath)
-		if imp.Name != nil && imp.Name.Name != "" && imp.Name.Name != "_" && imp.Name.Name != "." {
+		if imp.Name != nil && imp.Name.Name != "" {
+			if imp.Name.Name == "_" || imp.Name.Name == "." {
+				continue
+			}
 			localName = imp.Name.Name
 		}
 		aliases[localName] = importPath

@@ -82,8 +82,13 @@ func (f flowchart) Render(b *strings.Builder) {
 	b.WriteString("```\n")
 }
 
+func escapeMermaidLabel(s string) string {
+	r := strings.NewReplacer(`"`, `&quot;`, "\r\n", "<br/>", "\n", "<br/>", "\r", "<br/>")
+	return r.Replace(s)
+}
+
 func renderSubgraph(b *strings.Builder, sg mermaidSubgraph) {
-	fmt.Fprintf(b, "    subgraph %s [\"%s\"]\n", sg.ID, sg.Title)
+	fmt.Fprintf(b, "    subgraph %s [\"%s\"]\n", sg.ID, escapeMermaidLabel(sg.Title))
 	for _, n := range sg.Nodes {
 		renderNode(b, "        ", n)
 	}
@@ -93,9 +98,9 @@ func renderSubgraph(b *strings.Builder, sg mermaidSubgraph) {
 func renderNode(b *strings.Builder, indent string, n mermaidNode) {
 	switch n.Shape {
 	case shapeStadium:
-		fmt.Fprintf(b, "%s%s([\"%s\"])\n", indent, n.ID, n.Label)
+		fmt.Fprintf(b, "%s%s([\"%s\"])\n", indent, n.ID, escapeMermaidLabel(n.Label))
 	default:
-		fmt.Fprintf(b, "%s%s[\"%s\"]\n", indent, n.ID, n.Label)
+		fmt.Fprintf(b, "%s%s[\"%s\"]\n", indent, n.ID, escapeMermaidLabel(n.Label))
 	}
 }
 

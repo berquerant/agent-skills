@@ -54,12 +54,12 @@ Decorations explicitly convey urgency and blocking status:
 
 Whenever identifying an issue or suggestion, provide a concrete alternative, patch, or pseudo-code block if practical:
 
-```markdown
+````markdown
 ```suggestion
 def process_items(items: list[str]) -> list[str]:
     return [item.strip() for item in items if item]
 ```
-```
+````
 
 ---
 
@@ -75,7 +75,7 @@ def process_items(items: list[str]) -> list[str]:
 ## Examples
 
 ### Good Issue Comment (Blocking)
-```markdown
+````markdown
 **issue (blocking)**: Unhandled potential null pointer when `user.profile` is missing
 
 If an existing user without a profile accesses this route, `user.profile.id` raises an `AttributeError`.
@@ -84,7 +84,7 @@ Can we use optional chaining or a safe fallback?
 ```suggestion
 user_id = user.profile.id if user.profile else None
 ```
-```
+````
 
 ### Good Suggestion Comment (Non-blocking)
 ```markdown

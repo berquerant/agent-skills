@@ -10,7 +10,11 @@ list_files() {
   git -C "${repo_root}" ls-files -z '*.sh'
 }
 
-if [ -z "$(list_files | head -c 1)" ]; then
+sh_files=()
+while IFS= read -r -d '' f; do
+  sh_files+=("$f")
+done < <(list_files)
+if ((${#sh_files[@]} == 0)); then
   echo "No shell scripts found."
   exit 0
 fi

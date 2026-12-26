@@ -2,7 +2,6 @@ package shsyntax
 
 import (
 	"strconv"
-	"strings"
 
 	"github.com/berquerant/agent-skills/internal/syntaxtree"
 	"mvdan.cc/sh/v3/syntax"
@@ -57,6 +56,8 @@ func projectCommand(cmd syntax.Command) []syntaxtree.Node {
 		return []syntaxtree.Node{projectWhileClause(x)}
 	case *syntax.CaseClause:
 		return []syntaxtree.Node{projectCaseClause(x)}
+	case *syntax.TimeClause:
+		return projectStmt(x.Stmt)
 	case *syntax.Subshell:
 		return []syntaxtree.Node{
 			syntaxtree.NewNode(syntaxtree.KindSubshell, spanOf(x), syntaxtree.NodeDetail{}, projectStmts(x.Stmts)...),
@@ -122,11 +123,16 @@ func projectCaseClause(cc *syntax.CaseClause) syntaxtree.Node {
 		children = append(children, projectSubExpressions(cc.Word)...)
 	}
 	for _, item := range cc.Items {
+		var armChildren []syntaxtree.Node
+		for _, pat := range item.Patterns {
+			armChildren = append(armChildren, projectSubExpressions(pat)...)
+		}
+		armChildren = append(armChildren, projectStmts(item.Stmts)...)
 		children = append(children, syntaxtree.NewNode(
 			syntaxtree.KindBranchArm,
 			spanOf(item),
 			syntaxtree.NodeDetail{},
-			projectStmts(item.Stmts)...,
+			armChildren...,
 		))
 	}
 	return syntaxtree.NewNode(syntaxtree.KindBranchBlock, spanOf(cc), syntaxtree.NodeDetail{}, children...)
@@ -284,8 +290,33 @@ func projectParamExp(pe *syntax.ParamExp) []syntaxtree.Node {
 			},
 		))
 	}
+	out = append(out, projectParamExpSubExprs(pe)...)
+	return out
+}
+
+func projectParamExpSubExprs(pe *syntax.ParamExp) []syntaxtree.Node {
+	var out []syntaxtree.Node
 	if pe.Exp != nil && pe.Exp.Word != nil {
 		out = append(out, projectSubExpressions(pe.Exp.Word)...)
+	}
+	if pe.Index != nil {
+		out = append(out, projectSubExpressions(pe.Index)...)
+	}
+	if pe.Repl != nil {
+		if pe.Repl.Orig != nil {
+			out = append(out, projectSubExpressions(pe.Repl.Orig)...)
+		}
+		if pe.Repl.With != nil {
+			out = append(out, projectSubExpressions(pe.Repl.With)...)
+		}
+	}
+	if pe.Slice != nil {
+		if pe.Slice.Offset != nil {
+			out = append(out, projectSubExpressions(pe.Slice.Offset)...)
+		}
+		if pe.Slice.Length != nil {
+			out = append(out, projectSubExpressions(pe.Slice.Length)...)
+		}
 	}
 	return out
 }
@@ -304,14 +335,4 @@ func wordHasDynamicExpansion(w *syntax.Word) bool {
 		return true
 	})
 	return found
-}
-
-func wordToString(w *syntax.Word) string {
-	var b strings.Builder
-	printer := syntax.NewPrinter()
-	_ = printer.Print(&b, w)
-	s := strings.TrimSpace(b.String())
-	s = strings.TrimPrefix(strings.TrimPrefix(s, `"`), `'`)
-	s = strings.TrimSuffix(strings.TrimSuffix(s, `"`), `'`)
-	return s
 }

@@ -3,6 +3,7 @@ package pace
 import (
 	"context"
 	"path/filepath"
+	"slices"
 
 	"github.com/berquerant/agent-skills/internal/feature"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -43,7 +44,7 @@ func (f *Feature) Name() string {
 
 // Tools returns the registered tool names for pace-guard.
 func (f *Feature) Tools() []string {
-	return toolNames
+	return slices.Clone(toolNames)
 }
 
 // Register initializes the pace Tracker under env.StateDir and registers the 6 pace-guard tools.

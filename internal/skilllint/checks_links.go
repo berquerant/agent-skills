@@ -62,6 +62,14 @@ func checkERelativeLinks(skillDirAbs string, relFiles []string, mdContents map[s
 }
 
 func checkRelativeLinkTarget(ctx linkCheckContext) (Finding, bool) {
+	if filepath.IsAbs(ctx.target) {
+		return Finding{
+			Check:    CheckE,
+			Severity: SeverityError,
+			File:     ctx.rel,
+			Message:  fmt.Sprintf("OUT-OF-SCOPE absolute link target: %s -> %s", ctx.rel, ctx.target),
+		}, true
+	}
 	resolved := filepath.Join(ctx.mdAbsDir, ctx.target)
 	if guardErr := guard.CheckPathAllowed(resolved); guardErr != nil {
 		return Finding{
@@ -98,9 +106,6 @@ func checkRelativeLinkTarget(ctx linkCheckContext) (Finding, bool) {
 func checkEPortabilityAndSecrets(relFiles []string, mdContents map[string]string) []Finding {
 	var findings []Finding
 	for _, rel := range relFiles {
-		if filepath.Base(rel) == "automated-checks.md" {
-			continue
-		}
 		for idx, line := range splitLines(mdContents[rel]) {
 			if absMachinePathRegex.MatchString(line) {
 				findings = append(findings, Finding{

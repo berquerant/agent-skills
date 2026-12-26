@@ -14,7 +14,7 @@ When a new model generation, agent harness update, or SDK version is released, e
 | **2. Context & Token Economy** | Bloated frontmatter `description` (>350 chars), >250-line `SKILL.md` files, or multi-hop reference chains | 100–350 char `description` (Layer 1), 80–250 line top-loaded `SKILL.md` (`## Step 1` $\le$ line 100, Layer 2), and 1-hop `references/` links (Layer 3) | `skill-review-checklist.md` (Dims 2 & 3), `agent-skills-lint` (Checks A, C, D) |
 | **3. Tool Use & Risk-Proportional Guardrails** | Uniformly high friction on read-only exploration, or per-call counters that penalize parallel read tool batches | Low-friction parallel read batches (counted as 1 turn) paired with strict approval gates on state-mutating, destructive, or external operations | `skill-review-checklist.md` (Dim 1), `edit-paced-execution`, `command-snippet`, `evidentiary-inquiry` |
 | **4. Instruction Framing & Contracts** | All-caps negative prohibition lists (`DO NOT`, `NEVER`) without rationale, causing brittle edge-case generalization | Affirmative, **Why-first** principles in `## Guidelines` explaining the architectural invariant before any boundary | `skill-review-checklist.md` (Dim 3), `skill-creator`, `AGENTS.md` |
-| **5. Ecosystem, SDK & Output Hygiene** | Version-unanchored specs, internal SDK mismatches (e.g., v1 vs. v2 imports), $\ge 120$-char inline shell commands, or redundant parenthetical raw link targets | Version-dated local snapshots, unified SDK examples, $<120$-char shell commands, and clean clickable Markdown links (`[label](target)`) | `skill-review-checklist.md` (Dims 2, 3, 6), `agent-skills-lint` (Checks E, J, K) |
+| **5. Ecosystem, SDK & Output Hygiene** | Version-unanchored specs, internal SDK mismatches (e.g., v1 vs. v2 imports), overly long inline shell commands, or redundant parenthetical raw link targets | Version-dated local snapshots, unified SDK examples, concise inline shell commands (per `command-snippet`), and clean clickable Markdown links (`[label](target)`) | `skill-review-checklist.md` (Dims 2, 3, 6), `agent-skills-lint` (Checks E, J, K) |
 
 ---
 
@@ -35,7 +35,7 @@ After updating `skill-review` and locking the baseline via self-review, group ba
   - Resolve internal SDK/CLI version contradictions (`[F]`).
   - Link orphan or multi-hop files directly (1-hop) from `SKILL.md`.
   - Compress frontmatter `description` fields into the 100–350 char Layer 1 budget.
-  - Wrap or extract $\ge 120$-char inline shell commands and fix duplicate reference headings.
+  - Wrap or extract overly long inline shell commands (per `command-snippet`) and fix duplicate reference headings.
   - Register missing skills in `README.md`, `AGENTS.md`, and `intent-matrix.md`.
 - **Verification Gate**: `agent-skills-lint --strict` reports `0 errors, 0 warnings` across all modified skills.
 

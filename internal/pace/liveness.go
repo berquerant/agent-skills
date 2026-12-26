@@ -216,6 +216,9 @@ func isModTimeNewer(newMod, oldMod string) bool {
 	if newOK && oldOK {
 		return newTS.After(oldTS)
 	}
+	if oldOK && !newOK {
+		return false
+	}
 	return true
 }
 
@@ -262,7 +265,7 @@ type processStatus struct {
 }
 
 func secondsBetween(startRFC3339 string, now time.Time) int {
-	ts, err := time.Parse(time.RFC3339, startRFC3339)
+	ts, err := time.Parse(time.RFC3339Nano, startRFC3339)
 	if err != nil || !now.After(ts) {
 		return 0
 	}

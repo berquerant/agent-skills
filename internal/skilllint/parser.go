@@ -27,9 +27,12 @@ func readFileInRoot(rootDir, relPath string) ([]byte, error) {
 		return nil, err
 	}
 	defer func() { _ = root.Close() }()
-	info, err := root.Stat(relPath)
+	info, err := root.Lstat(relPath)
 	if err != nil {
 		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("file %s is not a regular file", relPath)
 	}
 	if info.Size() > maxLintFileBytes {
 		return nil, fmt.Errorf("file %s exceeds max lint size (%d bytes)", relPath, maxLintFileBytes)
@@ -63,21 +66,17 @@ func stripInlineCode(line string) string {
 }
 
 func extractFrontmatterLines(lines []string) []string {
-	delimCount := 0
-	var fm []string
-	for _, line := range lines {
-		if strings.TrimRight(line, " \t\r") == "---" {
-			delimCount++
-			if delimCount == 2 {
-				break
-			}
-			continue
-		}
-		if delimCount == 1 {
-			fm = append(fm, line)
-		}
+	if len(lines) == 0 || strings.TrimRight(lines[0], " \t\r") != "---" {
+		return nil
 	}
-	return fm
+	var fm []string
+	for _, line := range lines[1:] {
+		if strings.TrimRight(line, " \t\r") == "---" {
+			return fm
+		}
+		fm = append(fm, line)
+	}
+	return nil
 }
 
 func parseFrontmatter(lines []string) (frontmatterData, error) {
