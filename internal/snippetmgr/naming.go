@@ -9,14 +9,16 @@ import (
 	"github.com/berquerant/agent-skills/internal/snippet"
 )
 
-const (
-	headerScanMaxLines = 40
-)
+// headerScanMaxLines bounds documentation header scanning to the leading 40 lines of a snippet.
+const headerScanMaxLines = 40
 
 var (
+	// validSnippetNameRe enforces lowercase snake/kebab-case names without extensions or path separators.
 	validSnippetNameRe = regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)
-	versionSuffixRe    = regexp.MustCompile(`_v[0-9]+$`)
-	goPackageMainRe    = regexp.MustCompile(`(?m)^\s*package\s+main\b`)
+	// versionSuffixRe rejects manual _vN suffixes because versioning is managed automatically by snippet_create.
+	versionSuffixRe = regexp.MustCompile(`_v[0-9]+$`)
+	// goPackageMainRe verifies Go snippets declare an executable main package.
+	goPackageMainRe = regexp.MustCompile(`(?m)^\s*package\s+main\b`)
 )
 
 // ValidateName enforces structural and filesystem-safe snippet names

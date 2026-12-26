@@ -71,52 +71,63 @@ func TestServerLogLevelsAndLogFile(t *testing.T) {
 }
 
 func TestServerNewErrorPaths(t *testing.T) {
-	t.Run("sensitive log file path denied", func(t *testing.T) {
-		cfg := &feature.Config{
-			LogFile: filepath.Join(t.TempDir(), ".ssh", "server.log"),
-			Enabled: map[string]bool{"worktree": true},
-		}
-		_, err := server.New(cfg, server.Options{ErrOut: &bytes.Buffer{}})
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "log file path denied")
-	})
+	tmp := t.TempDir()
+	blockingFile := filepath.Join(tmp, "not-a-dir")
+	require.NoError(t, os.WriteFile(blockingFile, []byte("x"), 0o600))
 
-	t.Run("unwritable log file fails", func(t *testing.T) {
-		tmp := t.TempDir()
-		cfg := &feature.Config{
-			LogFile: filepath.Join(tmp, "no-such-dir", "server.log"),
-			Enabled: map[string]bool{"worktree": true},
-		}
-		_, err := server.New(cfg, server.Options{ErrOut: &bytes.Buffer{}})
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "open log file")
-	})
+	reg := feature.NewRegistry()
+	require.NoError(t, reg.Add(failingRegisterFeature{}))
 
-	t.Run("register failure closes opened log file", func(t *testing.T) {
-		tmp := t.TempDir()
-		logPath := filepath.Join(tmp, "fail.log")
-		reg := feature.NewRegistry()
-		require.NoError(t, reg.Add(failingRegisterFeature{}))
-		cfg := &feature.Config{
-			LogFile:  logPath,
-			LogLevel: "warn",
-			Enabled:  map[string]bool{"fail-reg": true},
-		}
-		_, err := server.New(cfg, server.Options{Registry: reg, ErrOut: &bytes.Buffer{}})
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "register failed")
-	})
+	tests := []struct {
+		name    string
+		cfg     *feature.Config
+		opts    server.Options
+		wantErr string
+	}{
+		{
+			name: "sensitive log file path denied",
+			cfg: &feature.Config{
+				LogFile: filepath.Join(t.TempDir(), ".ssh", "server.log"),
+				Enabled: map[string]bool{"worktree": true},
+			},
+			opts:    server.Options{ErrOut: &bytes.Buffer{}},
+			wantErr: "log file path denied",
+		},
+		{
+			name: "unwritable log file fails",
+			cfg: &feature.Config{
+				LogFile: filepath.Join(tmp, "no-such-dir", "server.log"),
+				Enabled: map[string]bool{"worktree": true},
+			},
+			opts:    server.Options{ErrOut: &bytes.Buffer{}},
+			wantErr: "open log file",
+		},
+		{
+			name: "register failure closes opened log file",
+			cfg: &feature.Config{
+				LogFile:  filepath.Join(tmp, "fail.log"),
+				LogLevel: "warn",
+				Enabled:  map[string]bool{"fail-reg": true},
+			},
+			opts:    server.Options{Registry: reg, ErrOut: &bytes.Buffer{}},
+			wantErr: "register failed",
+		},
+		{
+			name: "validate dirs failure returns error",
+			cfg: &feature.Config{
+				Cache:    true,
+				CacheDir: blockingFile,
+			},
+			opts:    server.Options{ErrOut: &bytes.Buffer{}},
+			wantErr: "validate directories",
+		},
+	}
 
-	t.Run("validate dirs failure returns error", func(t *testing.T) {
-		tmp := t.TempDir()
-		blockingFile := filepath.Join(tmp, "not-a-dir")
-		require.NoError(t, os.WriteFile(blockingFile, []byte("x"), 0o600))
-		cfg := &feature.Config{
-			Cache:    true,
-			CacheDir: blockingFile,
-		}
-		_, err := server.New(cfg, server.Options{ErrOut: &bytes.Buffer{}})
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "validate directories")
-	})
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := server.New(tt.cfg, tt.opts)
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), tt.wantErr)
+		})
+	}
 }

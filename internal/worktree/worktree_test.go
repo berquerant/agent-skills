@@ -255,49 +255,34 @@ func TestPlanCommandsLocalClone(t *testing.T) {
 }
 
 func TestPlanCommandsSecurityGuards(t *testing.T) {
-	t.Run("setup and teardown reject mount_path outside _external", func(t *testing.T) {
-		for _, act := range []worktree.PlanAction{worktree.ActionSetup, worktree.ActionTeardown} {
+	tests := []struct {
+		name        string
+		action      worktree.PlanAction
+		mountPath   string
+		baseRef     string
+		wantErrPart string
+	}{
+		{name: "setup outside _external rejected", action: worktree.ActionSetup, mountPath: "/tmp/anchor/m", wantErrPart: "_external"},
+		{name: "teardown outside _external rejected", action: worktree.ActionTeardown, mountPath: "/tmp/anchor/m", wantErrPart: "_external"},
+		{name: "leading dash mount_path rejected", action: worktree.ActionTeardown, mountPath: "-rf", wantErrPart: "'-'"},
+		{name: "refspec metacharacters rejected", action: worktree.ActionSetup, mountPath: "/tmp/anchor/.git-worktree/_external/m", baseRef: "+main:refs/heads/x", wantErrPart: "refspec"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
 			_, err := worktree.PlanCommands(worktree.PlanCommandsInput{
 				Skill:       worktree.SkillCrossRepoWorktree,
-				Action:      act,
+				Action:      tt.action,
 				StagingMode: worktree.StagingLocalClone,
 				AnchorRoot:  "/tmp/anchor",
 				Targets: []worktree.TargetSpec{
-					{TargetPath: "/tmp/ext", MountPath: "/tmp/anchor/m"},
+					{TargetPath: "/tmp/ext", MountPath: tt.mountPath, BaseRef: tt.baseRef},
 				},
 			})
-			if err == nil || !strings.Contains(err.Error(), "_external") {
-				t.Fatalf("action %s: expected _external containment error, got %v", act, err)
+			if err == nil || !strings.Contains(err.Error(), tt.wantErrPart) {
+				t.Fatalf("expected error containing %q, got %v", tt.wantErrPart, err)
 			}
-		}
-	})
-
-	t.Run("rejects leading dash and refspec metacharacters", func(t *testing.T) {
-		_, err := worktree.PlanCommands(worktree.PlanCommandsInput{
-			Skill:       worktree.SkillCrossRepoWorktree,
-			Action:      worktree.ActionTeardown,
-			StagingMode: worktree.StagingLocalClone,
-			AnchorRoot:  "/tmp/anchor",
-			Targets: []worktree.TargetSpec{
-				{TargetPath: "/tmp/ext", MountPath: "-rf"},
-			},
 		})
-		if err == nil || !strings.Contains(err.Error(), "'-'") {
-			t.Fatalf("expected leading dash error, got %v", err)
-		}
-		_, err = worktree.PlanCommands(worktree.PlanCommandsInput{
-			Skill:       worktree.SkillCrossRepoWorktree,
-			Action:      worktree.ActionSetup,
-			StagingMode: worktree.StagingLocalClone,
-			AnchorRoot:  "/tmp/anchor",
-			Targets: []worktree.TargetSpec{
-				{TargetPath: "/tmp/ext", MountPath: "/tmp/anchor/.git-worktree/_external/m", BaseRef: "+main:refs/heads/x"},
-			},
-		})
-		if err == nil || !strings.Contains(err.Error(), "refspec") {
-			t.Fatalf("expected refspec error, got %v", err)
-		}
-	})
+	}
 }
 
 func TestPlanCommandsTeardownAndGuards(t *testing.T) {

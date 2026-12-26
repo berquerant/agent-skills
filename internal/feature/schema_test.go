@@ -113,8 +113,24 @@ func TestNormalizeSchemaValidation(t *testing.T) {
 	resolved, err := s.Resolve(&jsonschema.ResolveOptions{ValidateDefaults: true})
 	require.NoError(t, err)
 
-	assert.NoError(t, resolved.Validate(map[string]any{"items": nil}))
-	assert.NoError(t, resolved.Validate(map[string]any{"items": []any{"a", "b"}}))
-	assert.Error(t, resolved.Validate(map[string]any{"items": "not-an-array"}))
-	assert.Error(t, resolved.Validate(map[string]any{"items": []any{123}}))
+	tests := []struct {
+		name    string
+		value   any
+		wantErr bool
+	}{
+		{name: "null allowed", value: map[string]any{"items": nil}, wantErr: false},
+		{name: "string array allowed", value: map[string]any{"items": []any{"a", "b"}}, wantErr: false},
+		{name: "string rejected", value: map[string]any{"items": "not-an-array"}, wantErr: true},
+		{name: "non-string element rejected", value: map[string]any{"items": []any{123}}, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := resolved.Validate(tt.value)
+			if tt.wantErr {
+				assert.Error(t, err)
+			} else {
+				assert.NoError(t, err)
+			}
+		})
+	}
 }

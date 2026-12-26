@@ -255,18 +255,25 @@ func TestWriteAtomicRootContainment(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "hello", string(got))
 
-	// Intermediate symlink escaping rootDir must be rejected
+	// Intermediate symlink escaping rootDir, traversal, and absolute relPath must be rejected without creating files outside rootDir
 	escapeLink := filepath.Join(rootDir, "escape")
 	require.NoError(t, os.Symlink(outsideDir, escapeLink))
-	err = store.WriteAtomicRoot(rootDir, filepath.Join("escape", "pwn.txt"), []byte("bad"), 0o600)
-	require.Error(t, err)
+	rejected := []struct {
+		name    string
+		relPath string
+	}{
+		{name: "symlink escaping root", relPath: filepath.Join("escape", "pwn.txt")},
+		{name: "dot-dot root", relPath: ".."},
+		{name: "parent traversal", relPath: filepath.Join("..", "out.txt")},
+		{name: "absolute path", relPath: filepath.Join(outsideDir, "abs.txt")},
+	}
+	for _, tt := range rejected {
+		t.Run(tt.name, func(t *testing.T) {
+			require.Error(t, store.WriteAtomicRoot(rootDir, tt.relPath, []byte("bad"), 0o600))
+		})
+	}
 	_, statErr := os.Stat(filepath.Join(outsideDir, "pwn.txt"))
 	assert.True(t, os.IsNotExist(statErr))
-
-	// Parent traversal and absolute relPath must be rejected without creating temp files
-	require.Error(t, store.WriteAtomicRoot(rootDir, "..", []byte("bad"), 0o600))
-	require.Error(t, store.WriteAtomicRoot(rootDir, filepath.Join("..", "out.txt"), []byte("bad"), 0o600))
-	require.Error(t, store.WriteAtomicRoot(rootDir, filepath.Join(outsideDir, "abs.txt"), []byte("bad"), 0o600))
 }
 
 func TestJSONHelpers(t *testing.T) {
