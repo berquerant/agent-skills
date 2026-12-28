@@ -23,7 +23,7 @@ Skills coordinate via loosely coupled sequential hand-offs (user-in-the-loop). D
 | Category | Skills | Workflow Details & Diagrams |
 |---|---|---|
 | **Dispatch & Routing** | `skill-router` | [Category Architecture](docs/skill-interoperability.md#1-high-level-category-architecture) |
-| **Planning & Isolation** | `explore-plan-execute`, `scrutinize-plan-execute`, `task-dependency-pipeline`, `git-worktree`, `cross-repo-worktree` | [Planning Workflow](docs/skill-interoperability.md#2-planning--step-gated-execution-workflow) |
+| **Planning & Isolation** | `explore-plan-execute`, `task-dependency-pipeline`, `git-worktree`, `cross-repo-worktree` | [Planning Workflow](docs/skill-interoperability.md#2-planning--step-gated-execution-workflow) |
 | **Execution & Pacing** | `agent-skills-setup`, `step-gate`, `edit-paced-execution`, `checkpoint-log`, `command-snippet`, `command-cache`, `cli-command-splitter`, `user-notification` | [Execution Workflow](docs/skill-interoperability.md#2-planning--step-gated-execution-workflow) |
 | **Audit & Inquiry (Read-Only)** | `doctor`, `evidentiary-inquiry`, `oss-evaluation`, `code-review`, `doc-review`, `sandbox-review`, `project-audit`, `project-status`, `snippet-review` | [Audit Workflow](docs/skill-interoperability.md#3-audit-diagnostics--remediation-workflow) |
 | **Remediation & PR Lifecycle** | `refactor`, `doc-refactor`, `structured-writing`, `diff-continue`, `review-remediation`, `resolve-dependency-prs`, `resolve-recent-dependency-prs`, `multi-repo-change`, `change-message`, `review-discussion` | [PR Lifecycle Workflow](docs/skill-interoperability.md#4-multi-repository--dependency-pr-triage-workflow) |

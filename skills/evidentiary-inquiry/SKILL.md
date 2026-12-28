@@ -121,7 +121,7 @@ Present the structured investigation report to the user with full traceability.
    - For remediation or code modification, recommend `step-gate` or `refactor`.
    - For documentation or comment refinement based on findings, recommend `doc-refactor`.
    - For planning large feature additions based on findings, recommend `explore-plan-execute`.
-   - For further adversarial scrutiny of complex trade-offs, recommend `scrutinize-plan-execute`.
+   - For further adversarial scrutiny of complex trade-offs, recommend `explore-plan-execute` (`scrutinize` mode).
 
 Verify: The report provides complete evidentiary and version traceability for every finding, formats all paths and URLs as clickable Markdown links, and proposes appropriate next-step skills for user approval.
 

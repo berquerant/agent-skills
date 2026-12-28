@@ -1,7 +1,7 @@
 """Example MCP server using the Python mcp 2.0+ SDK (MCPServer).
 
 Note: For legacy mcp 1.x environments, replace `from mcp.server import MCPServer`
-with `from mcp.server.fastmcp import FastMCP`.
+with `from mcp.server.fastmcp import FastMCP as MCPServer`.
 """
 
 from typing import Annotated

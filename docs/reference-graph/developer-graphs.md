@@ -100,7 +100,6 @@ flowchart LR
         S_resolve_dependency_prs["resolve-dependency-prs"]
         S_resolve_recent_dependency_prs["resolve-recent-dependency-prs"]
         S_review_discussion["review-discussion"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
         S_skill_creator["skill-creator"]
         S_skill_review["skill-review"]
         S_step_gate["step-gate"]
@@ -134,51 +133,12 @@ flowchart LR
     T_cache_set --> S_resolve_recent_dependency_prs
     T_cache_get --> S_review_discussion
     T_cache_set --> S_review_discussion
-    T_cache_get --> S_scrutinize_plan_execute
-    T_cache_set --> S_scrutinize_plan_execute
     T_cache_get --> S_skill_creator
     T_cache_set --> S_skill_creator
     T_cache_get --> S_skill_review
     T_cache_set --> S_skill_review
     T_cache_get --> S_step_gate
     T_cache_set --> S_step_gate
-```
-
-### `checkpoint` Tools Impact
-
-```mermaid
-flowchart LR
-    subgraph F_checkpoint ["checkpoint"]
-        T_checkpoint_append(["checkpoint_append"])
-        T_checkpoint_init(["checkpoint_init"])
-        T_checkpoint_list(["checkpoint_list"])
-        T_checkpoint_read(["checkpoint_read"])
-        T_checkpoint_resume(["checkpoint_resume"])
-        T_checkpoint_set_status(["checkpoint_set_status"])
-    end
-    subgraph Skills ["Referencing Skills"]
-        S_agent_retrospective["agent-retrospective"]
-        S_checkpoint_log["checkpoint-log"]
-        S_explore_plan_execute["explore-plan-execute"]
-        S_repo_health_audit["repo-health-audit"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
-        S_step_gate["step-gate"]
-    end
-    T_checkpoint_append --> S_agent_retrospective
-    T_checkpoint_append --> S_checkpoint_log
-    T_checkpoint_init --> S_checkpoint_log
-    T_checkpoint_list --> S_checkpoint_log
-    T_checkpoint_read --> S_checkpoint_log
-    T_checkpoint_resume --> S_checkpoint_log
-    T_checkpoint_set_status --> S_checkpoint_log
-    T_checkpoint_append --> S_explore_plan_execute
-    T_checkpoint_init --> S_explore_plan_execute
-    T_checkpoint_append --> S_repo_health_audit
-    T_checkpoint_init --> S_repo_health_audit
-    T_checkpoint_append --> S_scrutinize_plan_execute
-    T_checkpoint_init --> S_scrutinize_plan_execute
-    T_checkpoint_append --> S_step_gate
-    T_checkpoint_init --> S_step_gate
 ```
 
 ### `snippet-manager` Tools Impact
@@ -213,7 +173,6 @@ flowchart LR
         S_resolve_dependency_prs["resolve-dependency-prs"]
         S_resolve_recent_dependency_prs["resolve-recent-dependency-prs"]
         S_sandbox_review["sandbox-review"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
         S_skill_creator["skill-creator"]
         S_skill_modernize["skill-modernize"]
         S_skill_review["skill-review"]
@@ -262,8 +221,6 @@ flowchart LR
     T_snippet_list --> S_resolve_recent_dependency_prs
     T_snippet_check_inline --> S_sandbox_review
     T_snippet_list --> S_sandbox_review
-    T_snippet_check_inline --> S_scrutinize_plan_execute
-    T_snippet_list --> S_scrutinize_plan_execute
     T_snippet_check_inline --> S_skill_creator
     T_snippet_list --> S_skill_creator
     T_snippet_check_inline --> S_skill_modernize
@@ -281,6 +238,14 @@ flowchart LR
 flowchart LR
     subgraph F_agent_skills_lint ["agent-skills-lint"]
         T_agent_skills_lint(["agent-skills-lint"])
+    end
+    subgraph F_checkpoint ["checkpoint"]
+        T_checkpoint_append(["checkpoint_append"])
+        T_checkpoint_init(["checkpoint_init"])
+        T_checkpoint_list(["checkpoint_list"])
+        T_checkpoint_read(["checkpoint_read"])
+        T_checkpoint_resume(["checkpoint_resume"])
+        T_checkpoint_set_status(["checkpoint_set_status"])
     end
     subgraph F_pace_guard ["pace-guard"]
         T_pace_liveness(["pace_liveness"])
@@ -308,18 +273,29 @@ flowchart LR
         T_worktree_resolve_path(["worktree_resolve_path"])
     end
     subgraph Skills ["Referencing Skills"]
+        S_agent_retrospective["agent-retrospective"]
         S_agent_skills_setup["agent-skills-setup"]
+        S_checkpoint_log["checkpoint-log"]
         S_command_snippet["command-snippet"]
         S_cross_repo_worktree["cross-repo-worktree"]
         S_edit_paced_execution["edit-paced-execution"]
+        S_explore_plan_execute["explore-plan-execute"]
         S_git_worktree["git-worktree"]
         S_repo_health_audit["repo-health-audit"]
         S_skill_modernize["skill-modernize"]
         S_skill_review["skill-review"]
         S_snippet_review["snippet-review"]
+        S_step_gate["step-gate"]
         S_task_dependency_pipeline["task-dependency-pipeline"]
     end
+    T_checkpoint_append --> S_agent_retrospective
     T_agent_skills_lint --> S_agent_skills_setup
+    T_checkpoint_append --> S_checkpoint_log
+    T_checkpoint_init --> S_checkpoint_log
+    T_checkpoint_list --> S_checkpoint_log
+    T_checkpoint_read --> S_checkpoint_log
+    T_checkpoint_resume --> S_checkpoint_log
+    T_checkpoint_set_status --> S_checkpoint_log
     T_snippet_audit --> S_command_snippet
     T_worktree_parse_list --> S_cross_repo_worktree
     T_worktree_plan_commands --> S_cross_repo_worktree
@@ -330,13 +306,19 @@ flowchart LR
     T_pace_status --> S_edit_paced_execution
     T_pace_tick --> S_edit_paced_execution
     T_pace_watch --> S_edit_paced_execution
+    T_checkpoint_append --> S_explore_plan_execute
+    T_checkpoint_init --> S_explore_plan_execute
     T_worktree_parse_list --> S_git_worktree
     T_worktree_plan_commands --> S_git_worktree
     T_worktree_resolve_path --> S_git_worktree
     T_agent_skills_lint --> S_repo_health_audit
+    T_checkpoint_append --> S_repo_health_audit
+    T_checkpoint_init --> S_repo_health_audit
     T_agent_skills_lint --> S_skill_modernize
     T_agent_skills_lint --> S_skill_review
     T_snippet_audit --> S_snippet_review
+    T_checkpoint_append --> S_step_gate
+    T_checkpoint_init --> S_step_gate
     T_dag_create --> S_task_dependency_pipeline
     T_dag_delete --> S_task_dependency_pipeline
     T_dag_list --> S_task_dependency_pipeline

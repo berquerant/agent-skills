@@ -19,7 +19,7 @@ flowchart TD
     end
 
     subgraph Planning ["2. Planning & Isolation"]
-        PLAN["Planning & Scheduling<br/>(explore-plan-execute, scrutinize-plan-execute, task-dependency-pipeline, git-worktree, cross-repo-worktree)"]
+        PLAN["Planning & Scheduling<br/>(explore-plan-execute, task-dependency-pipeline, git-worktree, cross-repo-worktree)"]
     end
 
     subgraph Execution ["3. Execution, Pacing & Presentation"]
@@ -60,8 +60,7 @@ This workflow governs non-trivial tasks requiring structured investigation, plan
 ```mermaid
 flowchart TD
     subgraph PlanningLayer ["Planning & Risk Assessment"]
-        EPE["explore-plan-execute<br/>(Standard exploration & plan)"]
-        SPE["scrutinize-plan-execute<br/>(High-risk or ambiguous tasks)"]
+        EPE["explore-plan-execute<br/>(standard & scrutinize modes)"]
         GW["git-worktree<br/>(Branch isolation under .git-worktree/)"]
         CRW["cross-repo-worktree<br/>(Stage external repos under .git-worktree/_external/)"]
         TDP["task-dependency-pipeline<br/>(DAG modeling & idle-wait scheduling)"]
@@ -83,11 +82,8 @@ flowchart TD
 
     %% Connections
     GW -.->|"Provides isolated worktree"| EPE
-    GW -.->|"Provides isolated worktree"| SPE
-    EPE -->|"Complex or high-risk delegation"| SPE
     EPE -.->|"Parallel tasks or idle wait"| TDP
-    EPE -->|"Proposes execution plan"| UserApproval
-    SPE -->|"Proposes scrutinized plan"| UserApproval
+    EPE -->|"Proposes plan (standard or scrutinized)"| UserApproval
     TDP -->|"Topological schedule"| UserApproval
     UserApproval -->|"Plan approved"| SG
 
