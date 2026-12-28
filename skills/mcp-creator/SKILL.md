@@ -77,7 +77,7 @@ Verify: The interface is specific enough to implement without ambiguity.
 uv init <project-name>
 cd <project-name>
 uv venv && source .venv/bin/activate
-uv add "mcp[cli]"
+uv add "mcp[cli]>=2.0.0"
 touch server.py
 ```
 
@@ -98,45 +98,7 @@ Verify: `uv run mcp dev server.py` (Python) or equivalent starts without errors.
 
 ## Step 4: Implement the Server
 
-Follow the patterns in [mcp-spec.md](references/mcp-spec.md) for
-detailed protocol rules and see [server_fastmcp.py](examples/server_fastmcp.py)
-for a complete runnable Python server example. Key implementation points:
-
-### Tools (Python example, `mcp>=2.0.0`)
-
-```python
-from mcp.server import MCPServer
-
-mcp = MCPServer("<server-name>")
-
-@mcp.tool()
-async def my_tool(param: str) -> str:
-    """Description used as the tool's description for the LLM.
-
-    Args:
-        param: Description of this parameter.
-    """
-    # implementation
-    return result
-```
-
-### Resources (Python example)
-
-```python
-@mcp.resource("myscheme://{name}")
-async def my_resource(name: str) -> str:
-    """Return content for the resource URI."""
-    return content
-```
-
-### Prompts (Python example)
-
-```python
-@mcp.prompt()
-def my_prompt(topic: str) -> str:
-    """Prompt description."""
-    return f"You are an expert on {topic}. ..."
-```
+Follow [mcp-spec.md](references/mcp-spec.md) for protocol rules and [server_mcp.py](examples/server_mcp.py) for a complete runnable Python (`mcp>=2.0.0`, `MCPServer`) server covering bounded Tools (`@mcp.tool()`), Resources (`@mcp.resource("scheme://{id}")`), and Prompts (`@mcp.prompt()`).
 
 ### Running the server
 
@@ -154,8 +116,7 @@ Verify: Use `mcp dev` to inspect registered tools/resources/prompts interactivel
 
 ## Step 5: Connect to a Host
 
-Register the server in your MCP client/host configuration. Most hosts use a JSON
-configuration specifying the executable command and arguments:
+Register the server in your MCP client/host JSON configuration (see [mcp-spec.md](references/mcp-spec.md) for client-specific config paths and TypeScript/stdio examples):
 
 ```json
 {
@@ -168,13 +129,7 @@ configuration specifying the executable command and arguments:
 }
 ```
 
-### Common Host Locations:
-- **Claude for Desktop**: `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `%APPDATA%\Claude\claude_desktop_config.json` (Windows)
-- **Antigravity CLI**: `.agents/mcp.json` (workspace) or global config
-- **VS Code / Cursor / Other MCP-compatible Clients**: Project-local or user-level MCP configuration file
-
 Verify: The host discovers the server, lists its capabilities (tools/resources/prompts), and can execute them.
-
 
 ---
 
@@ -184,7 +139,7 @@ Verify: The host discovers the server, lists its capabilities (tools/resources/p
 2. Confirm that the server registered correctly with the target host.
 3. Suggest next steps:
    - Add error handling and logging
-   - Write tests using `mcp.test_client()`
+   - Write unit/integration tests for tool, resource, and prompt handlers (e.g., via an in-memory MCP client session or `uv run mcp dev server.py`)
    - Run a quality and security audit using `code-review`, audit execution/boundary policies with `sandbox-review`, or plan larger feature expansions with `explore-plan-execute`
    - Publish to the MCP Registry if intended for public distribution
 

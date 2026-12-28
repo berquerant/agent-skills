@@ -9,7 +9,7 @@ This reference provides the intent classification criteria, recommended entry sk
 | Category | Typical User Prompts / Signals | Recommended Entry Skill | Typical Follow-up Pipeline |
 |---|---|---|---|
 | **Feature Work & Non-Trivial Implementation** | "Add a new feature...", "Implement XYZ", "Create new component" | `explore-plan-execute` | `step-gate` (if complex) → `change-message` |
-| **High-Risk / Ambiguous Tasks** | "Redesign architecture", "Major migration", unclear trade-offs | `scrutinize-plan-execute` | `step-gate` → `checkpoint-log` → `change-message` |
+| **High-Risk / Ambiguous Tasks** | "Redesign architecture", "Major migration", unclear trade-offs | `explore-plan-execute` (`scrutinize` mode) | `step-gate` → `checkpoint-log` → `change-message` |
 | **Stepwise Critical Execution** | "Execute this plan step by step", destructive operations, DB changes | `step-gate` | `checkpoint-log` → `project-status` → `change-message` |
 | **Holistic Health Check & Triage** | "Check the project", "Diagnose repository", "Find issues" | `doctor` | `review-remediation` / `refactor` / `doc-refactor` / `step-gate` |
 | **Code Review & Security Audit** | "Review this PR", "Review recent commits", "Security check" | `code-review` | `review-remediation` / `review-discussion` / `refactor` / `doc-refactor` |
@@ -29,8 +29,8 @@ This reference provides the intent classification criteria, recommended entry sk
 | **Commit & PR Message Crafting** | "Write a commit message", "Describe this PR" | `change-message` | — |
 | **PR Comment Discussion & Resolution** | "Reply to review comments", "Resolve PR discussion" | `review-discussion` | `refactor` / `change-message` |
 | **Phased Review-Finding Remediation** | "Fix review findings", "Address critical/warning/suggestion items in phases", "Plan and apply review fixes" | `review-remediation` | `project-status` / `change-message` / `review-discussion` |
-| **Evidence-Backed Investigation** | "Investigate root cause with evidence", "Verify facts across versions", "Diagnose internal behavior" | `evidentiary-inquiry` | `explore-plan-execute` / `scrutinize-plan-execute` / `refactor` |
-| **External Tool & OSS Evaluation** | "Evaluate OSS/library before adoption", "Compare tool versions & breaking changes", "Audit external tool safety & health" | `oss-evaluation` | `explore-plan-execute` / `scrutinize-plan-execute` / `structured-writing` / `code-review` |
+| **Evidence-Backed Investigation** | "Investigate root cause with evidence", "Verify facts across versions", "Diagnose internal behavior" | `evidentiary-inquiry` | `explore-plan-execute` / `refactor` |
+| **External Tool & OSS Evaluation** | "Evaluate OSS/library before adoption", "Compare tool versions & breaking changes", "Audit external tool safety & health" | `oss-evaluation` | `explore-plan-execute` / `structured-writing` / `code-review` |
 | **Creating New Skills** | "Create a new agent skill", "Add a skill for XYZ" | `skill-creator` | `skill-review` |
 | **Auditing Skills** | "Review this skill against specs", "Check skills consistency" | `skill-review` | `review-remediation` / `step-gate` / `refactor` / `doc-refactor` |
 | **Modernizing Skills for New Models / SDKs** | "Update skills for new model capabilities", "Align skill criteria with harness/SDK changes" | `skill-modernize` | `skill-review` → `step-gate` → `refactor` → `doc-refactor` |
@@ -85,7 +85,7 @@ Is the request clear and targeted at a single skill?
 3. Finalization: `project-status` → `change-message`
 
 ### Pattern B: High-Risk Feature / Bug Fix
-1. Entry: `scrutinize-plan-execute` (or `explore-plan-execute`)
+1. Entry: `explore-plan-execute` (`scrutinize` mode)
 2. Isolation: `git-worktree`
 3. Incremental Execution: `step-gate` (with optional `checkpoint-log` and `edit-paced-execution`)
 4. Finalization: `code-review` → `change-message`

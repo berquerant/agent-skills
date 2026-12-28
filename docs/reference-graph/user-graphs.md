@@ -17,7 +17,6 @@ flowchart LR
         S_explore_plan_execute["explore-plan-execute"]
         S_resolve_dependency_prs["resolve-dependency-prs"]
         S_review_remediation["review-remediation"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
         S_skill_review["skill-review"]
         S_skill_router["skill-router"]
         S_step_gate["step-gate"]
@@ -31,7 +30,6 @@ flowchart LR
     S_evidentiary_inquiry["evidentiary-inquiry"]
     S_explore_plan_execute["explore-plan-execute"]
     S_review_discussion["review-discussion"]
-    S_scrutinize_plan_execute["scrutinize-plan-execute"]
     S_skill_review["skill-review"]
     S_snippet_review["snippet-review"]
     S_task_dependency_pipeline["task-dependency-pipeline"]
@@ -64,7 +62,7 @@ flowchart LR
     S_skill_creator["skill-creator"]
     S_skill_router["skill-router"]
     T_snippet_create(["snippet_create"])
-    AGG_skill_router["All distributable skills (36 skills)"]
+    AGG_skill_router["All distributable skills (35 skills)"]
     S_agent_skills_setup --> S_change_message
     S_agent_skills_setup --> S_checkpoint_log
     S_agent_skills_setup --> S_cli_command_splitter
@@ -74,7 +72,6 @@ flowchart LR
     S_agent_skills_setup --> S_evidentiary_inquiry
     S_agent_skills_setup --> S_explore_plan_execute
     S_agent_skills_setup --> S_review_discussion
-    S_agent_skills_setup --> S_scrutinize_plan_execute
     S_agent_skills_setup --> S_skill_review
     S_agent_skills_setup --> S_snippet_review
     S_agent_skills_setup --> S_task_dependency_pipeline
@@ -106,7 +103,6 @@ flowchart LR
     S_explore_plan_execute --> S_evidentiary_inquiry
     S_explore_plan_execute --> S_git_worktree
     S_explore_plan_execute --> S_project_status
-    S_explore_plan_execute --> S_scrutinize_plan_execute
     S_explore_plan_execute --> S_skill_review
     S_explore_plan_execute --> S_snippet_review
     S_explore_plan_execute --> S_step_gate
@@ -149,26 +145,6 @@ flowchart LR
     S_review_remediation --> S_sandbox_review
     S_review_remediation --> S_skill_review
     S_review_remediation --> S_step_gate
-    S_scrutinize_plan_execute --> S_change_message
-    S_scrutinize_plan_execute --> S_checkpoint_log
-    S_scrutinize_plan_execute --> S_code_review
-    S_scrutinize_plan_execute --> S_command_cache
-    S_scrutinize_plan_execute --> S_command_snippet
-    S_scrutinize_plan_execute --> S_doc_review
-    S_scrutinize_plan_execute --> S_edit_paced_execution
-    S_scrutinize_plan_execute --> S_evidentiary_inquiry
-    S_scrutinize_plan_execute --> S_explore_plan_execute
-    S_scrutinize_plan_execute --> S_git_worktree
-    S_scrutinize_plan_execute --> S_project_status
-    S_scrutinize_plan_execute --> S_skill_review
-    S_scrutinize_plan_execute --> S_step_gate
-    S_scrutinize_plan_execute --> S_user_notification
-    S_scrutinize_plan_execute -.-> T_cache_get
-    S_scrutinize_plan_execute -.-> T_cache_set
-    S_scrutinize_plan_execute -.-> T_checkpoint_append
-    S_scrutinize_plan_execute -.-> T_checkpoint_init
-    S_scrutinize_plan_execute -.-> T_snippet_check_inline
-    S_scrutinize_plan_execute -.-> T_snippet_list
     S_skill_review --> S_code_review
     S_skill_review --> S_command_cache
     S_skill_review --> S_command_snippet
@@ -226,7 +202,6 @@ flowchart LR
         S_evidentiary_inquiry["evidentiary-inquiry"]
         S_explore_plan_execute["explore-plan-execute"]
         S_multi_repo_change["multi-repo-change"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
         S_step_gate["step-gate"]
         S_user_notification["user-notification"]
     end
@@ -234,11 +209,9 @@ flowchart LR
     S_task_dependency_pipeline --> S_checkpoint_log
     S_task_dependency_pipeline --> S_explore_plan_execute
     S_task_dependency_pipeline --> S_git_worktree
-    S_task_dependency_pipeline --> S_scrutinize_plan_execute
     S_task_dependency_pipeline --> S_step_gate
     S_git_worktree --> S_explore_plan_execute
     S_git_worktree --> S_multi_repo_change
-    S_git_worktree --> S_scrutinize_plan_execute
     S_git_worktree --> S_user_notification
     S_cross_repo_worktree --> S_change_message
     S_cross_repo_worktree --> S_command_snippet
@@ -287,7 +260,6 @@ flowchart LR
         S_agent_retrospective["agent-retrospective"]
         S_command_snippet["command-snippet"]
         S_explore_plan_execute["explore-plan-execute"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
         S_step_gate["step-gate"]
     end
     S_command_cache --> S_command_snippet
@@ -295,7 +267,6 @@ flowchart LR
     S_cli_command_splitter --> S_command_snippet
     S_user_notification --> S_command_snippet
     S_user_notification --> S_explore_plan_execute
-    S_user_notification --> S_scrutinize_plan_execute
     S_user_notification --> S_step_gate
 ```
 
@@ -320,7 +291,6 @@ flowchart LR
         S_review_discussion["review-discussion"]
         S_review_remediation["review-remediation"]
         S_sandbox_review["sandbox-review"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
         S_step_gate["step-gate"]
         S_structured_writing["structured-writing"]
     end
@@ -329,7 +299,6 @@ flowchart LR
     S_evidentiary_inquiry --> S_doc_refactor
     S_evidentiary_inquiry --> S_explore_plan_execute
     S_evidentiary_inquiry --> S_refactor
-    S_evidentiary_inquiry --> S_scrutinize_plan_execute
     S_evidentiary_inquiry --> S_step_gate
     S_oss_evaluation --> S_code_review
     S_oss_evaluation --> S_command_cache
@@ -337,7 +306,6 @@ flowchart LR
     S_oss_evaluation --> S_evidentiary_inquiry
     S_oss_evaluation --> S_explore_plan_execute
     S_oss_evaluation --> S_resolve_dependency_prs
-    S_oss_evaluation --> S_scrutinize_plan_execute
     S_oss_evaluation --> S_structured_writing
     S_code_review --> S_command_snippet
     S_code_review --> S_doc_refactor
@@ -375,7 +343,6 @@ flowchart LR
         S_explore_plan_execute["explore-plan-execute"]
         S_refactor["refactor"]
         S_review_remediation["review-remediation"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
         S_step_gate["step-gate"]
     end
     S_sandbox_review --> S_code_review
@@ -383,7 +350,6 @@ flowchart LR
     S_sandbox_review --> S_doc_refactor
     S_sandbox_review --> S_explore_plan_execute
     S_sandbox_review --> S_review_remediation
-    S_sandbox_review --> S_scrutinize_plan_execute
     S_sandbox_review --> S_step_gate
     S_project_audit --> S_code_review
     S_project_audit --> S_command_snippet
@@ -527,7 +493,6 @@ flowchart LR
         S_resolve_dependency_prs["resolve-dependency-prs"]
         S_resolve_recent_dependency_prs["resolve-recent-dependency-prs"]
         S_review_discussion["review-discussion"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
         S_skill_creator["skill-creator"]
         S_skill_review["skill-review"]
         S_step_gate["step-gate"]
@@ -561,8 +526,6 @@ flowchart LR
     S_resolve_recent_dependency_prs --> T_cache_set
     S_review_discussion --> T_cache_get
     S_review_discussion --> T_cache_set
-    S_scrutinize_plan_execute --> T_cache_get
-    S_scrutinize_plan_execute --> T_cache_set
     S_skill_creator --> T_cache_get
     S_skill_creator --> T_cache_set
     S_skill_review --> T_cache_get
@@ -602,7 +565,6 @@ flowchart LR
         S_resolve_dependency_prs["resolve-dependency-prs"]
         S_resolve_recent_dependency_prs["resolve-recent-dependency-prs"]
         S_sandbox_review["sandbox-review"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
         S_skill_creator["skill-creator"]
         S_skill_review["skill-review"]
         S_snippet_review["snippet-review"]
@@ -648,8 +610,6 @@ flowchart LR
     S_resolve_recent_dependency_prs --> T_snippet_list
     S_sandbox_review --> T_snippet_check_inline
     S_sandbox_review --> T_snippet_list
-    S_scrutinize_plan_execute --> T_snippet_check_inline
-    S_scrutinize_plan_execute --> T_snippet_list
     S_skill_creator --> T_snippet_check_inline
     S_skill_creator --> T_snippet_list
     S_skill_review --> T_snippet_check_inline
@@ -709,7 +669,6 @@ flowchart LR
         S_edit_paced_execution["edit-paced-execution"]
         S_explore_plan_execute["explore-plan-execute"]
         S_git_worktree["git-worktree"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
         S_skill_review["skill-review"]
         S_snippet_review["snippet-review"]
         S_step_gate["step-gate"]
@@ -738,8 +697,6 @@ flowchart LR
     S_git_worktree --> T_worktree_parse_list
     S_git_worktree --> T_worktree_plan_commands
     S_git_worktree --> T_worktree_resolve_path
-    S_scrutinize_plan_execute --> T_checkpoint_append
-    S_scrutinize_plan_execute --> T_checkpoint_init
     S_skill_review --> T_agent_skills_lint
     S_snippet_review --> T_snippet_audit
     S_step_gate --> T_checkpoint_append

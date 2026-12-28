@@ -31,7 +31,7 @@ When modifying files in a git repository:
 To avoid chat context pollution and token bloat:
 
 - **Archiving Threshold**:
-  - Investigation reports, technical findings, or architecture evaluations exceeding 300 lines.
+  - Investigation reports, technical findings, or architecture evaluations of ≥ 300 lines.
   - Detailed procedure runbooks, execution checklists, or multi-step recovery guides intended for repeated reference.
 - **Storage Protocol**:
   - Do not dump extensive documents directly into the chat buffer. Save them to a local file.

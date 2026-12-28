@@ -12,7 +12,7 @@ Decomposes complex goals into a Directed Acyclic Graph (DAG) of interdependent t
 
 ## Prerequisites
 
-- Clearly understood goal, requirements, or multi-step plan (e.g., from `explore-plan-execute` or `scrutinize-plan-execute`).
+- Clearly understood goal, requirements, or multi-step plan (e.g., from `explore-plan-execute`).
 - Execution scope spans multiple tasks, repositories, branches, or steps where some operations involve waiting (remote CI, long builds, cooldowns, approval checkpoints).
 - **Required**: Access to the companion MCP server (`agent-skills-mcp`) providing the `task-dag` toolset (`dag_create`, `dag_next`, `dag_transition`, `dag_status`, `dag_render`, `dag_list`, `dag_delete`). If `agent-skills-mcp` is unavailable, halt and prompt the user to install or connect it rather than tracking DAG state manually. See [dag-scheduling-guide.md](references/dag-scheduling-guide.md) for DAG modeling, state definitions, priority rules, and isolation concepts.
 

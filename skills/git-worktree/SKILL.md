@@ -105,7 +105,7 @@ Perform all file edits and commands within the worktree directory:
 <WORKTREE_ROOT>/<owner>/<repo>/<branch-name>/
 ```
 
-Treat this directory as the project root for the duration of the task, and proceed with the primary task workflow (such as `explore-plan-execute`, `scrutinize-plan-execute`, or `multi-repo-change`).
+Treat this directory as the project root for the duration of the task, and proceed with the primary task workflow (such as `explore-plan-execute` or `multi-repo-change`).
 
 ### Parallel Work with Subagents (optional)
 

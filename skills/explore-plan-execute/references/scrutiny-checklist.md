@@ -1,8 +1,8 @@
 # Plan Scrutiny & Obstacle Checklist
 
 This reference provides a systematic checklist to detect hidden obstacles,
-ambiguous premises, and failure risks during the plan review phase of the
-`scrutinize-plan-execute` workflow.
+ambiguous premises, and failure risks when `explore-plan-execute` runs in
+`scrutinize` mode (high-risk, ambiguous, or multi-approach trade-off tasks).
 
 ---
 

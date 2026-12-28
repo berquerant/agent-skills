@@ -12,7 +12,7 @@ All skills are maintained under `skills/`.
 
 | Skill | Description | Key Features |
 |---|---|---|
-| [`explore-plan-execute`](skills/explore-plan-execute/SKILL.md) | Enforces structured workflows on non-trivial tasks. | Opaque UUIDv7 checkpoint ledger initialization, read before writing, proactive snippet reuse, artifact-matched review criteria, user approval gate. |
+| [`explore-plan-execute`](skills/explore-plan-execute/SKILL.md) | Enforces structured workflows on non-trivial tasks (`standard` and `scrutinize` modes). | Opaque UUIDv7 checkpoint ledger initialization, read before writing, optional obstacle scrutiny & archiving, snippet reuse, artifact-matched review criteria, user approval gate. |
 | [`checkpoint-log`](skills/checkpoint-log/SKILL.md) | Records progressive milestone logs and rationale in an opaque UUIDv7 ledger via `agent-skills-mcp`. | Explicit project/branch/context scoping, append-only step entries, full read & context recovery, decision tracking. |
 | [`code-review`](skills/code-review/SKILL.md) | Inspects code and documentation quality, security, and public release safety. | Default branch diff check, public exposure hazard alerts, severity categorization, read-only audit. |
 | [`refactor`](skills/refactor/SKILL.md) | Safely transforms code and docs without changing behavior. | Baseline tests, pragmatic DRY, code-review integration, mandatory lint/test passing, doc synchronization. |
@@ -31,7 +31,6 @@ All skills are maintained under `skills/`.
 | [`skill-modernize`](.agent/skills/skill-modernize/SKILL.md) | Repository-local meta-skill that evolves `skills/` and review criteria to align with new frontier model capabilities, harness updates, or SDK versions. | 5-axis model delta analysis, criteria & checker updates, self-review baseline lock, 3-phase repository remediation. |
 | [`repo-health-audit`](.agent/skills/repo-health-audit/SKILL.md) | Repository-local read-only skill that audits maintainability, functionality, robustness, and efficiency across skills, `agent-skills-mcp`, `agent-skills-lint`, `cmd/gen-docs`, and guidelines. | Mode selection (`Target × Depth`), 4×4 quality matrix, cross-artifact invariants (I1–I11), mechanization tagging, hand-off to remediation skills. |
 | [`mcp-creator`](skills/mcp-creator/SKILL.md) | Scaffolds and implements Model Context Protocol (MCP) servers. | Python/TS templates, tool/resource/prompt support, host setup guides. |
-| [`scrutinize-plan-execute`](skills/scrutinize-plan-execute/SKILL.md) | Enforces critical obstacle review, user consultation, and archiving checks. | Opaque UUIDv7 checkpoint ledger initialization, self-critical risk scrutiny, remedy consultation, iterative refinement, user-confirmed archiving. |
 | [`step-gate`](skills/step-gate/SKILL.md) | Executes tasks incrementally with explicit user checkpoints. | Step decomposition, verification criteria, user approval gates between steps. |
 | [`multi-repo-change`](skills/multi-repo-change/SKILL.md) | Coordinates multi-repository changes with approval gates and linked PRs/MRs. | Isolated worktrees, pre-flight clean checks, approval gates, draft PR/MR cross-linking. |
 | [`change-message`](skills/change-message/SKILL.md) | Writes concise commit messages and PR/MR descriptions. | Repository convention detection, Conventional Commits default, 3-tier PR description verbosity (`minimal`/`compact`/`detailed`), self-check list. |
@@ -60,7 +59,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 |---|---|---|
 | Ambiguous intent or multi-skill coordination | [`skill-router`](skills/skill-router/SKILL.md) | Triage → Entry skill → Approval |
 | Complex feature, bug fix, or design change | [`explore-plan-execute`](skills/explore-plan-execute/SKILL.md) | `step-gate` (if complex) → `change-message` |
-| High-risk, ambiguous, or irreversible changes | [`scrutinize-plan-execute`](skills/scrutinize-plan-execute/SKILL.md) | `step-gate` → `change-message` |
+| High-risk, ambiguous, or irreversible changes | [`explore-plan-execute`](skills/explore-plan-execute/SKILL.md) (`scrutinize` mode) | `step-gate` → `change-message` |
 | Stepwise incremental execution with gates | [`step-gate`](skills/step-gate/SKILL.md) | `checkpoint-log` → `change-message` |
 | Task DAG execution with idle wait interleaving | [`task-dependency-pipeline`](skills/task-dependency-pipeline/SKILL.md) | `step-gate` → `change-message` |
 | One-shot whole-project health check & plan | [`doctor`](skills/doctor/SKILL.md) | `review-remediation` / `refactor` / `doc-refactor` / `step-gate` |
@@ -81,8 +80,8 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 | Commit message or PR description drafting | [`change-message`](skills/change-message/SKILL.md) | — |
 | Interactive PR review comment resolution | [`review-discussion`](skills/review-discussion/SKILL.md) | `refactor` / `change-message` |
 | Phased remediation of review findings | [`review-remediation`](skills/review-remediation/SKILL.md) | `project-status` / `change-message` / `review-discussion` |
-| Fact-checking, version & source scoping investigation | [`evidentiary-inquiry`](skills/evidentiary-inquiry/SKILL.md) | `explore-plan-execute` / `scrutinize-plan-execute` / `refactor` |
-| External tool / OSS adoption or upgrade evaluation | [`oss-evaluation`](skills/oss-evaluation/SKILL.md) | `explore-plan-execute` / `scrutinize-plan-execute` / `structured-writing` / `code-review` |
+| Fact-checking, version & source scoping investigation | [`evidentiary-inquiry`](skills/evidentiary-inquiry/SKILL.md) | `explore-plan-execute` / `refactor` |
+| External tool / OSS adoption or upgrade evaluation | [`oss-evaluation`](skills/oss-evaluation/SKILL.md) | `explore-plan-execute` / `structured-writing` / `code-review` |
 | Scaffold new agent skill | [`skill-creator`](skills/skill-creator/SKILL.md) | `skill-review` |
 | Audit existing agent skills against spec | [`skill-review`](skills/skill-review/SKILL.md) | `review-remediation` / `step-gate` / `refactor` |
 | Evolve skills & criteria for new models, harnesses, or SDKs (repo-local) | [`skill-modernize`](.agent/skills/skill-modernize/SKILL.md) | `skill-review` → `step-gate` → `refactor` → `doc-refactor` |
@@ -147,7 +146,7 @@ This routes on demand to six core operational protocols (while enforcing clean c
 - **Command Execution & Scripting**: `command-snippet`, `snippet-review`
 - **Remote Fetch Caching**: `command-cache`
 - **Investigation & Fact Verification**: `evidentiary-inquiry`
-- **Task Planning & Approval**: `explore-plan-execute`, `scrutinize-plan-execute`
+- **Task Planning & Approval**: `explore-plan-execute` (`standard` / `scrutinize` mode)
 - **Commits, PRs, & Discussions**: `change-message`, `review-discussion`
 - **User Notifications**: `user-notification`
 

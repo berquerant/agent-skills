@@ -112,7 +112,7 @@ Format all navigable file paths and reference URLs as clean, clickable Markdown 
 
 ## 10. Recommended Next Steps
 
-- `<e.g., Proceed with adoption/upgrade planning via explore-plan-execute or scrutinize-plan-execute>`
+- `<e.g., Proceed with adoption/upgrade planning via explore-plan-execute (standard or scrutinize mode)>`
 - `<e.g., Draft an ADR / proposal via structured-writing>`
 - `<e.g., Audit local source code via code-review>`
 ```

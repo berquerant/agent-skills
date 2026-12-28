@@ -44,7 +44,7 @@ Whenever a condition applies, **MUST** load and follow the target skill's `SKILL
 | Running shell commands (check via `snippet_list` / `snippet_check_inline`; extract when `should_extract: true`, approval friction, or batching applies) | `command-snippet` → `snippet-review` |
 | High-cost or remote read-only fetches (platform APIs, `gh`/`glab`, registry/remote queries, completed CI logs) | `command-cache` |
 | Diagnosing issues, auditing behavior, or evaluating technical claims | `evidentiary-inquiry` |
-| Mutating files, configs, or state on non-trivial tasks | `explore-plan-execute` (or `scrutinize-plan-execute` if high-risk) |
+| Mutating files, configs, or state on non-trivial tasks | `explore-plan-execute` (`scrutinize` mode if high-risk) |
 | Drafting commits, PRs/MRs, or review replies | `change-message` / `review-discussion` |
 | Elevated/approval action (preceding step), blocker, or task completion | `user-notification` |
 
@@ -60,7 +60,7 @@ Maintain strict adherence across multi-turn sessions by checking these seven bou
 2. **Pre-Shell Check**: Call `snippet_list` to reuse existing helpers and `snippet_check_inline` on the intended command; when `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
 3. **Pre-Fetch Check**: Before high-cost or remote read-only fetches (platform APIs, `gh`/`glab`, registry/remote queries), follow `command-cache`: call `cache_get` first and store only idempotent, exit-`0` raw upstream fetch results (before local filters such as `grep`/`jq`) via `cache_set` with explicit TTLs.
 4. **Pre-Investigation Check**: Use `evidentiary-inquiry` before diagnosing root causes or evaluating technical claims.
-5. **Pre-Edit Check**: Confirm whether the task is non-trivial before mutating files; plan and obtain approval via `explore-plan-execute` or `scrutinize-plan-execute`.
+5. **Pre-Edit Check**: Confirm whether the task is non-trivial before mutating files; plan and obtain approval via `explore-plan-execute` (`standard` or `scrutinize` mode).
 6. **Pre-Commit / Pre-PR Check**: Draft commit messages, PR descriptions, and review replies with `change-message` and `review-discussion`.
 7. **Pre-Approval & Pre-Finish Check**: Dispatch `user-notification` in a standalone preceding step before approval prompts and before concluding (pairing any `command-snippet` Pre-Execution Notice with the notification tool call in Turn N, then executing in Turn N+1).
 

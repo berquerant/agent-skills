@@ -113,7 +113,7 @@ Deliver a structured, decision-ready report and confirm read-only integrity:
 2. **Confirm Read-Only Integrity**:
    - When inside a git repository, re-run `git status --short` to verify zero workspace files were modified.
 3. **Recommend Sequential Hand-Off**:
-   - **For adopting or upgrading the tool/library in the workspace**: Recommend `explore-plan-execute` (or `scrutinize-plan-execute` for high-risk major migrations).
+   - **For adopting or upgrading the tool/library in the workspace**: Recommend `explore-plan-execute` (`scrutinize` mode for high-risk major migrations).
    - **For drafting an ADR or adoption proposal**: Recommend `structured-writing`.
    - **For auditing local or vendored source code line by line**: Recommend `code-review`.
    - **For investigating an internal integration defect**: Recommend `evidentiary-inquiry`.

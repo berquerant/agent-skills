@@ -93,7 +93,7 @@ Verify: All findings carry explicit severity, Where/Requirement/Why/How fields, 
 4. **Recommend Sequential Hand-Off**:
    - **For phased multi-finding remediation with per-phase convergence and holistic review**: Recommend `review-remediation`.
    - **To plan and apply policy or harness configuration fixes**: Recommend `explore-plan-execute` or `step-gate`.
-   - **For high-risk architecture or boundary redesign**: Recommend `scrutinize-plan-execute`.
+   - **For high-risk architecture or boundary redesign**: Recommend `explore-plan-execute` (`scrutinize` mode).
    - **To refine declarative policy documents without changing runtime configs**: Recommend `doc-refactor`.
    - **To audit application code or repository public-release safety**: Recommend `code-review`.
 

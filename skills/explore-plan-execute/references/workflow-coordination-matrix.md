@@ -8,9 +8,9 @@ Guidelines, decision signals, and plan integration templates for coordinating sp
 
 When formulating the execution plan in Step 3, evaluate whether the task requires any of the following specialized workflow skills:
 
-| Target Skill | Primary Purpose | Trigger Signals | Key Prerequisites / Setup |
+| Mode / Target Skill | Primary Purpose | Trigger Signals | Key Prerequisites / Setup |
 |---|---|---|---|
-| `scrutinize-plan-execute` | Upfront obstacle review, risk scrutiny, and interactive refinement | Ambiguous premises, unclear verification criteria, high architectural risk, multi-approach trade-offs | Delegates complete planning, archiving, and execution gates |
+| `explore-plan-execute` (`scrutinize` mode) | Upfront obstacle review, risk scrutiny, and interactive refinement | Ambiguous premises, unclear verification criteria, high architectural risk, multi-approach trade-offs | Runs `scrutiny-checklist.md` audit, iterative refinement, and optional archiving |
 | `task-dependency-pipeline` | DAG modeling with cooperative idle-wait context switching | Multiple independent branches, long-running CI/build wait states | Separate git worktrees or resource isolation |
 | `step-gate` | Reliable, gated step-by-step execution with explicit checkpoints | Low reversibility (DB, prod deploy), ≥5 sequential steps, high cost of mid-task failure | Independent verification & completion criterion per step |
 | `checkpoint-log` | Persistent opaque MCP milestone progress and context tracking | Default for all non-trivial explore-plan-execute tasks (skip only if user opts out) | Initialize UUIDv7 ledger in Step 1 via `checkpoint_init` with explicit `project`/`branch`/`context` |
@@ -20,16 +20,16 @@ When formulating the execution plan in Step 3, evaluate whether the task require
 
 ## 2. Decision Criteria & Plan Integration
 
-### 2.1 Delegate to `scrutinize-plan-execute`
-Delegate the entire planning and execution phase to `scrutinize-plan-execute` when:
+### 2.1 Switch to `scrutinize` Mode
+Enable `scrutinize` mode inside `explore-plan-execute` (using [scrutiny-checklist.md](scrutiny-checklist.md)) when:
 - **Ambiguous premises or conditions**: Unverified environment behavior, missing API contracts, or incomplete requirements.
 - **Unclear success criteria**: Subjective goals ("make code cleaner", "improve performance") without observable pass/fail checks.
 - **High-impact obstacles**: Breaking API changes, database schema alterations, or multi-component race conditions.
 - **Deep user consultation needed**: Multiple viable architectures where trade-offs must be evaluated collaboratively.
-- **Plan Archiving**: Extensive plans (> 300 lines) requiring iterative user sign-off and permanent disk archiving.
+- **Plan Archiving**: Extensive plans (≥ 300 lines) requiring iterative user sign-off and permanent disk archiving.
 
 **Plan Declaration**:
-> **Hand-off**: Delegate to `scrutinize-plan-execute` for critical obstacle analysis and interactive refinement.
+> **Planning mode**: `scrutinize` (obstacle audit via `scrutiny-checklist.md` and interactive refinement)
 
 ---
 
