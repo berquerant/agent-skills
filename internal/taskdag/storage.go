@@ -209,6 +209,9 @@ func (s *Storage) writeSnapshotUnlocked(dag DAG) error {
 	return nil
 }
 
+// maxJournalFileBytes caps each DAG append-only journal file at 256 KiB (matching checkpoint log bounds).
+const maxJournalFileBytes int64 = 256 * 1024
+
 func (s *Storage) appendJournalUnlocked(dagID string, entry JournalEntry) error {
 	root, err := os.OpenRoot(s.baseDir)
 	if err != nil {
@@ -221,6 +224,11 @@ func (s *Storage) appendJournalUnlocked(dagID string, entry JournalEntry) error 
 		return err
 	}
 	line = append(line, '\n')
+	if info, statErr := root.Stat(journalFile(dagID)); statErr == nil {
+		if info.Size()+int64(len(line)) > maxJournalFileBytes {
+			return fmt.Errorf("journal for dag %q exceeds max size (%d bytes)", dagID, maxJournalFileBytes)
+		}
+	}
 	f, err := root.OpenFile(journalFile(dagID), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return err

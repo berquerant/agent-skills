@@ -15,6 +15,10 @@ This document defines the scope, rule inclusion criteria, and maintenance workfl
 - **Out of Scope**:
   - Replacing the host OS or agent execution sandbox (network egress control, OS user isolation, command approval engines).
   - Enforcing subjective semantic naming or arbitrary CLI subcommand allowlists (handled by skill guidance and host approval policies).
+- **Normalization, Symlink & Staging Assumptions**:
+  - `IsSensitivePath` replaces `\` with `/` **before** `path.Clean` so POSIX backslash+dot segments cannot bypass regex rules.
+  - `CheckPathAllowed` fails closed on symlink loops (`ELOOP`) or resolution depth exceeding `maxSymlinkHops` (16).
+  - Because `agent-skills-mcp` runs isolated from the host filesystem, snippet staging under `/tmp/agent-skills-snippets` relies on the host agent verifying it is a non-symlink `0700` directory owned by the current user before writing or executing staged files.
 
 ---
 

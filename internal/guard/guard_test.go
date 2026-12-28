@@ -30,6 +30,12 @@ func TestIsSensitivePath(t *testing.T) {
 		{name: "gitlab cli config.yml", path: "/home/user/.config/glab-cli/config.yml", wantSensitive: true, wantReasonSub: "GitLab CLI"},
 		{name: "azure cli tokens", path: "/home/user/.azure/msal_token_cache.json", wantSensitive: true, wantReasonSub: "Azure CLI"},
 		{name: "git config", path: "/path/to/repo/.git/config", wantSensitive: true, wantReasonSub: "Git repository config"},
+		{name: "git config backslash dot bypass", path: `a\.git\./config`, wantSensitive: true, wantReasonSub: "Git repository config"},
+		{name: "git global config", path: "/home/user/.config/git/config", wantSensitive: true, wantReasonSub: "Git global config"},
+		{name: "bare ssh dir", path: "/home/user/.ssh", wantSensitive: true, wantReasonSub: "SSH"},
+		{name: "bare gnupg dir", path: "/home/user/.gnupg", wantSensitive: true, wantReasonSub: "GnuPG"},
+		{name: "shell startup bashrc", path: "/home/user/.bashrc", wantSensitive: true, wantReasonSub: "Shell startup"},
+		{name: "shell startup zshrc", path: "/home/user/.zshrc", wantSensitive: true, wantReasonSub: "Shell startup"},
 		{name: "git pre-commit hook", path: "/path/to/repo/.git/hooks/pre-commit", wantSensitive: true, wantReasonSub: "Git hooks"},
 		{name: "etc shadow", path: "/etc/shadow", wantSensitive: true, wantReasonSub: "System auth"},
 		{name: "normal markdown file", path: "/tmp/checkpoints/proj/main/ctx/checkpoint-1.md", wantSensitive: false},
@@ -132,6 +138,11 @@ func TestCheckPathAllowed_Symlink(t *testing.T) {
 	danglingLink := filepath.Join(tmp, "dangling_env.log")
 	require.NoError(t, os.Symlink(filepath.Join(tmp, ".env"), danglingLink))
 
+	loopA := filepath.Join(tmp, "loop_a")
+	loopB := filepath.Join(tmp, "loop_b")
+	require.NoError(t, os.Symlink(loopB, loopA))
+	require.NoError(t, os.Symlink(loopA, loopB))
+
 	tests := []struct {
 		name    string
 		path    string
@@ -141,6 +152,7 @@ func TestCheckPathAllowed_Symlink(t *testing.T) {
 		{name: "flag-prefixed symlink to ssh config denied", path: "--config=" + linkToSSHFile, wantErr: true},
 		{name: "dangling symlink to env denied", path: danglingLink, wantErr: true},
 		{name: "symlink to ssh dir child denied", path: filepath.Join(linkToSSHDir, "nonexistent_file"), wantErr: true},
+		{name: "symlink loop fails closed", path: filepath.Join(loopA, "missing"), wantErr: true},
 		{name: "symlink to safe file allowed", path: linkToSafe, wantErr: false},
 	}
 	for _, tt := range tests {

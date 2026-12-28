@@ -19,10 +19,14 @@ const HealthzPath = "/healthz"
 const (
 	// httpReadHeaderTimeout mitigates slowloris header stalls without capping long-lived SSE response streams.
 	httpReadHeaderTimeout = 10 * time.Second
+	// httpReadTimeout bounds total request header and body read time to mitigate slow-body DoS without capping SSE responses.
+	httpReadTimeout = 30 * time.Second
 	// httpIdleTimeout bounds idle keep-alive connections between HTTP requests.
 	httpIdleTimeout = 120 * time.Second
 	// httpShutdownTimeout gives in-flight requests a short window to drain on SIGINT/SIGTERM.
 	httpShutdownTimeout = 5 * time.Second
+	// maxHTTPRequestBodyBytes caps incoming JSON-RPC request bodies at 16 MiB (headroom above the 10 MiB default cache entry limit).
+	maxHTTPRequestBodyBytes int64 = 16 * 1024 * 1024
 )
 
 // NewHTTPHandler constructs an http.Handler serving the stateless Streamable HTTP MCP
@@ -47,7 +51,7 @@ func (inst *Instance) NewHTTPHandler() http.Handler {
 		return inst.MCPServer
 	}, opts)
 
-	protectedMCP := http.NewCrossOriginProtection().Handler(mcpHandler)
+	protectedMCP := limitRequestBody(maxHTTPRequestBodyBytes, http.NewCrossOriginProtection().Handler(mcpHandler))
 
 	mux := http.NewServeMux()
 	mux.Handle(httpPath, protectedMCP)
@@ -55,6 +59,23 @@ func (inst *Instance) NewHTTPHandler() http.Handler {
 		mux.HandleFunc("GET "+HealthzPath, handleHealthz)
 	}
 	return mux
+}
+
+func limitRequestBody(maxBytes int64, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Body != nil {
+			r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func isNonLoopbackListener(addr net.Addr) bool {
+	tcpAddr, ok := addr.(*net.TCPAddr)
+	if !ok || tcpAddr.IP == nil {
+		return false
+	}
+	return !tcpAddr.IP.IsLoopback()
 }
 
 func handleHealthz(w http.ResponseWriter, _ *http.Request) {
@@ -87,6 +108,7 @@ func (inst *Instance) ServeListener(ctx context.Context, ln net.Listener) error 
 	srv := &http.Server{
 		Handler:           inst.NewHTTPHandler(),
 		ReadHeaderTimeout: httpReadHeaderTimeout,
+		ReadTimeout:       httpReadTimeout,
 		IdleTimeout:       httpIdleTimeout,
 	}
 
@@ -98,6 +120,14 @@ func (inst *Instance) ServeListener(ctx context.Context, ln net.Listener) error 
 	writer := inst.logWriter
 	if writer == nil {
 		writer = os.Stderr
+	}
+	if isNonLoopbackListener(ln.Addr()) {
+		_, _ = fmt.Fprintf(
+			writer,
+			"%s WARNING: listening on non-loopback address %s without authentication; isolate behind a container network or loopback port forward\n",
+			ServerName,
+			ln.Addr().String(),
+		)
 	}
 	_, _ = fmt.Fprintf(
 		writer,

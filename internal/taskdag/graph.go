@@ -9,10 +9,19 @@ import (
 	"github.com/berquerant/agent-skills/internal/set"
 )
 
+// DAG input caps bound memory, rendering cost, and LLM context footprint.
+const (
+	maxDAGTasks       = 256
+	maxTaskTitleBytes = 1024
+)
+
 // ValidateAndInitTasks validates task IDs, dependencies, and acyclicity, and initializes task states.
 func ValidateAndInitTasks(tasks []Task, nowRFC3339 string) ([]Task, error) {
 	if len(tasks) == 0 {
 		return nil, fmt.Errorf("at least one task is required")
+	}
+	if len(tasks) > maxDAGTasks {
+		return nil, fmt.Errorf("too many tasks (%d > %d)", len(tasks), maxDAGTasks)
 	}
 
 	byID := make(map[string]int, len(tasks))
@@ -21,6 +30,9 @@ func ValidateAndInitTasks(tasks []Task, nowRFC3339 string) ([]Task, error) {
 		id := strings.TrimSpace(t.ID)
 		if !pathutil.IsSafeID(id) {
 			return nil, fmt.Errorf("invalid task id %q", t.ID)
+		}
+		if len(t.Title) > maxTaskTitleBytes {
+			return nil, fmt.Errorf("task %q title exceeds max length (%d > %d bytes)", id, len(t.Title), maxTaskTitleBytes)
 		}
 		if _, exists := byID[id]; exists {
 			return nil, fmt.Errorf("duplicate task id %q", id)

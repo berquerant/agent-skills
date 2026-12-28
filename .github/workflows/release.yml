@@ -19,14 +19,14 @@ jobs:
     name: Verify actions.lock
     permissions:
       contents: read
-    uses: berquerant/reusable-workflows/.github/workflows/actions-lock-verify.yml@v0.12.0
+    uses: berquerant/reusable-workflows/.github/workflows/actions-lock-verify.yml@b173690fd11d4aca518041f6298c0f09b877b56a # v0.14.0
 
   release:
     needs:
       - actions-lock
     permissions:
       contents: write # create GitHub releases and upload release assets
-    uses: berquerant/reusable-workflows/.github/workflows/goreleaser-mise-release.yml@v0.12.0
+    uses: berquerant/reusable-workflows/.github/workflows/goreleaser-mise-release.yml@b173690fd11d4aca518041f6298c0f09b877b56a # v0.14.0
     with:
       pre-release-command: mise run
       timeout-minutes: 10
@@ -62,7 +62,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup buildx
-        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.12.0
+        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.14.0
 
       - name: Install Cosign
         uses: sigstore/cosign-installer@v4.1.4
@@ -124,7 +124,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup buildx
-        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.12.0
+        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.14.0
 
       - name: Install Cosign
         uses: sigstore/cosign-installer@v4.1.4
@@ -136,7 +136,19 @@ jobs:
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
           image="${IMAGE_NAME}:${tag}"
-          docker buildx imagetools create -t "${image}" "${image}-arm64" "${image}-amd64"
+          amd64_digest="$(docker buildx imagetools inspect "${image}-amd64" --format='{{json .Manifest.Digest}}' | tr -d '"')"
+          arm64_digest="$(docker buildx imagetools inspect "${image}-arm64" --format='{{json .Manifest.Digest}}' | tr -d '"')"
+          for d in "${amd64_digest}" "${arm64_digest}"; do
+            [[ "${d}" =~ ^sha256:[0-9a-f]{64}$ ]] || {
+              echo "Invalid per-arch manifest digest: ${d}" >&2
+              exit 1
+            }
+          done
+          cosign verify \
+            --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
+            --certificate-identity-regexp='^https://github\.com/berquerant/agent-skills/\.github/workflows/release\.yml@refs/tags/' \
+            "${IMAGE_NAME}@${amd64_digest}" "${IMAGE_NAME}@${arm64_digest}"
+          docker buildx imagetools create -t "${image}" "${IMAGE_NAME}@${arm64_digest}" "${IMAGE_NAME}@${amd64_digest}"
           digest="$(docker buildx imagetools inspect "${image}" --format='{{json .Manifest.Digest}}' | tr -d '"')"
           [[ "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]] || {
             echo "Invalid merged manifest digest: ${digest}" >&2

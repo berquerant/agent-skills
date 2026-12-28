@@ -259,8 +259,13 @@ func (l *FileLock) openLockFile() (*os.File, error) {
 		rootDir = filepath.Dir(l.path)
 		relPath = filepath.Base(l.path)
 	}
-	if err := EnsurePrivateDir(rootDir); err != nil {
-		return nil, fmt.Errorf("create lock dir for %s: %w", filepath.Base(l.path), unwrapPathErr(err))
+	// Ensure rootDir exists without calling os.Chmod on every lock acquisition (or following symlinks).
+	if _, err := os.Lstat(rootDir); os.IsNotExist(err) {
+		if mkErr := EnsurePrivateDir(rootDir); mkErr != nil {
+			return nil, fmt.Errorf("create lock dir for %s: %w", filepath.Base(l.path), unwrapPathErr(mkErr))
+		}
+	} else if err != nil {
+		return nil, fmt.Errorf("stat lock dir for %s: %w", filepath.Base(l.path), unwrapPathErr(err))
 	}
 	root, err := os.OpenRoot(rootDir)
 	if err != nil {

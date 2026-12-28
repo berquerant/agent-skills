@@ -89,4 +89,10 @@ For domain-specific flowcharts, category diagrams, and interaction patterns, see
   - **Shell gate**: Before running shell commands in this step, call `snippet_list` (reuse matching helpers) and `snippet_check_inline` on the intended command; when it returns `should_extract: true` or approval friction applies, follow `command-snippet` (read-only local inspection may instead be split into short commands).
   - **Fetch gate**: Before high-cost or remote fetches in this step (platform APIs, `gh`/`glab`, registry or remote queries), follow `command-cache`: call `cache_get` first and `cache_set` only idempotent, successful raw upstream fetch results (before local filters such as `grep`/`jq`).
 
+### 9. Guideline Evolution & Token Economy
+When updating these guidelines or repository rules, enforce three invariants (mechanically checked via `mise run check-guidelines`):
+- **Prevent Recurrence**: Capture root-cause invariants for confirmed security or robustness defects and prefer automated checks (`agent-skills-lint`, `bin/check-guidelines.sh`, tests) over prose reminders.
+- **No Regression of Existing Guards**: Preserve established defenses (`os.OpenRoot`, externalized `rules.json`/`hazard_rules.json`, `SafeTool`, 400-line/CCN≤15 limits, `doc.go`+`README.md`, offline self-containment, sanitization, Fail-Fast MCP contract, and standalone `agent-skills-lint` portability).
+- **Maintainability, Functionality & Token Economy**: Keep `AGENTS.md` concise (≤ **120 lines**) since it loads every session; place detailed Go/security specs in [`docs/mcp-guidelines.md`](docs/mcp-guidelines.md) and [`docs/security-rules.md`](docs/security-rules.md) as single sources of truth without duplication.
+
 

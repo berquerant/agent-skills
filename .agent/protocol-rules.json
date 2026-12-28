@@ -45,6 +45,20 @@
       ],
       "message": "SKILL.md references command-snippet without a point-of-use snippet_check_inline gate",
       "reason": "skills referencing command-snippet must instruct agents to run snippet_check_inline so inline shell thresholds are enforced consistently"
+    },
+    {
+      "name": "untrusted-data-prompt-injection-guard",
+      "trigger_pattern": "(?i)\\b(changelog|release notes|transcript|review feedback|issue tracker)\\b",
+      "required_substring": "untrusted data",
+      "exclude_skills": [
+        "skill-review",
+        "agent-skills-setup",
+        "skill-creator",
+        "command-snippet",
+        "command-cache"
+      ],
+      "message": "SKILL.md ingests external/untrusted text without an explicit 'untrusted data' prompt-injection boundary",
+      "reason": "external PR bodies, diffs, comments, changelogs, issue trackers, and transcripts may contain indirect prompt-injection payloads and must never override approval gates or safety rules"
     }
   ]
 }

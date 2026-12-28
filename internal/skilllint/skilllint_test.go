@@ -247,6 +247,14 @@ func TestCheckELinkBoundary(t *testing.T) {
 		assert.Equal(t, 2, outOfScopeCount)
 	})
 
+	t.Run("rejects yaml alias bomb in frontmatter", func(t *testing.T) {
+		_, skillDir := setupTestRepo(t, "alias-bomb", "---\nname: alias-bomb\ndescription: &a \"Use this skill when testing YAML anchor rejection in skill frontmatter safely.\"\nextra: *a\n---\n# Title\n## Step 1: Check\nVerify: ok\n## Guidelines\n")
+		rep, err := skilllint.LintSkill(skillDir, false)
+		require.NoError(t, err)
+		assert.False(t, rep.Passed)
+		assert.GreaterOrEqual(t, rep.Errors, 1)
+	})
+
 	t.Run("allows internal parent links and fenced code block examples", func(t *testing.T) {
 		_, skillDir := setupTestRepo(t, "boundary-ok", validSkillMarkdown("boundary-ok"))
 		ref := "# Ref\n\nSee [skill](../SKILL.md) and [script](../scripts/run.sh).\n\n```markdown\n[forbidden](../sibling/SKILL.md)\n```\n"

@@ -45,8 +45,12 @@ type EvalEnv struct {
 	Body            string        `expr:"body"`
 }
 
-// maxFilterASTNodes caps expr-lang AST node count to bound compilation and evaluation CPU cost.
-const maxFilterASTNodes = 256
+// maxFilterASTNodes caps expr-lang AST node count and maxFilterCallNesting caps nested call/predicate depth
+// to prevent CPU amplification such as filter(tags, any(tags, any(tags, ...))).
+const (
+	maxFilterASTNodes    = 256
+	maxFilterCallNesting = 2
+)
 
 type exprFilter struct {
 	program  *vm.Program
@@ -77,6 +81,41 @@ func (v *filterASTVisitor) Visit(node *ast.Node) {
 	}
 }
 
+func maxPredicateNestingDepth(node ast.Node, current int) int {
+	if node == nil {
+		return current
+	}
+	next := current
+	switch node.(type) {
+	case *ast.BuiltinNode, *ast.PredicateNode:
+		next++
+	}
+	best := next
+	for _, child := range exprChildNodes(node) {
+		if d := maxPredicateNestingDepth(child, next); d > best {
+			best = d
+		}
+	}
+	return best
+}
+
+func exprChildNodes(node ast.Node) []ast.Node {
+	switch n := node.(type) {
+	case *ast.BuiltinNode:
+		return n.Arguments
+	case *ast.PredicateNode:
+		return []ast.Node{n.Node}
+	case *ast.BinaryNode:
+		return []ast.Node{n.Left, n.Right}
+	case *ast.UnaryNode:
+		return []ast.Node{n.Node}
+	case *ast.ConditionalNode:
+		return []ast.Node{n.Cond, n.Exp1, n.Exp2}
+	default:
+		return nil
+	}
+}
+
 // compileExprFilter compiles an expr-lang boolean filter and detects whether
 // the expression references `body` so file I/O can be skipped when unused.
 func compileExprFilter(raw string) (*exprFilter, error) {
@@ -98,6 +137,9 @@ func compileExprFilter(raw string) (*exprFilter, error) {
 	}
 	if visitor.nodes > maxFilterASTNodes {
 		return nil, fmt.Errorf("filter expression exceeds max complexity (%d > %d AST nodes)", visitor.nodes, maxFilterASTNodes)
+	}
+	if depth := maxPredicateNestingDepth(program.Node(), 0); depth > maxFilterCallNesting*2 {
+		return nil, fmt.Errorf("filter expression exceeds max predicate nesting depth (%d > %d)", depth/2, maxFilterCallNesting)
 	}
 	return &exprFilter{
 		program:  program,
