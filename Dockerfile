@@ -22,7 +22,7 @@ RUN --mount=type=cache,target=/go/pkg/mod/ \
       -ldflags="-s -w -X github.com/berquerant/agent-skills/internal/buildinfo.version=${VERSION}" \
       -o /agent-skills-mcp \
       ./cmd/agent-skills-mcp && \
-    install -d -m 0755 /rootfs/data
+    install -d -m 0700 /rootfs/data
 
 FROM builder AS build-lint
 ARG TARGETOS

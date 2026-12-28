@@ -32,7 +32,7 @@ Use this template when compiling Step 4 reports for `repo-health-audit` (persist
 | Non-mutating `docs/mcp.md` diff | `PASS` / `FAIL` / `SKIPPED` | `<diff status>` |
 | *(Add `thorough` gates as executed)* | | |
 
-## 2. Cross-Artifact Invariant Matrix (I1–I8)
+## 2. Cross-Artifact Invariant Matrix (I1–I11)
 
 | ID | Invariant | Verdict | Evidence |
 |---|---|---|---|
@@ -44,21 +44,24 @@ Use this template when compiling Step 4 reports for `repo-health-audit` (persist
 | I6 | Skill Index Registration | `PASS` / `WARN` / `FAIL` / `N/A` | `<file:line citations>` |
 | I7 | MCP Package Documentation Map | `PASS` / `WARN` / `FAIL` / `N/A` | `<file:line citations>` |
 | I8 | Security Rule Spec ↔ Guard Impl | `PASS` / `WARN` / `FAIL` / `N/A` | `<file:line citations>` |
+| I9 | Token & Progressive-Disclosure Budgets | `PASS` / `WARN` / `FAIL` / `N/A` | `<file:line citations>` |
+| I10 | MCP Schema & Runtime Output Compactness | `PASS` / `WARN` / `FAIL` / `N/A` | `<file:line citations>` |
+| I11 | Non-Mutating Gates & Dynamic Parity | `PASS` / `WARN` / `FAIL` / `N/A` | `<file:line citations>` |
 
 ## 3. Domain × Pillar Summary
 
-| Domain | Maintainability | Functionality | Robustness |
-|---|---|---|---|
-| Skills | `PASS` / `WARN` / `FAIL` / `N/A` | `...` | `...` |
-| MCP Server | `...` | `...` | `...` |
-| Lint Binary | `...` | `...` | `...` |
-| Guidelines & CI | `...` | `...` | `...` |
+| Domain | Maintainability | Functionality | Robustness | Efficiency |
+|---|---|---|---|---|
+| Skills | `PASS` / `WARN` / `FAIL` / `N/A` | `...` | `...` | `...` |
+| MCP Server | `...` | `...` | `...` | `...` |
+| Lint Binary & DocGen | `...` | `...` | `...` | `...` |
+| Guidelines & CI | `...` | `...` | `...` | `...` |
 
 ## 4. Detailed Findings
 
 ### `<FINDING-ID>` `[F|W|I]` `<Short Title>`
-- **Domain / Pillar**: `<skills|mcp|lint|guidelines>` / `<maintainability|functionality|robustness>`
-- **Invariant**: `<I1–I8 or None>`
+- **Domain / Pillar**: `<skills|mcp|lint|guidelines>` / `<maintainability|functionality|robustness|efficiency>`
+- **Invariant**: `<I1–I11 or None>`
 - **Evidence**: `<clickable Markdown link(s) with line ranges>`
 - **Observation**: `<factual description of the drift, gap, or defect>`
 - **Impact**: `<concrete risk to maintainability, functionality, or robustness>`

@@ -65,7 +65,7 @@ func TestMultiLanguageCreateGetAndNotice(t *testing.T) {
 		assert.Empty(t, out.VerifyCommand)
 		assert.Contains(t, out.PreExecutionNotice, "file://"+out.TempScriptPath)
 		assert.Contains(t, out.PreExecutionNotice, "- **Invocation**: `"+out.TempScriptPath+" [arguments...]`")
-		assert.Equal(t, snippetmgr.NextActionExecuteSnippet, out.NextAction)
+		assert.NotEmpty(t, out.TempScriptPath)
 
 		_, statErr := os.Stat(filepath.Join(root, "demo", "main", "reusable", "inspect_py_v1.py"))
 		require.NoError(t, statErr)
@@ -105,7 +105,7 @@ func TestMultiLanguageCreateGetAndNotice(t *testing.T) {
 		assert.Contains(t, out.PreExecutionNotice, "file://"+out.TempScriptPath)
 		assert.Contains(t, out.PreExecutionNotice, "buildid/SHA-256: `"+out.SHA256+"`")
 		assert.Contains(t, out.PreExecutionNotice, "- **Invocation**: `"+wantBin+" [arguments...]`")
-		assert.Equal(t, snippetmgr.NextActionExecuteGoSnippet, out.NextAction)
+		assert.NotEmpty(t, out.BuildCommand)
 
 		got, err := mgr.Get(snippetmgr.GetInput{
 			Name:    "inspect_go",
@@ -119,7 +119,7 @@ func TestMultiLanguageCreateGetAndNotice(t *testing.T) {
 		assert.Equal(t, out.TempBinaryPath, got.TempBinaryPath)
 		assert.Equal(t, out.BuildCommand, got.BuildCommand)
 		assert.Equal(t, out.VerifyCommand, got.VerifyCommand)
-		assert.Equal(t, snippetmgr.NextActionExecuteGoSnippet, got.NextAction)
+		assert.NotEmpty(t, got.BuildCommand)
 	})
 }
 

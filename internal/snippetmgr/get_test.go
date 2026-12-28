@@ -100,9 +100,8 @@ func TestManagerGetBodyAndVerification(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := mgr.Get(tt.in)
 			require.NoError(t, err)
-			require.NotNil(t, got.SelectedVersion)
-			assert.Equal(t, tt.wantVersion, got.SelectedVersion.Version)
-			assert.Equal(t, tt.wantStatus, got.SelectedVersion.Status)
+			assert.Equal(t, tt.wantVersion, got.Version)
+			assert.Equal(t, tt.wantStatus, got.Status)
 			assert.Equal(t, tt.wantBody, got.Body)
 			assert.Equal(t, tt.wantBodyAvailable, got.BodyAvailable)
 			assert.Equal(t, tt.wantValid, got.Valid)

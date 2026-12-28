@@ -158,3 +158,59 @@ func TestLoadProtocolRulesErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestCheckLGateScope(t *testing.T) {
+	tmp := t.TempDir()
+	rulesPath := filepath.Join(tmp, "rules.json")
+	rulesJSON := `{
+		"gate_requirements": [
+			{"name":"prose-only","trigger_pattern":"changelog","required_substring":"untrusted data","scope":"prose","message":"missing boundary","reason":"prompt injection"},
+			{"name":"body-code","trigger_pattern":"gh pr list","required_substring":"cache_get","scope":"body","message":"missing cache gate","reason":"rate limits"}
+		]
+	}`
+	require.NoError(t, os.WriteFile(rulesPath, []byte(rulesJSON), 0o600))
+
+	tests := []struct {
+		name      string
+		skillBody string
+		wantMsgs  []string
+	}{
+		{
+			name:      "prose ignores code fence and frontmatter",
+			skillBody: "```sh\n# changelog\n```\n",
+			wantMsgs:  nil,
+		},
+		{
+			name:      "body inspects code fence",
+			skillBody: "```sh\ngh pr list\n```\n",
+			wantMsgs:  []string{"missing cache gate"},
+		},
+		{
+			name:      "prose catches prose trigger",
+			skillBody: "Read the changelog carefully.\n",
+			wantMsgs:  []string{"missing boundary"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			skillDir := filepath.Join(tmp, "skills", "demo-skill")
+			require.NoError(t, os.MkdirAll(skillDir, 0o755))
+			content := "---\nname: demo-skill\ndescription: >-\n  Use this skill when verifying Check L scope behavior against changelog entries and gh pr commands.\n---\n\n# Demo\n\n## Step 1: Run\n\n" + tt.skillBody + "\nVerify: Done.\n\n## Guidelines\n\n- Keep clean.\n"
+			require.NoError(t, os.WriteFile(filepath.Join(skillDir, "SKILL.md"), []byte(content), 0o600))
+
+			rep, err := LintSkillWithOptions(skillDir, Options{ProtocolRulesFile: rulesPath})
+			require.NoError(t, err)
+			var got []string
+			for _, f := range rep.Findings {
+				if f.Check == CheckL {
+					got = append(got, f.Message)
+				}
+			}
+			assert.Len(t, got, len(tt.wantMsgs))
+			for i, want := range tt.wantMsgs {
+				assert.Contains(t, got[i], want)
+			}
+		})
+	}
+}

@@ -120,3 +120,37 @@ func TestToolSchemas(t *testing.T) {
 	}
 	assert.Empty(t, allIssues, "all registered MCP tools must have strictly-typed schemas without ambiguous/any properties")
 }
+
+// maxToolsListWireBytes enforces Invariant I10 (Layer 0 tools/list token budget).
+// With outputSchema omitted, 37 tools stay around ~34 KiB (down from 78 KiB).
+const maxToolsListWireBytes = 40 * 1024
+
+func TestToolsListWireBudget(t *testing.T) {
+	ctx := t.Context()
+	tmp := t.TempDir()
+	args := []string{
+		"--state-dir=" + tmp + "/state",
+		"--cache-dir=" + tmp + "/cache",
+		"--checkpoint-root=" + tmp + "/checkpoints",
+		"--snippet-root=" + tmp + "/snippets",
+	}
+	cfg, err := feature.ParseConfig(args, tmp)
+	require.NoError(t, err)
+
+	var stderrBuf bytes.Buffer
+	inst, err := server.New(cfg, server.Options{ErrOut: &stderrBuf})
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = inst.Close() })
+
+	session := testutil.ConnectInMemory(t, inst.MCPServer)
+	listRes, err := session.ListTools(ctx, nil)
+	require.NoError(t, err)
+
+	raw, err := json.Marshal(listRes)
+	require.NoError(t, err)
+	t.Logf("tools/list wire size: %d bytes across %d tools", len(raw), len(listRes.Tools))
+	assert.LessOrEqual(t, len(raw), maxToolsListWireBytes, "tools/list wire payload exceeds Invariant I10 budget")
+	for _, tool := range listRes.Tools {
+		assert.Nil(t, tool.OutputSchema, "tool %s must omit wire outputSchema per Invariant I10", tool.Name)
+	}
+}

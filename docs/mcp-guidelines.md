@@ -18,8 +18,8 @@ Operational guidelines and architectural conventions for AI agents developing an
   The MCP server is purely local and offline. It must never make autonomous HTTP/HTTPS or network calls. Remote fetching, repository querying, and platform mutations are delegated to host CLI tools (`gh`, `glab`) and cached via `cache_*` tools.
 - **Panic Recovery & Safe Tool Dispatch**:
   All MCP tool handlers must be registered using `feature.AddSafeTool` or `feature.AddSafeToolWithMax` (`internal/feature/safetool.go`), which automatically catches panics, enforces output size limits, and logs tool invocations.
-- **Strictly Typed Tool Schemas (No `any` or Ambiguous Types)**:
-  Tool input (`In`) and output (`Out`) structs must define concrete, explicit Go types. Never use `any` or untyped interface fields in tool payload structs; the MCP Go SDK (`jsonschema-go`) infers `any` as an unconstrained wildcard schema (e.g. `"property": true` or untyped schema lacking `"type"`), which breaks strict client validation in MCP clients such as Cursor.
+- **Strictly Typed Input Schemas & Compact Wire Payload (Invariant I10)**:
+  Tool input (`In`) structs must define concrete, explicit Go types (never `any`, which breaks strict MCP clients such as Cursor). `feature.AddSafeToolWithMax` keeps concrete Go `Out` types for compile-time safety while registering `Out` as `any` with `mcp.AddTool` to omit bloated wire `outputSchema` (~50% `tools/list` savings) and emit JSON once via `TextContent`. List/get/resume tools default to compact payloads with opt-in flags for full history or verbose metadata.
 
 ```mermaid
 flowchart TD
@@ -104,6 +104,7 @@ flowchart TD
   | `checkpoint` | `checkpoint_init`, `checkpoint_append`, `checkpoint_read`, `checkpoint_resume`, `checkpoint_set_status`, `checkpoint_list` | [`checkpoint-log`](../skills/checkpoint-log/SKILL.md) | Required (fail-fast) | [`path-conventions.md`](../skills/checkpoint-log/references/path-conventions.md), [`log-format.md`](../skills/checkpoint-log/references/log-format.md) |
   | `pace-guard` | `pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness` | [`edit-paced-execution`](../skills/edit-paced-execution/SKILL.md) | Required (fail-fast) | [`pace-monitoring-guide.md`](../skills/edit-paced-execution/references/pace-monitoring-guide.md) |
   | `worktree` | `worktree_resolve_path`, `worktree_plan_commands`, `worktree_parse_list` | [`git-worktree`](../skills/git-worktree/SKILL.md), [`cross-repo-worktree`](../skills/cross-repo-worktree/SKILL.md) | Optional (`git` CLI fallback) | [`git-worktree-commands.md`](../skills/git-worktree/references/git-worktree-commands.md), [`staging-modes.md`](../skills/cross-repo-worktree/references/staging-modes.md) |
+  *(Repo-local skill `.agent/skills/repo-health-audit` also requires `agent-skills-mcp` `checkpoint_*` fail-fast; `skills/skill-review` requires standalone `agent-skills-lint`.)*
 - **Fail-Fast vs. Standard-CLI Contract**:
   Required MCP skills do not maintain parallel manual fallback procedures; if `agent-skills-mcp` is unavailable, they halt and guide the user to install or connect the server. Only thin standard-CLI wrappers (`worktree`) retain concise inline `git` CLI fallbacks.
 - **Synchronized Evolutions**:
@@ -132,11 +133,11 @@ flowchart TD
 - **Prohibited Tool Mentions**:
   Never mention the names of external complexity or line-counting analysis commands (or their flags) in commit messages or code comments.
 - **Verification Gate**:
-  All changes must pass `mise run check` cleanly:
+  All changes must pass `mise run check` cleanly (or `mise run check:offline` when offline, skipping network-dependent publish/license report checks; `mise run mcp:lint` aggregates Go lint/doc/license checks):
   - `mise run lint` (`shellcheck` and `shfmt`)
   - `mise run check-skills` (`bin/check-skills.sh`)
-  - `mise run check-skill-publish` (`gh skill publish --dry-run`)
-  - `mise run check-guidelines` (`bin/check-guidelines.sh`, enforcing I4/I5 parity, `AGENTS.md` ≤ 120 lines, and SHA-pinned reusable workflows)
+  - `mise run check-skill-publish` (`gh skill publish --dry-run`; requires network & GitHub auth)
+  - `mise run check-guidelines` (`bin/check-guidelines.sh`, enforcing I4/I5/I11 parity, `AGENTS.md` ≤ 120 lines & ≤ 8 KiB, and SHA-pinned reusable workflows)
   - `mise run docs:gen` / `mise run docs:diff` (regenerates `docs/reference-graph/` and synced Mermaid blocks in `docs/architecture.md` and `docs/skill-interoperability.md` via `go run ./cmd/gen-docs` and verifies zero drift)
   - `mise run mcp:build` (`go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp` and `go build -o bin/agent-skills-lint ./cmd/agent-skills-lint`)
   - `mise run mcp:test` (`go test -cover -race ./...`)
@@ -147,7 +148,7 @@ flowchart TD
   - `mise run mcp:file-lines` (`./bin/check-file-lines.sh 400 cmd internal e2e`)
   - `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh cmd internal e2e`)
   - `mise run mcp:inspector-lint` (`./bin/check-mcp-inspector.sh bin/agent-skills-mcp`, via `@modelcontextprotocol/inspector`)
-  - `mise run mcp:check-licenses` (`./bin/license.sh check` and `NOTICE` diff verification)
+  - `mise run mcp:check-licenses` (`./bin/license.sh check` and `NOTICE` diff verification; `report` requires network for HTTP license URL discovery)
   - `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (regenerates and checks `docs/mcp.md`)
   - `mise run lizard` (complexity check)
 

@@ -17,8 +17,8 @@ Implements the `snippet-manager` MCP feature managing the end-to-end lifecycle o
 |---|---|---|
 | `snippet_check_inline` | Read-only | Check whether an inline command or snippet exceeds extraction thresholds and return syntax-tree audit results. |
 | `snippet_create` | Write (non-idempotent) | Audit, validate, and save an immutable `0400` versioned snippet (`.sh`, `.py`, `.go`), auto-deprecating prior versions. |
-| `snippet_get` | Read-only | Verify status, immutability, and SHA-256 digest and return snippet body, metadata, Pre-Execution Notice, and fixed-prefix `temp_script_path`. |
-| `snippet_list` | Read-only | Query managed snippets by project, branch, scope, status, or `expr-lang` filter expression. |
+| `snippet_get` | Read-only | Verify status, immutability, and SHA-256 digest and return compact selected-version metadata, snippet body, Pre-Execution Notice, and fixed-prefix `temp_script_path` (with opt-in `include_history` / `include_invocations`). |
+| `snippet_list` | Read-only | Query managed snippets by project, branch, scope, status, or `expr-lang` filter expression (`detail`: `"compact"` default or `"full"`). |
 | `snippet_record_invocation` | Write (non-idempotent) | Append a host execution record (args, exit code, duration, note) to the metadata ledger. |
 | `snippet_deprecate` | Write (idempotent) | Mark active version(s) deprecated. |
 | `snippet_cleanup` | Destructive (idempotent) | Delete deprecated (and optionally active one-off) script files while retaining metadata history. |
@@ -57,8 +57,8 @@ stateDiagram-v2
 | [`registry.go`](registry.go) | `Create` and `List` operations. |
 | [`get.go`](get.go) | `Get` operation with integrated status, `0400` immutability, and SHA-256 verification. |
 | [`lifecycle.go`](lifecycle.go) | `RecordInvocation`, `Deprecate`, and `Cleanup` operations. |
-| [`notice.go`](notice.go) | Fixed-prefix `TempScriptPrefix`, `FormatTempScriptPath`, `FormatGoBuildCommand`, `FormatGoVerifyCommand`, Pre-Execution Notice, and `next_action` formatting. |
-| [`snippetmgr_test.go`](snippetmgr_test.go), [`multilang_test.go`](multilang_test.go), [`inline_check_test.go`](inline_check_test.go), [`filter_expr_test.go`](filter_expr_test.go), [`filter_hardening_test.go`](filter_hardening_test.go), [`get_test.go`](get_test.go), [`global_branch_test.go`](global_branch_test.go), [`index_test.go`](index_test.go), [`notice_test.go`](notice_test.go) | Unit and integration tests covering inline checks, multi-language lifecycle (Shell/Go/Python), global/branch scoping, filtering, range-op hardening, indexing, and notices. |
+| [`notice.go`](notice.go) | Fixed-prefix `TempScriptPrefix`, `FormatTempScriptPath`, `FormatGoBuildCommand`, `FormatGoVerifyCommand`, and Pre-Execution Notice formatting. |
+| [`snippetmgr_test.go`](snippetmgr_test.go), [`multilang_test.go`](multilang_test.go), [`inline_check_test.go`](inline_check_test.go), [`filter_expr_test.go`](filter_expr_test.go), [`filter_expr_bypass_test.go`](filter_expr_bypass_test.go), [`filter_hardening_test.go`](filter_hardening_test.go), [`get_test.go`](get_test.go), [`global_branch_test.go`](global_branch_test.go), [`index_test.go`](index_test.go), [`list_detail_test.go`](list_detail_test.go), [`lifecycle_bounds_test.go`](lifecycle_bounds_test.go), [`notice_test.go`](notice_test.go) | Unit and integration tests covering inline checks, multi-language lifecycle (Shell/Go/Python), global/branch scoping, filtering, AST nesting & range-op hardening, compact/full list modes, invocation bounds, indexing, and notices. |
 
 ## Testing
 

@@ -67,6 +67,27 @@ func TestRunAllAndTargets(t *testing.T) {
 	}
 }
 
+func TestRunCheckMode(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, root, "AGENTS.md", "## Skill Interoperability & Architecture\n\n| Category | Skills | Workflow |\n|---|---|---|\n| **Dispatch & Routing** | `demo` | link |\n")
+	writeFile(t, root, "skills/demo/SKILL.md", "# Demo\n\nUses `cache_get`.\n")
+	writeFile(t, root, "docs/architecture.md", "before\n<!-- BEGIN GENERATED: feature-class-diagram -->\nold\n<!-- END GENERATED: feature-class-diagram -->\nafter\n")
+	writeFile(t, root, "docs/skill-interoperability.md", "before\n<!-- BEGIN GENERATED: category-overview -->\nold\n<!-- END GENERATED: category-overview -->\nafter\n")
+
+	if err := run([]string{"--repo-root", root, "--check"}); err == nil {
+		t.Fatal("expected --check to fail before generation")
+	}
+	if _, err := os.Stat(filepath.Join(root, "docs", "reference-graph")); err == nil {
+		t.Fatal("--check must not create docs/reference-graph directory")
+	}
+	if err := run([]string{"--repo-root", root, "--target", "all"}); err != nil {
+		t.Fatalf("run all failed: %v", err)
+	}
+	if err := run([]string{"--repo-root", root, "--check"}); err != nil {
+		t.Fatalf("expected --check to pass after generation: %v", err)
+	}
+}
+
 func TestRunInvalidArgs(t *testing.T) {
 	tests := []struct {
 		name string

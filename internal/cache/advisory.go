@@ -31,10 +31,25 @@ func extractPipelineCandidates(name string, args []string) []string {
 		candidates = append(candidates, extractShellPayloadArgs(args)...)
 	}
 	if slices.Contains(args, "|") {
-		parts := append([]string{name}, args...)
+		parts := make([]string, 0, len(args)+1)
+		parts = append(parts, quoteShellToken(name))
+		for _, a := range args {
+			if a == "|" {
+				parts = append(parts, a)
+			} else {
+				parts = append(parts, quoteShellToken(a))
+			}
+		}
 		candidates = append(candidates, strings.Join(parts, " "))
 	}
 	return candidates
+}
+
+func quoteShellToken(tok string) string {
+	if !strings.ContainsAny(tok, " \t\n'\"") {
+		return tok
+	}
+	return "'" + strings.ReplaceAll(tok, "'", `'\''`) + "'"
 }
 
 func extractShellPayloadArgs(args []string) []string {

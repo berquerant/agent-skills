@@ -124,7 +124,6 @@ func buildResumeOutput(id string, parsed ParsedLog) ResumeOutput {
 	unresolved := []StepEntry{}
 	var lastCompleted *StepEntry
 	var latestEntry *StepEntry
-	nextSteps := []string{}
 
 	for i := range parsed.Entries {
 		e := parsed.Entries[i]
@@ -138,8 +137,9 @@ func buildResumeOutput(id string, parsed ParsedLog) ResumeOutput {
 			unresolved = append(unresolved, e)
 		}
 	}
-	if latestEntry != nil && len(latestEntry.NextSteps) > 0 {
-		nextSteps = latestEntry.NextSteps
+	// Omit LastCompleted when identical to LatestEntry (same final slice index) to avoid duplicating StepEntry.
+	if lastCompleted != nil && latestEntry != nil && latestEntry.Status == StepStatusCompleted {
+		lastCompleted = nil
 	}
 	warnings := parsed.Warnings
 	if warnings == nil {
@@ -147,16 +147,15 @@ func buildResumeOutput(id string, parsed ParsedLog) ResumeOutput {
 	}
 
 	return ResumeOutput{
-		OK:               true,
-		CheckpointID:     id,
-		Header:           parsed.Header,
-		TotalSteps:       len(parsed.Entries),
-		CompletedSteps:   completed,
-		UnresolvedSteps:  unresolved,
-		LastCompleted:    lastCompleted,
-		LatestEntry:      latestEntry,
-		CurrentNextSteps: nextSteps,
-		ParseWarnings:    warnings,
+		OK:              true,
+		CheckpointID:    id,
+		Header:          parsed.Header,
+		TotalSteps:      len(parsed.Entries),
+		CompletedSteps:  completed,
+		UnresolvedSteps: unresolved,
+		LastCompleted:   lastCompleted,
+		LatestEntry:     latestEntry,
+		ParseWarnings:   warnings,
 	}
 }
 

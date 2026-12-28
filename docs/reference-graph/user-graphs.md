@@ -14,7 +14,13 @@ flowchart LR
     subgraph Hubs ["Hub / Entry Skills"]
         S_agent_skills_setup["agent-skills-setup"]
         S_doctor["doctor"]
+        S_explore_plan_execute["explore-plan-execute"]
+        S_resolve_dependency_prs["resolve-dependency-prs"]
+        S_review_remediation["review-remediation"]
+        S_scrutinize_plan_execute["scrutinize-plan-execute"]
+        S_skill_review["skill-review"]
         S_skill_router["skill-router"]
+        S_step_gate["step-gate"]
     end
     S_change_message["change-message"]
     S_checkpoint_log["checkpoint-log"]
@@ -26,9 +32,11 @@ flowchart LR
     S_explore_plan_execute["explore-plan-execute"]
     S_review_discussion["review-discussion"]
     S_scrutinize_plan_execute["scrutinize-plan-execute"]
+    S_skill_review["skill-review"]
     S_snippet_review["snippet-review"]
     S_task_dependency_pipeline["task-dependency-pipeline"]
     S_user_notification["user-notification"]
+    T_agent_skills_lint(["agent-skills-lint"])
     T_cache_get(["cache_get"])
     T_cache_set(["cache_set"])
     T_snippet_check_inline(["snippet_check_inline"])
@@ -40,6 +48,22 @@ flowchart LR
     S_refactor["refactor"]
     S_review_remediation["review-remediation"]
     S_step_gate["step-gate"]
+    S_git_worktree["git-worktree"]
+    S_project_status["project-status"]
+    T_checkpoint_append(["checkpoint_append"])
+    T_checkpoint_init(["checkpoint_init"])
+    S_multi_repo_change["multi-repo-change"]
+    T_cache_delete(["cache_delete"])
+    T_cache_exist(["cache_exist"])
+    T_cache_purge(["cache_purge"])
+    T_cache_search(["cache_search"])
+    T_cache_version(["cache_version"])
+    S_doctor["doctor"]
+    S_sandbox_review["sandbox-review"]
+    S_cross_repo_worktree["cross-repo-worktree"]
+    S_skill_creator["skill-creator"]
+    S_skill_router["skill-router"]
+    T_snippet_create(["snippet_create"])
     AGG_skill_router["All distributable skills (36 skills)"]
     S_agent_skills_setup --> S_change_message
     S_agent_skills_setup --> S_checkpoint_log
@@ -51,9 +75,11 @@ flowchart LR
     S_agent_skills_setup --> S_explore_plan_execute
     S_agent_skills_setup --> S_review_discussion
     S_agent_skills_setup --> S_scrutinize_plan_execute
+    S_agent_skills_setup --> S_skill_review
     S_agent_skills_setup --> S_snippet_review
     S_agent_skills_setup --> S_task_dependency_pipeline
     S_agent_skills_setup --> S_user_notification
+    S_agent_skills_setup -.-> T_agent_skills_lint
     S_agent_skills_setup -.-> T_cache_get
     S_agent_skills_setup -.-> T_cache_set
     S_agent_skills_setup -.-> T_snippet_check_inline
@@ -70,40 +96,6 @@ flowchart LR
     S_doctor --> S_step_gate
     S_doctor -.-> T_snippet_check_inline
     S_doctor -.-> T_snippet_list
-    S_skill_router --> AGG_skill_router
-```
-
-## 2. Distributable Skill → Skill Reference Graphs (by Category)
-
-Categories are parsed from `AGENTS.md` and automatically split when a category exceeds 5 skills. Each diagram shows direct outgoing references (`Source --> Referenced`).
-
-### Planning & Isolation
-
-```mermaid
-flowchart LR
-    subgraph Domain ["Planning & Isolation"]
-        S_explore_plan_execute["explore-plan-execute"]
-        S_scrutinize_plan_execute["scrutinize-plan-execute"]
-        S_task_dependency_pipeline["task-dependency-pipeline"]
-        S_git_worktree["git-worktree"]
-        S_cross_repo_worktree["cross-repo-worktree"]
-    end
-    subgraph Referenced ["Referenced Skills (Other Categories)"]
-        S_change_message["change-message"]
-        S_checkpoint_log["checkpoint-log"]
-        S_code_review["code-review"]
-        S_command_cache["command-cache"]
-        S_command_snippet["command-snippet"]
-        S_doc_review["doc-review"]
-        S_edit_paced_execution["edit-paced-execution"]
-        S_evidentiary_inquiry["evidentiary-inquiry"]
-        S_multi_repo_change["multi-repo-change"]
-        S_project_status["project-status"]
-        S_skill_review["skill-review"]
-        S_snippet_review["snippet-review"]
-        S_step_gate["step-gate"]
-        S_user_notification["user-notification"]
-    end
     S_explore_plan_execute --> S_change_message
     S_explore_plan_execute --> S_checkpoint_log
     S_explore_plan_execute --> S_code_review
@@ -120,6 +112,43 @@ flowchart LR
     S_explore_plan_execute --> S_step_gate
     S_explore_plan_execute --> S_task_dependency_pipeline
     S_explore_plan_execute --> S_user_notification
+    S_explore_plan_execute -.-> T_cache_get
+    S_explore_plan_execute -.-> T_cache_set
+    S_explore_plan_execute -.-> T_checkpoint_append
+    S_explore_plan_execute -.-> T_checkpoint_init
+    S_explore_plan_execute -.-> T_snippet_check_inline
+    S_explore_plan_execute -.-> T_snippet_list
+    S_resolve_dependency_prs --> S_change_message
+    S_resolve_dependency_prs --> S_code_review
+    S_resolve_dependency_prs --> S_command_cache
+    S_resolve_dependency_prs --> S_command_snippet
+    S_resolve_dependency_prs --> S_explore_plan_execute
+    S_resolve_dependency_prs --> S_git_worktree
+    S_resolve_dependency_prs --> S_multi_repo_change
+    S_resolve_dependency_prs --> S_project_status
+    S_resolve_dependency_prs --> S_refactor
+    S_resolve_dependency_prs --> S_step_gate
+    S_resolve_dependency_prs --> S_task_dependency_pipeline
+    S_resolve_dependency_prs -.-> T_cache_delete
+    S_resolve_dependency_prs -.-> T_cache_exist
+    S_resolve_dependency_prs -.-> T_cache_get
+    S_resolve_dependency_prs -.-> T_cache_purge
+    S_resolve_dependency_prs -.-> T_cache_search
+    S_resolve_dependency_prs -.-> T_cache_set
+    S_resolve_dependency_prs -.-> T_cache_version
+    S_resolve_dependency_prs -.-> T_snippet_check_inline
+    S_resolve_dependency_prs -.-> T_snippet_list
+    S_review_remediation --> S_change_message
+    S_review_remediation --> S_checkpoint_log
+    S_review_remediation --> S_code_review
+    S_review_remediation --> S_doc_review
+    S_review_remediation --> S_doctor
+    S_review_remediation --> S_project_audit
+    S_review_remediation --> S_project_status
+    S_review_remediation --> S_review_discussion
+    S_review_remediation --> S_sandbox_review
+    S_review_remediation --> S_skill_review
+    S_review_remediation --> S_step_gate
     S_scrutinize_plan_execute --> S_change_message
     S_scrutinize_plan_execute --> S_checkpoint_log
     S_scrutinize_plan_execute --> S_code_review
@@ -134,6 +163,73 @@ flowchart LR
     S_scrutinize_plan_execute --> S_skill_review
     S_scrutinize_plan_execute --> S_step_gate
     S_scrutinize_plan_execute --> S_user_notification
+    S_scrutinize_plan_execute -.-> T_cache_get
+    S_scrutinize_plan_execute -.-> T_cache_set
+    S_scrutinize_plan_execute -.-> T_checkpoint_append
+    S_scrutinize_plan_execute -.-> T_checkpoint_init
+    S_scrutinize_plan_execute -.-> T_snippet_check_inline
+    S_scrutinize_plan_execute -.-> T_snippet_list
+    S_skill_review --> S_code_review
+    S_skill_review --> S_command_cache
+    S_skill_review --> S_command_snippet
+    S_skill_review --> S_cross_repo_worktree
+    S_skill_review --> S_doc_refactor
+    S_skill_review --> S_git_worktree
+    S_skill_review --> S_refactor
+    S_skill_review --> S_review_remediation
+    S_skill_review --> S_skill_creator
+    S_skill_review --> S_skill_router
+    S_skill_review --> S_step_gate
+    S_skill_review -.-> T_agent_skills_lint
+    S_skill_review -.-> T_cache_get
+    S_skill_review -.-> T_cache_set
+    S_skill_review -.-> T_snippet_check_inline
+    S_skill_review -.-> T_snippet_create
+    S_skill_review -.-> T_snippet_list
+    S_skill_router --> AGG_skill_router
+    S_step_gate --> S_change_message
+    S_step_gate --> S_checkpoint_log
+    S_step_gate --> S_code_review
+    S_step_gate --> S_command_cache
+    S_step_gate --> S_command_snippet
+    S_step_gate --> S_doc_review
+    S_step_gate --> S_edit_paced_execution
+    S_step_gate --> S_project_status
+    S_step_gate --> S_skill_review
+    S_step_gate --> S_task_dependency_pipeline
+    S_step_gate --> S_user_notification
+    S_step_gate -.-> T_cache_get
+    S_step_gate -.-> T_cache_set
+    S_step_gate -.-> T_checkpoint_append
+    S_step_gate -.-> T_checkpoint_init
+    S_step_gate -.-> T_snippet_check_inline
+    S_step_gate -.-> T_snippet_list
+```
+
+## 2. Distributable Skill → Skill Reference Graphs (by Category)
+
+Categories are parsed from `AGENTS.md` and automatically split when a category exceeds 5 skills. Each diagram shows direct outgoing references (`Source --> Referenced`).
+
+### Planning & Isolation
+
+```mermaid
+flowchart LR
+    subgraph Domain ["Planning & Isolation"]
+        S_task_dependency_pipeline["task-dependency-pipeline"]
+        S_git_worktree["git-worktree"]
+        S_cross_repo_worktree["cross-repo-worktree"]
+    end
+    subgraph Referenced ["Referenced Skills (Other Categories)"]
+        S_change_message["change-message"]
+        S_checkpoint_log["checkpoint-log"]
+        S_command_snippet["command-snippet"]
+        S_evidentiary_inquiry["evidentiary-inquiry"]
+        S_explore_plan_execute["explore-plan-execute"]
+        S_multi_repo_change["multi-repo-change"]
+        S_scrutinize_plan_execute["scrutinize-plan-execute"]
+        S_step_gate["step-gate"]
+        S_user_notification["user-notification"]
+    end
     S_task_dependency_pipeline --> S_change_message
     S_task_dependency_pipeline --> S_checkpoint_log
     S_task_dependency_pipeline --> S_explore_plan_execute
@@ -156,34 +252,17 @@ flowchart LR
 ```mermaid
 flowchart LR
     subgraph Domain ["Execution & Pacing (1/2)"]
-        S_step_gate["step-gate"]
         S_edit_paced_execution["edit-paced-execution"]
         S_checkpoint_log["checkpoint-log"]
         S_command_snippet["command-snippet"]
     end
     subgraph Referenced ["Referenced Skills (Other Categories)"]
-        S_change_message["change-message"]
-        S_code_review["code-review"]
         S_command_cache["command-cache"]
-        S_doc_review["doc-review"]
         S_explore_plan_execute["explore-plan-execute"]
-        S_project_status["project-status"]
-        S_skill_review["skill-review"]
         S_snippet_review["snippet-review"]
-        S_task_dependency_pipeline["task-dependency-pipeline"]
+        S_step_gate["step-gate"]
         S_user_notification["user-notification"]
     end
-    S_step_gate --> S_change_message
-    S_step_gate --> S_checkpoint_log
-    S_step_gate --> S_code_review
-    S_step_gate --> S_command_cache
-    S_step_gate --> S_command_snippet
-    S_step_gate --> S_doc_review
-    S_step_gate --> S_edit_paced_execution
-    S_step_gate --> S_project_status
-    S_step_gate --> S_skill_review
-    S_step_gate --> S_task_dependency_pipeline
-    S_step_gate --> S_user_notification
     S_edit_paced_execution --> S_checkpoint_log
     S_edit_paced_execution --> S_explore_plan_execute
     S_edit_paced_execution --> S_step_gate
@@ -329,21 +408,13 @@ flowchart LR
         S_doc_refactor["doc-refactor"]
         S_structured_writing["structured-writing"]
         S_diff_continue["diff-continue"]
-        S_review_remediation["review-remediation"]
     end
     subgraph Referenced ["Referenced Skills (Other Categories)"]
         S_change_message["change-message"]
-        S_checkpoint_log["checkpoint-log"]
         S_code_review["code-review"]
         S_doc_review["doc-review"]
-        S_doctor["doctor"]
         S_explore_plan_execute["explore-plan-execute"]
-        S_project_audit["project-audit"]
         S_project_status["project-status"]
-        S_review_discussion["review-discussion"]
-        S_sandbox_review["sandbox-review"]
-        S_skill_review["skill-review"]
-        S_step_gate["step-gate"]
     end
     S_refactor --> S_change_message
     S_refactor --> S_code_review
@@ -358,17 +429,6 @@ flowchart LR
     S_diff_continue --> S_change_message
     S_diff_continue --> S_explore_plan_execute
     S_diff_continue --> S_project_status
-    S_review_remediation --> S_change_message
-    S_review_remediation --> S_checkpoint_log
-    S_review_remediation --> S_code_review
-    S_review_remediation --> S_doc_review
-    S_review_remediation --> S_doctor
-    S_review_remediation --> S_project_audit
-    S_review_remediation --> S_project_status
-    S_review_remediation --> S_review_discussion
-    S_review_remediation --> S_sandbox_review
-    S_review_remediation --> S_skill_review
-    S_review_remediation --> S_step_gate
 ```
 
 ### Remediation & PR Lifecycle (2/2)
@@ -376,34 +436,20 @@ flowchart LR
 ```mermaid
 flowchart LR
     subgraph Domain ["Remediation & PR Lifecycle (2/2)"]
-        S_resolve_dependency_prs["resolve-dependency-prs"]
         S_resolve_recent_dependency_prs["resolve-recent-dependency-prs"]
         S_multi_repo_change["multi-repo-change"]
         S_change_message["change-message"]
         S_review_discussion["review-discussion"]
     end
     subgraph Referenced ["Referenced Skills (Other Categories)"]
-        S_code_review["code-review"]
         S_command_cache["command-cache"]
         S_command_snippet["command-snippet"]
         S_explore_plan_execute["explore-plan-execute"]
         S_git_worktree["git-worktree"]
-        S_project_status["project-status"]
         S_refactor["refactor"]
-        S_step_gate["step-gate"]
+        S_resolve_dependency_prs["resolve-dependency-prs"]
         S_task_dependency_pipeline["task-dependency-pipeline"]
     end
-    S_resolve_dependency_prs --> S_change_message
-    S_resolve_dependency_prs --> S_code_review
-    S_resolve_dependency_prs --> S_command_cache
-    S_resolve_dependency_prs --> S_command_snippet
-    S_resolve_dependency_prs --> S_explore_plan_execute
-    S_resolve_dependency_prs --> S_git_worktree
-    S_resolve_dependency_prs --> S_multi_repo_change
-    S_resolve_dependency_prs --> S_project_status
-    S_resolve_dependency_prs --> S_refactor
-    S_resolve_dependency_prs --> S_step_gate
-    S_resolve_dependency_prs --> S_task_dependency_pipeline
     S_resolve_recent_dependency_prs --> S_command_cache
     S_resolve_recent_dependency_prs --> S_command_snippet
     S_resolve_recent_dependency_prs --> S_git_worktree
@@ -427,7 +473,6 @@ flowchart LR
 flowchart LR
     subgraph Domain ["Meta & Lifecycle"]
         S_skill_creator["skill-creator"]
-        S_skill_review["skill-review"]
         S_mcp_creator["mcp-creator"]
         S_agent_retrospective["agent-retrospective"]
     end
@@ -435,31 +480,17 @@ flowchart LR
         S_code_review["code-review"]
         S_command_cache["command-cache"]
         S_command_snippet["command-snippet"]
-        S_cross_repo_worktree["cross-repo-worktree"]
         S_doc_refactor["doc-refactor"]
         S_explore_plan_execute["explore-plan-execute"]
-        S_git_worktree["git-worktree"]
         S_refactor["refactor"]
-        S_review_remediation["review-remediation"]
         S_sandbox_review["sandbox-review"]
+        S_skill_review["skill-review"]
         S_skill_router["skill-router"]
-        S_step_gate["step-gate"]
     end
     S_skill_creator --> S_command_cache
     S_skill_creator --> S_command_snippet
     S_skill_creator --> S_skill_review
     S_skill_creator --> S_skill_router
-    S_skill_review --> S_code_review
-    S_skill_review --> S_command_cache
-    S_skill_review --> S_command_snippet
-    S_skill_review --> S_cross_repo_worktree
-    S_skill_review --> S_doc_refactor
-    S_skill_review --> S_git_worktree
-    S_skill_review --> S_refactor
-    S_skill_review --> S_review_remediation
-    S_skill_review --> S_skill_creator
-    S_skill_review --> S_skill_router
-    S_skill_review --> S_step_gate
     S_mcp_creator --> S_code_review
     S_mcp_creator --> S_explore_plan_execute
     S_mcp_creator --> S_sandbox_review
@@ -671,6 +702,7 @@ flowchart LR
     end
     subgraph Skills ["Referencing Skills"]
         S_agent_retrospective["agent-retrospective"]
+        S_agent_skills_setup["agent-skills-setup"]
         S_checkpoint_log["checkpoint-log"]
         S_command_snippet["command-snippet"]
         S_cross_repo_worktree["cross-repo-worktree"]
@@ -684,6 +716,7 @@ flowchart LR
         S_task_dependency_pipeline["task-dependency-pipeline"]
     end
     S_agent_retrospective --> T_checkpoint_append
+    S_agent_skills_setup --> T_agent_skills_lint
     S_checkpoint_log --> T_checkpoint_append
     S_checkpoint_log --> T_checkpoint_init
     S_checkpoint_log --> T_checkpoint_list

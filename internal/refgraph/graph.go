@@ -10,10 +10,10 @@ import (
 // Graph-shaping heuristics that keep generated Mermaid diagrams readable by separating
 // cross-cutting hub skills from normal skill clusters and splitting large categories.
 const (
-	hubMinOutDegree    = 10 // Minimum outgoing refs to classify a skill as a hub.
-	hubMaxInDegree     = 2  // Maximum incoming refs for a hub (distinguishes routers/auditors from core leaves).
+	hubMinOutDegree    = 10 // Minimum outgoing refs to classify a skill as a hub/router.
 	maxSkillsPerGraph  = 5  // Maximum skills per category diagram before splitting into balanced parts.
 	highFanInFeatureAt = 6  // Fan-in threshold highlighting heavily depended-on features in dev impact docs.
+	maxCompactListLen  = 8  // Cap inline code lists in summary tables to keep generated Markdown readable.
 )
 
 // Adjacency maps a node name to its set of outgoing neighbor names.
@@ -133,12 +133,10 @@ func skillsByScope(g *Graph, scope string) set.Set[string] {
 }
 
 func detectHubSkills(g *Graph, distSkills set.Set[string]) set.Set[string] {
-	rev := g.SkillToSkills.Invert(distSkills)
 	hubs := set.New[string]()
 	for s := range distSkills {
 		outDeg := g.SkillToSkills[s].Intersect(distSkills).Len()
-		inDeg := rev[s].Len()
-		if outDeg >= hubMinOutDegree && inDeg <= hubMaxInDegree {
+		if outDeg >= hubMinOutDegree {
 			hubs.Add(s)
 		}
 	}

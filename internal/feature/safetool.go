@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"time"
+	"unicode/utf8"
 
 	"github.com/berquerant/agent-skills/internal/guard"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -54,7 +55,8 @@ func AddSafeToolWithMax[In, Out any](
 		ctx context.Context,
 		req *mcp.CallToolRequest,
 		in In,
-	) (res *mcp.CallToolResult, out Out, err error) {
+	) (res *mcp.CallToolResult, outAny any, err error) {
+		var out Out
 		start := time.Now()
 		defer func() {
 			durationMS := time.Since(start).Milliseconds()
@@ -67,9 +69,8 @@ func AddSafeToolWithMax[In, Out any](
 						slog.String("panic", safePanic),
 					)
 				}
-				var zero Out
 				res = nil
-				out = zero
+				outAny = nil
 				err = fmt.Errorf("internal panic in tool %s: %s", opts.Tool.Name, safePanic)
 				return
 			}
@@ -86,15 +87,22 @@ func AddSafeToolWithMax[In, Out any](
 
 		out, err = handler(ctx, req, in)
 		if err != nil {
-			var zero Out
-			return nil, zero, err
+			return nil, nil, err
 		}
 
-		if raw, mErr := json.Marshal(out); mErr == nil && len(raw) > maxBytes {
-			return buildTruncatedResult[Out](len(raw), maxBytes)
+		raw, mErr := json.Marshal(out)
+		if mErr != nil {
+			return nil, nil, fmt.Errorf("marshal output for tool %s: %w", opts.Tool.Name, mErr)
+		}
+		if len(raw) > maxBytes {
+			tRes, _, tErr := buildTruncatedResult[Out](len(raw), maxBytes)
+			return tRes, nil, tErr
 		}
 
-		return nil, out, nil
+		// Emit JSON once via TextContent (no StructuredContent duplication).
+		return &mcp.CallToolResult{
+			Content: []mcp.Content{&mcp.TextContent{Text: string(raw)}},
+		}, nil, nil
 	}
 
 	if opts.Tool == nil {
@@ -106,11 +114,9 @@ func AddSafeToolWithMax[In, Out any](
 			tool.InputSchema = schema
 		}
 	}
-	if tool.OutputSchema == nil {
-		if schema, err := inferNormalizedSchema[Out](true); err == nil && schema != nil {
-			tool.OutputSchema = schema
-		}
-	}
+	// Intentionally omit wire OutputSchema (registering Out as any with mcp.AddTool)
+	// to cut tools/list Layer 0 token overhead by ~50% while retaining Go Out type safety above.
+	tool.OutputSchema = nil
 
 	mcp.AddTool(s, &tool, wrapper)
 }
@@ -123,6 +129,39 @@ type toolCallLog[In, Out any] struct {
 	out        Out
 	res        *mcp.CallToolResult
 	err        error
+}
+
+// maxDebugPayloadBytes caps debug-logged sanitized payloads so large outputs (e.g. cache_get)
+// do not incur full JSON re-marshaling and secret regex scans when --log-level=debug is active.
+// debugRedactOverlapBytes extends the scanned prefix so tokens straddling the boundary are still redacted.
+const (
+	maxDebugPayloadBytes    = 4096
+	debugRedactOverlapBytes = 256
+)
+
+func sanitizeDebugPayload(v any) any {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return guard.SanitizeForLog(v)
+	}
+	if len(raw) > maxDebugPayloadBytes {
+		scanEnd := min(len(raw), maxDebugPayloadBytes+debugRedactOverlapBytes)
+		redacted := guard.RedactSecretsInString(string(raw[:scanEnd]))
+		preview := truncateUTF8(redacted, maxDebugPayloadBytes)
+		return fmt.Sprintf("<truncated %d bytes: %s...>", len(raw), preview)
+	}
+	return guard.SanitizeForLog(v)
+}
+
+func truncateUTF8(s string, maxBytes int) string {
+	if len(s) <= maxBytes {
+		return s
+	}
+	end := maxBytes
+	for end > 0 && !utf8.RuneStart(s[end]) {
+		end--
+	}
+	return s[:end]
 }
 
 func logToolCall[In, Out any](ctx context.Context, ev toolCallLog[In, Out]) {
@@ -144,8 +183,8 @@ func logToolCall[In, Out any](ctx context.Context, ev toolCallLog[In, Out]) {
 	}
 	ev.logger.DebugContext(ctx, "tool call payload",
 		slog.String("tool", ev.toolName),
-		slog.Any("input", guard.SanitizeForLog(ev.in)),
-		slog.Any("output", guard.SanitizeForLog(ev.out)),
+		slog.Any("input", sanitizeDebugPayload(ev.in)),
+		slog.Any("output", sanitizeDebugPayload(ev.out)),
 		slog.Any("error", errText),
 	)
 }

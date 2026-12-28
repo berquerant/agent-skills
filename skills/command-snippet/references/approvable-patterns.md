@@ -522,19 +522,5 @@ Before presenting an approvable snippet for user execution:
 
 ## 6. Standalone Reference Examples Catalog
 
-For complete, self-contained reference files with ready-to-run scripts, parameter validations, and user pre-execution notice templates across recurring workflows, see the dedicated catalog in [examples/README.md](examples/README.md):
-
-- **GitHub PR & Issue Lifecycle**:
-  - [gh-pr-list.md](examples/gh-pr-list.md): Structured batch PR metadata retrieval.
-  - [gh-pr-merge.md](examples/gh-pr-merge.md): Squash-merge and branch deletion under strict argument validation.
-  - [gh-pr-checks.md](examples/gh-pr-checks.md): Multi-target CI status monitor.
-  - [gh-main-ci.md](examples/gh-main-ci.md): Default branch CI monitoring.
-- **Git Worktree Isolation & Lifecycle**:
-  - [git-worktree-setup.md](examples/git-worktree-setup.md): Remote fetch and isolated worktree creation.
-  - [git-worktree-rebase.md](examples/git-worktree-rebase.md): Worktree rebase onto `origin/main`.
-  - [git-worktree-push.md](examples/git-worktree-push.md): `--force-with-lease` remote push.
-  - [git-worktree-cleanup.md](examples/git-worktree-cleanup.md): Worktree removal and local branch deletion.
-- **Arbitrary-Execution Runner Constraints**:
-  - [uv-run-pytest.md](examples/uv-run-pytest.md): Constraining `uv run` beyond the subcommand to locked `pytest` execution.
-  - [mise-run-task.md](examples/mise-run-task.md): Pinning `mise run` to a single safe verification task (`test`) without dynamic dispatch.
+For complete, ready-to-run templates (GitHub PR/CI lifecycle, Git worktrees, and runner constraints), load [examples/README.md](examples/README.md) on demand and read only the category example you need.
 

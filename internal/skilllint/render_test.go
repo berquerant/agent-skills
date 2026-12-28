@@ -124,4 +124,29 @@ func TestRenderOutputFindingsAndEdgeCases(t *testing.T) {
 		require.NoError(t, err)
 		assert.Contains(t, buf.String(), "No skills found.")
 	})
+
+	t.Run("render markdown informational table for G/I/J", func(t *testing.T) {
+		infoBatch := skilllint.BatchReport{
+			OK:          true,
+			Passed:      true,
+			TotalSkills: 1,
+			Reports: []skilllint.SkillReport{
+				{
+					OK:                true,
+					Passed:            true,
+					SkillName:         "info-skill",
+					TargetDir:         "skills/info-skill",
+					SiblingRefs:       map[string]int{"other": 2},
+					DuplicateHeadings: []string{"## Foo -> a b"},
+					ExternalURLs:      []string{"SKILL.md:10:https://example.com"},
+				},
+			},
+		}
+		var buf bytes.Buffer
+		err := skilllint.RenderMarkdown(&buf, infoBatch, "")
+		require.NoError(t, err)
+		out := buf.String()
+		assert.Contains(t, out, "## Informational Signals (Checks G / I / J)")
+		assert.Contains(t, out, "| info-skill | 1 | 1 | 1 |")
+	})
 }

@@ -139,7 +139,7 @@ func TestManagerVersioningAndGetVerify(t *testing.T) {
 	assert.Contains(t, v1.PreExecutionNotice, "### 📋 Snippet Pre-Execution Notice")
 	assert.Contains(t, v1.PreExecutionNotice, "- **Script**: [agent-skills/feat-snippet-mgr/reusable/inspect_repo_status v1](file://"+wantV1Path+")")
 	assert.NotContains(t, v1.PreExecutionNotice, root)
-	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, v1.NextAction)
+	assert.NotEmpty(t, v1.TempScriptPath)
 
 	v1DiskPath := filepath.Join(root, "agent-skills", "feat-snippet-mgr", "reusable", "inspect_repo_status_v1.sh")
 	infoV1, err := os.Stat(v1DiskPath)
@@ -170,7 +170,7 @@ func TestManagerVersioningAndGetVerify(t *testing.T) {
 	assert.Contains(t, got2.PreExecutionNotice, "### 📋 Snippet Pre-Execution Notice")
 	wantV2Path := snippetmgr.FormatTempScriptPath(snippetmgr.TempScriptPathParams{Project: "agent-skills", Branch: "feat-snippet-mgr", Scope: snippetmgr.ScopeReusable, Name: "inspect_repo_status", Version: 2, SHA256: v2.SHA256})
 	assert.Equal(t, wantV2Path, got2.TempScriptPath)
-	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, got2.NextAction)
+	assert.NotEmpty(t, got2.TempScriptPath)
 
 	got1, err := mgr.Get(snippetmgr.GetInput{
 		Name:    "inspect_repo_status",
@@ -182,8 +182,8 @@ func TestManagerVersioningAndGetVerify(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, got1.Valid)
 	assert.Empty(t, got1.PreExecutionNotice)
-	assert.Empty(t, got1.NextAction)
-	assert.Equal(t, snippetmgr.StatusDeprecated, got1.SelectedVersion.Status)
+	assert.Empty(t, got1.TempScriptPath)
+	assert.Equal(t, snippetmgr.StatusDeprecated, got1.Status)
 
 	// Tamper detection on v2 (content modified outside snippet-manager)
 	v2DiskPath := filepath.Join(root, "agent-skills", "feat-snippet-mgr", "reusable", "inspect_repo_status_v2.sh")
@@ -271,8 +271,15 @@ func TestManagerInvocationAndListing(t *testing.T) {
 		Project: "agent-skills", Branch: "feat/snippet-mgr",
 	})
 	require.NoError(t, err)
-	assert.Equal(t, 1, got.Meta.LatestVersion)
-	assert.Len(t, got.Meta.Invocations, 1)
+	assert.Equal(t, 1, got.LatestVersion)
+	assert.Empty(t, got.Invocations, "invocations omitted unless include_invocations is true")
+	gotWithInv, err := mgr.Get(snippetmgr.GetInput{
+		Name: "inspect_repo_status", Scope: snippetmgr.ScopeReusable,
+		Project: "agent-skills", Branch: "feat/snippet-mgr",
+		IncludeInvocations: true,
+	})
+	require.NoError(t, err)
+	assert.Len(t, gotWithInv.Invocations, 1)
 
 	listed, err := mgr.List(snippetmgr.ListInput{
 		Project: "agent-skills", Scope: snippetmgr.ScopeReusable, Status: snippetmgr.StatusActive,

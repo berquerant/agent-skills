@@ -95,32 +95,66 @@ func (r *docRenderer) buildRepoLocalFlowchart() flowchart {
 	return flowchart{Subgraphs: subgraphs, Edges: edges}
 }
 
+func formatCompactCodeList(items []string) string {
+	if len(items) == 0 {
+		return "—"
+	}
+	if len(items) <= maxCompactListLen {
+		return formatCodeList(items)
+	}
+	return formatCodeList(items[:maxCompactListLen]) + fmt.Sprintf(" (+%d)", len(items)-maxCompactListLen)
+}
+
 func (r *docRenderer) buildDevToolImpactTable() mdTable {
 	g := r.analysis.graph
 	table := mdTable{
 		Headers: []string{
 			"Feature / CLI",
-			"Tool",
-			"Direct Referencing Skills",
-			"2-Hop Impacted Skills (excl. hub pass-through)",
-			"Referencing Repo Docs",
+			"Tool(s)",
+			"Direct Skills",
+			"2-Hop Impact (excl. hubs)",
+			"Docs",
 		},
 	}
 
+	type toolImpactGroup struct {
+		tools    []string
+		direct   []string
+		indirect []string
+		docs     string
+	}
+
 	for _, feat := range g.Features {
+		var groups []toolImpactGroup
+		indexBySig := make(map[string]int)
 		for _, tool := range feat.Tools {
-			direct := r.analysis.skillsUsingTool(tool)
+			direct := set.Sorted(r.analysis.skillsUsingTool(tool))
 			indirect := r.analysis.revAll.TwoHop(TwoHopQuery{
-				Direct:  direct,
+				Direct:  r.analysis.skillsUsingTool(tool),
 				Allowed: r.analysis.allSkills,
 				Hubs:    r.analysis.hubs,
 			})
+			docs := joinOrDash(r.docsReferencing(g.DocToTools, tool))
+			sig := strings.Join(direct, ",") + "\x00" + strings.Join(indirect, ",") + "\x00" + docs
+			if idx, ok := indexBySig[sig]; ok {
+				groups[idx].tools = append(groups[idx].tools, tool)
+				continue
+			}
+			indexBySig[sig] = len(groups)
+			groups = append(groups, toolImpactGroup{
+				tools:    []string{tool},
+				direct:   direct,
+				indirect: indirect,
+				docs:     docs,
+			})
+		}
+		for _, grp := range groups {
 			table.Rows = append(table.Rows, []string{
 				"`" + feat.Name + "`",
-				"`" + tool + "`",
-				formatCodeList(set.Sorted(direct)),
-				formatCodeList(indirect),
-				joinOrDash(r.docsReferencing(g.DocToTools, tool)),
+				formatCodeList(grp.tools),
+				formatCompactCodeList(grp.direct),
+				formatCompactCodeList(grp.indirect),
+				grp.docs,
 			})
 		}
 	}
@@ -151,8 +185,8 @@ func (r *docRenderer) buildDevSkillImpactTable() mdTable {
 		table.Rows = append(table.Rows, []string{
 			r.link(info.RelPath, skill),
 			"`" + info.Scope + "`",
-			formatCodeList(set.Sorted(direct)),
-			formatCodeList(indirect),
+			formatCompactCodeList(set.Sorted(direct)),
+			formatCompactCodeList(indirect),
 			joinOrDash(r.docsReferencing(g.DocToSkills, skill)),
 		})
 	}
@@ -168,14 +202,22 @@ func (r *docRenderer) buildDevReferenceImpactTable() mdTable {
 	for _, ref := range g.AllReferences {
 		var inbound []string
 		for _, src := range set.Sorted(g.RefInbound[ref]) {
-			inbound = append(inbound, r.link(src, src))
+			label := src
+			if parts := strings.Split(src, "/"); len(parts) > 0 {
+				label = parts[len(parts)-1]
+			}
+			inbound = append(inbound, r.link(src, label))
 		}
 		inboundCell := "— (unlinked)"
 		if len(inbound) > 0 {
 			inboundCell = strings.Join(inbound, ", ")
 		}
+		refLabel := ref
+		if _, after, ok := strings.Cut(ref, "/references/"); ok {
+			refLabel = after
+		}
 		table.Rows = append(table.Rows, []string{
-			r.link(ref, ref),
+			r.link(ref, refLabel),
 			referenceOwner(ref),
 			inboundCell,
 		})

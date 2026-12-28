@@ -105,7 +105,7 @@ func (idx *repoIndex) referenceHeadings(skillsRoot, repoRoot string) map[string]
 
 func scanSkillNames(skillsRoot, repoRoot string) []string {
 	seen := set.New[string]()
-	for _, parent := range []string{filepath.Join(repoRoot, "skills"), skillsRoot} {
+	for _, parent := range []string{filepath.Join(repoRoot, "skills"), filepath.Join(repoRoot, ".agent", "skills"), skillsRoot} {
 		entries, err := os.ReadDir(parent)
 		if err != nil {
 			continue

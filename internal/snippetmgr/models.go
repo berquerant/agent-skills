@@ -184,36 +184,59 @@ type CreateOutput struct {
 	BuildCommand       string              `json:"build_command,omitempty"`
 	VerifyCommand      string              `json:"verify_command,omitempty"`
 	PreExecutionNotice string              `json:"pre_execution_notice,omitempty"`
-	NextAction         string              `json:"next_action,omitempty"`
 }
 
 // GetInput defines parameters for snippet_get.
 type GetInput struct {
-	Name        string `json:"name" jsonschema:"Snippet name"`
-	Scope       Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
-	Version     int    `json:"version,omitempty" jsonschema:"Optional version number to inspect (defaults to latest version)"`
-	Project     string `json:"project" jsonschema:"Project slug (use 'global' for shared snippets)"`
-	Branch      string `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
-	ExcludeBody bool   `json:"exclude_body,omitempty" jsonschema:"Omit snippet source code body from the response (default false)"`
+	Name               string `json:"name" jsonschema:"Snippet name"`
+	Scope              Scope  `json:"scope,omitempty" jsonschema:"Snippet scope ('one-off' or 'reusable'; default 'one-off')"`
+	Version            int    `json:"version,omitempty" jsonschema:"Optional version number to inspect (defaults to latest version)"`
+	Project            string `json:"project" jsonschema:"Project slug (use 'global' for shared snippets)"`
+	Branch             string `json:"branch" jsonschema:"Branch slug (forced to 'main' when project is 'global')"`
+	ExcludeBody        bool   `json:"exclude_body,omitempty" jsonschema:"Omit snippet source code body from the response (default false)"`
+	IncludeHistory     bool   `json:"include_history,omitempty" jsonschema:"Include full version history records (default false)"`
+	IncludeInvocations bool   `json:"include_invocations,omitempty" jsonschema:"Include invocation ledger records (default false)"`
 }
 
-// GetOutput returns verified metadata, the selected version record, integrity checks, and snippet body.
+// GetOutput returns a compact verified view of the selected snippet version.
+// Full version history and invocation logs are omitted unless requested via include_history / include_invocations.
 type GetOutput struct {
-	Meta               SnippetMeta    `json:"meta"`
-	SelectedVersion    *VersionRecord `json:"selected_version,omitempty"`
-	Body               string         `json:"body,omitempty"`
-	BodyAvailable      bool           `json:"body_available"`
-	Valid              bool           `json:"valid"`
-	ExpectedSHA256     string         `json:"expected_sha256,omitempty"`
-	ActualSHA256       string         `json:"actual_sha256,omitempty"`
-	Issues             []string       `json:"issues"`
-	TempScriptPath     string         `json:"temp_script_path,omitempty"`
-	TempBinaryPath     string         `json:"temp_binary_path,omitempty"`
-	BuildCommand       string         `json:"build_command,omitempty"`
-	VerifyCommand      string         `json:"verify_command,omitempty"`
-	PreExecutionNotice string         `json:"pre_execution_notice,omitempty"`
-	NextAction         string         `json:"next_action,omitempty"`
+	Name               string             `json:"name"`
+	Project            string             `json:"project"`
+	Branch             string             `json:"branch"`
+	Scope              Scope              `json:"scope"`
+	Language           string             `json:"language"`
+	Extension          string             `json:"extension,omitempty"`
+	Purpose            string             `json:"purpose,omitempty"`
+	AccessMode         AccessMode         `json:"access_mode,omitempty"`
+	LatestVersion      int                `json:"latest_version"`
+	Version            int                `json:"version"`
+	Status             VersionStatus      `json:"status"`
+	AuditLevel         int                `json:"audit_level"`
+	AuditRating        string             `json:"audit_rating,omitempty"`
+	Filename           string             `json:"filename,omitempty"`
+	CreatedAt          string             `json:"created_at,omitempty"`
+	UpdatedAt          string             `json:"updated_at,omitempty"`
+	Body               string             `json:"body,omitempty"`
+	BodyAvailable      bool               `json:"body_available"`
+	Valid              bool               `json:"valid"`
+	ExpectedSHA256     string             `json:"expected_sha256,omitempty"`
+	ActualSHA256       string             `json:"actual_sha256,omitempty"`
+	Issues             []string           `json:"issues"`
+	TempScriptPath     string             `json:"temp_script_path,omitempty"`
+	TempBinaryPath     string             `json:"temp_binary_path,omitempty"`
+	BuildCommand       string             `json:"build_command,omitempty"`
+	VerifyCommand      string             `json:"verify_command,omitempty"`
+	PreExecutionNotice string             `json:"pre_execution_notice,omitempty"`
+	Versions           []VersionRecord    `json:"versions,omitempty"`
+	Invocations        []InvocationRecord `json:"invocations,omitempty"`
 }
+
+// ListDetail values accepted by snippet_list.
+const (
+	ListDetailCompact = "compact"
+	ListDetailFull    = "full"
+)
 
 // ListInput defines parameters for snippet_list.
 type ListInput struct {
@@ -223,16 +246,18 @@ type ListInput struct {
 	Status  VersionStatus `json:"status,omitempty" jsonschema:"Filter by latest version status ('active', 'deprecated', 'cleaned')"`
 	Filter  string        `json:"filter,omitempty" jsonschema:"Optional expr-lang boolean expression (max 1024 bytes). Available fields: name, project, branch, scope, language, extension, purpose, tools, access_mode, categories, args (name, description, required), output, tags (key, value), latest_version, latest_status, latest_audit_level, invocation_count, created_at, updated_at, body."`
 	Limit   int           `json:"limit,omitempty" jsonschema:"Maximum number of snippets to return (default 10, max 50)"`
+	Detail  string        `json:"detail,omitempty" jsonschema:"Response verbosity: 'compact' (default, omits verbose arg descriptions/tags/tools/filename) or 'full'"`
 }
 
-// SnippetSummary is a compact entry returned by snippet_list.
+// SnippetSummary is a managed snippet entry returned by snippet_list.
 type SnippetSummary struct {
 	Name            string        `json:"name"`
 	Project         string        `json:"project"`
-	Branch          string        `json:"branch"`
+	Branch          string        `json:"branch,omitempty"`
 	Scope           Scope         `json:"scope"`
 	Language        string        `json:"language"`
 	Purpose         string        `json:"purpose,omitempty"`
+	ArgNames        []string      `json:"arg_names,omitempty"`
 	Tools           []string      `json:"tools,omitempty"`
 	AccessMode      AccessMode    `json:"access_mode,omitempty"`
 	Categories      []Category    `json:"categories,omitempty"`
@@ -244,7 +269,7 @@ type SnippetSummary struct {
 	LatestFilename  string        `json:"latest_filename,omitempty"`
 	LatestAuditLvl  int           `json:"latest_audit_level"`
 	InvocationCount int           `json:"invocation_count"`
-	UpdatedAt       string        `json:"updated_at"`
+	UpdatedAt       string        `json:"updated_at,omitempty"`
 }
 
 // ListOutput returns matching managed snippets.

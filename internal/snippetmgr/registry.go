@@ -254,7 +254,6 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 			BuildCommand:       guidance.buildCommand,
 			VerifyCommand:      guidance.verifyCommand,
 			PreExecutionNotice: guidance.preExecutionNotice,
-			NextAction:         guidance.nextAction,
 		}
 		return nil
 	})
@@ -284,6 +283,13 @@ func initOrUpdateMeta(loaded *SnippetMeta, p createParams, ts string) SnippetMet
 
 // List scans managed snippets matching optional project, branch, scope, status, and expr filters.
 func (m *Manager) List(in ListInput) (ListOutput, error) {
+	detail := strings.ToLower(strings.TrimSpace(in.Detail))
+	if detail == "" {
+		detail = ListDetailCompact
+	}
+	if detail != ListDetailCompact && detail != ListDetailFull {
+		return ListOutput{}, fmt.Errorf("invalid detail %q (expected compact or full)", in.Detail)
+	}
 	flt, err := newSnippetFilter(snippetFilterInput{
 		Project: in.Project,
 		Branch:  in.Branch,
@@ -332,5 +338,39 @@ func (m *Manager) List(in ListInput) (ListOutput, error) {
 	if summaries == nil {
 		summaries = []SnippetSummary{}
 	}
+	if detail == ListDetailCompact {
+		for i := range summaries {
+			summaries[i] = compactSnippetSummary(summaries[i])
+		}
+	}
 	return ListOutput{Snippets: summaries, Total: total, Truncated: truncated}, nil
+}
+
+func compactSnippetSummary(s SnippetSummary) SnippetSummary {
+	var argNames []string
+	if len(s.Args) > 0 {
+		argNames = make([]string, len(s.Args))
+		for i, a := range s.Args {
+			argNames[i] = a.Name
+		}
+	}
+	branch := s.Branch
+	if s.Project == GlobalProject && branch == GlobalBranch {
+		branch = ""
+	}
+	return SnippetSummary{
+		Name:            s.Name,
+		Project:         s.Project,
+		Branch:          branch,
+		Scope:           s.Scope,
+		Language:        s.Language,
+		Purpose:         s.Purpose,
+		ArgNames:        argNames,
+		AccessMode:      s.AccessMode,
+		LatestVersion:   s.LatestVersion,
+		LatestStatus:    s.LatestStatus,
+		LatestAuditLvl:  s.LatestAuditLvl,
+		InvocationCount: s.InvocationCount,
+		UpdatedAt:       s.UpdatedAt,
+	}
 }

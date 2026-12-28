@@ -106,6 +106,12 @@ while IFS= read -r pkg_dir; do
     printf 'missing or empty README.md: %s\n' "${readme_file}" >&2
     failed=1
   fi
+
+  # Invariant I7: every Go package README must be linked from docs/architecture.md when present.
+  if [ -f "docs/architecture.md" ] && ! grep -Fq "${pkg_dir}/README.md" "docs/architecture.md"; then
+    printf 'missing package README link in docs/architecture.md: %s/README.md (Invariant I7)\n' "${pkg_dir}" >&2
+    failed=1
+  fi
 done < <(find "${target_dirs[@]}" -type f -name '*.go' -exec dirname {} + | LC_ALL=C sort -u)
 
 exit "${failed}"

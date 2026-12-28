@@ -7,7 +7,7 @@ Defines the pluggable feature contract, configuration resolution, safe tool disp
 - Define the `Feature` interface, `Clock` abstraction, runtime `Env`, and deterministic `Registry` with tool-name collision detection.
 - Parse and merge runtime `Config` with precedence `default < AGENT_SKILLS_MCP_* env < CLI flag` via `github.com/berquerant/structconfig` and `github.com/spf13/pflag`.
 - Resolve XDG base directories (`XDG_CACHE_HOME`, `XDG_STATE_HOME`), validate positive numeric limits, verify paths via [`internal/guard`](../guard/README.md) (`CheckPathAllowed`), and probe directory writability fail-fast.
-- Wrap every MCP tool handler with `AddSafeTool` / `AddSafeToolWithMax` for panic recovery, structured invocation logging (with secret redaction on debug payloads), and serialized output size capping (`DefaultMaxOutputBytes = 32 KiB`).
+- Wrap every MCP tool handler with `AddSafeTool` / `AddSafeToolWithMax` for panic recovery, structured invocation logging (with bounded secret redaction on debug payloads), serialized output size capping (`DefaultMaxOutputBytes = 32 KiB`), and compact wire payloads (omitting wire `outputSchema` and emitting JSON once via `TextContent` per Invariant I10).
 - Infer and normalize tool JSON schemas via `NormalizeSchema`, rewriting multi-type arrays (e.g. `["null", "array"]`) into single-type `anyOf` branches while preserving nullability and metadata for strict MCP client portability.
 - Provide standardized closed-world `ToolAnnotations` constructors and embedded Markdown help rendering ([`help.tmpl`](help.tmpl)).
 

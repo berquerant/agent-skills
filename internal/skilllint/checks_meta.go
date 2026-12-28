@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 // Agent Skills Specification bounds (max*) and Layer 1/2 context-budget recommendations (*Recommended*).
@@ -97,7 +98,7 @@ func isReferencedInOtherMarkdown(targetRel, base string, mdContents map[string]s
 
 func checkBFrontmatterName(fmName, dirName string) []Finding {
 	var findings []Finding
-	nameLen := len(fmName)
+	nameLen := utf8.RuneCountInString(fmName)
 	if fmName == "" {
 		findings = append(findings, Finding{
 			Check:    CheckB,
@@ -105,29 +106,30 @@ func checkBFrontmatterName(fmName, dirName string) []Finding {
 			File:     "SKILL.md",
 			Message:  "pattern: FAIL (missing or empty name)",
 		})
-	} else if nameLen > maxSkillNameChars {
-		findings = append(findings, Finding{
-			Check:    CheckB,
-			Severity: SeverityError,
-			File:     "SKILL.md",
-			Message:  fmt.Sprintf("pattern: FAIL (exceeds %d chars: %d)", maxSkillNameChars, nameLen),
-		})
-	} else if !skillNameRegex.MatchString(fmName) {
-		findings = append(findings, Finding{
-			Check:    CheckB,
-			Severity: SeverityError,
-			File:     "SKILL.md",
-			Message:  "pattern: FAIL",
-		})
-	}
-
-	if nameLen < minRecommendedNameChars || nameLen > maxRecommendedNameChars {
-		findings = append(findings, Finding{
-			Check:    CheckB,
-			Severity: SeverityWarning,
-			File:     "SKILL.md",
-			Message:  fmt.Sprintf("name length: WARN (%d chars, recommended %d-%d)", nameLen, minRecommendedNameChars, maxRecommendedNameChars),
-		})
+	} else {
+		if nameLen > maxSkillNameChars {
+			findings = append(findings, Finding{
+				Check:    CheckB,
+				Severity: SeverityError,
+				File:     "SKILL.md",
+				Message:  fmt.Sprintf("pattern: FAIL (exceeds %d chars: %d)", maxSkillNameChars, nameLen),
+			})
+		} else if !skillNameRegex.MatchString(fmName) {
+			findings = append(findings, Finding{
+				Check:    CheckB,
+				Severity: SeverityError,
+				File:     "SKILL.md",
+				Message:  "pattern: FAIL",
+			})
+		}
+		if nameLen < minRecommendedNameChars || nameLen > maxRecommendedNameChars {
+			findings = append(findings, Finding{
+				Check:    CheckB,
+				Severity: SeverityWarning,
+				File:     "SKILL.md",
+				Message:  fmt.Sprintf("name length: WARN (%d chars, recommended %d-%d)", nameLen, minRecommendedNameChars, maxRecommendedNameChars),
+			})
+		}
 	}
 
 	if fmName != dirName {
@@ -143,7 +145,7 @@ func checkBFrontmatterName(fmName, dirName string) []Finding {
 
 func checkCFrontmatterDesc(desc string) []Finding {
 	var findings []Finding
-	descLen := len(desc)
+	descLen := utf8.RuneCountInString(desc)
 	if descLen == 0 {
 		findings = append(findings, Finding{
 			Check:    CheckC,
@@ -226,7 +228,7 @@ func scanMarkdownHeadingsAndSteps(lines []string) markdownStructure {
 	hasVerify := false
 
 	for idx, line := range lines {
-		if strings.HasPrefix(line, "```") {
+		if isFenceDelimiter(line) {
 			inCode = !inCode
 			continue
 		}

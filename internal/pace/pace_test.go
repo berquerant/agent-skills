@@ -108,14 +108,14 @@ func TestPaceWatchDelegatedProbes(t *testing.T) {
 	assert.Equal(t, []string{"log"}, wOut.ProbeGuide.RequiredFields)
 	assert.NotEmpty(t, wOut.ProbeGuide.LogStatHint)
 
-	// Before check interval: ACTIVE with NextProbe
+	// Before check interval: ACTIVE with CheckIntervalSec (no repeated probe prose).
 	live1, err := tr.CheckLiveness(pace.LivenessInput{
 		WatchID: "build-watch",
 		Log:     &pace.FileObservation{Exists: true, SizeBytes: 100, ModTime: "2026-11-15T05:30:00Z"},
 	}, t0.Add(20*time.Second))
 	require.NoError(t, err)
 	assert.Equal(t, pace.LivenessActive, live1.State)
-	require.NotNil(t, live1.NextProbe)
+	assert.Equal(t, wOut.Watch.CheckIntervalSec, live1.CheckIntervalSec)
 
 	// After check interval (65s) with no log change: STALLED
 	live2, err := tr.CheckLiveness(pace.LivenessInput{
@@ -125,7 +125,6 @@ func TestPaceWatchDelegatedProbes(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, pace.LivenessStalled, live2.State)
 	assert.Contains(t, live2.StallReport, "### ⚠️ Command Execution Stall Report")
-	assert.Nil(t, live2.NextProbe)
 
 	// Log growth restores ACTIVE state
 	live3, err := tr.CheckLiveness(pace.LivenessInput{

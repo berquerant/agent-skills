@@ -15,9 +15,9 @@ It scopes the investigation to explicit version axes and the user's target envir
 
 This skill focuses on evaluating external software artifacts and version transitions. For general codebase diagnostics or internal root-cause investigations, use `evidentiary-inquiry`; for triaging and merging open dependency PRs, use `resolve-dependency-prs`; for line-by-line source code vulnerability audits of a local repository, use `code-review`.
 
-This skill directly references two local guides:
-- [evaluation-criteria.md](references/evaluation-criteria.md): Version-axis resolution rules, environment relevance filtering, five-pillar evaluation rubrics, and verdict definitions.
-- [source-and-report-templates.md](references/source-and-report-templates.md): Step 1 scope and source-approval prompt template and Step 5 Markdown report template.
+Load references on demand:
+- [evaluation-criteria.md](references/evaluation-criteria.md): load at Steps 2–4 for version-axis resolution, environment filtering, five-pillar rubrics, and verdict rules.
+- [source-and-report-templates.md](references/source-and-report-templates.md): load at Step 1 for the source-approval prompt and at Step 5 for the report template.
 
 ---
 
@@ -25,7 +25,7 @@ This skill directly references two local guides:
 
 - Read-only access to the current workspace (optional, used for inferring local environment constraints when present).
 - Access to user-approved external query channels (e.g., repository platform CLIs such as `gh` or `glab`, package registry metadata queries, advisory databases, or web search) when online investigation is authorized.
-- Optional: `agent-skills-mcp` (`cache_*` tools) for caching idempotent external metadata responses per cost-aware investigation practices.
+- Optional MCP (`agent-skills-mcp`): Uses `cache_*` tools via `command-cache` when connected for caching idempotent approved remote fetches; if unavailable when the Step 2 Fetch gate triggers, halt and notify the user (skip caching only with explicit user opt-out).
 
 ---
 

@@ -31,10 +31,10 @@ run = "./bin/check-gofmt.sh cmd internal e2e"
 [tasks.check-skills]
 description = "Run automated quality checks across all skills"
 depends = ["mcp:build"]
-run = "./bin/check-skills.sh"
+run = "./bin/check-skills.sh --no-build"
 
 [tasks.check-skill-publish]
-description = "Validate skills for publishing via gh skill"
+description = "Validate skills for publishing via gh skill (requires network/GH auth)"
 run = "gh skill publish --dry-run"
 
 [tasks.check-guidelines]
@@ -61,12 +61,12 @@ run = "golangci-lint run --no-config --build-tags=e2e"
 [tasks."mcp:readme-gen"]
 description = "Generate docs/mcp.md from CLI help output"
 depends = ["mcp:build"]
-run = "./bin/mcp-readme.sh > docs/mcp.md"
+run = "./bin/mcp-readme.sh --no-build > docs/mcp.md"
 
 [tasks."mcp:readme-diff"]
-description = "Verify docs/mcp.md is up to date"
-depends = ["mcp:readme-gen"]
-run = "git diff --exit-code docs/mcp.md"
+description = "Verify docs/mcp.md is up to date without modifying it"
+depends = ["mcp:build"]
+run = "./bin/mcp-readme.sh --no-build | diff -u docs/mcp.md -"
 
 [tasks.lizard]
 description = "Run lizard complexity check"
@@ -129,9 +129,13 @@ depends = ["mcp:readme-gen"]
 run = "go run ./cmd/gen-docs"
 
 [tasks."docs:diff"]
-description = "Verify generated docs and diagram blocks are up to date"
-depends = ["docs:gen"]
-run = "git diff --exit-code docs/reference-graph docs/architecture.md docs/skill-interoperability.md"
+description = "Verify generated docs and diagram blocks are up to date without modifying files"
+depends = ["mcp:readme-diff"]
+run = "go run ./cmd/gen-docs --check"
+
+[tasks."check:offline"]
+description = "Run all offline-safe checks (excludes network-dependent publish and license report checks)"
+depends = ["lint", "check-skills", "check-guidelines", "docs:diff", "mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "mcp:inspector-lint", "lizard", "mcp:test", "mcp:build"]
 
 [tasks.check]
 description = "Run all checks"

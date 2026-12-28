@@ -56,7 +56,8 @@ worktree_path=".git-worktree/${branch_name}"
 
 git fetch origin "${branch_name}"
 mkdir -p "$(dirname "${worktree_path}")"
-git worktree add -B "${branch_name}" "${worktree_path}" "origin/${branch_name}"
+# Safe creation (fails if local branch already exists; use -B only after explicit user confirmation)
+git worktree add -b "${branch_name}" "${worktree_path}" "origin/${branch_name}"
 echo "Worktree created at ${worktree_path}"
 ```
 
@@ -77,7 +78,7 @@ echo "Worktree created at ${worktree_path}"
 
 ## 4. Safety & Side-Effect Evaluation
 
-- **Mutation Scope**: Creates a local worktree directory strictly under `.git-worktree/` and creates or resets the local branch ref to `origin/<branch_name>`. Does not mutate `main` or active workspace files.
+- **Mutation Scope**: Creates a local worktree directory strictly under `.git-worktree/` and creates a new local branch from `origin/<branch_name>` (fails if the branch already exists). Does not mutate `main` or active workspace files.
 - **Path-Traversal & Option Guard**: Rejecting `..` and leading `-` ensures `worktree_path` cannot escape `.git-worktree/` and arguments cannot be parsed as git flags.
 - **Fail-Fast**: `set -euo pipefail` halts execution immediately if `git fetch` fails or `.git-worktree/<branch_name>` already exists.
 

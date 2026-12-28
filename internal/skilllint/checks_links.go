@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/berquerant/agent-skills/internal/guard"
 )
@@ -96,11 +97,15 @@ func checkRelativeLinkTarget(ctx linkCheckContext) (Finding, bool) {
 			Message:  fmt.Sprintf("OUT-OF-SCOPE link target: %s -> %s (escapes skill directory)", ctx.rel, ctx.target),
 		}, true
 	}
-	statErr := ctx.openErr
-	if ctx.root != nil {
-		_, statErr = ctx.root.Stat(relToSkill)
+	if ctx.openErr != nil {
+		return Finding{
+			Check:    CheckE,
+			Severity: SeverityError,
+			File:     ctx.rel,
+			Message:  fmt.Sprintf("OPEN-ROOT error checking link %s -> %s: %v", ctx.rel, ctx.target, ctx.openErr),
+		}, true
 	}
-	if statErr != nil {
+	if _, statErr := ctx.root.Stat(relToSkill); statErr != nil {
 		return Finding{
 			Check:    CheckE,
 			Severity: SeverityError,
@@ -180,14 +185,16 @@ func checkJExternalURLs(allContents map[string]string) []string {
 	return urls
 }
 
+const ignoreCheckKPragma = "<!-- lint:ignore-check K -->"
+
 func checkKCommandAndPromptHygiene(mdContents map[string]string) []Finding {
 	var findings []Finding
 	for _, rel := range sortedMapKeys(mdContents) {
-		base := filepath.Base(rel)
-		if base == "automated-checks.md" || base == "skill-review-checklist.md" {
+		content := mdContents[rel]
+		if strings.Contains(content, ignoreCheckKPragma) {
 			continue
 		}
-		findings = append(findings, inspectFileHygiene(rel, splitLines(mdContents[rel]))...)
+		findings = append(findings, inspectFileHygiene(rel, splitLines(content))...)
 	}
 	return findings
 }
@@ -211,13 +218,14 @@ func inspectFileHygiene(rel string, lines []string) []Finding {
 		}
 		if inSh {
 			trimmed := strings.TrimLeft(line, " \t")
-			if !strings.HasPrefix(trimmed, "#") && len(line) >= maxInlineShellCmdChars {
+			runeLen := utf8.RuneCountInString(line)
+			if !strings.HasPrefix(trimmed, "#") && runeLen >= maxInlineShellCmdChars {
 				findings = append(findings, Finding{
 					Check:    CheckK,
 					Severity: SeverityWarning,
 					File:     rel,
 					Line:     lineNum,
-					Message:  fmt.Sprintf("long inline shell command (%d chars >= %d) in %s:%d", len(line), maxInlineShellCmdChars, rel, lineNum),
+					Message:  fmt.Sprintf("long inline shell command (%d chars >= %d) in %s:%d", runeLen, maxInlineShellCmdChars, rel, lineNum),
 				})
 			}
 			continue

@@ -6,8 +6,16 @@ repo_root="$(cd "${script_dir}/.." && pwd)"
 readonly script_dir repo_root
 readonly mcp_bin="${repo_root}/bin/agent-skills-mcp"
 
+no_build=0
+if [ "${1:-}" = "--no-build" ]; then
+  no_build=1
+  shift
+fi
+
 generate() {
-  (cd "${repo_root}" && go build -o "${mcp_bin}" ./cmd/agent-skills-mcp)
+  if [ "${no_build}" -eq 0 ] || [ ! -x "${mcp_bin}" ]; then
+    (cd "${repo_root}" && go build -o "${mcp_bin}" ./cmd/agent-skills-mcp)
+  fi
   local help_out go_version
   help_out="$("${mcp_bin}" --help)"
   go_version="$(awk '/^go[[:space:]]+/ { print $2; exit }' "${repo_root}/go.mod")"

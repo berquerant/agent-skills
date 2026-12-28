@@ -9,6 +9,8 @@ import (
 	"strings"
 
 	"github.com/goccy/go-yaml"
+	"github.com/goccy/go-yaml/lexer"
+	"github.com/goccy/go-yaml/token"
 )
 
 var (
@@ -92,7 +94,7 @@ func parseFrontmatter(lines []string) (frontmatterData, error) {
 		return frontmatterData{}, fmt.Errorf("frontmatter exceeds max size (%d bytes)", maxFrontmatterBytes)
 	}
 	// Reject YAML anchors/aliases in skill frontmatter to prevent alias-expansion bombs on untrusted repos.
-	if hasYAMLAliasOrAnchor(fmLines) {
+	if hasYAMLAliasOrAnchor(raw) {
 		return frontmatterData{}, fmt.Errorf("YAML anchors and aliases are not allowed in skill frontmatter")
 	}
 	var data frontmatterData
@@ -104,23 +106,15 @@ func parseFrontmatter(lines []string) (frontmatterData, error) {
 	return data, nil
 }
 
-func hasYAMLAliasOrAnchor(lines []string) bool {
-	for _, line := range lines {
-		trimmed := strings.TrimSpace(line)
-		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
-			continue
-		}
-		for tok := range strings.FieldsSeq(trimmed) {
-			if len(tok) > 1 && (tok[0] == '&' || tok[0] == '*') && isYAMLAnchorChar(tok[1]) {
-				return true
-			}
+// hasYAMLAliasOrAnchor inspects YAML lexer tokens so compact forms like `key:&a val` or `[&a]`
+// are caught without false positives inside quoted strings.
+func hasYAMLAliasOrAnchor(raw string) bool {
+	for _, tok := range lexer.Tokenize(raw) {
+		if tok.Type == token.AnchorType || tok.Type == token.AliasType {
+			return true
 		}
 	}
 	return false
-}
-
-func isYAMLAnchorChar(b byte) bool {
-	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
 }
 
 func extractRelativeLinkTargets(lines []string) []string {

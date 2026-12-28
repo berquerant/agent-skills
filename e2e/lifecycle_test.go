@@ -171,7 +171,7 @@ func verifyRestartPersistence(t *testing.T, h *mcpHarness, p persistedHandles) {
 	})
 	assert.True(t, snipOut.Valid)
 	assert.True(t, snipOut.BodyAvailable)
-	assert.Equal(t, p.snippetName, snipOut.Meta.Name)
+	assert.Equal(t, p.snippetName, snipOut.Name)
 	assert.Equal(t, sampleSnippetCode, snipOut.Body)
 	assert.NotEmpty(t, snipOut.TempScriptPath)
 

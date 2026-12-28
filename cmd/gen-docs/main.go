@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -74,36 +75,19 @@ func validateOutDir(raw string) (string, error) {
 	return filepath.ToSlash(clean), nil
 }
 
-func writeRefGraphFiles(repoRoot, outDir string, g *refgraph.Graph) error {
-	root, err := os.OpenRoot(repoRoot)
-	if err != nil {
-		return fmt.Errorf("open repo-root %s: %w", repoRoot, err)
+func collectRefGraphFiles(outDir string, g *refgraph.Graph) map[string][]byte {
+	rendered := refgraph.RenderFiles(g, outDir)
+	out := make(map[string][]byte, len(rendered))
+	for name, content := range rendered {
+		out[filepath.ToSlash(filepath.Join(outDir, name))] = []byte(content)
 	}
-	defer func() { _ = root.Close() }()
-
-	outDirFS := filepath.FromSlash(outDir)
-	if err := root.MkdirAll(outDirFS, docDirPerm); err != nil {
-		return fmt.Errorf("create %s: %w", outDir, err)
-	}
-	files := refgraph.RenderFiles(g, outDir)
-	names := make([]string, 0, len(files))
-	for name := range files {
-		names = append(names, name)
-	}
-	slices.Sort(names)
-	for _, name := range names {
-		dest := filepath.Join(outDirFS, name)
-		if err := root.WriteFile(dest, []byte(files[name]), docFilePerm); err != nil {
-			return fmt.Errorf("write %s: %w", dest, err)
-		}
-	}
-	return nil
+	return out
 }
 
-func syncGeneratedBlocks(repoRoot string, feats collectedFeatures, g *refgraph.Graph) error {
+func collectSyncedBlocks(repoRoot string, feats collectedFeatures, g *refgraph.Graph) (map[string][]byte, error) {
 	root, err := os.OpenRoot(repoRoot)
 	if err != nil {
-		return fmt.Errorf("open repo-root %s: %w", repoRoot, err)
+		return nil, fmt.Errorf("open repo-root %s: %w", repoRoot, err)
 	}
 	defer func() { _ = root.Close() }()
 
@@ -123,21 +107,149 @@ func syncGeneratedBlocks(repoRoot string, feats collectedFeatures, g *refgraph.G
 			replacement: refgraph.RenderCategoryOverview(g.Categories),
 		},
 	}
+	out := make(map[string][]byte, len(updates))
 	for _, u := range updates {
 		relFS := filepath.FromSlash(u.relPath)
 		raw, err := root.ReadFile(relFS)
 		if err != nil {
-			return fmt.Errorf("read %s: %w", u.relPath, err)
+			return nil, fmt.Errorf("read %s: %w", u.relPath, err)
 		}
 		updated, err := refgraph.ReplaceGeneratedBlock(string(raw), u.marker, u.replacement)
 		if err != nil {
-			return fmt.Errorf("update %s: %w", u.relPath, err)
+			return nil, fmt.Errorf("update %s: %w", u.relPath, err)
 		}
-		if err := root.WriteFile(relFS, []byte(updated), docFilePerm); err != nil {
-			return fmt.Errorf("write %s: %w", u.relPath, err)
+		out[u.relPath] = []byte(updated)
+	}
+	return out, nil
+}
+
+func checkGeneratedOutputs(repoRoot string, expected map[string][]byte) error {
+	root, err := os.OpenRoot(repoRoot)
+	if err != nil {
+		return fmt.Errorf("open repo-root %s: %w", repoRoot, err)
+	}
+	defer func() { _ = root.Close() }()
+
+	paths := make([]string, 0, len(expected))
+	for p := range expected {
+		paths = append(paths, p)
+	}
+	slices.Sort(paths)
+
+	var drifted []string
+	for _, relPath := range paths {
+		actual, readErr := root.ReadFile(filepath.FromSlash(relPath))
+		if readErr != nil || string(actual) != string(expected[relPath]) {
+			drifted = append(drifted, relPath)
+		}
+	}
+	if len(drifted) > 0 {
+		return fmt.Errorf("generated documentation is out of date (run `mise run docs:gen`): %s", strings.Join(drifted, ", "))
+	}
+	return nil
+}
+
+func writeRefGraphFiles(repoRoot, outDir string, expected map[string][]byte) error {
+	root, err := os.OpenRoot(repoRoot)
+	if err != nil {
+		return fmt.Errorf("open repo-root %s: %w", repoRoot, err)
+	}
+	defer func() { _ = root.Close() }()
+
+	if err := root.MkdirAll(filepath.FromSlash(outDir), docDirPerm); err != nil {
+		return fmt.Errorf("create %s: %w", outDir, err)
+	}
+	return writeExpectedFiles(root, expected)
+}
+
+func writeExpectedFiles(root *os.Root, expected map[string][]byte) error {
+	paths := make([]string, 0, len(expected))
+	for p := range expected {
+		paths = append(paths, p)
+	}
+	slices.Sort(paths)
+	for _, relPath := range paths {
+		dest := filepath.FromSlash(relPath)
+		if err := root.WriteFile(dest, expected[relPath], docFilePerm); err != nil {
+			return fmt.Errorf("write %s: %w", relPath, err)
 		}
 	}
 	return nil
+}
+
+func syncGeneratedBlocks(repoRoot string, expected map[string][]byte) error {
+	root, err := os.OpenRoot(repoRoot)
+	if err != nil {
+		return fmt.Errorf("open repo-root %s: %w", repoRoot, err)
+	}
+	defer func() { _ = root.Close() }()
+	return writeExpectedFiles(root, expected)
+}
+
+func mergeMaps(parts ...map[string][]byte) map[string][]byte {
+	out := make(map[string][]byte)
+	for _, m := range parts {
+		maps.Copy(out, m)
+	}
+	return out
+}
+
+func executeTargets(repoRoot, cleanOutDir string, feats collectedFeatures, wantRef, wantSync bool) error {
+	g, err := refgraph.Scan(refgraph.ScanOptions{
+		RepoRoot:       repoRoot,
+		Features:       feats.all,
+		ExcludeDocsDir: cleanOutDir,
+	})
+	if err != nil {
+		return err
+	}
+	if wantSync {
+		syncFiles, err := collectSyncedBlocks(repoRoot, feats, g)
+		if err != nil {
+			return err
+		}
+		if err := syncGeneratedBlocks(repoRoot, syncFiles); err != nil {
+			return err
+		}
+		// When running both targets, rescan after syncing docs/ so reference-graph pages
+		// immediately reflect updated generated blocks in a single invocation.
+		if wantRef {
+			g, err = refgraph.Scan(refgraph.ScanOptions{
+				RepoRoot:       repoRoot,
+				Features:       feats.all,
+				ExcludeDocsDir: cleanOutDir,
+			})
+			if err != nil {
+				return err
+			}
+		}
+	}
+	if wantRef {
+		return writeRefGraphFiles(repoRoot, cleanOutDir, collectRefGraphFiles(cleanOutDir, g))
+	}
+	return nil
+}
+
+func checkTargets(repoRoot, cleanOutDir string, feats collectedFeatures, wantRef, wantSync bool) error {
+	g, err := refgraph.Scan(refgraph.ScanOptions{
+		RepoRoot:       repoRoot,
+		Features:       feats.all,
+		ExcludeDocsDir: cleanOutDir,
+	})
+	if err != nil {
+		return err
+	}
+	var refFiles, syncFiles map[string][]byte
+	if wantRef {
+		refFiles = collectRefGraphFiles(cleanOutDir, g)
+	}
+	if wantSync {
+		syncFiles, err = collectSyncedBlocks(repoRoot, feats, g)
+		if err != nil {
+			return err
+		}
+	}
+	return checkGeneratedOutputs(repoRoot, mergeMaps(refFiles, syncFiles))
 }
 
 func run(args []string) error {
@@ -145,6 +257,7 @@ func run(args []string) error {
 	repoRoot := fs.String("repo-root", ".", "Path to the repository root")
 	outDir := fs.String("out-dir", defaultOutDir, "Output directory relative to repo-root")
 	target := fs.String("target", targetAll, "Generation target: all, refgraph, or sync")
+	checkOnly := fs.Bool("check", false, "Verify generated outputs match disk without modifying any files")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -155,30 +268,16 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-
 	feats, err := collectFeatures(*repoRoot)
 	if err != nil {
 		return err
 	}
-	g, err := refgraph.Scan(refgraph.ScanOptions{
-		RepoRoot:       *repoRoot,
-		Features:       feats.all,
-		ExcludeDocsDir: cleanOutDir,
-	})
-	if err != nil {
-		return err
+	wantRef := *target == targetAll || *target == targetRefGraph
+	wantSync := *target == targetAll || *target == targetSync
+	if *checkOnly {
+		return checkTargets(*repoRoot, cleanOutDir, feats, wantRef, wantSync)
 	}
-	if *target == targetAll || *target == targetRefGraph {
-		if err := writeRefGraphFiles(*repoRoot, cleanOutDir, g); err != nil {
-			return err
-		}
-	}
-	if *target == targetAll || *target == targetSync {
-		if err := syncGeneratedBlocks(*repoRoot, feats, g); err != nil {
-			return err
-		}
-	}
-	return nil
+	return executeTargets(*repoRoot, cleanOutDir, feats, wantRef, wantSync)
 }
 
 func main() {

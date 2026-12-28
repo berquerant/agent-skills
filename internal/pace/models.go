@@ -89,21 +89,24 @@ type TickInput struct {
 	CyclicError bool     `json:"cyclic_error,omitempty" jsonschema:"True if this step encountered a repeated/cyclic test or command failure"`
 }
 
-// PaceEvaluation holds the result of pace_tick, pace_status, or pace_reset.
+// PaceEvaluation holds the flat result of pace_tick, pace_status, or pace_reset without duplicating Session.
 type PaceEvaluation struct {
-	OK               bool       `json:"ok"`
-	PaceID           string     `json:"pace_id"`
-	Status           PaceStatus `json:"status"`
-	ElapsedSec       int        `json:"elapsed_sec"`
-	TimeLimitSec     int        `json:"time_limit_sec"`
-	RemainingSec     int        `json:"remaining_sec"`
-	NonEditCalls     int        `json:"non_edit_calls"`
-	CallLimit        int        `json:"call_limit"`
-	RemainingCalls   int        `json:"remaining_calls"`
-	LastEditedFile   string     `json:"last_edited_file,omitempty"`
-	Reasons          []string   `json:"reasons"`
-	CheckpointReport string     `json:"checkpoint_report,omitempty"`
-	Session          Session    `json:"session"`
+	OK                  bool       `json:"ok"`
+	PaceID              string     `json:"pace_id"`
+	Status              PaceStatus `json:"status"`
+	Profile             Profile    `json:"profile,omitempty"`
+	Mode                ExecMode   `json:"mode,omitempty"`
+	ElapsedSec          int        `json:"elapsed_sec"`
+	TimeLimitSec        int        `json:"time_limit_sec"`
+	RemainingSec        int        `json:"remaining_sec"`
+	NonEditCalls        int        `json:"non_edit_calls"`
+	CallLimit           int        `json:"call_limit"`
+	RemainingCalls      int        `json:"remaining_calls"`
+	ConsecutiveFailures int        `json:"consecutive_failures,omitempty"`
+	LastEditedFile      string     `json:"last_edited_file,omitempty"`
+	LastNote            string     `json:"last_note,omitempty"`
+	Reasons             []string   `json:"reasons"`
+	CheckpointReport    string     `json:"checkpoint_report,omitempty"`
 }
 
 // StatusInput defines parameters for pace_status.
@@ -191,18 +194,19 @@ type LivenessInput struct {
 	Artifact *FileObservation    `json:"artifact,omitempty" jsonschema:"Host-collected artifact modification timestamp"`
 }
 
-// LivenessOutput holds the classified liveness state, diagnostic report, and next probe guide.
+// LivenessOutput holds the classified liveness state and diagnostic report.
+// Static probe instructions are returned once from pace_watch instead of repeated on every poll.
 type LivenessOutput struct {
-	OK          bool          `json:"ok"`
-	WatchID     string        `json:"watch_id"`
-	State       LivenessState `json:"state"`
-	ElapsedSec  int           `json:"elapsed_sec"`
-	IdleSec     int           `json:"idle_sec"`
-	CPU         float64       `json:"cpu_percent"`
-	RSSKB       int64         `json:"rss_kb"`
-	LogAdvanced bool          `json:"log_advanced"`
-	Reasons     []string      `json:"reasons"`
-	StallReport string        `json:"stall_report,omitempty"`
-	NextProbe   *ProbeGuide   `json:"next_probe,omitempty"`
-	Watch       WatchEntry    `json:"watch"`
+	OK               bool          `json:"ok"`
+	WatchID          string        `json:"watch_id"`
+	State            LivenessState `json:"state"`
+	CheckIntervalSec int           `json:"check_interval_sec"`
+	ElapsedSec       int           `json:"elapsed_sec"`
+	IdleSec          int           `json:"idle_sec"`
+	CPU              float64       `json:"cpu_percent"`
+	RSSKB            int64         `json:"rss_kb"`
+	LogAdvanced      bool          `json:"log_advanced"`
+	Reasons          []string      `json:"reasons"`
+	StallReport      string        `json:"stall_report,omitempty"`
+	Watch            WatchEntry    `json:"watch"`
 }

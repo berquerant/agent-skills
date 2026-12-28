@@ -99,9 +99,16 @@ func maxPredicateNestingDepth(node ast.Node, current int) int {
 	return best
 }
 
+// exprChildNodes enumerates all child AST nodes across expr-lang v1.18 node types
+// so nesting limits cannot be bypassed by wrapping predicates in arrays, maps, let-bindings, or calls.
 func exprChildNodes(node ast.Node) []ast.Node {
 	switch n := node.(type) {
 	case *ast.BuiltinNode:
+		if n.Map != nil {
+			out := make([]ast.Node, 0, len(n.Arguments)+1)
+			out = append(out, n.Arguments...)
+			return append(out, n.Map)
+		}
 		return n.Arguments
 	case *ast.PredicateNode:
 		return []ast.Node{n.Node}
@@ -111,6 +118,33 @@ func exprChildNodes(node ast.Node) []ast.Node {
 		return []ast.Node{n.Node}
 	case *ast.ConditionalNode:
 		return []ast.Node{n.Cond, n.Exp1, n.Exp2}
+	default:
+		return exprContainerChildNodes(node)
+	}
+}
+
+func exprContainerChildNodes(node ast.Node) []ast.Node {
+	switch n := node.(type) {
+	case *ast.ArrayNode:
+		return n.Nodes
+	case *ast.MapNode:
+		return n.Pairs
+	case *ast.PairNode:
+		return []ast.Node{n.Key, n.Value}
+	case *ast.VariableDeclaratorNode:
+		return []ast.Node{n.Value, n.Expr}
+	case *ast.SequenceNode:
+		return n.Nodes
+	case *ast.CallNode:
+		out := make([]ast.Node, 0, len(n.Arguments)+1)
+		out = append(out, n.Callee)
+		return append(out, n.Arguments...)
+	case *ast.ChainNode:
+		return []ast.Node{n.Node}
+	case *ast.MemberNode:
+		return []ast.Node{n.Node, n.Property}
+	case *ast.SliceNode:
+		return []ast.Node{n.Node, n.From, n.To}
 	default:
 		return nil
 	}

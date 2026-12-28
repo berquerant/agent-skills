@@ -11,12 +11,6 @@ import (
 // TempScriptPrefix is the fixed host directory prefix used for staging verified snippets prior to execution.
 const TempScriptPrefix = "/tmp/agent-skills-snippets"
 
-// NextActionExecuteSnippet instructs the caller to stage an interpreted snippet (.sh/.py) atomically under TempScriptPrefix and execute it directly.
-const NextActionExecuteSnippet = "Verify /tmp/agent-skills-snippets is a non-symlink directory owned by the current user (mode 0700), stage the verified snippet body atomically at temp_script_path (mode 0500), emit pre_execution_notice in assistant text (keeping the staged script link and formatting any file or directory paths in Arguments and Side-Effects & Safety as clickable Markdown file:// links), and execute temp_script_path (or emit pre_execution_notice together with user-notification first, then execute on the next turn) WITHOUT yielding a plain-text turn to the user."
-
-// NextActionExecuteGoSnippet instructs the caller to stage a verified .go snippet, compile it reproducibly with its source SHA-256 embedded in the Go build ID, verify the build ID, and execute the fixed-prefix binary directly.
-const NextActionExecuteGoSnippet = "Verify /tmp/agent-skills-snippets is a non-symlink directory owned by the current user (mode 0700), stage the verified Go source atomically at temp_script_path (mode 0400), verify any existing temp_binary_path via verify_command (output must equal the source sha256) or compile reproducibly via build_command and chmod 0500 temp_binary_path, emit pre_execution_notice in assistant text (keeping the staged .go source link, expected buildid/SHA-256, and clickable file:// links in Arguments and Side-Effects & Safety), and execute temp_binary_path directly (or emit pre_execution_notice together with user-notification first, then execute on the next turn) WITHOUT yielding a plain-text turn to the user."
-
 // TempScriptPathParams identifies a snippet version for formatting its deterministic host staging path.
 type TempScriptPathParams struct {
 	Project   string
