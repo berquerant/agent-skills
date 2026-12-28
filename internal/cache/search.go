@@ -3,6 +3,7 @@ package cache
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -10,13 +11,14 @@ import (
 // Bounds for cache_search keep bounded slices and regex matches well inside default MCP output
 // caps (32 KiB) and LLM context windows while allowing callers to inspect large cached outputs.
 const (
-	defaultSearchMaxLines   = 100
-	maxSearchLines          = 500
-	defaultSearchMaxMatches = 50
-	maxSearchMatches        = 200
-	maxSearchContextLines   = 20
-	maxSearchLineBytes      = 2000
-	maxSearchResultBytes    = 24 * 1024
+	defaultSearchMaxLines         = 100
+	maxSearchLines                = 500
+	defaultSearchMaxMatches       = 50
+	maxSearchMatches              = 200
+	maxSearchContextLines         = 20
+	maxSearchLineBytes            = 2000
+	maxSearchResultBytes          = 24 * 1024
+	searchJSONObjectOverheadBytes = 64 // Estimated per-entry JSON key/delimiter overhead for budget accounting.
 )
 
 // SearchInput holds parameters for cache_search.
@@ -212,7 +214,7 @@ func sliceLines(lines []string, startLine, maxLines int) ([]SearchMatch, int, bo
 		if lineClipped {
 			truncated = true
 		}
-		escapedLen := estimateJSONStringBytes(text)
+		escapedLen := estimateJSONStringBytes(text) + searchJSONObjectOverheadBytes
 		if len(matches) > 0 && usedBytes+escapedLen > maxSearchResultBytes {
 			truncated = true
 			break
@@ -230,6 +232,7 @@ func regexSearchLines(lines []string, opts normalizedSearchOpts) ([]SearchMatch,
 	matches := []SearchMatch{}
 	totalMatched := 0
 	truncated := false
+	budgetExhausted := false
 	usedBytes := 0
 
 	for i := opts.startLine - 1; i < len(lines); i++ {
@@ -237,17 +240,18 @@ func regexSearchLines(lines []string, opts normalizedSearchOpts) ([]SearchMatch,
 			continue
 		}
 		totalMatched++
-		if len(matches) >= opts.maxMatches {
+		if len(matches) >= opts.maxMatches || budgetExhausted {
 			truncated = true
 			continue
 		}
 		m, matchBytes, clipped := buildRegexMatch(lines, i, opts.contextLines)
-		if clipped {
-			truncated = true
-		}
 		if len(matches) > 0 && usedBytes+matchBytes > maxSearchResultBytes {
 			truncated = true
+			budgetExhausted = true
 			continue
+		}
+		if clipped {
+			truncated = true
 		}
 		usedBytes += matchBytes
 		matches = append(matches, m)
@@ -255,9 +259,16 @@ func regexSearchLines(lines []string, opts normalizedSearchOpts) ([]SearchMatch,
 	return matches, totalMatched, truncated
 }
 
+type contextCollectSpec struct {
+	lines        []string
+	matchIdx     int
+	contextLines int
+	budgetBytes  int
+}
+
 func buildRegexMatch(lines []string, idx, contextLines int) (SearchMatch, int, bool) {
 	lineText, clipped := clipLineBytes(lines[idx], maxSearchLineBytes)
-	totalBytes := estimateJSONStringBytes(lineText)
+	totalBytes := estimateJSONStringBytes(lineText) + searchJSONObjectOverheadBytes
 	m := SearchMatch{
 		LineNumber: idx + 1,
 		Line:       lineText,
@@ -266,21 +277,72 @@ func buildRegexMatch(lines []string, idx, contextLines int) (SearchMatch, int, b
 		return m, totalBytes, clipped
 	}
 
-	beforeStart := max(0, idx-contextLines)
-	for b := beforeStart; b < idx; b++ {
-		t, c := clipLineBytes(lines[b], maxSearchLineBytes)
-		clipped = clipped || c
-		totalBytes += estimateJSONStringBytes(t)
-		m.Before = append(m.Before, SearchContextLine{LineNumber: b + 1, Line: t})
+	remaining := maxSearchResultBytes - totalBytes
+	if remaining <= 0 {
+		return m, totalBytes, true
 	}
-	afterEnd := min(len(lines)-1, idx+contextLines)
-	for a := idx + 1; a <= afterEnd; a++ {
-		t, c := clipLineBytes(lines[a], maxSearchLineBytes)
-		clipped = clipped || c
-		totalBytes += estimateJSONStringBytes(t)
-		m.After = append(m.After, SearchContextLine{LineNumber: a + 1, Line: t})
-	}
+
+	before, beforeBytes, beforeClipped := collectContextBefore(contextCollectSpec{
+		lines:        lines,
+		matchIdx:     idx,
+		contextLines: contextLines,
+		budgetBytes:  remaining / 2,
+	})
+	m.Before = before
+	totalBytes += beforeBytes
+	clipped = clipped || beforeClipped
+
+	after, afterBytes, afterClipped := collectContextAfter(contextCollectSpec{
+		lines:        lines,
+		matchIdx:     idx,
+		contextLines: contextLines,
+		budgetBytes:  maxSearchResultBytes - totalBytes,
+	})
+	m.After = after
+	totalBytes += afterBytes
+	clipped = clipped || afterClipped
+
 	return m, totalBytes, clipped
+}
+
+func collectContextBefore(spec contextCollectSpec) ([]SearchContextLine, int, bool) {
+	beforeStart := max(0, spec.matchIdx-spec.contextLines)
+	var before []SearchContextLine
+	usedBytes := 0
+	clipped := false
+	// Collect from nearest preceding line outward so tight budgets keep closest context.
+	for b := spec.matchIdx - 1; b >= beforeStart; b-- {
+		t, c := clipLineBytes(spec.lines[b], maxSearchLineBytes)
+		entryBytes := estimateJSONStringBytes(t) + searchJSONObjectOverheadBytes
+		if usedBytes+entryBytes > spec.budgetBytes {
+			clipped = true
+			break
+		}
+		clipped = clipped || c
+		usedBytes += entryBytes
+		before = append(before, SearchContextLine{LineNumber: b + 1, Line: t})
+	}
+	slices.Reverse(before)
+	return before, usedBytes, clipped
+}
+
+func collectContextAfter(spec contextCollectSpec) ([]SearchContextLine, int, bool) {
+	afterEnd := min(len(spec.lines)-1, spec.matchIdx+spec.contextLines)
+	var after []SearchContextLine
+	usedBytes := 0
+	clipped := false
+	for a := spec.matchIdx + 1; a <= afterEnd; a++ {
+		t, c := clipLineBytes(spec.lines[a], maxSearchLineBytes)
+		entryBytes := estimateJSONStringBytes(t) + searchJSONObjectOverheadBytes
+		if usedBytes+entryBytes > spec.budgetBytes {
+			clipped = true
+			break
+		}
+		clipped = clipped || c
+		usedBytes += entryBytes
+		after = append(after, SearchContextLine{LineNumber: a + 1, Line: t})
+	}
+	return after, usedBytes, clipped
 }
 
 func splitPayloadLines(payload string) []string {

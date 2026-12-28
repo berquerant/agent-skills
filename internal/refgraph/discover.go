@@ -1,15 +1,17 @@
 package refgraph
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
 )
 
-func discoverSkills(absRoot string) (map[string]SkillInfo, error) {
+func discoverSkills(root *os.Root) (map[string]SkillInfo, error) {
 	found := make(map[string]SkillInfo)
 	roots := []struct {
 		rel   string
@@ -19,9 +21,8 @@ func discoverSkills(absRoot string) (map[string]SkillInfo, error) {
 		{".agent/skills", ScopeRepoLocal},
 	}
 	for _, r := range roots {
-		base := filepath.Join(absRoot, r.rel)
-		entries, err := os.ReadDir(base)
-		if os.IsNotExist(err) {
+		entries, err := fs.ReadDir(root.FS(), r.rel)
+		if errors.Is(err, fs.ErrNotExist) {
 			continue
 		}
 		if err != nil {
@@ -31,25 +32,22 @@ func discoverSkills(absRoot string) (map[string]SkillInfo, error) {
 			if !entry.IsDir() {
 				continue
 			}
-			skillDir := filepath.Join(base, entry.Name())
-			skillMD := filepath.Join(skillDir, "SKILL.md")
-			if _, err := os.Stat(skillMD); err != nil {
+			skillDir := path.Join(r.rel, entry.Name())
+			skillMD := path.Join(skillDir, "SKILL.md")
+			info, err := root.Stat(filepath.FromSlash(skillMD))
+			if err != nil || info.IsDir() {
 				continue
 			}
-			refs, err := collectMarkdownFiles(absRoot, filepath.Join(skillDir, "references"))
-			if err != nil {
-				return nil, err
-			}
-			relPath, err := relPOSIX(absRoot, skillMD)
+			refs, err := collectMarkdownFiles(root, path.Join(skillDir, "references"))
 			if err != nil {
 				return nil, err
 			}
 			if prev, exists := found[entry.Name()]; exists {
-				return nil, fmt.Errorf("duplicate skill name %q at %s and %s", entry.Name(), prev.RelPath, relPath)
+				return nil, fmt.Errorf("duplicate skill name %q at %s and %s", entry.Name(), prev.RelPath, skillMD)
 			}
 			found[entry.Name()] = SkillInfo{
 				Name:       entry.Name(),
-				RelPath:    relPath,
+				RelPath:    skillMD,
 				Scope:      r.scope,
 				References: refs,
 			}
@@ -58,34 +56,35 @@ func discoverSkills(absRoot string) (map[string]SkillInfo, error) {
 	return found, nil
 }
 
-func collectMarkdownFiles(absRoot, dir string) ([]string, error) {
-	if _, err := os.Stat(dir); os.IsNotExist(err) {
+func collectMarkdownFiles(root *os.Root, relDir string) ([]string, error) {
+	if _, err := root.Stat(filepath.FromSlash(relDir)); errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
+	} else if err != nil {
+		return nil, fmt.Errorf("stat %s: %w", relDir, err)
 	}
 	var out []string
-	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, walkErr error) error {
+	err := fs.WalkDir(root.FS(), relDir, func(p string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
 		if !d.IsDir() && strings.HasSuffix(d.Name(), ".md") {
-			rel, err := relPOSIX(absRoot, path)
-			if err != nil {
-				return err
+			// Verify target via *os.Root so symlinks escaping the repository root are excluded.
+			if info, statErr := root.Stat(filepath.FromSlash(p)); statErr == nil && info.Mode().IsRegular() {
+				out = append(out, p)
 			}
-			out = append(out, rel)
 		}
 		return nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("walk %s: %w", dir, err)
+		return nil, fmt.Errorf("walk %s: %w", relDir, err)
 	}
 	slices.Sort(out)
 	return out, nil
 }
 
-func parseAgentsCategories(agentsPath string) ([]CategoryGroup, error) {
-	raw, err := os.ReadFile(agentsPath)
-	if os.IsNotExist(err) {
+func parseAgentsCategories(root *os.Root) ([]CategoryGroup, error) {
+	raw, err := root.ReadFile("AGENTS.md")
+	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
 	if err != nil {
@@ -124,14 +123,14 @@ func parseAgentsCategories(agentsPath string) ([]CategoryGroup, error) {
 	return groups, nil
 }
 
-func discoverRepoDocs(absRoot, excludePrefix string) ([]string, error) {
+func discoverRepoDocs(root *os.Root, excludePrefix string) ([]string, error) {
 	var docs []string
 	for _, name := range []string{"AGENTS.md", "README.md"} {
-		if _, err := os.Stat(filepath.Join(absRoot, name)); err == nil {
+		if info, err := root.Stat(name); err == nil && !info.IsDir() {
 			docs = append(docs, name)
 		}
 	}
-	docFiles, err := collectMarkdownFiles(absRoot, filepath.Join(absRoot, docsDir))
+	docFiles, err := collectMarkdownFiles(root, docsDir)
 	if err != nil {
 		return nil, err
 	}
@@ -142,12 +141,4 @@ func discoverRepoDocs(absRoot, excludePrefix string) ([]string, error) {
 	}
 	slices.Sort(docs)
 	return docs, nil
-}
-
-func relPOSIX(absRoot, target string) (string, error) {
-	rel, err := filepath.Rel(absRoot, target)
-	if err != nil {
-		return "", err
-	}
-	return filepath.ToSlash(rel), nil
 }

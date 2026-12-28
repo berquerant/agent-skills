@@ -29,6 +29,7 @@ Scans repository skills (`skills/`, `.agent/skills/`), live MCP feature registra
 
 ## Invariants & Security Boundaries
 
+- **Directory Containment (`os.OpenRoot`)**: `Scan` opens `RepoRoot` with `os.OpenRoot` (`*os.Root`) and confines all directory walks, link resolutions (`filepath.IsLocal` + `root.Stat`), and file reads inside the repository root, blocking symlink escapes and parent traversal.
 - **Read-Only Scanning**: `Scan` only reads repository files and never mutates the filesystem or executes external commands (`os/exec` / network-free).
 - **Deterministic Output**: All discovered skills, edges, tables, and Mermaid subgraphs are sorted deterministically so repeated runs produce byte-identical Markdown.
 - **Fail-Fast Marker Sync**: `ReplaceGeneratedBlock` rejects missing, reversed, or malformed `BEGIN/END GENERATED` markers instead of silently overwriting surrounding prose.

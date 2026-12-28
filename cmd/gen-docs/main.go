@@ -49,8 +49,13 @@ func collectFeatures(repoRoot string) (collectedFeatures, error) {
 		})
 	}
 	allSpecs := slices.Clone(mcpSpecs)
+	root, err := os.OpenRoot(repoRoot)
+	if err != nil {
+		return collectedFeatures{}, fmt.Errorf("open repo-root %s: %w", repoRoot, err)
+	}
+	defer func() { _ = root.Close() }()
 	// Include the standalone linter CLI only when its cmd/ directory exists in repoRoot.
-	if info, err := os.Stat(filepath.Join(repoRoot, "cmd", standaloneLintCLI)); err == nil && info.IsDir() {
+	if info, err := root.Stat(filepath.Join("cmd", standaloneLintCLI)); err == nil && info.IsDir() {
 		allSpecs = append(allSpecs, refgraph.FeatureSpec{
 			Name:  standaloneLintCLI,
 			Tools: []string{standaloneLintCLI},

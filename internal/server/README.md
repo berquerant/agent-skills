@@ -8,7 +8,7 @@ Assembles a configured `mcp.Server` instance, structured logger, and active feat
 - Configure `log/slog` text logging targeting `stderr` or an explicit `--log-file` (`0600`).
 - Construct the default [`feature.Registry`](../feature/README.md) wiring all 7 built-in features in `feature.FeatureNames` canonical order ([`cache`](../cache/README.md), [`task-dag`](../taskdag/README.md), [`snippet-analyzer`](../snippet/README.md), [`snippet-manager`](../snippetmgr/README.md), [`checkpoint`](../checkpoint/README.md), [`pace-guard`](../pace/README.md), and [`worktree`](../worktree/README.md)) when no custom registry is supplied.
 - Register enabled features onto the underlying `github.com/modelcontextprotocol/go-sdk/mcp` server and emit a single startup summary line to the log writer.
-- Resolve build version metadata from `-ldflags` or `runtime/debug.ReadBuildInfo`.
+- Retrieve build version metadata via [`internal/buildinfo`](../buildinfo/README.md) (`buildinfo.Version()`).
 - Manage clean teardown of active features and any opened log file via `Instance.Close()`.
 
 ## Key Exported API
@@ -29,7 +29,7 @@ Assembles a configured `mcp.Server` instance, structured logger, and active feat
 
 - **Never write to `stdout`**: Startup summaries and structured logs go strictly to `errOut` (default `os.Stderr`) or `cfg.LogFile`.
 - **Fail-fast cleanup**: If registry setup or feature registration fails after opening `cfg.LogFile`, `New` closes the file handle before returning the error.
-- **Strict schema compliance**: [`schema_test.go`](schema_test.go) enforces that no tool input or output schema emits untyped wildcards.
+- **Strict schema compliance & compact wire payload**: [`schema_test.go`](schema_test.go) enforces that no tool input schema emits untyped wildcards, wire `outputSchema` stays omitted (`nil`), and `tools/list` stays within the Invariant I10 size budget (`<= 40 KiB`).
 
 ## File Layout
 

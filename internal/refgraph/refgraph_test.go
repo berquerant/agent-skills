@@ -236,3 +236,45 @@ func TestSplitCategory(t *testing.T) {
 		})
 	}
 }
+
+func TestScanContainmentRejectsEscapingSymlinks(t *testing.T) {
+	outside := t.TempDir()
+	outsideFile := filepath.Join(outside, "secret.md")
+	if err := os.WriteFile(outsideFile, []byte("Mentions `beta`.\n"), 0o600); err != nil {
+		t.Fatalf("write outside file: %v", err)
+	}
+
+	t.Run("ignores escaping symlink references and parent traversal links", func(t *testing.T) {
+		root := t.TempDir()
+		writeTestFile(t, root, "skills/alpha/SKILL.md", "---\nname: alpha\ndescription: Alpha\n---\n# Alpha\nSee [escape](references/escape.md) and [outside](../../../secret.md).\n")
+		writeTestFile(t, root, "skills/beta/SKILL.md", "---\nname: beta\ndescription: Beta\n---\n# Beta\n")
+		refsDir := filepath.Join(root, "skills", "alpha", "references")
+		if err := os.MkdirAll(refsDir, 0o755); err != nil {
+			t.Fatalf("mkdir refs: %v", err)
+		}
+		if err := os.Symlink(outsideFile, filepath.Join(refsDir, "escape.md")); err != nil {
+			t.Fatalf("symlink escape.md: %v", err)
+		}
+
+		g, err := Scan(ScanOptions{RepoRoot: root})
+		if err != nil {
+			t.Fatalf("Scan failed: %v", err)
+		}
+		if len(g.AllReferences) != 0 {
+			t.Errorf("escaping symlink reference should be excluded, got %v", g.AllReferences)
+		}
+		if g.SkillToSkills["alpha"].Has("beta") {
+			t.Errorf("escaping symlink content must not be read into SkillToSkills")
+		}
+	})
+
+	t.Run("rejects escaping symlink for AGENTS.md", func(t *testing.T) {
+		root := t.TempDir()
+		if err := os.Symlink(outsideFile, filepath.Join(root, "AGENTS.md")); err != nil {
+			t.Fatalf("symlink AGENTS.md: %v", err)
+		}
+		if _, err := Scan(ScanOptions{RepoRoot: root}); err == nil {
+			t.Fatalf("expected Scan to fail on escaping AGENTS.md symlink")
+		}
+	})
+}
