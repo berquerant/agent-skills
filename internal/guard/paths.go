@@ -1,11 +1,14 @@
 package guard
 
 import (
+	"errors"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 )
 
 const maxSymlinkHops = 16
@@ -27,8 +30,9 @@ func IsSensitivePath(filePath string) (bool, string) {
 	if trimmed == "" {
 		return false, ""
 	}
-	normalized := strings.ReplaceAll(filepath.Clean(trimmed), `\`, "/")
-	baseLower := strings.ToLower(filepath.Base(normalized))
+	// Normalize backslashes before cleaning so POSIX slash+dot segments (e.g. a\.git\./config) collapse properly.
+	normalized := path.Clean(strings.ReplaceAll(trimmed, `\`, "/"))
+	baseLower := strings.ToLower(path.Base(normalized))
 
 	if SensitiveFilenames.Has(baseLower) {
 		return true, formatRuleReason(fmt.Sprintf("sensitive filename %q", baseLower), sensitiveFilenamesReason)
@@ -54,7 +58,11 @@ func CheckPathAllowed(filePath string) error {
 	if sensitive, reason := IsSensitivePath(target); sensitive {
 		return fmt.Errorf("access to sensitive path %q is denied (%s)", filePath, reason)
 	}
-	if resolved := resolveSymlinksBestEffort(target); resolved != "" && resolved != target {
+	resolved, resolveErr := resolveSymlinksBestEffort(target)
+	if resolveErr != nil {
+		return fmt.Errorf("access to path %q is denied (%w)", filePath, resolveErr)
+	}
+	if resolved != "" && resolved != target {
 		if sensitive, reason := IsSensitivePath(resolved); sensitive {
 			return fmt.Errorf("access to sensitive symlink target %q is denied (%s)", filePath, reason)
 		}
@@ -62,17 +70,17 @@ func CheckPathAllowed(filePath string) error {
 	return nil
 }
 
-func resolveSymlinksBestEffort(filePath string) string {
+func resolveSymlinksBestEffort(filePath string) (string, error) {
 	return resolveSymlinksWithDepth(filePath, 0)
 }
 
-func resolveSymlinksWithDepth(filePath string, depth int) string {
+func resolveSymlinksWithDepth(filePath string, depth int) (string, error) {
 	if depth > maxSymlinkHops {
-		return ""
+		return "", fmt.Errorf("symlink resolution exceeded max depth %d (possible symlink loop)", maxSymlinkHops)
 	}
 	trimmed := strings.TrimSpace(filePath)
 	if trimmed == "" {
-		return ""
+		return "", nil
 	}
 	curr := filepath.Clean(trimmed)
 	var suffix []string
@@ -81,7 +89,9 @@ func resolveSymlinksWithDepth(filePath string, depth int) string {
 			for _, s := range slices.Backward(suffix) {
 				resolved = filepath.Join(resolved, s)
 			}
-			return resolved
+			return resolved, nil
+		} else if errors.Is(err, syscall.ELOOP) || strings.Contains(err.Error(), "too many links") {
+			return "", fmt.Errorf("symlink loop detected while resolving %q", curr)
 		} else if os.IsNotExist(err) {
 			if info, lErr := os.Lstat(curr); lErr == nil && info.Mode()&os.ModeSymlink != 0 {
 				if linkTarget, rErr := os.Readlink(curr); rErr == nil {
@@ -97,7 +107,7 @@ func resolveSymlinksWithDepth(filePath string, depth int) string {
 		}
 		parent := filepath.Dir(curr)
 		if parent == curr {
-			return ""
+			return "", nil
 		}
 		suffix = append(suffix, filepath.Base(curr))
 		curr = parent

@@ -193,6 +193,25 @@ func TestHTTPHealthzAndSecurity(t *testing.T) {
 	}
 }
 
+func TestHTTPRequestBodyLimit(t *testing.T) {
+	inst, _ := newHTTPTestInstance(t)
+	ts := httptest.NewServer(inst.NewHTTPHandler())
+	t.Cleanup(ts.Close)
+
+	oversized := bytes.NewReader(bytes.Repeat([]byte("a"), 17*1024*1024))
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, ts.URL+feature.DefaultHTTPPath, oversized)
+	require.NoError(t, err)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json, text/event-stream")
+
+	resp, err := ts.Client().Do(req)
+	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
+
+	assert.GreaterOrEqual(t, resp.StatusCode, http.StatusBadRequest)
+	assert.Less(t, resp.StatusCode, http.StatusInternalServerError)
+}
+
 func TestHTTPServeListenerGracefulShutdown(t *testing.T) {
 	inst, logBuf := newHTTPTestInstance(t)
 	var lc net.ListenConfig

@@ -46,12 +46,12 @@
     },
     {
       "name": "SSH directory",
-      "pattern": "(?i)(^|/)(\\.ssh/[^/]+.*)$",
+      "pattern": "(?i)(^|/)(\\.ssh(/.*)?)$",
       "reason": "contains SSH private keys, host configs, or authorized keys"
     },
     {
       "name": "GnuPG directory",
-      "pattern": "(?i)(^|/)(\\.gnupg/[^/]+.*)$",
+      "pattern": "(?i)(^|/)(\\.gnupg(/.*)?)$",
       "reason": "contains GPG private keyrings and trust databases"
     },
     {
@@ -88,6 +88,16 @@
       "name": "Git repository config",
       "pattern": "(?i)(^|/)(\\.git/config)$",
       "reason": "may contain embedded remote credentials or repository-level hooks"
+    },
+    {
+      "name": "Git global config",
+      "pattern": "(?i)(^|/)(\\.config/git/config)$",
+      "reason": "may contain global credentials, signing keys, or rewrite/hook directives"
+    },
+    {
+      "name": "Shell startup config",
+      "pattern": "(?i)(^|/)(\\.(bashrc|bash_profile|zshrc|zprofile|profile))$",
+      "reason": "acts as a user persistence point executed on shell startup"
     },
     {
       "name": "Git hooks directory",

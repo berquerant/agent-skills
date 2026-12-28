@@ -56,7 +56,7 @@ The linter runs read-only inspection commands and prints a structured report cov
 - **Criteria**: Uses loosely coupled sequential hand-offs (manual check); zero mandatory nested subroutine calls (manual check); zero cross-skill `references/` or auxiliary file links (active out-of-scope Markdown links fail Check E `[F]`, while raw or fenced-block `../<sibling>/` patterns raise Check G warnings `[W]` and fail under `--strict`).
 
 ### H. Repository Registration (Dimension 5)
-- **Check**: Locates the repository root and checks registration counts across `README.md`, `AGENTS.md`, and `skills/skill-router/references/intent-matrix.md` when present.
+- **Check**: Locates the repository root and checks registration counts across default docs (`README.md`, `AGENTS.md`) plus any opt-in `--registration-doc` paths (for example, `bin/check-skills.sh` passes `--registration-doc=skills/skill-router/references/intent-matrix.md`).
 - **Criteria**: Registered across repository skill tables, architecture diagrams, and routing matrices `[W]`.
 
 ### I. Cross-Skill Duplicate Reference Headings (Dimension 5)

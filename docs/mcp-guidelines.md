@@ -78,8 +78,12 @@ flowchart TD
   When reading, writing, or inspecting files within a target directory (e.g. `CacheDir`, `StateDir`, or target workspaces), always use Go's `os.OpenRoot` (`*os.Root`) to guarantee directory containment and prevent directory traversal or symlink escapes.
 - **Shared Strict Guarding (`internal/guard`)**:
   All MCP tools must consistently validate file paths and text inputs using the shared guard package:
-  - `guard.CheckPathAllowed`: Rejects access to sensitive system and user directories (e.g. SSH keys, cloud credentials, shell histories, system roots, certificates).
+  - `guard.CheckPathAllowed`: Rejects access to sensitive system and user directories (e.g. SSH keys, cloud credentials, shell startup configs, git configs/hooks, system roots, certificates). Normalize slashes (`\` → `/`) before `path.Clean`, and fail closed on symlink loops or depth-limit exhaustion.
   - `guard.CheckNoSecrets`: Rejects high-entropy API tokens, private keys, and credential headers before writing state or logs.
+- **Transport & Resource-Bound Invariants**:
+  - HTTP transport endpoints must cap request body sizes (`http.MaxBytesReader`), set header/body read timeouts without breaking SSE responses, and emit a warning when binding to a non-loopback address without authentication.
+  - Parsers, expression evaluators, and append-only journals must enforce explicit bounds (nesting depth, frontmatter/task/title/journal size limits, and rejection of YAML anchors/aliases on untrusted inputs).
+  - External reusable workflows called via `jobs.<id>.uses` in `.github/workflows/*.yml` must be pinned to a full 40-character commit SHA (with a version comment), and multi-arch manifest merges must verify per-arch Cosign-signed digests before signing the merged manifest.
 - **Safe Persistence & Memory Caps**:
   All file persistence operations must use atomic file writes (`store.WriteAtomicRoot` / `store.WriteJSONAtomicRoot`, and `store.WriteAtomic`), temporary file cleanups, and cross-process file locks (`store.FileLock` / `store.LockPool`). Decompression streams (such as zstd) must enforce maximum decoder memory limits to prevent compression bomb exploits.
 - **No Real Names, Paths, or Configurations in Commits**:
@@ -132,6 +136,7 @@ flowchart TD
   - `mise run lint` (`shellcheck` and `shfmt`)
   - `mise run check-skills` (`bin/check-skills.sh`)
   - `mise run check-skill-publish` (`gh skill publish --dry-run`)
+  - `mise run check-guidelines` (`bin/check-guidelines.sh`, enforcing I4/I5 parity, `AGENTS.md` ≤ 120 lines, and SHA-pinned reusable workflows)
   - `mise run docs:gen` / `mise run docs:diff` (regenerates `docs/reference-graph/` and synced Mermaid blocks in `docs/architecture.md` and `docs/skill-interoperability.md` via `go run ./cmd/gen-docs` and verifies zero drift)
   - `mise run mcp:build` (`go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp` and `go build -o bin/agent-skills-lint ./cmd/agent-skills-lint`)
   - `mise run mcp:test` (`go test -cover -race ./...`)
@@ -142,6 +147,7 @@ flowchart TD
   - `mise run mcp:file-lines` (`./bin/check-file-lines.sh 400 cmd internal e2e`)
   - `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh cmd internal e2e`)
   - `mise run mcp:inspector-lint` (`./bin/check-mcp-inspector.sh bin/agent-skills-mcp`, via `@modelcontextprotocol/inspector`)
+  - `mise run mcp:check-licenses` (`./bin/license.sh check` and `NOTICE` diff verification)
   - `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (regenerates and checks `docs/mcp.md`)
   - `mise run lizard` (complexity check)
 

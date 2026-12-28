@@ -36,7 +36,7 @@ func DetectFetchFilterPipeline(code, lang string) (FetchFilterPipeline, bool) {
 	if err != nil {
 		return FetchFilterPipeline{}, false
 	}
-	return findFetchFilterInNode(tree.Root())
+	return findFetchFilterInNode(tree.Root(), 0)
 }
 
 // FormatCacheFilterAdvisory formats an actionable non-blocking advisory
@@ -52,8 +52,8 @@ func FormatCacheFilterAdvisory(match FetchFilterPipeline) string {
 	)
 }
 
-func findFetchFilterInNode(n syntaxtree.Node) (FetchFilterPipeline, bool) {
-	if n == nil {
+func findFetchFilterInNode(n syntaxtree.Node, depth int) (FetchFilterPipeline, bool) {
+	if n == nil || depth > maxASTWalkDepth {
 		return FetchFilterPipeline{}, false
 	}
 	if n.Kind() == syntaxtree.KindPipeline {
@@ -62,7 +62,7 @@ func findFetchFilterInNode(n syntaxtree.Node) (FetchFilterPipeline, bool) {
 		}
 	}
 	for _, ch := range n.Children() {
-		if match, ok := findFetchFilterInNode(ch); ok {
+		if match, ok := findFetchFilterInNode(ch, depth+1); ok {
 			return match, true
 		}
 	}
@@ -76,7 +76,7 @@ func matchFetchFilterPipeline(n syntaxtree.Node) (FetchFilterPipeline, bool) {
 	}
 	fetchCmd := ""
 	for _, stage := range children {
-		cmd := extractStageCommandName(stage)
+		cmd := extractStageCommandName(stage, 0)
 		if cmd == "" {
 			continue
 		}
@@ -96,8 +96,8 @@ func matchFetchFilterPipeline(n syntaxtree.Node) (FetchFilterPipeline, bool) {
 	return FetchFilterPipeline{}, false
 }
 
-func extractStageCommandName(stage syntaxtree.Node) string {
-	if stage == nil {
+func extractStageCommandName(stage syntaxtree.Node, depth int) string {
+	if stage == nil || depth > maxASTWalkDepth {
 		return ""
 	}
 	if stage.Kind() == syntaxtree.KindCall {
@@ -106,7 +106,7 @@ func extractStageCommandName(stage syntaxtree.Node) string {
 		}
 	}
 	for _, ch := range stage.Children() {
-		if name := extractStageCommandName(ch); name != "" {
+		if name := extractStageCommandName(ch, depth+1); name != "" {
 			return name
 		}
 	}

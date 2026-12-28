@@ -18,3 +18,14 @@ func TestListRejectsRangeOperatorInExprFilter(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "range operator")
 }
+
+func TestListRejectsDeeplyNestedPredicatesInExprFilter(t *testing.T) {
+	mgr, err := snippetmgr.NewManager(t.TempDir())
+	require.NoError(t, err)
+
+	_, err = mgr.List(snippetmgr.ListInput{
+		Filter: `any(tools, any(tools, any(tools, # != "")))`,
+	})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "nesting depth")
+}

@@ -19,7 +19,7 @@ jobs:
     name: Go CI
     permissions:
       contents: read
-    uses: berquerant/reusable-workflows/.github/workflows/go-mise-ci.yml@v0.12.0
+    uses: berquerant/reusable-workflows/.github/workflows/go-mise-ci.yml@b173690fd11d4aca518041f6298c0f09b877b56a # v0.14.0
     with:
       lint-command: mise run mcp:lint
       test-command: mise run mcp:test
@@ -51,8 +51,29 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Check guidelines
+        run: mise run check-guidelines
+
       - name: Check generated docs
         run: mise run docs:diff
+
+  vulncheck:
+    name: Vulnerability Check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run govulncheck
+        uses: berquerant/govulncheck-action@v1.0.5
+        with:
+          checkout: false
+          go-version-file: go.mod
 
   docker-build:
     name: Docker Build
@@ -67,7 +88,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup buildx
-        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.12.0
+        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.14.0
 
       - name: Setup mise
         uses: jdx/mise-action@v5.7.0
@@ -79,4 +100,4 @@ jobs:
     name: Verify actions.lock
     permissions:
       contents: read
-    uses: berquerant/reusable-workflows/.github/workflows/actions-lock-verify.yml@v0.12.0
+    uses: berquerant/reusable-workflows/.github/workflows/actions-lock-verify.yml@b173690fd11d4aca518041f6298c0f09b877b56a # v0.14.0

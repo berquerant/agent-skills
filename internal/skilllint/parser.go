@@ -79,18 +79,48 @@ func extractFrontmatterLines(lines []string) []string {
 	return nil
 }
 
+// maxFrontmatterBytes caps YAML frontmatter size to limit untrusted-input parsing overhead.
+const maxFrontmatterBytes = 16 * 1024
+
 func parseFrontmatter(lines []string) (frontmatterData, error) {
 	fmLines := extractFrontmatterLines(lines)
 	if len(fmLines) == 0 {
 		return frontmatterData{}, nil
 	}
+	raw := strings.Join(fmLines, "\n")
+	if len(raw) > maxFrontmatterBytes {
+		return frontmatterData{}, fmt.Errorf("frontmatter exceeds max size (%d bytes)", maxFrontmatterBytes)
+	}
+	// Reject YAML anchors/aliases in skill frontmatter to prevent alias-expansion bombs on untrusted repos.
+	if hasYAMLAliasOrAnchor(fmLines) {
+		return frontmatterData{}, fmt.Errorf("YAML anchors and aliases are not allowed in skill frontmatter")
+	}
 	var data frontmatterData
-	if err := yaml.Unmarshal([]byte(strings.Join(fmLines, "\n")), &data); err != nil {
+	if err := yaml.Unmarshal([]byte(raw), &data); err != nil {
 		return frontmatterData{}, err
 	}
 	data.Name = strings.TrimSpace(data.Name)
 	data.Description = strings.TrimSpace(strings.Join(strings.Fields(data.Description), " "))
 	return data, nil
+}
+
+func hasYAMLAliasOrAnchor(lines []string) bool {
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		for tok := range strings.FieldsSeq(trimmed) {
+			if len(tok) > 1 && (tok[0] == '&' || tok[0] == '*') && isYAMLAnchorChar(tok[1]) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func isYAMLAnchorChar(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
 }
 
 func extractRelativeLinkTargets(lines []string) []string {
