@@ -8,5 +8,18 @@
   ],
   "postUpdateOptions": [
     "gomodTidy"
+  ],
+  "packageRules": [
+    {
+      "description": "Require manual review for license checking tools",
+      "automerge": false,
+      "matchDatasources": [
+        "go"
+      ],
+      "matchPackageNames": [
+        "github.com/google/go-licenses/v2",
+        "github.com/google/licenseclassifier/v2"
+      ]
+    }
   ]
 }

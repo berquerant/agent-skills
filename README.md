@@ -129,6 +129,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 ├── .goreleaser.yml               # GoReleaser configuration for MCP server and linter binaries
 ├── .mise.toml                    # Tool configuration and mise tasks
 ├── LICENSE                       # MIT License
+├── NOTICE                        # Third-party licenses report for Go binaries (generated via mcp:notice)
 ├── renovate.json                 # Renovate configuration
 └── README.md
 ```
@@ -270,6 +271,9 @@ mise run docs:gen
 
 # Regenerate docs/mcp.md from CLI flags
 mise run mcp:readme-gen
+
+# Regenerate NOTICE third-party licenses report
+mise run mcp:notice
 
 # Run all checks (lint + check-skills + check-skill-publish + docs:diff + mcp)
 mise run check

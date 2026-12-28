@@ -21,3 +21,4 @@ Dockerfile
 docker-bake.hcl
 renovate.json
 LICENSE
+NOTICE

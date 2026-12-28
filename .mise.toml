@@ -81,9 +81,23 @@ description = "Verify MCP tool schemas pass @modelcontextprotocol/inspector stri
 depends = ["mcp:build"]
 run = "./bin/check-mcp-inspector.sh bin/agent-skills-mcp"
 
+[tasks."mcp:notice"]
+description = "Generate NOTICE third-party licenses report"
+run = "./bin/license.sh report > NOTICE"
+
+[tasks."mcp:check-licenses"]
+description = "Verify NOTICE is up to date and check third-party licenses"
+run = """
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+./bin/license.sh report > "$tmp"
+diff -u NOTICE "$tmp"
+./bin/license.sh check
+"""
+
 [tasks."mcp:lint"]
 description = "Run all lint and doc checks on Go packages"
-depends = ["mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "mcp:inspector-lint", "lizard"]
+depends = ["mcp:check-licenses", "mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "mcp:inspector-lint", "lizard"]
 
 [tasks."mcp:test"]
 description = "Run agent-skills-mcp tests with coverage and race detector"
