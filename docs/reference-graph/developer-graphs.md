@@ -308,6 +308,7 @@ flowchart LR
         T_worktree_resolve_path(["worktree_resolve_path"])
     end
     subgraph Skills ["Referencing Skills"]
+        S_agent_skills_setup["agent-skills-setup"]
         S_command_snippet["command-snippet"]
         S_cross_repo_worktree["cross-repo-worktree"]
         S_edit_paced_execution["edit-paced-execution"]
@@ -318,6 +319,7 @@ flowchart LR
         S_snippet_review["snippet-review"]
         S_task_dependency_pipeline["task-dependency-pipeline"]
     end
+    T_agent_skills_lint --> S_agent_skills_setup
     T_snippet_audit --> S_command_snippet
     T_worktree_parse_list --> S_cross_repo_worktree
     T_worktree_plan_commands --> S_cross_repo_worktree

@@ -56,7 +56,6 @@ type executionGuidance struct {
 	buildCommand       string
 	verifyCommand      string
 	preExecutionNotice string
-	nextAction         string
 }
 
 // buildExecutionGuidance derives the host staging path, Pre-Execution Notice,
@@ -82,13 +81,11 @@ func buildExecutionGuidance(meta SnippetMeta, ver VersionRecord) executionGuidan
 		Extension: ext,
 	})
 	invocationPath := FormatTempBinaryPath(tempPath)
-	nextAction := NextActionExecuteSnippet
 	var tempBinaryPath, buildCmd, verifyCmd, sourceSHA string
 	if ext == ".go" {
 		tempBinaryPath = invocationPath
 		buildCmd = FormatGoBuildCommand(tempPath, invocationPath, ver.SHA256)
 		verifyCmd = FormatGoVerifyCommand(invocationPath)
-		nextAction = NextActionExecuteGoSnippet
 		sourceSHA = ver.SHA256
 	}
 	scriptLabel := fmt.Sprintf("%s/%s/%s/%s v%d", meta.Project, meta.Branch, meta.Scope, meta.Name, ver.Version)
@@ -108,7 +105,6 @@ func buildExecutionGuidance(meta SnippetMeta, ver VersionRecord) executionGuidan
 			AccessMode:     meta.AccessMode,
 			Args:           meta.Args,
 		}),
-		nextAction: nextAction,
 	}
 }
 

@@ -313,7 +313,7 @@ func validateSetSensitivity(in SetInput) error {
 	if err := validatePathArgs(in.Dir, in.Args); err != nil {
 		return err
 	}
-	texts := []string{in.Type, in.Dir, in.Name, in.Stdout, in.Stderr}
+	texts := []string{in.Key, in.Type, in.Dir, in.Name, in.Stdout, in.Stderr}
 	texts = append(texts, in.Args...)
 	if in.StatusString != nil {
 		texts = append(texts, *in.StatusString)

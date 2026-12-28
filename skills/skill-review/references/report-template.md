@@ -28,7 +28,7 @@ Output all file paths, line ranges, and URLs as clean, accessible Markdown links
 | Broken / absolute links | `<none / list>` |
 | Non-executable scripts | `<none / n/a / list>` |
 | Sibling references | `<skill: count, ...>` |
-| Repository registration | `<README: n, AGENTS.md: n, intent-matrix.md: n>` |
+| Repository registration | `<README: n, AGENTS.md: n, docs/skill-interoperability.md: n, intent-matrix.md: n>` |
 | Duplicate reference headings | `<none / list>` |
 | External hyperlinks | `<none / annotated human-only citations>` |
 | Command & prompt hygiene | `<OK / WARN list>` |
@@ -99,7 +99,7 @@ Output all file paths, line ranges, and URLs as clean, accessible Markdown links
 
 ## Repository-Level Issues
 
-- `<Registration gaps across README.md, AGENTS.md, or intent-matrix.md; Layer 1 token budget totals; diagram mismatches>`
+- `<Registration gaps across README.md, AGENTS.md, docs/skill-interoperability.md, or intent-matrix.md; Layer 1 token budget totals; diagram mismatches>`
 
 ## Prioritized Backlog
 

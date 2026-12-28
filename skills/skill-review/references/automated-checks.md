@@ -28,23 +28,23 @@ The linter runs read-only inspection commands and prints a structured report cov
 ## Checks Summary and Criteria
 
 ### A. Inventory, Size & Unreferenced Files (Dimensions 2 & 6)
-- **Check**: Lists all files in the skill directory, counts lines in `SKILL.md` and `references/*.md`, and verifies that every auxiliary file (`references/`, `scripts/`, `examples/`, `resources/`) is referenced directly from `SKILL.md`.
+- **Check**: Lists all files in the skill directory, counts lines in `SKILL.md`, and verifies that every auxiliary file (`references/`, `scripts/`, `examples/`, `resources/`) is referenced directly from `SKILL.md`.
 - **Criteria**: `SKILL.md` line count under 500 lines `[F]`; 80–250 lines recommended `[W]`. Zero unreferenced (orphan) auxiliary files `[W]`.
 
 ### B. Frontmatter `name` (Dimension 3)
-- **Check**: Validates regex `^[a-z0-9]+(-[a-z0-9]+)*$`, length bounds, and exact match with the parent directory name.
-- **Criteria**: 1–64 characters, valid pattern, and exact directory match `[F]`. Recommended 3–30 characters `[W]`.
+- **Check**: Validates regex `^[a-z0-9]+(-[a-z0-9]+)*$`, length bounds (in Unicode runes), and exact match with the parent directory name.
+- **Criteria**: 1–64 characters, valid pattern, and exact directory match `[F]`. Recommended 3–30 characters (when non-empty) `[W]`.
 
 ### C. Frontmatter `description` & Layer 1 Budget (Dimensions 1 & 3)
-- **Check**: Extracts `description`, computes character length, and checks the trigger opener clause.
+- **Check**: Extracts `description`, computes Unicode character length, and checks the trigger opener clause.
 - **Criteria**: Non-empty, 1–1024 characters `[F]`. Recommended 100–350 characters to preserve Layer 1 startup context budget `[W]`. Starts with `Use this skill when/to/for ...` `[W]`.
 
 ### D. Section Structure, Top-Loaded Workflow & Verify Checkpoints (Dimensions 2 & 3)
-- **Check**: Prints section headings with line numbers, checks that `## Step 1` starts at or before line 100, verifies that `## Guidelines` is the final top-level section, and confirms that every `## Step N` section contains an explicit `Verify:` checkpoint.
+- **Check**: Checks that `## Step 1` starts at or before line 100, verifies that `## Guidelines` is the final top-level section, and confirms that every `## Step N` section contains an explicit `Verify:` checkpoint.
 - **Criteria**: Every step ends with an observable `Verify:` checkpoint `[F]`. `## Step 1` begins within the first 100 lines `[W]`. Standard section ordering ending with `## Guidelines` followed `[W]`.
 
 ### E. Links, Path Portability & Credential Sanitization (Dimension 2)
-- **Check**: Validates internal relative markdown links outside code blocks (verifying both target existence and that resolved paths stay within the skill directory boundary), scans for hardcoded absolute or machine-specific paths, and scans for high-entropy secret/credential patterns.
+- **Check**: Validates internal relative Markdown links outside code blocks (verifying both target existence and that resolved paths stay within the skill directory boundary), scans Markdown files for hardcoded absolute or machine-specific paths, and runs regex-based secret/credential pattern detection (`guard.ScanTextForSecrets`).
 - **Criteria**: Zero broken relative links, zero out-of-scope relative links escaping the skill directory, zero machine-specific paths, and zero committed secret/credential patterns `[F]`. Never commit real names, host-specific paths, internal hostnames, or actual environment configs/credentials even as examples; always use synthetic placeholders or relative paths.
 
 ### F. Script Permissions (Dimension 2)
@@ -68,9 +68,9 @@ The linter runs read-only inspection commands and prints a structured report cov
 - **Criteria**: Reports discovered external URLs as informational metadata for manual review; core procedures and specifications must stay self-contained locally, and any external URLs must remain human-only citations with a version/verification note.
 
 ### K. Inline Shell Command Modularity & Prompt Hygiene (Dimension 3)
-- **Check**: Scans fenced shell code blocks (`sh`, `bash`, `zsh`) for non-comment single-line commands reaching or exceeding 120 characters and flags manual chain-of-thought phrases (`think step by step`).
-- **Criteria**: Inline shell examples remain concise (< 120 characters, < 4 chained operators, < 3 lines) and delegate complex logic to `scripts/`, and verification relies on `Verify:` contracts rather than manual CoT `[W]`.
+- **Check**: Scans fenced shell code blocks (`sh`, `bash`, `zsh`) for non-comment single-line commands reaching or exceeding 120 Unicode characters (unless the file contains `<!-- lint:ignore-check K -->`) and flags manual chain-of-thought phrases (`think step by step`).
+- **Criteria**: Automated check enforces single-line length (< 120 characters) and absence of manual CoT `[W]`; keep inline shell examples under 4 chained operators and under 3 lines during manual review, delegating complex logic to `scripts/`.
 
 ### L. Protocol Gates & Threshold Deduplication (Dimensions 4 & 5, Opt-In via `--protocol-rules`)
-- **Check**: Enabled when `--protocol-rules=<path>` supplies a declarative JSON rules file (skipped by default so external skills without `agent-skills-mcp` are unaffected). Evaluates `prose_forbidden_patterns` outside fenced code blocks (e.g., duplicated inline shell thresholds `≥120` / `120 chars`) and `gate_requirements` in `SKILL.md` (e.g., `cache_get` when invoking remote fetch CLIs, `snippet_check_inline` when referencing `command-snippet`). Each rule requires a non-empty `reason` field explaining why the violation is flagged, which is appended to the finding message.
-- **Criteria**: Repository-specific protocol rules live in declarative JSON (e.g., `.agent/protocol-rules.json`), numeric shell thresholds live exclusively in `command-snippet` (and `skill-review` check docs), and skills performing shell/remote fetches include point-of-use MCP tool-call gates `[W]`.
+- **Check**: Enabled when `--protocol-rules=<path>` supplies a declarative JSON rules file (skipped by default so external skills without `agent-skills-mcp` are unaffected). Evaluates `prose_forbidden_patterns` outside fenced code blocks (e.g., duplicated inline shell thresholds `≥120` / `120 chars`) and `gate_requirements` in `SKILL.md` with configurable `scope` (`body` default strips frontmatter and HTML comments while keeping code fences; `prose` also strips code fences; `raw` inspects full file). Repository rules in `.agent/protocol-rules.json` enforce `remote-fetch-cache-gate` (`cache_get`), `shell-snippet-gate` (`snippet_check_inline`), and `untrusted-data-prompt-injection-guard` (`untrusted data`). Each rule requires a non-empty `reason` field explaining why the violation is flagged, which is appended to the finding message.
+- **Criteria**: Repository-specific protocol rules live in declarative JSON (e.g., `.agent/protocol-rules.json`), numeric shell thresholds live exclusively in `command-snippet` (and `skill-review` check docs), and skills performing shell/remote fetches or ingesting untrusted text include point-of-use gates `[W]`.

@@ -13,7 +13,7 @@ license: MIT
 Use this skill when conducting investigations, root cause analyses, technical evaluations, or fact-finding tasks where precision, traceability, version accuracy, and verifiable evidence are required.
 Before exploring, the agent analyzes ambiguous requests to clarify core premises with the user and agrees upon information sources. During investigation, it pins every fact to an exact version, examines feature deltas and unresolved or recently resolved issues across surrounding versions, verifies all findings before presenting them, clearly separates observed facts from inferences, and explains the logical deduction behind every judgment.
 
-For premise clarification checklists, source scoping formats, version delta matrices, and reporting templates, refer to [source-scoping-and-verification.md](references/source-scoping-and-verification.md).
+Load on demand: [source-scoping-and-verification.md](references/source-scoping-and-verification.md) at Step 1 for premise/source-scoping templates and at Step 4 for version-delta and reporting matrices.
 
 ---
 

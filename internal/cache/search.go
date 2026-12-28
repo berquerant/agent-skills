@@ -187,6 +187,20 @@ func executeLineSearch(lines []string, opts normalizedSearchOpts) ([]SearchMatch
 	return regexSearchLines(lines, opts)
 }
 
+func estimateJSONStringBytes(s string) int {
+	// Account for quotes, backslashes, newlines, control chars, and encoding/json HTML escapes (<, >, &).
+	extra := 0
+	for i := range len(s) {
+		b := s[i]
+		if b == '"' || b == '\\' || b == '\n' || b == '\r' || b == '\t' {
+			extra++
+		} else if b < 0x20 || b == '<' || b == '>' || b == '&' {
+			extra += 5 // \u00XX
+		}
+	}
+	return len(s) + extra
+}
+
 func sliceLines(lines []string, startLine, maxLines int) ([]SearchMatch, int, bool) {
 	startIdx := startLine - 1
 	endIdx := min(len(lines), startIdx+maxLines)
@@ -198,11 +212,12 @@ func sliceLines(lines []string, startLine, maxLines int) ([]SearchMatch, int, bo
 		if lineClipped {
 			truncated = true
 		}
-		if len(matches) > 0 && usedBytes+len(text) > maxSearchResultBytes {
+		escapedLen := estimateJSONStringBytes(text)
+		if len(matches) > 0 && usedBytes+escapedLen > maxSearchResultBytes {
 			truncated = true
 			break
 		}
-		usedBytes += len(text)
+		usedBytes += escapedLen
 		matches = append(matches, SearchMatch{
 			LineNumber: i + 1,
 			Line:       text,
@@ -242,7 +257,7 @@ func regexSearchLines(lines []string, opts normalizedSearchOpts) ([]SearchMatch,
 
 func buildRegexMatch(lines []string, idx, contextLines int) (SearchMatch, int, bool) {
 	lineText, clipped := clipLineBytes(lines[idx], maxSearchLineBytes)
-	totalBytes := len(lineText)
+	totalBytes := estimateJSONStringBytes(lineText)
 	m := SearchMatch{
 		LineNumber: idx + 1,
 		Line:       lineText,
@@ -255,14 +270,14 @@ func buildRegexMatch(lines []string, idx, contextLines int) (SearchMatch, int, b
 	for b := beforeStart; b < idx; b++ {
 		t, c := clipLineBytes(lines[b], maxSearchLineBytes)
 		clipped = clipped || c
-		totalBytes += len(t)
+		totalBytes += estimateJSONStringBytes(t)
 		m.Before = append(m.Before, SearchContextLine{LineNumber: b + 1, Line: t})
 	}
 	afterEnd := min(len(lines)-1, idx+contextLines)
 	for a := idx + 1; a <= afterEnd; a++ {
 		t, c := clipLineBytes(lines[a], maxSearchLineBytes)
 		clipped = clipped || c
-		totalBytes += len(t)
+		totalBytes += estimateJSONStringBytes(t)
 		m.After = append(m.After, SearchContextLine{LineNumber: a + 1, Line: t})
 	}
 	return m, totalBytes, clipped

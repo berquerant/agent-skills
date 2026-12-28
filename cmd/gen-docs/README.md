@@ -18,6 +18,9 @@ go run ./cmd/gen-docs
 go run ./cmd/gen-docs --target=refgraph
 go run ./cmd/gen-docs --target=sync
 
+# Verify without modifying any files (non-mutating)
+go run ./cmd/gen-docs --check
+
 # Or via mise
 mise run docs:gen
 mise run docs:diff
@@ -28,6 +31,7 @@ mise run docs:diff
 | `--repo-root` | `.` | Path to the repository root directory. |
 | `--out-dir` | `docs/reference-graph` | Output directory (relative to `--repo-root`) for reference graph pages. |
 | `--target` | `all` | Generation target: `all`, `refgraph`, or `sync`. |
+| `--check` | `false` | Compare rendered outputs in memory against disk and fail on drift without writing files. |
 
 ## Invariants & Security Boundaries
 

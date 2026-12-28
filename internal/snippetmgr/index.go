@@ -173,6 +173,11 @@ func (m *Manager) readMetaEntriesParallel(metaRelPaths []string) map[string]inde
 	if len(metaRelPaths) == 0 {
 		return entries
 	}
+	root, err := os.OpenRoot(m.rootDir)
+	if err != nil {
+		return entries
+	}
+	defer func() { _ = root.Close() }()
 
 	workers := min(max(runtime.GOMAXPROCS(0), 1), len(metaRelPaths))
 	jobs := make(chan string, len(metaRelPaths))
@@ -190,8 +195,12 @@ func (m *Manager) readMetaEntriesParallel(metaRelPaths []string) map[string]inde
 		go func() {
 			defer wg.Done()
 			for relPath := range jobs {
-				meta, err := store.ReadJSONRoot[SnippetMeta](m.rootDir, relPath)
-				if err != nil {
+				raw, readErr := root.ReadFile(relPath)
+				if readErr != nil {
+					continue
+				}
+				var meta SnippetMeta
+				if json.Unmarshal(raw, &meta) != nil {
 					continue
 				}
 				entry := metaToIndexEntry(meta)
@@ -235,16 +244,23 @@ func (m *Manager) filterEntriesParallel(entries []indexEntry, exprFlt *exprFilte
 	if len(entries) == 0 {
 		return nil
 	}
+	// Per-entry runtime eval errors (e.g. args[0] on a snippet with zero args) intentionally
+	// skip the non-matching entry instead of aborting the entire list query.
 	if exprFlt == nil || !exprFlt.usesBody {
 		var summaries []SnippetSummary
 		for _, entry := range entries {
-			matched, err := exprFlt.evalEntry(entry, nil)
-			if err == nil && matched {
+			if matched, err := exprFlt.evalEntry(entry, nil); err == nil && matched {
 				summaries = append(summaries, entry.Summary)
 			}
 		}
 		return summaries
 	}
+
+	root, openErr := os.OpenRoot(m.rootDir)
+	if openErr != nil {
+		return nil
+	}
+	defer func() { _ = root.Close() }()
 
 	workers := min(max(runtime.GOMAXPROCS(0), 1), len(entries))
 	jobs := make(chan indexEntry, len(entries))
@@ -264,7 +280,7 @@ func (m *Manager) filterEntriesParallel(entries []indexEntry, exprFlt *exprFilte
 			defer wg.Done()
 			for entry := range jobs {
 				matched, err := exprFlt.evalEntry(entry, func() string {
-					return m.readEntryBody(entry.Summary)
+					return readEntryBodyFromRoot(root, entry.Summary)
 				})
 				if err != nil || !matched {
 					continue
@@ -279,23 +295,18 @@ func (m *Manager) filterEntriesParallel(entries []indexEntry, exprFlt *exprFilte
 	return summaries
 }
 
-func (m *Manager) readEntryBody(s SnippetSummary) string {
+func readEntryBodyFromRoot(root *os.Root, s SnippetSummary) string {
 	if s.LatestFilename == "" {
 		return ""
 	}
 	relPath := filepath.Join(s.Project, s.Branch, string(s.Scope), filepath.Base(s.LatestFilename))
-	var body string
-	_ = m.withRoot(func(root *os.Root) error {
-		info, err := root.Lstat(relPath)
-		if err != nil || !info.Mode().IsRegular() {
-			return err
-		}
-		data, err := root.ReadFile(relPath)
-		if err != nil {
-			return err
-		}
-		body = string(data)
-		return nil
-	})
-	return body
+	info, err := root.Lstat(relPath)
+	if err != nil || !info.Mode().IsRegular() {
+		return ""
+	}
+	data, err := root.ReadFile(relPath)
+	if err != nil {
+		return ""
+	}
+	return string(data)
 }

@@ -5,7 +5,7 @@
 Safely removes a completed git worktree under `.git-worktree/<branch-name>` and deletes its corresponding local tracking branch.
 
 ### Triggers & Avoidance Thresholds
-- **Multi-Command Chaining**: Combines `git worktree remove` and `git branch -D` into a single atomic teardown stage.
+- **Multi-Command Chaining**: Combines `git worktree remove` and `git branch -d` into a single atomic teardown stage (`-D` / `--force` require a separate explicitly confirmed invocation).
 - **Directory Scope Confinement**: Pins removal strictly under `.git-worktree/<branch-name>` and rejects `..` or leading `-` in `branch_name`, preventing accidental deletion of arbitrary repository directories.
 - **Resource Leak Prevention**: Removes both the worktree registration and its local branch in one step so stale refs do not accumulate.
 

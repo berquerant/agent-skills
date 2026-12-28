@@ -1,10 +1,10 @@
 ---
 name: code-review
 description: >-
-  Use this skill when the user wants a review or security audit of code or
-  documentation. Analyzes quality, readability, maintainability, design, and
-  potential vulnerabilities, producing a structured, actionable report without
-  modifying files.
+  Use this skill when the user wants a code review or security audit of source
+  code, configs, or scripts (and inline code comments). Analyzes quality,
+  readability, maintainability, design, and vulnerabilities in a read-only
+  report; for standalone technical docs or READMEs, prefer doc-review.
 license: MIT
 ---
 

@@ -160,25 +160,19 @@ func evaluateLiveness(entry *WatchEntry, in LivenessInput, now time.Time) Livene
 			reasons:    reasons,
 		})
 	}
-	var nextProbe *ProbeGuide
-	if state == LivenessActive {
-		g := buildProbeGuide(*entry)
-		nextProbe = &g
-	}
-
 	return LivenessOutput{
-		OK:          true,
-		WatchID:     entry.WatchID,
-		State:       state,
-		ElapsedSec:  elapsedSec,
-		IdleSec:     idleSec,
-		CPU:         proc.cpuPct,
-		RSSKB:       proc.rssKB,
-		LogAdvanced: logAdvanced,
-		Reasons:     reasons,
-		StallReport: report,
-		NextProbe:   nextProbe,
-		Watch:       *entry,
+		OK:               true,
+		WatchID:          entry.WatchID,
+		State:            state,
+		CheckIntervalSec: entry.CheckIntervalSec,
+		ElapsedSec:       elapsedSec,
+		IdleSec:          idleSec,
+		CPU:              proc.cpuPct,
+		RSSKB:            proc.rssKB,
+		LogAdvanced:      logAdvanced,
+		Reasons:          reasons,
+		StallReport:      report,
+		Watch:            *entry,
 	}
 }
 

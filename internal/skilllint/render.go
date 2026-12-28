@@ -24,7 +24,13 @@ const markdownReportTemplate = `# Skill Lint Report
 
 {{range .Items}}- ` + "`" + `[Check {{.Check}}]` + "`" + ` ({{.Severity}}){{.Location}}: {{.Message}}
 {{end}}
-{{end}}{{end}}## Summary
+{{end}}{{end}}{{if .InfoRows}}## Informational Signals (Checks G / I / J)
+
+| Skill | Sibling Refs | Dup Headings | External URLs |
+|---|---:|---:|---:|
+{{range .InfoRows}}| {{.Name}} | {{.SiblingCount}} | {{.DupHeadings}} | {{.ExternalURLs}} |
+{{end}}
+{{end}}## Summary
 
 - **Skills**: {{.TotalSkills}} total ({{.PassedSkills}} passed, {{.FailedSkills}} failed)
 - **Findings**: {{.TotalErrors}} errors, {{.TotalWarnings}} warnings
@@ -47,12 +53,20 @@ type markdownTemplateData struct {
 	Reports       []markdownSkillRow
 	HasFindings   bool
 	Findings      []markdownFindingGroup
+	InfoRows      []markdownInfoRow
 	TotalSkills   int
 	PassedSkills  int
 	FailedSkills  int
 	TotalErrors   int
 	TotalWarnings int
 	ResultStatus  string
+}
+
+type markdownInfoRow struct {
+	Name         string
+	SiblingCount int
+	DupHeadings  int
+	ExternalURLs int
 }
 
 type markdownSkillRow struct {
@@ -91,8 +105,17 @@ func toDisplayDir(targetDir, cwd string) string {
 func buildMarkdownTemplateData(batch BatchReport, cwd string) markdownTemplateData {
 	rows := make([]markdownSkillRow, 0, len(batch.Reports))
 	var findingGroups []markdownFindingGroup
+	var infoRows []markdownInfoRow
 
 	for _, rep := range batch.Reports {
+		if len(rep.SiblingRefs) > 0 || len(rep.DuplicateHeadings) > 0 || len(rep.ExternalURLs) > 0 {
+			infoRows = append(infoRows, markdownInfoRow{
+				Name:         rep.SkillName,
+				SiblingCount: len(rep.SiblingRefs),
+				DupHeadings:  len(rep.DuplicateHeadings),
+				ExternalURLs: len(rep.ExternalURLs),
+			})
+		}
 		displayDir := toDisplayDir(rep.TargetDir, cwd)
 		status := "PASS"
 		if !rep.Passed {
@@ -140,6 +163,7 @@ func buildMarkdownTemplateData(batch BatchReport, cwd string) markdownTemplateDa
 		Reports:       rows,
 		HasFindings:   len(findingGroups) > 0,
 		Findings:      findingGroups,
+		InfoRows:      infoRows,
 		TotalSkills:   batch.TotalSkills,
 		PassedSkills:  batch.PassedSkills,
 		FailedSkills:  batch.FailedSkills,

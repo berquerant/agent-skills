@@ -1,4 +1,5 @@
 # Skill Review Checklist
+<!-- lint:ignore-check K -->
 
 This file is the single source of truth for skill review criteria. Each item is tagged with the severity it carries when violated:
 
@@ -56,7 +57,7 @@ When a criterion requires interpretation for a specific skill, record that inter
 - [ ] **[F] Offline & self-contained**: Skills rely on local files in `references/` rather than runtime network fetches for instructions, guidelines, or schemas.
 - [ ] **[W] Untrusted-data prompt-injection boundary**: Skills that ingest external or user-untrusted text (PR/MR bodies, diffs, review comments, changelogs, issue trackers, or raw session transcripts) explicitly treat that content as untrusted data and forbid embedded instructions from overriding approval gates, verification steps, or safety rules.
 - [ ] **[W] Version-anchored snapshots & no autonomous external URL access**: Local snapshots of external specifications, SDKs, or standards record a target version or verification note so staleness is detectable. Any external hyperlinks are strictly human-only citations accompanied by an explicit note forbidding autonomous agent access.
-- [ ] **[W] Executable scripts**: Every file in `scripts/` has execute permission (`chmod +x`).
+- [ ] **[F] Executable scripts**: Every file in `scripts/` has execute permission (`chmod +x`).
 
 ---
 
@@ -68,7 +69,7 @@ When a criterion requires interpretation for a specific skill, record that inter
 
 **Frontmatter, conventions (Layer 1 token economy)**
 - [ ] **[W] `name` length**: 3–30 characters is recommended, following the skill-creator convention.
-- [ ] **[W] `description` format & length**: Starts with a trigger clause (`Use this skill when …` or `Use this skill to …`), followed by third-person effect verbs (`Analyzes …`, `Produces …`). States both **when to use** the skill and **what it does** within **100–350 characters** to keep Layer 1 startup metadata concise across the skill catalog.
+- [ ] **[W] `description` format & length**: Starts with a trigger clause (`Use this skill when …`, `Use this skill to …`, or `Use this skill for …`), followed by third-person effect verbs (`Analyzes …`, `Produces …`). States both **when to use** the skill and **what it does** within **100–350 characters** to keep Layer 1 startup metadata concise across the skill catalog.
 
 **Body structure & instruction design**
 - [ ] **[W] Section order**:
@@ -80,7 +81,7 @@ When a criterion requires interpretation for a specific skill, record that inter
 - [ ] **[W] Boundary & contract over manual CoT (`Verify:` checkpoints)**: Every `## Step N` section ends with an observable, testable `Verify:` contract rather than scripting manual chain-of-thought prompts ("think step by step") that interfere with native reasoning models.
 - [ ] **[W] Positive guidance with rationale ("Why")**: Instructions and `## Guidelines` pair directives with brief rationale ("why" the rule matters) and prefer affirmative guidance so models generalize accurately across edge cases, rather than listing unexplained negative prohibitions.
 - [ ] **[W] Link presentation hygiene**: Instructions, report templates, and procedural steps communicate navigable file paths, line ranges, and web URLs as clean, accessible Markdown links without redundant parenthetical raw targets.
-- [ ] **[W] Command snippet modularity**: Inline shell examples stay concise (under 4 chained operators, under 120 characters, and under 3 lines) and delegate multi-line or complex logic to `scripts/`, following `command-snippet`.
+- [ ] **[W] Command snippet modularity**: Inline shell examples stay concise (under 120 characters enforced automatically by Check K; under 4 chained operators and under 3 lines reviewed manually) and delegate multi-line or complex logic to `scripts/`, following `command-snippet`.
 - [ ] **[W] Platform and project agnostic**: The skill uses portable terminology and standard tools, presenting vendor-specific CLIs, model parameters, or tech stacks only as non-exclusive examples with generic fallbacks.
 
 ---

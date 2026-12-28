@@ -24,16 +24,24 @@ Save this script as `rebase_worktree.sh`:
 #
 # Arguments:
 #   $1 - worktree_dir (path to the target git worktree)
+#   $2 - base_branch  (optional, remote base branch name; defaults to 'main')
 #
 # Usage:
-#   ./rebase_worktree.sh /path/to/worktree
+#   /tmp/agent-skills-snippets/<staged-path>.sh /path/to/worktree
+#   /tmp/agent-skills-snippets/<staged-path>.sh /path/to/worktree develop
 #
 # Prerequisites:
-#   git, origin/main fetched
+#   git
 #
 set -euo pipefail
 
 worktree_dir="${1:?Error: worktree directory path is required}"
+base_branch="${2:-main}"
+
+if [[ ! "${base_branch}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || [[ "${base_branch}" == *".."* ]]; then
+  echo "Error: Invalid base branch name: ${base_branch}" >&2
+  exit 1
+fi
 
 if [[ ! -d "${worktree_dir}" ]]; then
   echo "Error: Directory not found: ${worktree_dir}" >&2
@@ -42,17 +50,17 @@ fi
 
 cd -- "${worktree_dir}"
 
-echo "Fetching latest origin/main..."
-git fetch origin main
+echo "Fetching latest origin/${base_branch}..."
+git fetch origin "${base_branch}"
 
-echo "Checking if branch is already up to date with origin/main..."
-if git merge-base --is-ancestor origin/main HEAD; then
-  echo "Branch is already up to date with origin/main. No rebase needed."
+echo "Checking if branch is already up to date with origin/${base_branch}..."
+if git merge-base --is-ancestor "origin/${base_branch}" HEAD; then
+  echo "Branch is already up to date with origin/${base_branch}. No rebase needed."
   exit 0
 fi
 
-echo "Rebasing branch onto origin/main..."
-git rebase origin/main
+echo "Rebasing branch onto origin/${base_branch}..."
+git rebase "origin/${base_branch}"
 echo "Rebase successfully completed."
 ```
 

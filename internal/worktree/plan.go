@@ -7,9 +7,15 @@ import (
 	"strings"
 )
 
+// maxPlanTargets bounds the number of repositories planned in a single worktree_plan_commands call.
+const maxPlanTargets = 64
+
 func validatePlanInput(in PlanCommandsInput) (StagingMode, error) {
 	if len(in.Targets) == 0 {
 		return "", fmt.Errorf("at least one target is required")
+	}
+	if len(in.Targets) > maxPlanTargets {
+		return "", fmt.Errorf("targets count (%d) exceeds max (%d)", len(in.Targets), maxPlanTargets)
 	}
 	if in.Skill != SkillGitWorktree && in.Skill != SkillCrossRepoWorktree {
 		return "", fmt.Errorf("invalid skill %q (expected git-worktree or cross-repo-worktree)", in.Skill)

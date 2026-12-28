@@ -80,7 +80,8 @@ func TestCheckpointLifecycleReadAndRecovery(t *testing.T) {
 	assert.Equal(t, 2, resOut.UnresolvedSteps[0].Step)
 	require.NotNil(t, resOut.LastCompleted)
 	assert.Equal(t, 1, resOut.LastCompleted.Step)
-	assert.Equal(t, []string{"Resume after user confirmation"}, resOut.CurrentNextSteps)
+	require.NotNil(t, resOut.LatestEntry)
+	assert.Equal(t, []string{"Resume after user confirmation"}, resOut.LatestEntry.NextSteps)
 	assertNoPathLeak(t, tmp, resOut)
 
 	setOut, err := mgr.SetStatus(checkpoint.SetStatusInput{

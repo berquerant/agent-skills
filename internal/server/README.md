@@ -40,7 +40,7 @@ Assembles a configured `mcp.Server` instance, structured logger, and active feat
 | [`http.go`](http.go) | Streamable HTTP transport handler (`NewHTTPHandler`), `GET /healthz`, cross-origin/DNS rebinding protection, and graceful listener serving (`ServeHTTP`, `ServeListener`). |
 | [`http_test.go`](http_test.go) | Stateless Streamable HTTP sessions, concurrent clients, `/healthz`, `405` method checks, DNS rebinding rejection, and graceful shutdown tests. |
 | [`server_test.go`](server_test.go) / [`server_logging_test.go`](server_logging_test.go) | Lifecycle, feature toggling, log level/file handling, error paths, and startup summary tests. |
-| [`schema_test.go`](schema_test.go) | External (`server_test`) JSON Schema compliance tests ensuring all registered tools expose concrete typed schemas. |
+| [`schema_test.go`](schema_test.go) | External (`server_test`) JSON Schema compliance and Invariant I10 `tools/list` wire-size budget tests (`<= 40 KiB`, nil `outputSchema`). |
 | [`annotations_test.go`](annotations_test.go) | Verifies every registered tool defines explicit MCP `ToolAnnotations`. |
 
 ## Testing

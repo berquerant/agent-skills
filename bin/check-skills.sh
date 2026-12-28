@@ -8,8 +8,18 @@ readonly lint_bin="${repo_root}/bin/agent-skills-lint"
 
 cd "${repo_root}"
 
-if [ -d "${repo_root}/cmd/agent-skills-lint" ] && command -v go >/dev/null 2>&1; then
+no_build=0
+if [ "${1:-}" = "--no-build" ]; then
+  no_build=1
+  shift
+fi
+
+if [ "${no_build}" -eq 0 ] && [ -d "${repo_root}/cmd/agent-skills-lint" ] && command -v go >/dev/null 2>&1; then
   go build -o "${lint_bin}" ./cmd/agent-skills-lint
+  exec "${lint_bin}" --strict --registration-doc=skills/skill-router/references/intent-matrix.md --protocol-rules=.agent/protocol-rules.json "$@"
+fi
+
+if [ -x "${lint_bin}" ]; then
   exec "${lint_bin}" --strict --registration-doc=skills/skill-router/references/intent-matrix.md --protocol-rules=.agent/protocol-rules.json "$@"
 fi
 

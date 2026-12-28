@@ -74,7 +74,7 @@ func (f *Feature) Register(s *mcp.Server, env feature.Env) error {
 		MaxBytes: getMaxBytes,
 		Tool: &mcp.Tool{
 			Name:        "snippet_get",
-			Description: "Retrieve and verify (active status, read-only immutability, SHA-256 digest) a managed snippet's source code body, metadata, version history, and Pre-Execution Notice with fixed-prefix temp_script_path.",
+			Description: "Retrieve and verify (active status, read-only immutability, SHA-256 digest) a managed snippet's source code body, compact selected-version metadata, and Pre-Execution Notice with fixed-prefix temp_script_path (opt-in include_history/include_invocations).",
 			Annotations: feature.ReadOnlyAnnotations(),
 		},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in GetInput) (GetOutput, error) {

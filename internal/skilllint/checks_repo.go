@@ -110,13 +110,14 @@ func checkHRepoRegistration(in repoRegCheckInput) []Finding {
 		docs = append(docs, clean)
 	}
 
+	skillWordRe := idx.siblingRegex(in.skillName)
 	var findings []Finding
 	for _, doc := range docs {
 		if isPathInsideDir(in.skillDirAbs, filepath.Join(in.repoRoot, doc)) {
 			continue
 		}
 		content, ok := idx.repoDoc(in.repoRoot, doc)
-		if !ok || strings.Contains(content, in.skillName) {
+		if !ok || skillWordRe.MatchString(content) {
 			continue
 		}
 		findings = append(findings, Finding{
@@ -185,7 +186,7 @@ func extractMarkdownH2H3Headings(lines []string) []string {
 
 func collectReferenceMarkdownFiles(skillsRoot, repoRoot string) []string {
 	seen := set.New[string]()
-	for _, parent := range []string{filepath.Join(repoRoot, "skills"), skillsRoot} {
+	for _, parent := range []string{filepath.Join(repoRoot, "skills"), filepath.Join(repoRoot, ".agent", "skills"), skillsRoot} {
 		skillDirs, err := os.ReadDir(parent)
 		if err != nil {
 			continue

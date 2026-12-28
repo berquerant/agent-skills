@@ -58,8 +58,8 @@ func TestGlobalProjectEnforcesMainBranch(t *testing.T) {
 		Branch:  "fix/another-branch",
 	})
 	require.NoError(t, err)
-	assert.Equal(t, snippetmgr.GlobalProject, got.Meta.Project)
-	assert.Equal(t, snippetmgr.GlobalBranch, got.Meta.Branch)
+	assert.Equal(t, snippetmgr.GlobalProject, got.Project)
+	assert.Equal(t, snippetmgr.GlobalBranch, got.Branch)
 	assert.True(t, got.BodyAvailable)
 	assert.True(t, got.Valid)
 
@@ -115,8 +115,8 @@ func TestGlobalProjectCaseInsensitiveListAndCleanup(t *testing.T) {
 		Branch:  "feat/other",
 	})
 	require.NoError(t, err)
-	assert.Equal(t, snippetmgr.GlobalProject, gotUpper.Meta.Project)
-	assert.Equal(t, snippetmgr.GlobalBranch, gotUpper.Meta.Branch)
+	assert.Equal(t, snippetmgr.GlobalProject, gotUpper.Project)
+	assert.Equal(t, snippetmgr.GlobalBranch, gotUpper.Branch)
 
 	listed, err := mgr.List(snippetmgr.ListInput{
 		Project: "GLOBAL",

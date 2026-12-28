@@ -1,7 +1,7 @@
 ---
 name: resolve-dependency-prs
 description: >-
-  Use this skill to triage, audit, verify, and merge dependency update or security advisory Pull Requests / Merge Requests on GitHub or GitLab. Enforces cost-aware local batching, legitimacy & security audits, safety halt on doubts, idle-wait switching across repositories, worktree isolation, and CI verification.
+  Use this skill to triage, audit, verify, and merge open dependency or security Pull Requests / Merge Requests in a specified repository (or delegated batch). Enforces cost-aware batching, legitimacy audits, worktree isolation, and CI checks; for cross-repo discovery first, use resolve-recent-dependency-prs.
 license: MIT
 ---
 
@@ -13,21 +13,21 @@ Coordinates `explore-plan-execute` for upfront planning, `git-worktree` for bran
 
 ---
 
-## Execution Modes
-
-This skill supports two execution modes:
-- **`standard` (Default)**: Standard automated triage, manifest-level security check, rebase, local test/lint, CI verification, and safe merge.
-- **`thorough`**: Deep micro reviews per candidate via `code-review`, holistic macro conflict detection, co-upgrade bundling, and exhaustive multi-faceted verification prior to merge per [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md).
-
----
-
 ## Prerequisites
 
-- `git` is installed and the current directory is inside a git repository (or target repositories are available locally).
-- A supported platform tool is authenticated (`gh` CLI for GitHub or `glab` CLI for GitLab; see `multi-repo-change` for platform-tool authentication patterns).
-- Reference guides for triage, task discovery, and failure diagnosis: [filter-criteria.md](references/filter-criteria.md), [ci-detection.md](references/ci-detection.md), and [failure-archetypes.md](references/failure-archetypes.md).
-- **Cost & Rate Limits**: Follow cost-aware caching principles (`AGENTS.md` Rule 5; see [multi-repo-scheduling.md](references/multi-repo-scheduling.md)). Confirm API rate limit (default: 10s/call) and execution mode (`standard` or `thorough`).
+- `git` is installed and target repositories are available locally.
+- An authenticated platform CLI (`gh` for GitHub or `glab` for GitLab; see `multi-repo-change` for auth patterns).
+- **Cost & Rate Limits**: Confirm API rate limit (default: 10s/call) and execution mode (`standard` default, or `thorough`).
 - **Explore & Plan First**: Follow `explore-plan-execute` to triage candidates and present a concrete resolution plan before modifying branches.
+
+Load references on demand:
+- [filter-criteria.md](references/filter-criteria.md): at Step 1 when filtering candidate PRs/MRs.
+- [ci-detection.md](references/ci-detection.md): when detecting CI checks or statuses.
+- [failure-archetypes.md](references/failure-archetypes.md): only when a check/test fails.
+- [multi-repo-scheduling.md](references/multi-repo-scheduling.md): when coordinating multiple repositories or monorepos.
+- [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md): only in `thorough` mode.
+
+Execution modes: `standard` (default automated triage, manifest-level security check, rebase, local test/lint, CI verification, safe merge) or `thorough` (adds deep `code-review` per candidate, macro conflict checks, and co-upgrade bundling).
 
 ---
 

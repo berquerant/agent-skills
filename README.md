@@ -29,7 +29,7 @@ All skills are maintained under `skills/`.
 | [`skill-creator`](skills/skill-creator/SKILL.md) | Scaffolds and writes new agent skills. | Frontmatter quality checklist, progressive disclosure, standard directory templates. |
 | [`skill-review`](skills/skill-review/SKILL.md) | Reviews agent skills against the Agent Skills Specification and repository conventions. | Read-only, automated `agent-skills-lint` checks (A–L), six-dimension verdict rules, batch cross-skill summary, hand-off to step-gate/refactor. |
 | [`skill-modernize`](.agent/skills/skill-modernize/SKILL.md) | Repository-local meta-skill that evolves `skills/` and review criteria to align with new frontier model capabilities, harness updates, or SDK versions. | 5-axis model delta analysis, criteria & checker updates, self-review baseline lock, 3-phase repository remediation. |
-| [`repo-health-audit`](.agent/skills/repo-health-audit/SKILL.md) | Repository-local read-only skill that audits maintainability, functionality, and robustness across skills, `agent-skills-mcp`, `agent-skills-lint`, and guidelines. | Mode selection (`Target × Depth`), 4×3 quality matrix, cross-artifact invariants (I1–I8), mechanization tagging, hand-off to remediation skills. |
+| [`repo-health-audit`](.agent/skills/repo-health-audit/SKILL.md) | Repository-local read-only skill that audits maintainability, functionality, robustness, and efficiency across skills, `agent-skills-mcp`, `agent-skills-lint`, `cmd/gen-docs`, and guidelines. | Mode selection (`Target × Depth`), 4×4 quality matrix, cross-artifact invariants (I1–I11), mechanization tagging, hand-off to remediation skills. |
 | [`mcp-creator`](skills/mcp-creator/SKILL.md) | Scaffolds and implements Model Context Protocol (MCP) servers. | Python/TS templates, tool/resource/prompt support, host setup guides. |
 | [`scrutinize-plan-execute`](skills/scrutinize-plan-execute/SKILL.md) | Enforces critical obstacle review, user consultation, and archiving checks. | Opaque UUIDv7 checkpoint ledger initialization, self-critical risk scrutiny, remedy consultation, iterative refinement, user-confirmed archiving. |
 | [`step-gate`](skills/step-gate/SKILL.md) | Executes tasks incrementally with explicit user checkpoints. | Step decomposition, verification criteria, user approval gates between steps. |
@@ -184,7 +184,7 @@ gh skill update --all --unpin
 - **`agent-skills-mcp`**: Running via the **rootless distroless container image is recommended** for data-only isolation, though the standalone binary is also supported.
 - **`agent-skills-lint`**: **Either** the rootless distroless container image or the standalone binary works equally well.
 
-Install the **same release version (`<version>`, e.g. `v0.26.0`) as your installed skills** so tool schemas and skill instructions stay aligned.
+Install the **same release version (`<version>`) as your installed skills** so tool schemas and skill instructions stay aligned.
 
 #### Option 1: Run as a Rootless Distroless Container (GHCR — Recommended for `agent-skills-mcp`)
 
@@ -220,7 +220,7 @@ Pre-compiled standalone binaries (`agent-skills-mcp` and `agent-skills-lint`) fo
 Download the binaries for the matching release tag, make them executable, and place them in your `PATH`:
 
 ```bash
-# Download the release binaries matching your skill version (e.g. v0.26.0)
+# Download the release binaries matching your skill version
 os="$(uname -s | tr '[:upper:]' '[:lower:]')"
 arch="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')"
 gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills-mcp_*_${os}_${arch}" --output agent-skills-mcp
@@ -275,8 +275,11 @@ mise run mcp:readme-gen
 # Regenerate NOTICE third-party licenses report
 mise run mcp:notice
 
-# Run all checks (lint + check-skills + check-skill-publish + docs:diff + mcp)
+# Run all checks (lint + check-skills + check-skill-publish + check-guidelines + docs:diff + mcp)
 mise run check
+
+# Run offline-safe checks only (skips network-dependent publish & license report checks)
+mise run check:offline
 
 # Format shell scripts and Go code
 mise run fmt

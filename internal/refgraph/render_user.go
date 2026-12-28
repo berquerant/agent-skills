@@ -147,13 +147,19 @@ func (r *docRenderer) buildUserUsageTable() mdTable {
 			Hubs:        r.analysis.hubs,
 			ExcludeSelf: skill,
 		})
+		refLinks := r.localRefLinks(skill)
+		refCell := joinOrDash(refLinks)
+		if len(refLinks) > 2 {
+			refDir := "skills/" + skill + "/references"
+			refCell = r.link(refDir, fmt.Sprintf("%d refs", len(refLinks)))
+		}
 		table.Rows = append(table.Rows, []string{
 			r.link(g.Skills[skill].RelPath, skill),
-			formatCodeList(set.Sorted(directSkills)),
-			formatCodeList(set.Sorted(directTools)),
-			joinOrDash(r.localRefLinks(skill)),
-			formatCodeList(indirectTools),
-			formatCodeList(indirectSkills),
+			formatCompactCodeList(set.Sorted(directSkills)),
+			formatCompactCodeList(set.Sorted(directTools)),
+			refCell,
+			formatCompactCodeList(indirectTools),
+			formatCompactCodeList(indirectSkills),
 		})
 	}
 	return table

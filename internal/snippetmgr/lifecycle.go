@@ -11,8 +11,13 @@ import (
 	"github.com/berquerant/agent-skills/internal/store"
 )
 
-// maxInvocationHistoryEntries caps retained invocation records per snippet to bound .meta.json growth.
-const maxInvocationHistoryEntries = 200
+// Caps for retained invocation history records prevent unbounded .meta.json growth and snippet_get overflow.
+const (
+	maxInvocationHistoryEntries = 200
+	maxInvocationArgsCount      = 64
+	maxInvocationArgBytes       = 1024
+	maxInvocationNoteBytes      = 2048
+)
 
 // RecordInvocation appends an execution record to the snippet metadata ledger.
 func (m *Manager) RecordInvocation(in RecordInvocationInput, now time.Time) (RecordInvocationOutput, error) {
@@ -28,10 +33,19 @@ func (m *Manager) RecordInvocation(in RecordInvocationInput, now time.Time) (Rec
 	if err != nil {
 		return RecordInvocationOutput{}, err
 	}
+	if len(in.Args) > maxInvocationArgsCount {
+		return RecordInvocationOutput{}, fmt.Errorf("invocation args count (%d) exceeds max (%d)", len(in.Args), maxInvocationArgsCount)
+	}
 	for _, a := range in.Args {
+		if len(a) > maxInvocationArgBytes {
+			return RecordInvocationOutput{}, fmt.Errorf("invocation arg exceeds max length (%d bytes)", maxInvocationArgBytes)
+		}
 		if err := guard.CheckNoSecrets(a); err != nil {
 			return RecordInvocationOutput{}, fmt.Errorf("invocation arg failed secret check: %w", err)
 		}
+	}
+	if len(in.Note) > maxInvocationNoteBytes {
+		return RecordInvocationOutput{}, fmt.Errorf("invocation note exceeds max length (%d bytes)", maxInvocationNoteBytes)
 	}
 	if in.Note != "" {
 		if err := guard.CheckNoSecrets(in.Note); err != nil {

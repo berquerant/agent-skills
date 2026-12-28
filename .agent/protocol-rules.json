@@ -16,6 +16,7 @@
       "name": "remote-fetch-cache-gate",
       "trigger_pattern": "(?m)(?:^|[\\s`|(])(?:gh|glab|curl|wget)\\s+(?:-[A-Za-z-]|[a-z])",
       "required_substring": "cache_get",
+      "scope": "body",
       "exclude_skills": [
         "command-snippet",
         "command-cache",
@@ -33,6 +34,7 @@
       "name": "shell-snippet-gate",
       "trigger_pattern": "\\bcommand-snippet\\b",
       "required_substring": "snippet_check_inline",
+      "scope": "body",
       "exclude_skills": [
         "command-snippet",
         "command-cache",
@@ -50,6 +52,7 @@
       "name": "untrusted-data-prompt-injection-guard",
       "trigger_pattern": "(?i)\\b(changelog|release notes|transcript|review feedback|issue tracker)\\b",
       "required_substring": "untrusted data",
+      "scope": "prose",
       "exclude_skills": [
         "skill-review",
         "agent-skills-setup",

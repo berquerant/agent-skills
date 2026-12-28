@@ -70,7 +70,7 @@ func runPaceE2E(t *testing.T, h *mcpHarness) string {
 	assert.True(t, resetOut.OK)
 	assert.Equal(t, pace.PaceStatusOK, resetOut.Status)
 	assert.Equal(t, 0, resetOut.NonEditCalls)
-	assert.Equal(t, "reset after E2E verification", resetOut.Session.LastNote)
+	assert.Equal(t, "reset after E2E verification", resetOut.LastNote)
 
 	// Step 3: Exercise the 2-round-trip host-delegated liveness workflow (pace_watch -> pace_liveness).
 	verifyPaceWatchAndLiveness(t, h)

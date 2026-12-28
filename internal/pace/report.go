@@ -32,19 +32,22 @@ func evaluateSession(sess Session, now time.Time) PaceEvaluation {
 	}
 
 	return PaceEvaluation{
-		OK:               true,
-		PaceID:           sess.PaceID,
-		Status:           status,
-		ElapsedSec:       elapsedSec,
-		TimeLimitSec:     sess.TimeLimitSec,
-		RemainingSec:     remSec,
-		NonEditCalls:     sess.NonEditCalls,
-		CallLimit:        sess.CallLimit,
-		RemainingCalls:   remCalls,
-		LastEditedFile:   sess.LastEditedFile,
-		Reasons:          reasons,
-		CheckpointReport: report,
-		Session:          sess,
+		OK:                  true,
+		PaceID:              sess.PaceID,
+		Status:              status,
+		Profile:             sess.Profile,
+		Mode:                sess.Mode,
+		ElapsedSec:          elapsedSec,
+		TimeLimitSec:        sess.TimeLimitSec,
+		RemainingSec:        remSec,
+		NonEditCalls:        sess.NonEditCalls,
+		CallLimit:           sess.CallLimit,
+		RemainingCalls:      remCalls,
+		ConsecutiveFailures: sess.ConsecutiveFailures,
+		LastEditedFile:      sess.LastEditedFile,
+		LastNote:            sess.LastNote,
+		Reasons:             reasons,
+		CheckpointReport:    report,
 	}
 }
 

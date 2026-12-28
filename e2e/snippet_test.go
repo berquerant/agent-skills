@@ -178,7 +178,7 @@ func verifyMultiLangSnippetLifecycle(t *testing.T, h *mcpHarness) {
 	assert.Empty(t, pyCreate.TempBinaryPath)
 	assert.Empty(t, pyCreate.BuildCommand)
 	assert.Empty(t, pyCreate.VerifyCommand)
-	assert.Equal(t, snippetmgr.NextActionExecuteSnippet, pyCreate.NextAction)
+	assert.NotEmpty(t, pyCreate.TempScriptPath)
 
 	pyGet := callToolJSON[snippetmgr.GetOutput](t, h, "snippet_get", map[string]any{
 		"name":    "e2e_py_check",
@@ -204,7 +204,7 @@ func verifyMultiLangSnippetLifecycle(t *testing.T, h *mcpHarness) {
 	assert.NotEmpty(t, goCreate.TempBinaryPath)
 	assert.Contains(t, goCreate.BuildCommand, "-buildid="+goCreate.SHA256)
 	assert.Equal(t, snippetmgr.FormatGoVerifyCommand(goCreate.TempBinaryPath), goCreate.VerifyCommand)
-	assert.Equal(t, snippetmgr.NextActionExecuteGoSnippet, goCreate.NextAction)
+	assert.NotEmpty(t, goCreate.BuildCommand)
 
 	goGet := callToolJSON[snippetmgr.GetOutput](t, h, "snippet_get", map[string]any{
 		"name":    "e2e_go_check",
@@ -217,7 +217,7 @@ func verifyMultiLangSnippetLifecycle(t *testing.T, h *mcpHarness) {
 	assert.Equal(t, goCreate.TempBinaryPath, goGet.TempBinaryPath)
 	assert.Equal(t, goCreate.BuildCommand, goGet.BuildCommand)
 	assert.Equal(t, goCreate.VerifyCommand, goGet.VerifyCommand)
-	assert.Equal(t, snippetmgr.NextActionExecuteGoSnippet, goGet.NextAction)
+	assert.NotEmpty(t, goGet.BuildCommand)
 }
 
 func verifySnippetDeprecateAndCleanup(t *testing.T, h *mcpHarness) {
@@ -248,8 +248,7 @@ func verifySnippetDeprecateAndCleanup(t *testing.T, h *mcpHarness) {
 		"branch":  "main",
 	})
 	assert.False(t, afterClean.BodyAvailable)
-	require.NotNil(t, afterClean.SelectedVersion)
-	assert.Equal(t, snippetmgr.StatusCleaned, afterClean.SelectedVersion.Status)
+	assert.Equal(t, snippetmgr.StatusCleaned, afterClean.Status)
 }
 
 func snippetNames(snippets []snippetmgr.SnippetSummary) []string {

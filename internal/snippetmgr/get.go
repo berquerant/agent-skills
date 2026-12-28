@@ -25,19 +25,48 @@ func (m *Manager) Get(in GetInput) (GetOutput, error) {
 		if err != nil {
 			return err
 		}
-		out = m.buildVerifiedGetOutput(res.Meta, *res.Version, in.ExcludeBody)
+		out = m.buildVerifiedGetOutput(res.Meta, *res.Version, getOutputOpts{
+			excludeBody:        in.ExcludeBody,
+			includeHistory:     in.IncludeHistory,
+			includeInvocations: in.IncludeInvocations,
+		})
 		return nil
 	})
 	return out, err
 }
 
-func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, excludeBody bool) GetOutput {
-	verCopy := ver
+type getOutputOpts struct {
+	excludeBody        bool
+	includeHistory     bool
+	includeInvocations bool
+}
+
+func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, opts getOutputOpts) GetOutput {
 	out := GetOutput{
-		Meta:            meta,
-		SelectedVersion: &verCopy,
-		ExpectedSHA256:  ver.SHA256,
-		Issues:          []string{},
+		Name:           meta.Name,
+		Project:        meta.Project,
+		Branch:         meta.Branch,
+		Scope:          meta.Scope,
+		Language:       meta.Language,
+		Extension:      meta.Extension,
+		Purpose:        meta.Purpose,
+		AccessMode:     meta.AccessMode,
+		LatestVersion:  meta.LatestVersion,
+		Version:        ver.Version,
+		Status:         ver.Status,
+		AuditLevel:     ver.AuditLevel,
+		AuditRating:    ver.AuditRating,
+		Filename:       ver.Filename,
+		CreatedAt:      ver.CreatedAt,
+		UpdatedAt:      meta.UpdatedAt,
+		ExpectedSHA256: ver.SHA256,
+		Issues:         []string{},
+	}
+	if opts.includeHistory {
+		out.Versions = meta.Versions
+	}
+	if opts.includeInvocations {
+		out.Invocations = meta.Invocations
 	}
 	if _, langErr := NormalizeLanguage(meta.Language); langErr != nil {
 		out.Issues = append(out.Issues, fmt.Sprintf("unsupported language %q (supported: bash, sh, zsh, mksh, go, python)", meta.Language))
@@ -47,7 +76,7 @@ func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, ex
 	}
 
 	if ver.Status != StatusCleaned {
-		m.verifyStoredSnippetFile(&out, meta, ver, excludeBody)
+		m.verifyStoredSnippetFile(&out, meta, ver, opts.excludeBody)
 	}
 
 	out.Valid = len(out.Issues) == 0
@@ -58,7 +87,6 @@ func (m *Manager) buildVerifiedGetOutput(meta SnippetMeta, ver VersionRecord, ex
 		out.BuildCommand = guidance.buildCommand
 		out.VerifyCommand = guidance.verifyCommand
 		out.PreExecutionNotice = guidance.preExecutionNotice
-		out.NextAction = guidance.nextAction
 	}
 	return out
 }

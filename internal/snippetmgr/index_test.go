@@ -50,7 +50,7 @@ func TestSnippetIndexLifecycleAndRebuild(t *testing.T) {
 	assert.ErrorIs(t, statErr, os.ErrNotExist)
 
 	// First List builds index.json.zst.
-	out, err := mgr.List(snippetmgr.ListInput{Project: "demo"})
+	out, err := mgr.List(snippetmgr.ListInput{Project: "demo", Detail: snippetmgr.ListDetailFull})
 	require.NoError(t, err)
 	assert.Equal(t, 2, out.Total)
 	_, statErr = os.Stat(indexPath)
@@ -158,7 +158,7 @@ func TestSnippetIndexVersionUpgradeRebuild(t *testing.T) {
 	require.NoError(t, enc.Close())
 	require.NoError(t, os.WriteFile(filepath.Join(root, "index.json.zst"), v2Payload, 0o600))
 
-	out, err := mgr.List(snippetmgr.ListInput{Project: "demo"})
+	out, err := mgr.List(snippetmgr.ListInput{Project: "demo", Detail: snippetmgr.ListDetailFull})
 	require.NoError(t, err)
 	require.Len(t, out.Snippets, 1)
 	assert.Equal(t, "alpha_status_v1.sh", out.Snippets[0].LatestFilename)

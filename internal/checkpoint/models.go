@@ -122,18 +122,17 @@ type ResumeInput struct {
 
 // ResumeOutput holds the structured context recovery summary from checkpoint_resume.
 type ResumeOutput struct {
-	OK               bool        `json:"ok"`
-	CheckpointID     string      `json:"checkpoint_id"`
-	Header           Header      `json:"header"`
-	TotalSteps       int         `json:"total_steps"`
-	CompletedSteps   []string    `json:"completed_steps"`
-	UnresolvedSteps  []StepEntry `json:"unresolved_steps"`
-	LastCompleted    *StepEntry  `json:"last_completed,omitempty"`
-	LatestEntry      *StepEntry  `json:"latest_entry,omitempty"`
-	CurrentNextSteps []string    `json:"current_next_steps"`
-	ParseWarnings    []string    `json:"parse_warnings"`
-	Entries          []StepEntry `json:"entries,omitempty"`
-	Body             string      `json:"body,omitempty"`
+	OK              bool        `json:"ok"`
+	CheckpointID    string      `json:"checkpoint_id"`
+	Header          Header      `json:"header"`
+	TotalSteps      int         `json:"total_steps"`
+	CompletedSteps  []string    `json:"completed_steps"`
+	UnresolvedSteps []StepEntry `json:"unresolved_steps"`
+	LastCompleted   *StepEntry  `json:"last_completed,omitempty"`
+	LatestEntry     *StepEntry  `json:"latest_entry,omitempty"`
+	ParseWarnings   []string    `json:"parse_warnings"`
+	Entries         []StepEntry `json:"entries,omitempty"`
+	Body            string      `json:"body,omitempty"`
 }
 
 // SetStatusInput defines parameters for checkpoint_set_status.
