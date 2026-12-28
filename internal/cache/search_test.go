@@ -1,6 +1,7 @@
 package cache_test
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -167,4 +168,72 @@ func TestServiceSearchClipsLongLines(t *testing.T) {
 	assert.True(t, utf8.ValidString(out.Matches[0].Line))
 	assert.True(t, strings.HasSuffix(out.Matches[0].Line, "..."))
 	assert.Less(t, len(out.Matches[0].Line), len(longLine))
+}
+
+func TestServiceSearchByteBudgetBoundaries(t *testing.T) {
+	t.Run("stops collecting matches without gaps once byte budget is exhausted", func(t *testing.T) {
+		svc := newTestService(t)
+		var lines []string
+		// 14 large matching lines (~1900 bytes each) exceed the 24 KiB budget; trailing short matches must not be appended after truncation.
+		for range 14 {
+			lines = append(lines, "HIT:"+strings.Repeat("a", 1900))
+		}
+		lines = append(lines, "HIT:short1", "HIT:short2")
+		setOut := svc.Set(cache.SetInput{
+			Key:     "budget_gap_key",
+			Type:    "command",
+			Name:    "curl",
+			Dir:     "/tmp",
+			TTL:     300,
+			Stdout:  strings.Join(lines, "\n") + "\n",
+			Success: true,
+		})
+		require.True(t, setOut.Success)
+
+		out := svc.Search(cache.SearchInput{Key: "budget_gap_key", Pattern: "^HIT:"})
+		assert.True(t, out.Hit)
+		assert.True(t, out.Truncated)
+		assert.Equal(t, 16, out.MatchedCount)
+		require.NotEmpty(t, out.Matches)
+		assert.Less(t, len(out.Matches), 16)
+		for idx, m := range out.Matches {
+			assert.Equal(t, idx+1, m.LineNumber, "matches must remain contiguous from the first match without gaps")
+		}
+	})
+
+	t.Run("caps single match context lines within default output limit", func(t *testing.T) {
+		svc := newTestService(t)
+		var lines []string
+		for range 20 {
+			lines = append(lines, "ctx:"+strings.Repeat("b", 1800))
+		}
+		lines = append(lines, "TARGET:"+strings.Repeat("c", 1800))
+		for range 20 {
+			lines = append(lines, "ctx:"+strings.Repeat("d", 1800))
+		}
+		setOut := svc.Set(cache.SetInput{
+			Key:     "budget_ctx_key",
+			Type:    "command",
+			Name:    "curl",
+			Dir:     "/tmp",
+			TTL:     300,
+			Stdout:  strings.Join(lines, "\n") + "\n",
+			Success: true,
+		})
+		require.True(t, setOut.Success)
+
+		out := svc.Search(cache.SearchInput{Key: "budget_ctx_key", Pattern: "^TARGET:", ContextLines: 20})
+		assert.True(t, out.Hit)
+		assert.True(t, out.Truncated)
+		require.Len(t, out.Matches, 1)
+		assert.NotEmpty(t, out.Matches[0].Before)
+		assert.NotEmpty(t, out.Matches[0].After)
+		// Nearest context lines around line 21 must be preserved in ascending order.
+		assert.Equal(t, 20, out.Matches[0].Before[len(out.Matches[0].Before)-1].LineNumber)
+		assert.Equal(t, 22, out.Matches[0].After[0].LineNumber)
+
+		raw, err := json.Marshal(out)
+		require.NoError(t, err)
+		assert.Less(t, len(raw), 32*1024, "serialized SearchOutput must stay below default AddSafeTool 32 KiB limit")
+	})
 }

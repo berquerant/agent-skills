@@ -36,7 +36,7 @@ Foundational local persistence primitives providing OS-contained atomic file wri
 | [`json.go`](json.go) | Generic `ReadJSONRoot[T]`, `WriteJSONAtomic[T]`, and `WriteJSONAtomicRoot[T]` helpers. |
 | [`lock.go`](lock.go) | `DefaultLockTimeout`, `ErrLockTimeout`, `FileLock` (`Lock`, `RLock`, `Unlock`), and reference-counted `LockPool` (`LockFor`, `WithLock`, `WithRLock`). |
 | [`flock.go`](flock.go) | Low-level non-blocking `syscall.Flock` wrappers (`LOCK_EX`, `LOCK_SH`, `LOCK_UN`) and `EWOULDBLOCK`/`EAGAIN` detection. |
-| [`store_test.go`](store_test.go) / [`lock_hardening_test.go`](lock_hardening_test.go) | Unit, concurrency, and traversal-rejection tests for atomic writes, stale temp cleanup, JSON helpers, and lock contention/timeouts. |
+| [`store_test.go`](store_test.go) / [`lock_hardening_test.go`](lock_hardening_test.go) / [`lock_eviction_test.go`](lock_eviction_test.go) | Unit, concurrency, idle-eviction, and traversal-rejection tests for atomic writes, stale temp cleanup, JSON helpers, and lock contention/timeouts. |
 
 ## Testing
 

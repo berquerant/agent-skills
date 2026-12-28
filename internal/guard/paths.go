@@ -11,6 +11,8 @@ import (
 	"syscall"
 )
 
+// maxSymlinkHops bounds recursive symlink resolution depth (16 hops provides headroom for
+// legitimate nested symlinks while failing closed well below OS ELOOP limits to stop loops).
 const maxSymlinkHops = 16
 
 func stripFlagPrefix(filePath string) string {

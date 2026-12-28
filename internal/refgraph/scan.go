@@ -3,6 +3,7 @@ package refgraph
 import (
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -77,12 +78,17 @@ func Scan(opts ScanOptions) (*Graph, error) {
 	if err != nil {
 		return nil, fmt.Errorf("resolve repo root: %w", err)
 	}
+	root, err := os.OpenRoot(absRoot)
+	if err != nil {
+		return nil, fmt.Errorf("open repo root: %w", err)
+	}
+	defer func() { _ = root.Close() }()
 
-	skills, err := discoverSkills(absRoot)
+	skills, err := discoverSkills(root)
 	if err != nil {
 		return nil, err
 	}
-	categories, err := parseAgentsCategories(filepath.Join(absRoot, "AGENTS.md"))
+	categories, err := parseAgentsCategories(root)
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +101,7 @@ func Scan(opts ScanOptions) (*Graph, error) {
 
 	g := newGraph(skills, categories, opts.Features)
 	sc := &scanner{
-		absRoot:       absRoot,
+		root:          root,
 		excludePrefix: excludePrefix,
 		graph:         g,
 		refSet:        set.New(g.AllReferences...),
@@ -111,7 +117,7 @@ func Scan(opts ScanOptions) (*Graph, error) {
 }
 
 type scanner struct {
-	absRoot       string
+	root          *os.Root
 	excludePrefix string
 	graph         *Graph
 	refSet        set.Set[string]
@@ -186,7 +192,7 @@ func (sc *scanner) scanSkillFile(skillName, relPath string) error {
 }
 
 func (sc *scanner) scanRepoDocs() error {
-	docs, err := discoverRepoDocs(sc.absRoot, sc.excludePrefix)
+	docs, err := discoverRepoDocs(sc.root, sc.excludePrefix)
 	if err != nil {
 		return err
 	}
@@ -208,7 +214,7 @@ func (sc *scanner) scanRepoDocs() error {
 }
 
 func (sc *scanner) readBody(relPath string) (string, error) {
-	raw, err := os.ReadFile(filepath.Join(sc.absRoot, filepath.FromSlash(relPath)))
+	raw, err := sc.root.ReadFile(filepath.FromSlash(relPath))
 	if err != nil {
 		return "", fmt.Errorf("read %s: %w", relPath, err)
 	}
@@ -217,18 +223,22 @@ func (sc *scanner) readBody(relPath string) (string, error) {
 
 func (sc *scanner) resolveMDLinks(sourceRel, body string) set.Set[string] {
 	resolved := set.New[string]()
-	sourceDir := filepath.Dir(filepath.Join(sc.absRoot, filepath.FromSlash(sourceRel)))
+	sourceDir := path.Dir(sourceRel)
 	for _, m := range mdLinkRE.FindAllStringSubmatch(body, -1) {
 		target := strings.TrimSpace(strings.SplitN(m[1], "#", 2)[0])
 		if target == "" || strings.Contains(target, "://") || strings.HasPrefix(target, "mailto:") {
 			continue
 		}
-		candidate := filepath.Clean(filepath.Join(sourceDir, filepath.FromSlash(target)))
-		rel, err := relPOSIX(sc.absRoot, candidate)
-		if err != nil || strings.HasPrefix(rel, "../") {
+		normalized := strings.ReplaceAll(target, `\`, "/")
+		if path.IsAbs(normalized) {
 			continue
 		}
-		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+		rel := path.Clean(path.Join(sourceDir, normalized))
+		relFS := filepath.FromSlash(rel)
+		if rel == "." || !filepath.IsLocal(relFS) {
+			continue
+		}
+		if info, err := sc.root.Stat(relFS); err == nil && !info.IsDir() {
 			resolved.Add(rel)
 		}
 	}

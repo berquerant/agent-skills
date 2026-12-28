@@ -329,6 +329,7 @@ func (p *LockPool) acquireEntry(key string) *poolEntry {
 }
 
 func (p *LockPool) releaseEntry(key string, e *poolEntry) {
+	key = filepath.Clean(key)
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	e.refs--
@@ -341,8 +342,9 @@ func (p *LockPool) withLock(key string, acquire func(*FileLock) error, fn func()
 	if err := validateLockKey(key); err != nil {
 		return err
 	}
-	entry := p.acquireEntry(key)
-	defer p.releaseEntry(key, entry)
+	cleanKey := filepath.Clean(key)
+	entry := p.acquireEntry(cleanKey)
+	defer p.releaseEntry(cleanKey, entry)
 	if err := acquire(entry.lock); err != nil {
 		return err
 	}

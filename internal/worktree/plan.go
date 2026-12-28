@@ -7,7 +7,8 @@ import (
 	"strings"
 )
 
-// maxPlanTargets bounds the number of repositories planned in a single worktree_plan_commands call.
+// maxPlanTargets bounds the number of repositories planned in a single worktree_plan_commands call
+// (64 covers large multi-repo workspaces while keeping approval summaries and payloads well within MCP output limits).
 const maxPlanTargets = 64
 
 func validatePlanInput(in PlanCommandsInput) (StagingMode, error) {
