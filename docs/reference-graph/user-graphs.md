@@ -486,6 +486,7 @@ flowchart LR
         T_cache_version(["cache_version"])
     end
     subgraph Skills ["Referencing Skills"]
+        S_agent_retrospective["agent-retrospective"]
         S_agent_skills_setup["agent-skills-setup"]
         S_command_cache["command-cache"]
         S_evidentiary_inquiry["evidentiary-inquiry"]
@@ -500,6 +501,7 @@ flowchart LR
         S_skill_review["skill-review"]
         S_step_gate["step-gate"]
     end
+    S_agent_retrospective --> T_cache_set
     S_agent_skills_setup --> T_cache_get
     S_agent_skills_setup --> T_cache_set
     S_command_cache --> T_cache_delete
@@ -668,6 +670,7 @@ flowchart LR
         T_worktree_resolve_path(["worktree_resolve_path"])
     end
     subgraph Skills ["Referencing Skills"]
+        S_agent_retrospective["agent-retrospective"]
         S_checkpoint_log["checkpoint-log"]
         S_command_snippet["command-snippet"]
         S_cross_repo_worktree["cross-repo-worktree"]
@@ -680,6 +683,7 @@ flowchart LR
         S_step_gate["step-gate"]
         S_task_dependency_pipeline["task-dependency-pipeline"]
     end
+    S_agent_retrospective --> T_checkpoint_append
     S_checkpoint_log --> T_checkpoint_append
     S_checkpoint_log --> T_checkpoint_init
     S_checkpoint_log --> T_checkpoint_list
