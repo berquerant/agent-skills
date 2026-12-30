@@ -11,7 +11,7 @@ go_licenses() {
 
 readonly -a ignore=(--ignore "github.com/berquerant/agent-skills/")
 # Only distributed binaries are included; cmd/gen-docs is dev-only and never released.
-readonly -a targets=(./cmd/agent-skills-mcp ./cmd/agent-skills-lint)
+readonly -a targets=(./cmd/agent-skills ./cmd/agent-skills-mcp ./cmd/agent-skills-lint)
 
 report() {
   go_licenses report "${targets[@]}" "${ignore[@]}" --template="${script_dir}/notice-template.md"

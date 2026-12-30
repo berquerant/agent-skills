@@ -6,8 +6,8 @@ Operational guidelines and architectural conventions for AI agents developing an
 
 ## 1. Module Scope & Architecture
 
-- **Standalone Go Module (`agent-skills-mcp` & `agent-skills-lint`)**:
-  The MCP server and standalone skill linter live in the root Go module (`go 1.27.5`). `cmd/agent-skills-mcp` exposes a distroless-compatible, zero-`os/exec` MCP server (`serve` default, `version`, `help`) supporting both stdio (default) and stateless Streamable HTTP (`--transport=http`, default `127.0.0.1:7999/mcp` with `GET /healthz`; `GET`/`DELETE` on the MCP endpoint return `405`), while `cmd/agent-skills-lint` provides the standalone CLI for workspace skill conformance checks.
+- **Standalone Go Module (`agent-skills`, `agent-skills-mcp` & `agent-skills-lint`)**:
+  The unified host CLI, MCP server, and standalone skill linter live in the root Go module (`go 1.27.5`). `cmd/agent-skills` bundles `mcp` (via `internal/mcpcli`), `lint` (via `internal/lintcli`), and offline embedded skill installation (`install` via `internal/skillinstall` + root `skills_embed.go`) with no container image. `cmd/agent-skills-mcp` exposes a distroless-compatible, zero-`os/exec` MCP server (`serve` default, `version`, `help`) supporting both stdio (default) and stateless Streamable HTTP (`--transport=http`, default `127.0.0.1:7999/mcp` with `GET /healthz`; `GET`/`DELETE` on the MCP endpoint return `405`), while `cmd/agent-skills-lint` provides the standalone CLI for workspace skill conformance checks.
 - **External-Skill Portability for `agent-skills-lint`**:
   `agent-skills-lint` is designed to lint skills in external repositories that are not coupled to `agent-skills-mcp`. Default checks (A through K) must remain strictly specification-generic without hardcoding `agent-skills-mcp` tools, skill names, or repository-specific conventions; expose repository-specific rules strictly as opt-in flags backed by external declarative files (e.g., `--registration-doc`, `--protocol-rules=<path>`).
 - **Architecture Reference**:
@@ -139,15 +139,15 @@ flowchart TD
   - `mise run check-skill-publish` (`gh skill publish --dry-run`; requires network & GitHub auth)
   - `mise run check-guidelines` (`bin/check-guidelines.sh`, enforcing I4/I5/I11 parity, `AGENTS.md` ≤ 120 lines & ≤ 8 KiB, and SHA-pinned reusable workflows)
   - `mise run docs:gen` / `mise run docs:diff` (regenerates `docs/reference-graph/` and synced Mermaid blocks in `docs/architecture.md` and `docs/skill-interoperability.md` via `go run ./cmd/gen-docs` and verifies zero drift)
-  - `mise run mcp:build` (`go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp` and `go build -o bin/agent-skills-lint ./cmd/agent-skills-lint`)
+  - `mise run mcp:build` (`go build` for `bin/agent-skills`, `bin/agent-skills-mcp`, and `bin/agent-skills-lint`)
   - `mise run mcp:test` (`go test -cover -race ./...`)
-  - `mise run mcp:fmt-check` (`./bin/check-gofmt.sh cmd internal e2e`)
+  - `mise run mcp:fmt-check` (`./bin/check-gofmt.sh doc.go skills_embed.go skills_embed_test.go cmd internal e2e`)
   - `mise run mcp:vet` (`go vet ./...` and `go vet -tags=e2e ./e2e/...`)
   - `mise run mcp:fix` (`go fix -diff ./...`)
   - `mise run mcp:golangci-lint` (`golangci-lint run --no-config --build-tags=e2e`)
-  - `mise run mcp:file-lines` (`./bin/check-file-lines.sh 400 cmd internal e2e`)
+  - `mise run mcp:file-lines` (`./bin/check-file-lines.sh 400 doc.go skills_embed.go skills_embed_test.go cmd internal e2e`)
   - `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh cmd internal e2e`)
-  - `mise run mcp:inspector-lint` (`./bin/check-mcp-inspector.sh bin/agent-skills-mcp`, via `@modelcontextprotocol/inspector`)
+  - `mise run mcp:inspector-lint` (`./bin/check-mcp-inspector.sh` on both `bin/agent-skills-mcp serve` and `bin/agent-skills mcp serve`, via `@modelcontextprotocol/inspector`)
   - `mise run mcp:check-licenses` (`./bin/license.sh check` and `NOTICE` diff verification; `report` requires network for HTTP license URL discovery)
   - `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (regenerates and checks `docs/mcp.md`)
   - `mise run lizard` (complexity check)

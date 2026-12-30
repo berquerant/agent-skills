@@ -107,6 +107,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 │   └── workflows/                # CI, release, and pinned GitHub Actions lockfile
 ├── bin/                          # Helper scripts for linting, skill checks, and doc generation
 ├── cmd/
+│   ├── agent-skills/             # Unified standalone CLI bundling mcp, lint, and embedded skill install
 │   ├── agent-skills-lint/        # Standalone CLI linter for Agent Skills Specification checks
 │   ├── agent-skills-mcp/         # Single-binary MCP server entrypoint
 │   └── gen-docs/                 # Internal CLI to generate docs/reference-graph/ and sync doc diagrams
@@ -122,6 +123,8 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 ├── docker-bake.hcl               # Docker Buildx Bake config for distroless MCP and lint container images
 ├── Dockerfile                    # Multi-target digest-pinned distroless image definitions (MCP & lint)
 ├── go.mod                        # Root Go module (github.com/berquerant/agent-skills)
+├── doc.go                        # Root package comment (package agentskills)
+├── skills_embed.go               # //go:embed skills filesystem accessor for cmd/agent-skills
 ├── skills/                       # Distributable skills (each with SKILL.md and optional references/scripts)
 ├── AGENTS.md                     # Operational guidelines & conventions for AI agents in this repo
 ├── .gitignore
@@ -151,6 +154,51 @@ This routes on demand to six core operational protocols (while enforcing clean c
 - **User Notifications**: `user-notification`
 
 ## Setup & Usage
+
+Choose the distribution option that fits your environment:
+
+| Option | Artifacts | Best For |
+|---|---|---|
+| **Unified standalone binary (single download)** | `agent-skills` (binary only, no container image) | Fastest offline setup without `gh skill` or multiple downloads; embeds all distributable skills plus `mcp` and `lint`. |
+| **Isolated containers + `gh skill`** | `gh skill` + `agent-skills-mcp` / `agent-skills-lint` GHCR images | Strongest runtime isolation for `agent-skills-mcp` (data-only `/data` mount, no workspace access). |
+| **Standalone linter only** | `agent-skills-lint` | External repositories that only want static Agent Skills Specification linting. |
+
+### Quick Start: Unified Binary (`agent-skills`)
+
+Download a single `agent-skills` binary from [GitHub Releases](https://github.com/berquerant/agent-skills/releases) (Linux/macOS, `amd64`/`arm64`) — no `gh skill`, extra binaries, or container images required:
+
+```bash
+# Download and install the unified binary
+os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+arch="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')"
+gh release download <version> --repo berquerant/agent-skills --pattern "agent-skills_*_${os}_${arch}" --output agent-skills
+chmod +x agent-skills
+mv agent-skills /usr/local/bin/
+
+# Preview and install all embedded distributable skills into your agent's skills directory
+agent-skills install --list
+agent-skills install --dry-run /path/to/skills
+agent-skills install /path/to/skills
+
+# Print help (includes MCP host config JSON and the agent startup prompt)
+agent-skills help
+```
+
+> [!NOTE]
+> `agent-skills install` atomically replaces existing directories matching bundled skill names and leaves pre-existing non-bundled directories untouched (matching `gh skill`). Extracted skills reference `agent-skills lint` instead of `agent-skills-lint`.
+
+To connect the bundled MCP server in your host config:
+
+```json
+{
+  "mcpServers": {
+    "agent-skills": {
+      "command": "agent-skills",
+      "args": ["mcp"]
+    }
+  }
+}
+```
 
 ### Installing Skills via GitHub CLI (`gh skill`)
 
@@ -234,7 +282,7 @@ Check out the matching release tag and build from source using Go (`1.27.5` or l
 
 ```bash
 git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skills.git
-(cd agent-skills && go install ./cmd/agent-skills-mcp ./cmd/agent-skills-lint)
+(cd agent-skills && go install ./cmd/agent-skills ./cmd/agent-skills-mcp ./cmd/agent-skills-lint)
 ```
 
 - **Skills requiring `agent-skills-mcp`**: `command-snippet`, `command-cache`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, and `edit-paced-execution`. If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.

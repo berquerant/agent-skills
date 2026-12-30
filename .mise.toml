@@ -26,7 +26,7 @@ run = "go fmt ./..."
 
 [tasks."mcp:fmt-check"]
 description = "Verify Go source files are formatted with gofmt"
-run = "./bin/check-gofmt.sh cmd internal e2e"
+run = "./bin/check-gofmt.sh doc.go skills_embed.go skills_embed_test.go cmd internal e2e"
 
 [tasks.check-skills]
 description = "Run automated quality checks across all skills"
@@ -70,11 +70,11 @@ run = "./bin/mcp-readme.sh --no-build | diff -u docs/mcp.md -"
 
 [tasks.lizard]
 description = "Run lizard complexity check"
-run = "lizard -w -C 15 -L 100 -s cyclomatic_complexity cmd internal e2e"
+run = "lizard -w -C 15 -L 100 -s cyclomatic_complexity doc.go skills_embed.go skills_embed_test.go cmd internal e2e"
 
 [tasks."mcp:file-lines"]
 description = "Verify Go source files stay within the per-file line limit"
-run = "./bin/check-file-lines.sh 400 cmd internal e2e"
+run = "./bin/check-file-lines.sh 400 doc.go skills_embed.go skills_embed_test.go cmd internal e2e"
 
 [tasks."mcp:package-docs"]
 description = "Verify every Go package has a doc.go (package comment only) and README.md"
@@ -83,7 +83,10 @@ run = "./bin/check-mcp-package-docs.sh cmd internal e2e"
 [tasks."mcp:inspector-lint"]
 description = "Verify MCP tool schemas pass @modelcontextprotocol/inspector strict checks with zero warnings"
 depends = ["mcp:build"]
-run = "./bin/check-mcp-inspector.sh bin/agent-skills-mcp"
+run = """
+./bin/check-mcp-inspector.sh bin/agent-skills-mcp serve
+./bin/check-mcp-inspector.sh bin/agent-skills mcp serve
+"""
 
 [tasks."mcp:notice"]
 description = "Generate NOTICE third-party licenses report"
@@ -108,11 +111,12 @@ description = "Run agent-skills-mcp tests with coverage and race detector"
 run = "go test -cover -race ./..."
 
 [tasks."mcp:build"]
-description = "Build agent-skills-mcp and agent-skills-lint binaries to bin/"
+description = "Build agent-skills, agent-skills-mcp, and agent-skills-lint binaries to bin/"
 run = """
 commit="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
 build_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 ldflags="-X github.com/berquerant/agent-skills/internal/buildinfo.commit=${commit} -X github.com/berquerant/agent-skills/internal/buildinfo.buildTime=${build_time}"
+go build -ldflags "${ldflags}" -o bin/agent-skills ./cmd/agent-skills
 go build -ldflags "${ldflags}" -o bin/agent-skills-mcp ./cmd/agent-skills-mcp
 go build -ldflags "${ldflags}" -o bin/agent-skills-lint ./cmd/agent-skills-lint
 """
