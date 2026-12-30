@@ -10,7 +10,7 @@ Operational guidelines for AI agents in `agent-skills` (Go `1.27.5`). For catalo
 - Edit skills directly under `skills/<name>/` (or `.agent/skills/<name>/`); move extensive specs to `references/`.
 
 ## Companion Go Binaries & Verification
-- `agent-skills-mcp` (`cmd/agent-skills-mcp`, distroless container recommended) and standalone `agent-skills-lint` (`cmd/agent-skills-lint`, external-repo portable: never couple default Checks A–K to `agent-skills-mcp`; use opt-in flags like `--registration-doc`, `--protocol-rules=.agent/protocol-rules.json`).
+- Unified `agent-skills` (`cmd/agent-skills`, binary-only: bundles `mcp`, `lint`, and offline `install` with embedded `skills/`), `agent-skills-mcp` (`cmd/agent-skills-mcp`, distroless container recommended), and standalone `agent-skills-lint` (`cmd/agent-skills-lint`, external-repo portable: never couple default Checks A–K to `agent-skills-mcp`; use opt-in flags like `--registration-doc`, `--protocol-rules=.agent/protocol-rules.json`).
 - **MCP contracts**: Required fail-fast (`command-snippet`, `command-cache`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, `edit-paced-execution`, `.agent/skills/repo-health-audit`); Standalone CLI (`skill-review`); Optional `git` CLI wrapper (`git-worktree`, `cross-repo-worktree`).
 - **Go standards**: See [docs/mcp-guidelines.md](docs/mcp-guidelines.md) (`os.OpenRoot`, externalized JSON rules, `AddSafeTool*`, table-driven tests, ≤400 lines/file, CCN≤15, paired `doc.go` + `README.md`, compact wire/runtime payloads).
 - **Catalog evolution**: Operate `skills/command-snippet/references/examples/` via `agent-retrospective` with full anonymization, `snippet-review`, and `doc-review`.

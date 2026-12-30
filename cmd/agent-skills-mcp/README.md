@@ -6,8 +6,7 @@ Command-line entry point for the single-binary `agent-skills-mcp` server.
 
 - Parse CLI subcommands (`serve`, `version`, `help`), defaulting to `serve` when no subcommand or only flags are supplied.
 - Bind OS signals (`SIGINT`, `SIGTERM`) via `signal.NotifyContext` for graceful shutdown.
-- Delegate flag and environment variable parsing to [`internal/feature`](../../internal/feature/README.md) (`ParseConfig`, `Usage`) and server assembly to [`internal/server`](../../internal/server/README.md) (`New`).
-- Connect the MCP server to `mcp.StdioTransport` (default), Streamable HTTP (`--transport=http`, default `http://127.0.0.1:7999/mcp` with `GET /healthz`), or an injected `mcp.Transport` in tests.
+- Delegate CLI subcommand dispatch, configuration parsing, and transport lifecycle to [`internal/mcpcli`](../../internal/mcpcli/README.md) (`Run`), which delegates flag/env parsing to [`internal/feature`](../../internal/feature/README.md) (`ParseConfig`, `Usage`) and server assembly to [`internal/server`](../../internal/server/README.md) (`New`).
 
 ## Subcommands
 

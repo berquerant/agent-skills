@@ -2,7 +2,7 @@
 
 Reference documentation for the reproducible, mechanical checks used during skill review.
 
-All checks are implemented in Go within the root Go module and executed via the standalone `agent-skills-lint` CLI binary (`cmd/agent-skills-lint`).
+All checks are executed via the standalone `agent-skills-lint` CLI (either the standalone binary or container image).
 `agent-skills-lint` is required to run these checks; if it is unavailable, halt and prompt the user to install or build it rather than re-implementing checks manually.
 
 ---
@@ -21,7 +21,7 @@ agent-skills-lint --strict skills/<target-skill>
 
 The linter runs read-only inspection commands and prints a structured report covering checks A through L:
 - **Hard errors (`[F]`)** increment the `errors` counter and cause the linter to exit with status `1`.
-- **Convention & model-alignment warnings (`[W]`)** increment the `warnings` counter and are surfaced in the output while exiting with status `0` when `errors` is `0` (or status `1` when invoked with `--strict`, as in `bin/check-skills.sh`).
+- **Convention & model-alignment warnings (`[W]`)** increment the `warnings` counter and are surfaced in the output while exiting with status `0` when `errors` is `0` (or status `1` when invoked with `--strict`).
 
 ---
 
@@ -56,7 +56,7 @@ The linter runs read-only inspection commands and prints a structured report cov
 - **Criteria**: Uses loosely coupled sequential hand-offs (manual check); zero mandatory nested subroutine calls (manual check); zero cross-skill `references/` or auxiliary file links (active out-of-scope Markdown links fail Check E `[F]`, while raw or fenced-block `../<sibling>/` patterns raise Check G warnings `[W]` and fail under `--strict`).
 
 ### H. Repository Registration (Dimension 5)
-- **Check**: Locates the repository root and checks registration counts across default docs (`README.md`, `AGENTS.md`) plus any opt-in `--registration-doc` paths (for example, `bin/check-skills.sh` passes `--registration-doc=skills/skill-router/references/intent-matrix.md`).
+- **Check**: Locates the repository root and checks registration counts across default docs (`README.md`, `AGENTS.md`) plus any opt-in `--registration-doc` paths (e.g. `--registration-doc=path/to/intent-matrix.md`).
 - **Criteria**: Registered across repository skill tables, architecture diagrams, and routing matrices `[W]`.
 
 ### I. Cross-Skill Duplicate Reference Headings (Dimension 5)
@@ -72,5 +72,5 @@ The linter runs read-only inspection commands and prints a structured report cov
 - **Criteria**: Automated check enforces single-line length (< 120 characters) and absence of manual CoT `[W]`; keep inline shell examples under 4 chained operators and under 3 lines during manual review, delegating complex logic to `scripts/`.
 
 ### L. Protocol Gates & Threshold Deduplication (Dimensions 4 & 5, Opt-In via `--protocol-rules`)
-- **Check**: Enabled when `--protocol-rules=<path>` supplies a declarative JSON rules file (skipped by default so external skills without `agent-skills-mcp` are unaffected). Evaluates `prose_forbidden_patterns` outside fenced code blocks (e.g., duplicated inline shell thresholds `≥120` / `120 chars`) and `gate_requirements` in `SKILL.md` with configurable `scope` (`body` default strips frontmatter and HTML comments while keeping code fences; `prose` also strips code fences; `raw` inspects full file). Repository rules in `.agent/protocol-rules.json` enforce `remote-fetch-cache-gate` (`cache_get`), `shell-snippet-gate` (`snippet_check_inline`), and `untrusted-data-prompt-injection-guard` (`untrusted data`). Each rule requires a non-empty `reason` field explaining why the violation is flagged, which is appended to the finding message.
-- **Criteria**: Repository-specific protocol rules live in declarative JSON (e.g., `.agent/protocol-rules.json`), numeric shell thresholds live exclusively in `command-snippet` (and `skill-review` check docs), and skills performing shell/remote fetches or ingesting untrusted text include point-of-use gates `[W]`.
+- **Check**: Enabled when `--protocol-rules=<path>` supplies a declarative JSON rules file (skipped by default so external skills without `agent-skills-mcp` are unaffected). Evaluates `prose_forbidden_patterns` outside fenced code blocks (e.g., duplicated inline shell thresholds `≥120` / `120 chars`) and `gate_requirements` in `SKILL.md` with configurable `scope` (`body` default strips frontmatter and HTML comments while keeping code fences; `prose` also strips code fences; `raw` inspects full file). Common rule examples include enforcing `cache_get` on remote-fetch CLIs, `snippet_check_inline` alongside `command-snippet`, and an explicit `untrusted data` boundary for external text. Each rule requires a non-empty `reason` field explaining why the violation is flagged, which is appended to the finding message.
+- **Criteria**: Project-specific protocol rules live in an external declarative JSON file passed via `--protocol-rules`, numeric shell thresholds live exclusively in `command-snippet` (and `skill-review` check docs), and skills performing shell/remote fetches or ingesting untrusted text include point-of-use gates `[W]`.

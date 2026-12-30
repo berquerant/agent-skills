@@ -10,6 +10,9 @@ import (
 	"github.com/berquerant/agent-skills/internal/buildinfo"
 )
 
+// defaultCLIName is the standalone MCP binary name rendered when callers omit a custom CLI name.
+const defaultCLIName = "agent-skills-mcp"
+
 //go:embed help.tmpl
 var helpTemplateSource string
 
@@ -19,6 +22,7 @@ var (
 )
 
 type helpTemplateData struct {
+	CLIName string
 	RepoURL string
 }
 
@@ -29,16 +33,32 @@ func getHelpTemplate() *template.Template {
 	return helpTmpl
 }
 
-// HelpMarkdown returns the markdown help body rendered from help.tmpl.
+// HelpMarkdown returns the markdown help body rendered from help.tmpl using the default CLI name.
 func HelpMarkdown() string {
+	return HelpMarkdownFor(defaultCLIName)
+}
+
+// HelpMarkdownFor returns the markdown help body rendered from help.tmpl using cliName
+// in usage examples (falling back to defaultCLIName when cliName is empty).
+func HelpMarkdownFor(cliName string) string {
+	name := strings.TrimSpace(cliName)
+	if name == "" {
+		name = defaultCLIName
+	}
 	var sb strings.Builder
 	_ = getHelpTemplate().Execute(&sb, helpTemplateData{
+		CLIName: name,
 		RepoURL: buildinfo.RepoURL,
 	})
 	return sb.String()
 }
 
-// Usage returns the complete CLI usage and flags markdown block.
+// Usage returns the complete CLI usage and flags markdown block using the default CLI name.
 func Usage() string {
-	return fmt.Sprintf("%s\n```text\n%s\n```", HelpMarkdown(), FlagUsages())
+	return UsageFor(defaultCLIName)
+}
+
+// UsageFor returns the complete CLI usage and flags markdown block using cliName in usage examples.
+func UsageFor(cliName string) string {
+	return fmt.Sprintf("%s\n```text\n%s\n```", HelpMarkdownFor(cliName), FlagUsages())
 }

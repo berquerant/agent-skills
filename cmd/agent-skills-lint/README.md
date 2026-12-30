@@ -4,9 +4,7 @@ Standalone CLI binary (and rootless distroless container image) for automated Ag
 
 ## Responsibilities
 
-- Parse CLI flags (`--strict`, `--format=markdown|json`, repeatable `--registration-doc=<path>`, optional `--protocol-rules=<path>`) and utility subcommands (`version`, `help`).
-- Execute static conformance checks across target skill directories or repository roots via [`internal/skilllint`](../../internal/skilllint/README.md) (`skilllint.LintTargetsWithOptions`).
-- Render Markdown or JSON reports to `stdout` via `skilllint.RenderOutput` and exit with status `1` when checks fail.
+- Delegate CLI flag parsing, subcommand dispatch (`version`, `help`), and report rendering to [`internal/lintcli`](../../internal/lintcli/README.md) (`Run`), which wraps [`internal/skilllint`](../../internal/skilllint/README.md) (`skilllint.LintTargetsWithOptions`, `skilllint.RenderOutput`).
 
 ## Subcommands & Usage
 

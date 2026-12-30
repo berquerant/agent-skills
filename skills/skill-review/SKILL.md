@@ -24,7 +24,7 @@ This skill is strictly read-only and directly references three reference documen
 ## Prerequisites
 
 - Read access to the target skill directories (each containing `SKILL.md`) and their sibling skills.
-- **Required**: Access to the standalone `agent-skills-lint` CLI (`cmd/agent-skills-lint`, via either the standalone binary or container image). If unavailable, halt and prompt the user to install, pull, or build `agent-skills-lint` rather than attempting manual lint re-implementation.
+- **Required**: Access to the standalone `agent-skills-lint` CLI (via either the standalone binary or container image). If unavailable, halt and prompt the user to install, pull, or build `agent-skills-lint` rather than attempting manual lint re-implementation.
 
 ---
 
@@ -51,7 +51,7 @@ Execute automated checks A through L against each target skill using the standal
 agent-skills-lint skills/<target-skill>
 ```
 
-Pass `--protocol-rules=<path>` to enable opt-in Check L (e.g. `.agent/protocol-rules.json` in this repository).
+Pass `--protocol-rules=<path>` to enable opt-in Check L using a project-specific JSON rules file.
 
 - **A–D**: File inventory, `SKILL.md` line count (80–250 `[W]`, < 500 `[F]`), direct reference coverage (zero orphan files `[W]`), `name` rules (3–30 chars `[W]`), `description` Layer 1 budget (100–350 chars `[W]`, ≤ 1024 `[F]`) and trigger opener, top-loaded `## Step 1` (≤ line 100 `[W]`), section order ending with `## Guidelines`, and `Verify:` checkpoints.
 - **E–L**: Relative/absolute links, script permissions, sibling references, registration across `README.md` / `AGENTS.md` / `intent-matrix.md`, duplicate reference headings, external URLs, command/prompt hygiene (< 120 chars inline shell commands, no manual CoT `[W]`), and point-of-use protocol gates & threshold deduplication (`[W]`).

@@ -1,0 +1,2 @@
+At session start, load `agent-skills-setup` once and enforce its trigger table as mandatory pre-action gates:
+Before **shell commands**, **remote/high-cost fetches**, **file edits**, **investigations**, **commits/PRs**, **path/URL outputs**, or **approvals/completion**, load and follow the matching skill first.
