@@ -27,7 +27,7 @@ flowchart TD
     end
 
     subgraph Audit ["4. Audit & Inquiry (Read-Only)"]
-        AUD["Audit & Diagnostics<br/>(doctor, evidentiary-inquiry, oss-evaluation, code-review, doc-review, sandbox-review, project-audit, project-status, snippet-review)"]
+        AUD["Audit & Diagnostics<br/>(doctor, evidentiary-inquiry, oss-evaluation, code-review, doc-review, sandbox-review, project-audit, partitioned-review, project-status, snippet-review)"]
     end
 
     subgraph Remediation ["5. Remediation & PR Lifecycle"]
@@ -110,6 +110,7 @@ flowchart TD
         DCR["doc-review<br/>(Documentation & specification audit)"]
         SBR["sandbox-review<br/>(Sandbox & harness policy audit)"]
         PA["project-audit<br/>(Repository baseline & tech debt)"]
+        PRV["partitioned-review<br/>(Cluster-partitioned parallel review & fact-check)"]
         PS["project-status<br/>(Working-tree diff & drift check)"]
     end
 
@@ -166,6 +167,12 @@ flowchart TD
     PA -->|"Phased multi-finding fixes"| RR
     PA -->|"Prioritized debt remediation"| RF
     PA -->|"Phased multi-step fixes"| SG
+
+    PRV -->|"Phased multi-finding fixes"| RR
+    PRV -->|"Behavior-preserving refactors"| RF
+    PRV -->|"Doc & guideline updates"| DR
+    PRV -->|"Cross-cluster or bug fixes"| EPE
+    PRV -->|"High-risk ordered fixes"| SG
 
     PS -->|"Unfinished drift pattern"| DC
     DC -->|"Requires planning"| EPE
@@ -263,7 +270,7 @@ flowchart TD
 ## 6. Interoperability Principles
 
 1. **Intent-Driven Dispatch & Pipeline Routing**: `skill-router` acts as a read-only entrypoint dispatcher to analyze context, map user intent, and present an explicit sequential pipeline for user sign-off before executing any skill.
-2. **Read-Only vs. Mutation Separation**: Audit and investigation skills (`project-audit`, `project-status`, `code-review`, `doc-review`, `sandbox-review`, `skill-review`, `repo-health-audit`, `evidentiary-inquiry`, `oss-evaluation`, `doctor`, `snippet-review`, `skill-router`, `agent-retrospective`) are strictly read-only and never mutate files. When changes are required, they suggest mutation skills (`review-remediation`, `refactor`, `doc-refactor`, `step-gate`, `diff-continue`).
+2. **Read-Only vs. Mutation Separation**: Audit and investigation skills (`project-audit`, `partitioned-review`, `project-status`, `code-review`, `doc-review`, `sandbox-review`, `skill-review`, `repo-health-audit`, `evidentiary-inquiry`, `oss-evaluation`, `doctor`, `snippet-review`, `skill-router`, `agent-retrospective`) are strictly read-only and never mutate files. When changes are required, they suggest mutation skills (`review-remediation`, `refactor`, `doc-refactor`, `step-gate`, `diff-continue`).
 3. **Sequential Hand-off (User-in-the-Loop)**: Rather than calling other skills directly in a deep nested chain, skills present findings and recommend the next skill for the user to approve.
 4. **Self-Contained References (No Cross-Skill File Links)**: Skills must never link to another skill's `references/`, `scripts/`, `examples/`, `resources/`, or internal files via relative paths (`../<sibling>/references/...`), because each skill must remain independently distributable and self-contained. When criteria overlap across skills, summarize the essential rules locally (or maintain a local `references/` file) and refer to sibling skills by name for sequential hand-off.
 5. **Gate Ownership**: When a skill's guidance or artifact is used inside another workflow, the calling workflow owns the approval gates; avoid introducing duplicate or redundant approval checkpoints.

@@ -167,6 +167,7 @@ flowchart LR
         S_explore_plan_execute["explore-plan-execute"]
         S_multi_repo_change["multi-repo-change"]
         S_oss_evaluation["oss-evaluation"]
+        S_partitioned_review["partitioned-review"]
         S_project_audit["project-audit"]
         S_project_status["project-status"]
         S_repo_health_audit["repo-health-audit"]
@@ -209,6 +210,8 @@ flowchart LR
     T_snippet_list --> S_multi_repo_change
     T_snippet_check_inline --> S_oss_evaluation
     T_snippet_list --> S_oss_evaluation
+    T_snippet_check_inline --> S_partitioned_review
+    T_snippet_list --> S_partitioned_review
     T_snippet_check_inline --> S_project_audit
     T_snippet_list --> S_project_audit
     T_snippet_check_inline --> S_project_status
