@@ -60,7 +60,7 @@ func run(ctx context.Context, opts runOptions) error {
 
 	switch sub {
 	case "version":
-		_, err := fmt.Fprintf(opts.out, "%s %s\n", server.ServerName, buildinfo.Version())
+		_, err := fmt.Fprintf(opts.out, "%s\n", buildinfo.Get().Format(server.ServerName))
 		return err
 
 	case "help":

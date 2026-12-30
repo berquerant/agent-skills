@@ -18,6 +18,8 @@ builds:
     ldflags:
       - -s -w
       - -X github.com/berquerant/agent-skills/internal/buildinfo.version=v{{.Version}}
+      - -X github.com/berquerant/agent-skills/internal/buildinfo.commit={{.Commit}}
+      - -X github.com/berquerant/agent-skills/internal/buildinfo.buildTime={{.Date}}
   - id: agent-skills-lint
     main: ./cmd/agent-skills-lint
     binary: agent-skills-lint
@@ -35,6 +37,8 @@ builds:
     ldflags:
       - -s -w
       - -X github.com/berquerant/agent-skills/internal/buildinfo.version=v{{.Version}}
+      - -X github.com/berquerant/agent-skills/internal/buildinfo.commit={{.Commit}}
+      - -X github.com/berquerant/agent-skills/internal/buildinfo.buildTime={{.Date}}
 
 archives:
   - formats: binary

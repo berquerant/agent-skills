@@ -3,6 +3,8 @@
 Single-binary Model Context Protocol (MCP) server for `agent-skills`, implemented in Go.
 Every feature module can be independently enabled or disabled via CLI flags or environment variables.
 
+Repository: https://github.com/berquerant/agent-skills
+
 ## Usage
 
 ```shell

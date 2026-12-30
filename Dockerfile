@@ -13,13 +13,15 @@ FROM builder AS build-mcp
 ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION=dev
+ARG COMMIT=unknown
+ARG BUILD_TIME=unknown
 
 RUN --mount=type=cache,target=/go/pkg/mod/ \
     --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=bind,target=. \
     CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build \
       -trimpath \
-      -ldflags="-s -w -X github.com/berquerant/agent-skills/internal/buildinfo.version=${VERSION}" \
+      -ldflags="-s -w -X github.com/berquerant/agent-skills/internal/buildinfo.version=${VERSION} -X github.com/berquerant/agent-skills/internal/buildinfo.commit=${COMMIT:-unknown} -X github.com/berquerant/agent-skills/internal/buildinfo.buildTime=${BUILD_TIME:-unknown}" \
       -o /agent-skills-mcp \
       ./cmd/agent-skills-mcp && \
     install -d -m 0700 /rootfs/data
@@ -28,13 +30,15 @@ FROM builder AS build-lint
 ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION=dev
+ARG COMMIT=unknown
+ARG BUILD_TIME=unknown
 
 RUN --mount=type=cache,target=/go/pkg/mod/ \
     --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=bind,target=. \
     CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build \
       -trimpath \
-      -ldflags="-s -w -X github.com/berquerant/agent-skills/internal/buildinfo.version=${VERSION}" \
+      -ldflags="-s -w -X github.com/berquerant/agent-skills/internal/buildinfo.version=${VERSION} -X github.com/berquerant/agent-skills/internal/buildinfo.commit=${COMMIT:-unknown} -X github.com/berquerant/agent-skills/internal/buildinfo.buildTime=${BUILD_TIME:-unknown}" \
       -o /agent-skills-lint \
       ./cmd/agent-skills-lint
 

@@ -6,6 +6,8 @@ import (
 	"strings"
 	"sync"
 	"text/template"
+
+	"github.com/berquerant/agent-skills/internal/buildinfo"
 )
 
 //go:embed help.tmpl
@@ -15,6 +17,10 @@ var (
 	helpTmplOnce sync.Once
 	helpTmpl     *template.Template
 )
+
+type helpTemplateData struct {
+	RepoURL string
+}
 
 func getHelpTemplate() *template.Template {
 	helpTmplOnce.Do(func() {
@@ -26,7 +32,9 @@ func getHelpTemplate() *template.Template {
 // HelpMarkdown returns the markdown help body rendered from help.tmpl.
 func HelpMarkdown() string {
 	var sb strings.Builder
-	_ = getHelpTemplate().Execute(&sb, nil)
+	_ = getHelpTemplate().Execute(&sb, helpTemplateData{
+		RepoURL: buildinfo.RepoURL,
+	})
 	return sb.String()
 }
 

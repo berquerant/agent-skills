@@ -10,6 +10,14 @@ variable "VERSION" {
   default = "dev"
 }
 
+variable "COMMIT" {
+  default = "unknown"
+}
+
+variable "BUILD_TIME" {
+  default = "unknown"
+}
+
 function "gentags" {
   params = [image_name]
   result = ["${IMAGE_REGISTRY}/${image_name}:${IMAGE_TAG}"]
@@ -23,7 +31,9 @@ target "_common" {
   context    = "."
   dockerfile = "Dockerfile"
   args = {
-    VERSION = "${VERSION}"
+    VERSION    = "${VERSION}"
+    COMMIT     = "${COMMIT}"
+    BUILD_TIME = "${BUILD_TIME}"
   }
 }
 

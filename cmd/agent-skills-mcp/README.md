@@ -14,8 +14,8 @@ Command-line entry point for the single-binary `agent-skills-mcp` server.
 | Subcommand | Behavior |
 |---|---|
 | `serve` (default) | Parses `AGENT_SKILLS_MCP_*` env vars and CLI flags, initializes `server.Instance`, and serves MCP over stdio or Streamable HTTP (`--transport=http`) until context cancellation. |
-| `version` | Prints `<ServerName> <BuildVersion>` to `stdout`. |
-| `help` | Prints rendered usage markdown and flag documentation (`feature.Usage()`) to `stdout`. |
+| `version` | Prints `<ServerName> <version> (commit: <commit>, built: <built>, go: <go>)` (`buildinfo.Get().Format(server.ServerName)`) to `stdout`. |
+| `help` | Prints rendered usage markdown including the repository URL and flag documentation (`feature.Usage()`) to `stdout`. |
 
 ## Invariants & Security Boundaries
 

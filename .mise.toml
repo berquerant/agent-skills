@@ -110,13 +110,16 @@ run = "go test -cover -race ./..."
 [tasks."mcp:build"]
 description = "Build agent-skills-mcp and agent-skills-lint binaries to bin/"
 run = """
-go build -o bin/agent-skills-mcp ./cmd/agent-skills-mcp
-go build -o bin/agent-skills-lint ./cmd/agent-skills-lint
+commit="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+build_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+ldflags="-X github.com/berquerant/agent-skills/internal/buildinfo.commit=${commit} -X github.com/berquerant/agent-skills/internal/buildinfo.buildTime=${build_time}"
+go build -ldflags "${ldflags}" -o bin/agent-skills-mcp ./cmd/agent-skills-mcp
+go build -ldflags "${ldflags}" -o bin/agent-skills-lint ./cmd/agent-skills-lint
 """
 
 [tasks."docker:build"]
 description = "Build distroless container images locally with docker buildx bake"
-run = 'IMAGE_REGISTRY="${IMAGE_REGISTRY:-local}" IMAGE_TAG="${IMAGE_TAG:-ci}" VERSION="${VERSION:-${IMAGE_TAG:-ci}}" docker buildx bake --load'
+run = 'IMAGE_REGISTRY="${IMAGE_REGISTRY:-local}" IMAGE_TAG="${IMAGE_TAG:-ci}" VERSION="${VERSION:-${IMAGE_TAG:-ci}}" COMMIT="${COMMIT:-$(git rev-parse HEAD 2>/dev/null || echo unknown)}" BUILD_TIME="${BUILD_TIME:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}" docker buildx bake --load'
 
 [tasks."docker:e2e-test"]
 description = "Build distroless container images and run container E2E tests"
