@@ -14,18 +14,14 @@ import (
 )
 
 func TestUnifiedCLISubcommands(t *testing.T) {
-	tests := []struct {
-		name           string
-		args           []string
-		wantErr        string
-		wantOutContain []string
-	}{
+	tests := []cliTestCase{
 		{
 			name: "no args prints help with startup prompt and mcp config",
 			args: nil,
 			wantOutContain: []string{
 				"Repository: https://github.com/berquerant/agent-skills",
-				"agent-skills install",
+				"agent-skills install [--dry-run] <dir>",
+				"agent-skills install --list",
 				`"args": ["mcp"]`,
 				skillinstall.StartupPrompt(),
 			},
@@ -84,6 +80,58 @@ func TestUnifiedCLISubcommands(t *testing.T) {
 		},
 	}
 
+	runCLICases(t, tests)
+}
+
+func TestInstallAndMCPSubcommandFlags(t *testing.T) {
+	tests := []cliTestCase{
+		{
+			name: "install help subcommand prints install usage without creating dir",
+			args: []string{"install", "help"},
+			wantOutContain: []string{
+				"Usage of agent-skills install:",
+				"--dry-run",
+				"--list",
+			},
+		},
+		{
+			name:    "install --list rejects --dry-run",
+			args:    []string{"install", "--list", "--dry-run"},
+			wantErr: "--list cannot be combined",
+		},
+		{
+			name:    "install --list rejects target dir",
+			args:    []string{"install", "--list", "/tmp/example-dir"},
+			wantErr: "--list cannot be combined",
+		},
+		{
+			name: "mcp help uses unified cli display name",
+			args: []string{"mcp", "help"},
+			wantOutContain: []string{
+				"agent-skills mcp [serve] [flags]",
+			},
+		},
+		{
+			name: "mcp version uses unified cli display name",
+			args: []string{"mcp", "version"},
+			wantOutContain: []string{
+				"agent-skills mcp ",
+			},
+		},
+	}
+
+	runCLICases(t, tests)
+}
+
+type cliTestCase struct {
+	name           string
+	args           []string
+	wantErr        string
+	wantOutContain []string
+}
+
+func runCLICases(t *testing.T, tests []cliTestCase) {
+	t.Helper()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var out, errOut bytes.Buffer

@@ -5,7 +5,11 @@ readonly mcp_bin="${1:-bin/agent-skills-mcp}"
 if (($# > 0)); then
   shift
 fi
-readonly -a subcmd=("${@:-serve}")
+if (($# > 0)); then
+  readonly -a subcmd=("$@")
+else
+  readonly -a subcmd=("serve")
+fi
 
 if [[ ! -x "${mcp_bin}" ]]; then
   printf 'MCP binary not found or not executable: %s\n' "${mcp_bin}" >&2

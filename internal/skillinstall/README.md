@@ -6,7 +6,7 @@ Installs embedded distributable skills into a user-specified directory with cont
 
 - Discover valid distributable skill directories (direct subdirectories containing `SKILL.md`) from an `fs.FS` in sorted order (`ListSkills`).
 - Install all discovered skills into a target directory (`Install`), supporting `DryRun` preview mode and reporting created, replaced, and preserved (non-bundled) entries.
-- Rewrite Markdown references from `agent-skills-lint` to `agent-skills lint` during extraction so installed skills target the unified binary (`RewriteLintCommand`).
+- Rewrite Markdown references from `agent-skills-lint` to `agent-skills lint` (and strip container-image phrasing inapplicable to the binary-only CLI) during extraction (`RewriteLintCommand`).
 - Provide the single-source-of-truth agent startup prompt (`StartupPrompt`) embedded from [`startup_prompt.txt`](startup_prompt.txt) and verified against the repository `README.md`.
 
 ## Key Exported API
@@ -18,14 +18,14 @@ Installs embedded distributable skills into a user-specified directory with cont
 | `Result` / `SkillResult` | Deterministic summary of installed/planned skills and preserved pre-existing entries. |
 | `ListSkills(skillsFS)` | Returns sorted skill names containing `SKILL.md`. |
 | `Install(opts)` | Validates boundaries, previews or atomically deploys all skills, and leaves unbundled entries untouched. |
-| `RewriteLintCommand(content)` | Rewrites `agent-skills-lint` to `agent-skills lint` in Markdown text. |
+| `RewriteLintCommand(content)` | Rewrites `agent-skills-lint` references and container-image phrasing for the unified CLI in Markdown text. |
 | `StartupPrompt()` | Returns the canonical 2-line startup directive without trailing newline. |
 
 ## Invariants & Security Boundaries
 
 - **Path containment & guardrails**: Rejects sensitive target paths via [`internal/guard`](../guard/README.md) (`CheckPathAllowed`), rejects targets that are files or already contain `SKILL.md` at the root, and performs all mutations inside `os.OpenRoot`.
 - **Symlink safety**: Refuses to replace existing symlinks or non-directory entries matching a bundled skill name so external targets are never traversed or deleted.
-- **Atomic stage-and-swap**: Stages each skill into a UUIDv7-named temporary sibling inside `os.Root`, swaps existing directories through a backup name, rolls back on rename failure, and deletes the backup only after the swap succeeds.
+- **Atomic stage-and-swap**: Stages each skill into a UUIDv7-named temporary sibling inside `os.Root`, swaps existing directories through a backup name, rolls back on rename failure (surfacing the backup name if rollback itself fails), and deletes the backup only after the swap succeeds.
 - **Script permissions**: Writes files under `<skill>/scripts/` with mode `0755` because Go `embed.FS` does not preserve Unix execute bits.
 - **Unbundled preservation**: Leaves pre-existing directories not present in `SkillsFS` untouched (matching `gh skill` behavior).
 

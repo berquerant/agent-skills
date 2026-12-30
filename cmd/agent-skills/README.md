@@ -15,7 +15,7 @@ Unified standalone host CLI binary combining the MCP server (`mcp`), the skill l
 | Subcommand | Behavior |
 |---|---|
 | `help` (default) / `--help` / `-h` | Prints usage, MCP config example, and the startup prompt from `README.md`. |
-| `install [--dry-run] [--list] <dir>` | Lists bundled skills (`--list`), previews actions (`--dry-run`), or atomically installs all distributable skills under `<dir>`. |
+| `install [--dry-run] <dir>` / `install --list` | Lists bundled skills (`--list`), previews actions (`--dry-run`), or atomically installs all distributable skills under `<dir>`. |
 | `mcp [serve\|version\|help] [flags]` | Runs the `agent-skills-mcp` server over stdio (default) or Streamable HTTP (`--transport=http`). |
 | `lint [flags\|version\|help] [path...]` | Runs Agent Skills Specification checks (A–K, plus opt-in Check L). |
 | `prompt` | Prints the canonical 2-line agent startup prompt only. |

@@ -24,6 +24,16 @@ func TestRewriteLintCommand(t *testing.T) {
 			want: "Executed via the standalone `agent-skills lint` CLI.",
 		},
 		{
+			name: "strips container image parenthetical and pull verb",
+			in:   "Access `agent-skills-lint` CLI (via either the standalone binary or container image). Prompt to install, pull, or build `agent-skills-lint`.",
+			want: "Access `agent-skills lint` CLI. Prompt to install or build `agent-skills lint`.",
+		},
+		{
+			name: "strips alternate container image parenthetical",
+			in:   "Executed via `agent-skills-lint` CLI (either the standalone binary or container image).",
+			want: "Executed via `agent-skills lint` CLI.",
+		},
+		{
 			name: "unrelated text untouched",
 			in:   "Use agent-skills-mcp for cache_get and checkpoint_init.",
 			want: "Use agent-skills-mcp for cache_get and checkpoint_init.",

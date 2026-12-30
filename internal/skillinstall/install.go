@@ -235,8 +235,10 @@ func deploySkill(root *os.Root, skillsFS fs.FS, item SkillResult) error {
 		return fmt.Errorf("backup existing skill %q: %w", item.Name, err)
 	}
 	if err := root.Rename(stageName, item.Name); err != nil {
-		_ = root.Rename(bakName, item.Name)
 		_ = root.RemoveAll(stageName)
+		if rbErr := root.Rename(bakName, item.Name); rbErr != nil {
+			return fmt.Errorf("replace skill %q: %w (rollback from %q also failed: %v)", item.Name, err, bakName, rbErr)
+		}
 		return fmt.Errorf("replace skill %q: %w", item.Name, err)
 	}
 	if err := root.RemoveAll(bakName); err != nil {

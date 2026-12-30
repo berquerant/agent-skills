@@ -5,7 +5,8 @@ Shared command-line runner for starting the `agent-skills-mcp` Model Context Pro
 ## Responsibilities
 
 - Parse MCP CLI subcommands (`serve`, `version`, `help`), treating leading `-` flags as implicit `serve` flags.
-- Delegate flag and `AGENT_SKILLS_MCP_*` environment resolution to [`internal/feature`](../feature/README.md) (`ParseConfig`, `Usage`).
+- Delegate flag and `AGENT_SKILLS_MCP_*` environment resolution to [`internal/feature`](../feature/README.md) (`ParseConfig`, `UsageFor`).
+- Parameterize the displayed CLI name (`CLIName`, defaulting to `server.ServerName`) for `help` and `version` output while keeping the MCP protocol server name unchanged.
 - Construct the server instance via [`internal/server`](../server/README.md) (`New`) and run it over `mcp.StdioTransport` (default), Streamable HTTP (`--transport=http`), or an injected `mcp.Transport`.
 - Print build metadata via [`internal/buildinfo`](../buildinfo/README.md) (`Get().Format`).
 

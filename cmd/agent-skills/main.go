@@ -70,6 +70,7 @@ func run(ctx context.Context, opts runOptions) error {
 
 	case "mcp":
 		return mcpcli.Run(ctx, mcpcli.RunOptions{
+			CLIName:   cliName + " mcp",
 			Args:      rest,
 			HomeDir:   opts.homeDir,
 			Out:       opts.out,
@@ -99,6 +100,10 @@ func runInstall(args []string, out io.Writer) error {
 	fs.BoolVar(&dryRun, "dry-run", false, "preview create/replace actions without modifying disk")
 	fs.BoolVar(&list, "list", false, "list bundled distributable skill names")
 
+	if len(args) == 1 && args[0] == "help" {
+		return printInstallHelp(out, fs.FlagUsages())
+	}
+
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, pflag.ErrHelp) {
 			return printInstallHelp(out, fs.FlagUsages())
@@ -112,6 +117,9 @@ func runInstall(args []string, out io.Writer) error {
 	}
 
 	if list {
+		if dryRun || fs.NArg() > 0 {
+			return errors.New("--list cannot be combined with --dry-run or a target directory")
+		}
 		names, listErr := skillinstall.ListSkills(skillsFS)
 		if listErr != nil {
 			return listErr

@@ -18,7 +18,8 @@ Repository: %s
   agent-skills help
   agent-skills version
   agent-skills prompt
-  agent-skills install [--dry-run] [--list] <dir>
+  agent-skills install [--dry-run] <dir>
+  agent-skills install --list
   agent-skills mcp [serve|version|help] [flags]
   agent-skills lint [flags|version|help] [path...]
 

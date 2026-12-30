@@ -16,6 +16,7 @@ import (
 
 // RunOptions configures execution of the MCP server CLI runner.
 type RunOptions struct {
+	CLIName   string        // Display name for help/version output (defaults to server.ServerName).
 	Args      []string      // Raw CLI arguments after the binary or parent subcommand.
 	HomeDir   string        // Falls back to os.UserHomeDir() when empty.
 	Out       io.Writer     // Standard output for help/version text (untouched during MCP serving).
@@ -36,11 +37,11 @@ func Run(ctx context.Context, opts RunOptions) error {
 
 	switch sub {
 	case "version":
-		_, err := fmt.Fprintf(opts.Out, "%s\n", buildinfo.Get().Format(server.ServerName))
+		_, err := fmt.Fprintf(opts.Out, "%s\n", buildinfo.Get().Format(opts.cliName()))
 		return err
 
 	case "help":
-		_, err := fmt.Fprintf(opts.Out, "%s\n", feature.Usage())
+		_, err := fmt.Fprintf(opts.Out, "%s\n", feature.UsageFor(opts.cliName()))
 		return err
 
 	case "serve":
@@ -49,6 +50,13 @@ func Run(ctx context.Context, opts RunOptions) error {
 	default:
 		return fmt.Errorf("unknown subcommand %q (supported: serve, version, help)", sub)
 	}
+}
+
+func (o RunOptions) cliName() string {
+	if name := strings.TrimSpace(o.CLIName); name != "" {
+		return name
+	}
+	return server.ServerName
 }
 
 func (o RunOptions) argsOrEmpty() []string {
@@ -61,7 +69,7 @@ func (o RunOptions) argsOrEmpty() []string {
 func runServe(ctx context.Context, args []string, opts RunOptions) error {
 	cfg, err := feature.ParseConfig(args, opts.HomeDir)
 	if errors.Is(err, pflag.ErrHelp) {
-		_, wErr := fmt.Fprintf(opts.Out, "%s\n", feature.Usage())
+		_, wErr := fmt.Fprintf(opts.Out, "%s\n", feature.UsageFor(opts.cliName()))
 		return wErr
 	}
 	if err != nil {

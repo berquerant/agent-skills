@@ -172,6 +172,12 @@ func TestInstallEmbeddedSkillsPassStrictLint(t *testing.T) {
 		text := string(raw)
 		assert.NotContains(t, text, "agent-skills-lint", "file %s still mentions agent-skills-lint", p)
 		assert.NotContains(t, text, "cmd/agent-skills", "file %s leaks repo-internal path", p)
+		// Scope container-image checks to skill-review because other skills (e.g. oss-evaluation)
+		// legitimately mention container images as generic software artifacts.
+		if strings.Contains(p, string(filepath.Separator)+"skill-review"+string(filepath.Separator)) {
+			assert.NotContains(t, text, "container image", "file %s still mentions container image after extraction", p)
+			assert.NotContains(t, text, "install, pull, or build", "file %s still mentions container pull after extraction", p)
+		}
 		return nil
 	})
 	require.NoError(t, err)
