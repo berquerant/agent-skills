@@ -18,7 +18,7 @@ import (
 func sampleSkillsFS() fstest.MapFS {
 	return fstest.MapFS{
 		"alpha/SKILL.md": {
-			Data: []byte("Run agent-skills-lint from cmd/agent-skills-lint.\n"),
+			Data: []byte("Run agent-skills-lint --strict.\n"),
 		},
 		"alpha/scripts/run.sh": {
 			Data: []byte("#!/usr/bin/env bash\necho ok\n"),
@@ -73,7 +73,7 @@ func TestInstallCreateReplaceAndPreserve(t *testing.T) {
 
 	alphaMD, err := os.ReadFile(filepath.Join(target, "alpha", "SKILL.md"))
 	require.NoError(t, err)
-	assert.Equal(t, "Run agent-skills lint from cmd/agent-skills.\n", string(alphaMD))
+	assert.Equal(t, "Run agent-skills lint --strict.\n", string(alphaMD))
 
 	betaRef, err := os.ReadFile(filepath.Join(target, "beta", "references", "guide.md"))
 	require.NoError(t, err)
@@ -171,7 +171,7 @@ func TestInstallEmbeddedSkillsPassStrictLint(t *testing.T) {
 		require.NoError(t, readErr)
 		text := string(raw)
 		assert.NotContains(t, text, "agent-skills-lint", "file %s still mentions agent-skills-lint", p)
-		assert.NotContains(t, text, "cmd/agent-skills lint", "file %s has broken rewritten path", p)
+		assert.NotContains(t, text, "cmd/agent-skills", "file %s leaks repo-internal path", p)
 		return nil
 	})
 	require.NoError(t, err)

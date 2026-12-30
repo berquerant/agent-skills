@@ -6,7 +6,7 @@ Installs embedded distributable skills into a user-specified directory with cont
 
 - Discover valid distributable skill directories (direct subdirectories containing `SKILL.md`) from an `fs.FS` in sorted order (`ListSkills`).
 - Install all discovered skills into a target directory (`Install`), supporting `DryRun` preview mode and reporting created, replaced, and preserved (non-bundled) entries.
-- Rewrite Markdown references from `agent-skills-lint` to `agent-skills lint` (and `cmd/agent-skills-lint` to `cmd/agent-skills`) during extraction so installed skills target the unified binary (`RewriteLintCommand`).
+- Rewrite Markdown references from `agent-skills-lint` to `agent-skills lint` during extraction so installed skills target the unified binary (`RewriteLintCommand`).
 - Provide the single-source-of-truth agent startup prompt (`StartupPrompt`) embedded from [`startup_prompt.txt`](startup_prompt.txt) and verified against the repository `README.md`.
 
 ## Key Exported API
@@ -18,7 +18,7 @@ Installs embedded distributable skills into a user-specified directory with cont
 | `Result` / `SkillResult` | Deterministic summary of installed/planned skills and preserved pre-existing entries. |
 | `ListSkills(skillsFS)` | Returns sorted skill names containing `SKILL.md`. |
 | `Install(opts)` | Validates boundaries, previews or atomically deploys all skills, and leaves unbundled entries untouched. |
-| `RewriteLintCommand(content)` | Rewrites `cmd/agent-skills-lint` and `agent-skills-lint` cleanly in Markdown text. |
+| `RewriteLintCommand(content)` | Rewrites `agent-skills-lint` to `agent-skills lint` in Markdown text. |
 | `StartupPrompt()` | Returns the canonical 2-line startup directive without trailing newline. |
 
 ## Invariants & Security Boundaries
@@ -35,7 +35,7 @@ Installs embedded distributable skills into a user-specified directory with cont
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`install.go`](install.go) | Skill discovery, boundary validation, dry-run planning, and atomic stage-and-swap installer. |
-| [`rewrite.go`](rewrite.go) | Ordered Markdown rewrite from `agent-skills-lint` to `agent-skills lint`. |
+| [`rewrite.go`](rewrite.go) | Markdown rewrite from `agent-skills-lint` to `agent-skills lint`. |
 | [`prompt.go`](prompt.go) | Embedded accessor for the canonical agent startup prompt. |
 | [`startup_prompt.txt`](startup_prompt.txt) | Single-source-of-truth startup directive text. |
 | [`install_test.go`](install_test.go) | Table-driven tests for create, replace, preserve, dry-run, symlink/path rejection, script permissions, and embedded round-trip linting. |

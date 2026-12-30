@@ -19,9 +19,9 @@ func TestRewriteLintCommand(t *testing.T) {
 			want: "agent-skills lint --strict skills/<target-skill>",
 		},
 		{
-			name: "source path preserved cleanly without space",
-			in:   "Executed via `agent-skills-lint` (`cmd/agent-skills-lint`).",
-			want: "Executed via `agent-skills lint` (`cmd/agent-skills`).",
+			name: "backticked reference",
+			in:   "Executed via the standalone `agent-skills-lint` CLI.",
+			want: "Executed via the standalone `agent-skills lint` CLI.",
 		},
 		{
 			name: "unrelated text untouched",
@@ -30,8 +30,8 @@ func TestRewriteLintCommand(t *testing.T) {
 		},
 		{
 			name: "multiple occurrences in one line",
-			in:   "Run `agent-skills-lint` if `agent-skills-lint` is installed from cmd/agent-skills-lint.",
-			want: "Run `agent-skills lint` if `agent-skills lint` is installed from cmd/agent-skills.",
+			in:   "Run `agent-skills-lint` if `agent-skills-lint` is installed.",
+			want: "Run `agent-skills lint` if `agent-skills lint` is installed.",
 		},
 	}
 
