@@ -12,6 +12,7 @@ Place the **Critical / Public Exposure Alert** banner immediately beneath the me
 
 - **Target Scope**: `<full repository | subtree path | git range>`
 - **Baseline**: `<branch>` @ `<short-sha>` (`git status --short`: `<clean | baseline-matched>`)
+- **Comparison Base**: `<base-ref>...<short-sha> (branch diffs only; omit or mark N/A for full-repo reviews)>`
 - **Execution Mode**: `<parallel workers | isolated sequential passes>`
 - **Overall Verdict**: `[ Clean | Caution | Action Required | Blocked ]`
 
@@ -29,7 +30,7 @@ Place the **Critical / Public Exposure Alert** banner immediately beneath the me
 | `cluster-2` | `<paths>` | `<profiles>` | `COMPLETED` | `1 / 1 / 0` |
 
 - **Explicitly Excluded**: `<vendor/, lockfiles, generated dirs, or "None">`
-- **Coverage Gaps (`UNVERIFIED / FAILED`)**: `<list failed clusters or "None">`
+- **Coverage Gaps (`PARTIAL` uninspected / `UNVERIFIED / FAILED`)**: `<list uninspected or failed cluster files, or "None">`
 - **Shared Pre-Flight Checks**: `<command: PASS/FAIL/SKIPPED summary>`
 
 ---
@@ -77,6 +78,7 @@ Place the **Critical / Public Exposure Alert** banner immediately beneath the me
 
 - **Fact-Check Summary**: `<X confirmed, Y adjusted, Z dropped as false positives, K quarantined as unconfirmed>`
 - **Unconfirmed / Needs Manual Check**: `<Item + reason it could not be verified, or "None">`
+- **Dropped / Needs Evidence (Step 3 Intake)**: `<count and brief reason for unsupported cluster claims quarantined at Step 3, or "None">`
 - **Dropped During Fact-Check**: `<Brief count and reason for refuted candidates, or "None">`
 - **Clean Areas Confirmed**: `<Clusters or subsystems checked with zero defects>`
 - **Scope & Tooling Limits**: `<Excluded paths, skipped tools, or runtime paths not exercised>`

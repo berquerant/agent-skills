@@ -47,7 +47,7 @@ Before starting Step 4, pass every cluster result through this intake gate:
 
 | Check | Pass Condition | Handling on Failure |
 |---|---|---|
-| **Completion** | Cluster returned `COMPLETED` | Retry transient failures **at most once**. If still failed or timed out, mark `UNVERIFIED / FAILED` and record its files under `Coverage Gaps`. If a critical cluster failed, ask the user whether to proceed partially or halt. |
+| **Completion** | Cluster returned `COMPLETED` | For `PARTIAL`, accept verified findings from inspected files, list uninspected files from `Limits` under `Coverage Gaps`, and retry/escalate only if critical owned files were skipped. For `FAILED` or timeouts, retry transient failures **at most once**; if still failed, mark `UNVERIFIED / FAILED` under `Coverage Gaps`. If a critical cluster failed, ask the user whether to proceed partially or halt. |
 | **Severity Normalization** | Every finding uses `Critical`, `Warning`, or `Suggestion` | Remap non-standard labels (`[F]`/`P0` → `Critical`, `[W]`/`P1` → `Warning`, `[I]`/`Nit`/`P2` → `Suggestion`). |
 | **Evidence Presence** | Every finding has both a concrete `Location` (`file#Lxx` or command) and `Observed Evidence` | Move unsupported claims to `Dropped / Needs Evidence` so they never enter Step 4 synthesis as facts. |
 | **Boundary Coverage** | `Boundary Facts` section is populated (or explicitly `None` for isolated clusters) | Flag missing boundary facts as a synthesis limit for that cluster. |

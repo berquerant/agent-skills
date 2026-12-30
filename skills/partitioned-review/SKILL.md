@@ -2,10 +2,9 @@
 name: partitioned-review
 description: >-
   Use this skill when reviewing a large multi-domain repository, subtree, or
-  major branch diff exhaustively. Partitions files into tightly-coupled
-  clusters, runs parallel cluster reviews, synthesizes cross-cluster findings,
-  and independently fact-checks the read-only report; for small scopes, prefer
-  code-review or doctor.
+  major branch diff via parallel cluster passes, cross-cluster synthesis, and
+  independent fact-checking. Produces a read-only report; for small scopes use
+  code-review or doctor, and for release/history audits use project-audit.
 license: MIT
 ---
 
@@ -37,7 +36,7 @@ Establish scope, capture a read-only baseline, run shared mechanical checks once
 
 1. **Check Applicability & Record Baseline**:
    - Confirm target scope (`full repository` default, or specified large subtree / branch diff). If the scope is small or confined to a single domain, recommend `code-review`, `doc-review`, `skill-review`, or `doctor` instead of incurring fan-out overhead.
-   - Record the baseline state (`git rev-parse --short HEAD` and `git status --short`, or a file listing with modification times in a non-git directory).
+   - Record the baseline state (`git rev-parse --short HEAD` and `git status --short`, or a file listing with modification times in a non-git directory). When reviewing a branch diff, also resolve and record the comparison base ref (e.g. `git merge-base <base> HEAD` and `<base>...<head-sha>`).
 2. **Run Shared Read-Only Pre-Flight Checks (Once)**:
    - Execute available non-mutating mechanical checks (lint, type-check, static analysis, or unit tests) once upfront so Step 2 workers do not contend on caches or duplicate commands. Skip mutating formatters or generators that overwrite tracked files.
 3. **Partition with 100% Coverage & Candidate Contracts**:
@@ -72,13 +71,13 @@ Verify: Every approved cluster has been dispatched under read-only constraints w
 Wait for all Step 2 cluster passes to complete and validate intake quality before synthesizing:
 
 1. **Barrier Settlement & Partial Failure Handling**:
-   - Collect completion status for every cluster. Retry a transient worker failure at most once; mark unrecoverable clusters as `UNVERIFIED / FAILED` with explicit coverage gaps.
-   - If a critical cluster failed, inform the user and confirm whether to proceed with partial coverage or halt.
+   - Collect completion status for every cluster (`COMPLETED`, `PARTIAL`, or `FAILED`). For `PARTIAL`, accept verified findings for inspected files and record uninspected files from `Limits` under `Coverage Gaps`. Retry a transient worker failure at most once; mark unrecoverable clusters as `UNVERIFIED / FAILED` with explicit coverage gaps.
+   - If a critical cluster failed (or skipped critical owned files while `PARTIAL`), inform the user and confirm whether to proceed with partial coverage or halt.
 2. **Schema & Evidence Intake Hygiene**:
    - Normalize severities to `Critical`, `Warning`, and `Suggestion` per [schemas-and-verification.md](references/schemas-and-verification.md).
    - Quarantine any claim missing a concrete file/line location or directly observed evidence under `Dropped / Needs Evidence` so unsupported assertions do not pollute Step 4.
 
-Verify: All clusters are accounted for as `COMPLETED` or `UNVERIFIED / FAILED`, severities are normalized, and unsupported claims are quarantined.
+Verify: All clusters are accounted for as `COMPLETED`, `PARTIAL` (with gaps recorded), or `UNVERIFIED / FAILED`, severities are normalized, and unsupported claims are quarantined.
 
 ---
 
