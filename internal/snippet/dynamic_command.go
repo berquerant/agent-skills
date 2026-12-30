@@ -213,12 +213,24 @@ func isCommandLookupFlag(opt string) bool {
 	return strings.ContainsAny(opt[1:], "vV")
 }
 
-func isInlineExecFlag(opt string) bool {
+func isShellInterpreter(cmdName string) bool {
+	switch cmdName {
+	case "sh", "bash", "zsh", "mksh", "dash", "ksh", "ash":
+		return true
+	default:
+		return false
+	}
+}
+
+func isInlineExecFlag(cmdName, opt string) bool {
 	if opt == "-c" || opt == "-e" {
 		return true
 	}
 	if !strings.HasPrefix(opt, "-") || strings.HasPrefix(opt, "--") || len(opt) < 2 {
 		return false
+	}
+	if isShellInterpreter(cmdName) {
+		return strings.ContainsRune(opt[1:], 'c')
 	}
 	last := opt[len(opt)-1]
 	return last == 'c' || last == 'e'
@@ -228,24 +240,33 @@ func (c *treeCollector) checkInlineInterpreter(cmdName string, cmdIdx int, args 
 	if !slices.Contains(guard.DynamicCommandRules.InlineInterpreters, cmdName) {
 		return
 	}
+	shell := isShellInterpreter(cmdName)
 	for i := cmdIdx + 1; i < len(args); i++ {
 		flag := args[i].Value
-		if strings.HasPrefix(flag, "-c") || strings.HasPrefix(flag, "-e") {
-			if len(flag) > 2 {
-				payload := syntaxtree.ArgInfo{Value: flag[2:], IsDynamic: args[i].IsDynamic}
-				if c.recordInlinePayload(cmdName, flag[:2], payload, line) {
-					return
-				}
-				continue
-			}
-		}
-		if !isInlineExecFlag(flag) || i+1 >= len(args) {
-			continue
-		}
-		if c.recordInlinePayload(cmdName, flag, args[i+1], line) {
+		if flag == "--" {
 			return
 		}
-		i++
+		if !shell && (strings.HasPrefix(flag, "-c") || strings.HasPrefix(flag, "-e")) && len(flag) > 2 {
+			payload := syntaxtree.ArgInfo{Value: flag[2:], IsDynamic: args[i].IsDynamic}
+			if c.recordInlinePayload(cmdName, flag[:2], payload, line) {
+				return
+			}
+			continue
+		}
+		if !isInlineExecFlag(cmdName, flag) {
+			continue
+		}
+		payloadIdx := i + 1
+		if shell && payloadIdx < len(args) && args[payloadIdx].Value == "--" {
+			payloadIdx++
+		}
+		if payloadIdx >= len(args) {
+			continue
+		}
+		if c.recordInlinePayload(cmdName, flag, args[payloadIdx], line) {
+			return
+		}
+		i = payloadIdx
 	}
 }
 

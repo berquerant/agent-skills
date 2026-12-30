@@ -14,6 +14,7 @@ This reference provides the intent classification criteria, recommended entry sk
 | **Holistic Health Check & Triage** | "Check the project", "Diagnose repository", "Find issues" | `doctor` | `review-remediation` / `refactor` / `doc-refactor` / `step-gate` |
 | **Code Review & Security Audit** | "Review this PR", "Review recent commits", "Security check" | `code-review` | `review-remediation` / `review-discussion` / `refactor` / `doc-refactor` |
 | **Deep Project & Debt Audit** | "Analyze maintainability", "Audit tech debt & exposure" | `project-audit` | `review-remediation` / `refactor` / `step-gate` |
+| **Partitioned Multi-Domain Repo Review** | "Review the whole repository thoroughly", "Partition and review all domains in parallel", "Exhaustive cross-cluster review with fact-checking" | `partitioned-review` | `review-remediation` / `refactor` / `doc-refactor` / `explore-plan-execute` / `step-gate` |
 | **Working Tree & Diff Drift** | "Check current git status", "Did tests pass?", "Any uncommitted changes?" | `project-status` | `diff-continue` / `refactor` |
 | **Behavior-Preserving Refactoring** | "Clean up this module without changing behavior", "DRY this code" | `refactor` | `code-review` → `change-message` |
 | **Documentation & Comment Clarification** | "Improve docstrings", "Clarify comments without touching code" | `doc-refactor` | `project-status` → `change-message` |
@@ -36,6 +37,8 @@ This reference provides the intent classification criteria, recommended entry sk
 | **Modernizing Skills for New Models / SDKs** | "Update skills for new model capabilities", "Align skill criteria with harness/SDK changes" | `skill-modernize` | `skill-review` → `step-gate` → `refactor` → `doc-refactor` |
 | **Repo-Local Cross-Cutting Health Audit** | "Audit this repo's skills, MCP, lint & guidelines", "Check cross-artifact invariants", "Run repo health audit" | `repo-health-audit` | `review-remediation` / `step-gate` / `refactor` / `doc-refactor` / `skill-modernize` |
 | **Task Dependency & Idle Wait Scheduling** | "Schedule dependent tasks as DAG", "Parallel tasks with CI wait", "Interleave tasks when waiting" | `task-dependency-pipeline` | `step-gate` → `change-message` |
+| **Checkpoint Logging & Context Recovery** | "Initialize checkpoint log", "Read/resume checkpoint ledger", "Record milestone decision" | `checkpoint-log` | — |
+| **Edit-Paced Execution & Stall Monitoring** | "Pace long-running edits", "Watch stalled background task", "Pause when tool loop grows" | `edit-paced-execution` | `checkpoint-log` / `user-notification` |
 | **Creating MCP Servers** | "Build an MCP server", "Scaffold MCP tools" | `mcp-creator` | `explore-plan-execute` |
 | **Command Scripting & Snippet Parameterization** | "Save command as script", "Format complex command into snippet", "Parameterize command" | `command-snippet` | `snippet-review` → `step-gate` / `explore-plan-execute` |
 | **High-Cost & Remote Fetch Caching** | "Cache API/gh query results", "Avoid redundant remote fetches", "Set cache TTL or invalidate cache" | `command-cache` | `explore-plan-execute` / `evidentiary-inquiry` / `oss-evaluation` |
@@ -76,7 +79,7 @@ Is the request clear and targeted at a single skill?
 ## 3. Pipeline Synthesis Patterns
 
 ### Pattern A: Diagnostic & Remediation
-1. Entry: `doctor` (or `project-audit` / `code-review` / `doc-review` / `sandbox-review` / `skill-review`)
+1. Entry: `doctor` (or `partitioned-review` / `project-audit` / `code-review` / `doc-review` / `sandbox-review` / `skill-review`)
 2. Remediation Gate:
    - For phased multi-finding remediation with convergence & holistic review: `review-remediation`
    - For code cleanup: `refactor`

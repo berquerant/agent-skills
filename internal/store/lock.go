@@ -32,6 +32,7 @@ type FileLock struct {
 
 	mu              sync.Mutex
 	readers         int
+	waitingWriters  int
 	isExclusive     bool
 	readerAcquiring bool
 	f               *os.File
@@ -65,17 +66,23 @@ func (l *FileLock) Lock() error {
 	poll := l.effectivePoll()
 
 	// Step 1: Wait until in-process exclusivity is available.
+	l.mu.Lock()
+	l.waitingWriters++
+	l.mu.Unlock()
 	for {
 		l.mu.Lock()
 		if !l.isExclusive && l.readers == 0 && !l.readerAcquiring {
+			l.waitingWriters--
 			l.isExclusive = true
 			l.mu.Unlock()
 			break
 		}
-		l.mu.Unlock()
 		if time.Now().After(deadline) {
+			l.waitingWriters--
+			l.mu.Unlock()
 			return fmt.Errorf("%w: in-process lock on %s", ErrLockTimeout, filepath.Base(l.path))
 		}
+		l.mu.Unlock()
 		time.Sleep(poll)
 	}
 
@@ -104,7 +111,7 @@ func (l *FileLock) RLock() error {
 	// Step 1: Wait until in-process shared access is available.
 	for {
 		l.mu.Lock()
-		if !l.isExclusive {
+		if !l.isExclusive && l.waitingWriters == 0 {
 			if l.readers > 0 && !l.readerAcquiring {
 				l.readers++
 				l.mu.Unlock()

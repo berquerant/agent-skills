@@ -93,6 +93,7 @@ flowchart LR
         S_agent_retrospective["agent-retrospective"]
         S_agent_skills_setup["agent-skills-setup"]
         S_command_cache["command-cache"]
+        S_command_snippet["command-snippet"]
         S_evidentiary_inquiry["evidentiary-inquiry"]
         S_explore_plan_execute["explore-plan-execute"]
         S_multi_repo_change["multi-repo-change"]
@@ -114,6 +115,7 @@ flowchart LR
     T_cache_search --> S_command_cache
     T_cache_set --> S_command_cache
     T_cache_version --> S_command_cache
+    T_cache_set --> S_command_snippet
     T_cache_get --> S_evidentiary_inquiry
     T_cache_set --> S_evidentiary_inquiry
     T_cache_get --> S_explore_plan_execute
@@ -167,6 +169,7 @@ flowchart LR
         S_explore_plan_execute["explore-plan-execute"]
         S_multi_repo_change["multi-repo-change"]
         S_oss_evaluation["oss-evaluation"]
+        S_partitioned_review["partitioned-review"]
         S_project_audit["project-audit"]
         S_project_status["project-status"]
         S_repo_health_audit["repo-health-audit"]
@@ -209,6 +212,8 @@ flowchart LR
     T_snippet_list --> S_multi_repo_change
     T_snippet_check_inline --> S_oss_evaluation
     T_snippet_list --> S_oss_evaluation
+    T_snippet_check_inline --> S_partitioned_review
+    T_snippet_list --> S_partitioned_review
     T_snippet_check_inline --> S_project_audit
     T_snippet_list --> S_project_audit
     T_snippet_check_inline --> S_project_status

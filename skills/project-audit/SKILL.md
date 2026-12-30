@@ -94,8 +94,8 @@ Inspect current files and the commit window established in Step 1 for security a
    - Run dependency vulnerability checks if supported by the project toolchain (e.g. `govulncheck`, `npm audit`, `cargo audit`, `pip-audit`).
 
 ```sh
-# Sample check across the commit window:
-git log $COMMIT_TARGET_ARG -p | grep -inE "(api[_-]?key|secret|token|password|bearer|private[_-]?key)" || true
+# Sample check across the commit window (substitute -n 20 or --since="1 hour ago"):
+git log -n 20 -p | grep -inE "(api[_-]?key|secret|token|password|bearer|private[_-]?key)" || true
 ```
 
 Verify: Both working tree and the selected commit window are scanned for secrets, internal infrastructure identifiers, and vulnerabilities.

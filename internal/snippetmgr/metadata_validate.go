@@ -104,6 +104,26 @@ func validateCreateMetadata(in CreateInput) error {
 		return err
 	}
 
+	return checkDiscoveryMetadataSize(
+		strings.TrimSpace(in.Purpose),
+		in.Tools,
+		in.AccessMode,
+		in.Categories,
+		in.Args,
+		strings.TrimSpace(in.Output),
+		in.Tags,
+	)
+}
+
+func checkDiscoveryMetadataSize(
+	purpose string,
+	tools []string,
+	accessMode AccessMode,
+	categories []Category,
+	args []ArgSpec,
+	output string,
+	tags []Tag,
+) error {
 	metaPayload, err := json.Marshal(struct {
 		Purpose    string     `json:"purpose,omitempty"`
 		Tools      []string   `json:"tools,omitempty"`
@@ -113,13 +133,13 @@ func validateCreateMetadata(in CreateInput) error {
 		Output     string     `json:"output,omitempty"`
 		Tags       []Tag      `json:"tags,omitempty"`
 	}{
-		Purpose:    strings.TrimSpace(in.Purpose),
-		Tools:      in.Tools,
-		AccessMode: in.AccessMode,
-		Categories: in.Categories,
-		Args:       in.Args,
-		Output:     strings.TrimSpace(in.Output),
-		Tags:       in.Tags,
+		Purpose:    purpose,
+		Tools:      tools,
+		AccessMode: accessMode,
+		Categories: categories,
+		Args:       args,
+		Output:     output,
+		Tags:       tags,
 	})
 	if err != nil {
 		return fmt.Errorf("marshal metadata for size check: %w", err)

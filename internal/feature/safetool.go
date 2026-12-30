@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"time"
-	"unicode/utf8"
 
 	"github.com/berquerant/agent-skills/internal/guard"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -133,11 +132,7 @@ type toolCallLog[In, Out any] struct {
 
 // maxDebugPayloadBytes caps debug-logged sanitized payloads so large outputs (e.g. cache_get)
 // do not incur full JSON re-marshaling and secret regex scans when --log-level=debug is active.
-// debugRedactOverlapBytes extends the scanned prefix so tokens straddling the boundary are still redacted.
-const (
-	maxDebugPayloadBytes    = 4096
-	debugRedactOverlapBytes = 256
-)
+const maxDebugPayloadBytes = 4096
 
 func sanitizeDebugPayload(v any) any {
 	raw, err := json.Marshal(v)
@@ -145,23 +140,9 @@ func sanitizeDebugPayload(v any) any {
 		return guard.SanitizeForLog(v)
 	}
 	if len(raw) > maxDebugPayloadBytes {
-		scanEnd := min(len(raw), maxDebugPayloadBytes+debugRedactOverlapBytes)
-		redacted := guard.RedactSecretsInString(string(raw[:scanEnd]))
-		preview := truncateUTF8(redacted, maxDebugPayloadBytes)
-		return fmt.Sprintf("<truncated %d bytes: %s...>", len(raw), preview)
+		return fmt.Sprintf("<truncated %d bytes>", len(raw))
 	}
 	return guard.SanitizeForLog(v)
-}
-
-func truncateUTF8(s string, maxBytes int) string {
-	if len(s) <= maxBytes {
-		return s
-	}
-	end := maxBytes
-	for end > 0 && !utf8.RuneStart(s[end]) {
-		end--
-	}
-	return s[:end]
 }
 
 func logToolCall[In, Out any](ctx context.Context, ev toolCallLog[In, Out]) {

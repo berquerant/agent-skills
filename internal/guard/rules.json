@@ -144,7 +144,7 @@
     },
     {
       "name": "GitLab Token",
-      "pattern": "\\bglpat-[A-Za-z0-9_\\-=]{20,}\\b",
+      "pattern": "\\b(?P<secret>glpat-[A-Za-z0-9_\\-=]{20,})(?:[^A-Za-z0-9_\\-=]|$)",
       "reason": "authenticates GitLab API and repository operations"
     },
     {
@@ -154,17 +154,17 @@
     },
     {
       "name": "OpenAI API Key",
-      "pattern": "\\bsk-(proj|svcacct)-[A-Za-z0-9_-]{20,}\\b",
+      "pattern": "\\b(?P<secret>sk-(?:proj|svcacct)-[A-Za-z0-9_-]{20,})(?:[^A-Za-z0-9_-]|$)",
       "reason": "authenticates billed OpenAI API requests"
     },
     {
       "name": "Anthropic API Key",
-      "pattern": "\\bsk-ant-api03-[A-Za-z0-9_-]{20,}\\b",
+      "pattern": "\\b(?P<secret>sk-ant-api03-[A-Za-z0-9_-]{20,})(?:[^A-Za-z0-9_-]|$)",
       "reason": "authenticates billed Anthropic API requests"
     },
     {
       "name": "GCP API Key",
-      "pattern": "\\bAIza[0-9A-Za-z\\-_]{35}\\b",
+      "pattern": "\\b(?P<secret>AIza[0-9A-Za-z\\-_]{35})(?:[^0-9A-Za-z\\-_]|$)",
       "reason": "authenticates Google Cloud Platform API requests"
     },
     {
@@ -179,12 +179,12 @@
     },
     {
       "name": "JSON Web Token",
-      "pattern": "\\beyJ[A-Za-z0-9_-]{10,}\\.eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b",
+      "pattern": "\\b(?P<secret>eyJ[A-Za-z0-9_-]{10,}\\.eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,})(?:[^A-Za-z0-9_-]|$)",
       "reason": "carries signed authentication or session claims"
     },
     {
       "name": "URI with Credentials",
-      "pattern": "\\b[a-zA-Z][a-zA-Z0-9+.-]*://[^/\\s:@]+:[^/\\s:@]+@[^/\\s]+\\b",
+      "pattern": "\\b(?P<secret>[a-zA-Z][a-zA-Z0-9+.-]*://[^/\\s:@]+:[^/\\s:@]+@[^\\s\"'\\)\\],;>]+)(?:[\\s\"'\\)\\],;>]|$)",
       "reason": "embeds plaintext username and password in a connection URI"
     },
     {
@@ -194,7 +194,7 @@
     },
     {
       "name": "HTTP Bearer Token",
-      "pattern": "(?i)\\bAuthorization:[ \\t]+Bearer[ \\t]+[A-Za-z0-9._~+/=-]{20,}\\b",
+      "pattern": "(?i)\\b(?P<secret>Authorization:[ \\t]+Bearer[ \\t]+[A-Za-z0-9._~+/=-]{20,})(?:[^A-Za-z0-9._~+/=-]|$)",
       "reason": "carries an active HTTP bearer authentication credential"
     }
   ],

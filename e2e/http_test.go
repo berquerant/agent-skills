@@ -10,7 +10,7 @@ import (
 	"net"
 	"net/http"
 	"os/exec"
-	"sync"
+	"strings"
 	"testing"
 	"time"
 
@@ -28,39 +28,34 @@ const (
 	httpReadyTimeout = 15 * time.Second
 )
 
-func reserveLoopbackPort(t *testing.T) string {
+func discoverMappedPort(t *testing.T, containerName, containerPort string) string {
 	t.Helper()
-	var lc net.ListenConfig
-	ln, err := lc.Listen(t.Context(), "tcp", "127.0.0.1:0")
-	require.NoError(t, err)
-	addr := ln.Addr().String()
-	require.NoError(t, ln.Close())
-	_, port, err := net.SplitHostPort(addr)
-	require.NoError(t, err)
-	return port
-}
-
-type lockedBuffer struct {
-	mu  sync.Mutex
-	buf bytes.Buffer
-}
-
-func (b *lockedBuffer) Write(p []byte) (int, error) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	return b.buf.Write(p)
-}
-
-func (b *lockedBuffer) String() string {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	return b.buf.String()
+	var hostPort string
+	require.Eventually(t, func() bool {
+		ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+		defer cancel()
+		// #nosec G204 -- Queries port mapping of the ephemeral named container created by this test.
+		out, err := exec.CommandContext(ctx, "docker", "port", containerName, containerPort+"/tcp").Output()
+		if err != nil {
+			return false
+		}
+		line := strings.TrimSpace(string(out))
+		if i := strings.IndexByte(line, '\n'); i >= 0 {
+			line = strings.TrimSpace(line[:i])
+		}
+		_, port, splitErr := net.SplitHostPort(line)
+		if splitErr != nil || port == "" {
+			return false
+		}
+		hostPort = port
+		return true
+	}, httpReadyTimeout, 100*time.Millisecond, "discover mapped host port for %s", containerName)
+	return hostPort
 }
 
 func startMCPHTTPContainer(t *testing.T, dataDir string) (string, *lockedBuffer) {
 	t.Helper()
 
-	hostPort := reserveLoopbackPort(t)
 	containerName := fmt.Sprintf("agent-skills-mcp-http-e2e-%d", time.Now().UnixNano())
 	args := []string{
 		"run", "--rm", "--name", containerName,
@@ -68,7 +63,7 @@ func startMCPHTTPContainer(t *testing.T, dataDir string) (string, *lockedBuffer)
 		"--read-only",
 		"--cap-drop=ALL",
 		"--security-opt=no-new-privileges",
-		"-p", fmt.Sprintf("127.0.0.1:%s:%s", hostPort, httpContainerPort),
+		"-p", fmt.Sprintf("127.0.0.1::%s", httpContainerPort),
 		"-v", dataDir + ":/data",
 		mcpImage(),
 		"serve",
@@ -83,13 +78,20 @@ func startMCPHTTPContainer(t *testing.T, dataDir string) (string, *lockedBuffer)
 	require.NoError(t, cmd.Start(), "start HTTP MCP container")
 
 	t.Cleanup(func() {
-		stopCtx, stopCancel := context.WithTimeout(context.Background(), containerStopWait)
+		stopCtx, stopCancel := context.WithTimeout(context.Background(), containerStopWait+5*time.Second)
 		defer stopCancel()
 		// #nosec G204 -- Stops the ephemeral named container created by this test.
-		_ = exec.CommandContext(stopCtx, "docker", "stop", "-t", "5", containerName).Run()
+		if err := exec.CommandContext(stopCtx, "docker", "stop", "-t", "5", containerName).Run(); err != nil {
+			t.Logf("docker stop %s failed: %v; attempting force removal", containerName, err)
+			rmCtx, rmCancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer rmCancel()
+			// #nosec G204 -- Force-removes the ephemeral named container created by this test on stop failure.
+			_ = exec.CommandContext(rmCtx, "docker", "rm", "-f", containerName).Run()
+		}
 		_ = cmd.Wait()
 	})
 
+	hostPort := discoverMappedPort(t, containerName, httpContainerPort)
 	baseURL := "http://127.0.0.1:" + hostPort
 	waitForHealthz(t, baseURL, &stderrBuf)
 	return baseURL, &stderrBuf

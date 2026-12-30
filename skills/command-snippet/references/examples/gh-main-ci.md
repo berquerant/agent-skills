@@ -40,7 +40,7 @@ if [[ ! -d "${repo_dir}" ]]; then
 fi
 
 cd -- "${repo_dir}"
-exec gh run list --branch main --limit 3 --json databaseId,name,status,conclusion,event,url
+exec gh run list --branch main --limit 3 --json status,conclusion,name,databaseId,headSha,event,url
 ```
 
 ---

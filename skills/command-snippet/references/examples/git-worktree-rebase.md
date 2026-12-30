@@ -71,6 +71,7 @@ echo "Rebase successfully completed."
 | Parameter | Type | Required | Description & Validation |
 |---|---|:---:|---|
 | `$1` (`worktree_dir`) | Path | Yes | Filesystem path to the git worktree. Verified with `[[ -d ... ]]`. |
+| `$2` (`base_branch`) | String | No | Base branch name on `origin` (default: `main`). Validated against `^[A-Za-z0-9._/-]+$`. |
 
 - **Exit Codes**:
   - `0`: Success (rebase succeeded or already up to date).
@@ -108,13 +109,25 @@ Present this notice to the user before running the snippet:
 When the default branch is named `master` or a custom branch (e.g. `develop`):
 
 ```bash
+set -euo pipefail
+
 worktree_dir="${1:?Error: worktree directory required}"
-base_branch="${2:-origin/main}"
+base_branch="${2:-main}"
+
+if [[ ! "${base_branch}" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+  echo "Error: invalid base branch: ${base_branch}" >&2
+  exit 1
+fi
+if [[ ! -d "${worktree_dir}" ]]; then
+  echo "Error: Directory not found: ${worktree_dir}" >&2
+  exit 1
+fi
 
 cd -- "${worktree_dir}"
-if git merge-base --is-ancestor "${base_branch}" HEAD; then
-  echo "Already up to date with ${base_branch}."
+git fetch origin "${base_branch}"
+if git merge-base --is-ancestor "origin/${base_branch}" HEAD; then
+  echo "Already up to date with origin/${base_branch}."
   exit 0
 fi
-git rebase "${base_branch}"
+git rebase "origin/${base_branch}"
 ```

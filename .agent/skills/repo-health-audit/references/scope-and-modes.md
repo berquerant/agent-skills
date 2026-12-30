@@ -13,8 +13,8 @@ Mode definitions, domain path mappings, and read-only safe gate commands for `re
 | `changed` *(default)* | Files modified in a git range (default: `<latest-tag>..HEAD`, plus any uncommitted working-tree changes) | Automatically includes coupled invariant counterparts from `consistency-invariants.md` when a tracked boundary changes. |
 | `all` | All four repository domains and invariants I1–I11 | Full repository health audit. |
 | `skills` | `skills/*`, `.agent/skills/*`, and skill registration indexes | Focuses on catalog quality and invariants I1, I2, I3, I6, I9. |
-| `mcp` | `cmd/agent-skills-mcp`, `internal/*` (except `skilllint`, `refgraph`), `e2e`, `docs/architecture.md`, `docs/security-rules.md`, `Dockerfile` | Focuses on server robustness, efficiency, and invariants I1, I2, I4, I5, I7, I8, I10. |
-| `lint` | `cmd/agent-skills-lint`, `internal/skilllint`, `cmd/gen-docs`, `internal/refgraph`, `docs/reference-graph/*`, `bin/check-skills.sh` | Focuses on linter fidelity, doc generation non-mutating checks, graph compactness, and invariants I3, I9, I11. |
+| `mcp` | `cmd/agent-skills`, `cmd/agent-skills-mcp`, `skills_embed*.go`, `internal/*` (except `skilllint`, `lintcli`, `skillinstall`, `refgraph`), `e2e`, `docs/architecture.md`, `docs/security-rules.md`, `Dockerfile` | Focuses on server robustness, efficiency, and invariants I1, I2, I4, I5, I7, I8, I10. |
+| `lint` | `cmd/agent-skills-lint`, `internal/lintcli`, `internal/skilllint`, `internal/skillinstall`, `cmd/gen-docs`, `internal/refgraph`, `docs/reference-graph/*`, `bin/check-skills.sh` | Focuses on linter fidelity, offline skill installation, doc generation non-mutating checks, graph compactness, and invariants I3, I9, I11. |
 | `guidelines` | `AGENTS.md`, `docs/mcp-guidelines.md`, `README.md`, `docs/*`, `.mise.toml`, `.github/workflows/*`, `bin/*` | Focuses on rule consistency, token budgets, enforcement coverage, and invariants I1–I11. |
 
 ### Depth Axis
@@ -29,7 +29,7 @@ Mode definitions, domain path mappings, and read-only safe gate commands for `re
 
 ## 2. Read-Only Safe Gate Commands
 
-Run only commands that leave all tracked files untouched. Building gitignored binaries (`bin/agent-skills-mcp`, `bin/agent-skills-lint`) is permitted.
+Run only commands that leave all tracked files untouched. Building gitignored binaries (`bin/agent-skills`, `bin/agent-skills-mcp`, `bin/agent-skills-lint`) is permitted.
 
 | Gate | Depth | Safe Command | Read-Only Notes |
 |---|---|---|---|

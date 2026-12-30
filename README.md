@@ -6,7 +6,7 @@ A curated collection of agent skills designed for AI coding assistants (such as 
 
 This repository provides reusable skills that enforce best practices, structured workflows, safe refactoring, thorough code reviews, and project scaffolding.
 
-All skills are maintained under `skills/`.
+Distributable skills are maintained under `skills/`; repository-local skills live under `.agent/skills/`.
 
 ## Included Skills
 
@@ -25,6 +25,7 @@ All skills are maintained under `skills/`.
 | [`cross-repo-worktree`](skills/cross-repo-worktree/SKILL.md) | Stages temporary external repo worktrees inside an anchor workspace. | Single setup approval, `.git/info/exclude` isolation, read-only/modify modes, clean teardown. |
 | [`project-status`](skills/project-status/SKILL.md) | Audits the current state of a project. | Git state inspection, file change analysis, test/lint result reporting, pass/fail judgments. |
 | [`project-audit`](skills/project-audit/SKILL.md) | Comprehensive health check, security, public release readiness, and maintainability audit. | Read-only whole-project diagnostics, exposure risk ratings, dynamic commit window, maintainability metrics, hand-off to refactor/step-gate. |
+| [`partitioned-review`](skills/partitioned-review/SKILL.md) | Performs exhaustive, read-only multi-domain reviews via tightly-coupled cluster partitioning, parallel passes, cross-cluster synthesis, and independent fact-checking. | 3–8 balanced clusters with 100% coverage, shared pre-flight checks, boundary-fact synthesis, fresh-context parallel fact-checking, `review-remediation`-ready IDs. |
 | [`doctor`](skills/doctor/SKILL.md) | One-shot project checkup across docs/comments, maintainability, latent bugs, and security, ending in a prioritized improvement plan. | Mode selection (recent/scoped/project × full/surface/dir-depth/call-depth × quick/standard/thorough), evidence-backed findings, reuses code-review/project-audit/evidentiary-inquiry criteria, approval gate, hand-off to refactor/doc-refactor/step-gate. |
 | [`skill-creator`](skills/skill-creator/SKILL.md) | Scaffolds and writes new agent skills. | Frontmatter quality checklist, progressive disclosure, standard directory templates. |
 | [`skill-review`](skills/skill-review/SKILL.md) | Reviews agent skills against the Agent Skills Specification and repository conventions. | Read-only, automated `agent-skills-lint` checks (A–L), six-dimension verdict rules, batch cross-skill summary, hand-off to step-gate/refactor. |
@@ -62,9 +63,12 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 | High-risk, ambiguous, or irreversible changes | [`explore-plan-execute`](skills/explore-plan-execute/SKILL.md) (`scrutinize` mode) | `step-gate` → `change-message` |
 | Stepwise incremental execution with gates | [`step-gate`](skills/step-gate/SKILL.md) | `checkpoint-log` → `change-message` |
 | Task DAG execution with idle wait interleaving | [`task-dependency-pipeline`](skills/task-dependency-pipeline/SKILL.md) | `step-gate` → `change-message` |
+| Persistent milestone ledger & context recovery | [`checkpoint-log`](skills/checkpoint-log/SKILL.md) | — |
+| Edit-paced execution & stall monitoring | [`edit-paced-execution`](skills/edit-paced-execution/SKILL.md) | `checkpoint-log` / `user-notification` |
 | One-shot whole-project health check & plan | [`doctor`](skills/doctor/SKILL.md) | `review-remediation` / `refactor` / `doc-refactor` / `step-gate` |
 | PR / commit code & security review | [`code-review`](skills/code-review/SKILL.md) | `review-remediation` / `review-discussion` / `refactor` / `doc-refactor` / `explore-plan-execute` |
 | Macro repository health & maintainability audit | [`project-audit`](skills/project-audit/SKILL.md) | `review-remediation` / `refactor` / `step-gate` |
+| Exhaustive multi-domain repository or large diff review | [`partitioned-review`](skills/partitioned-review/SKILL.md) | `review-remediation` / `refactor` / `doc-refactor` / `explore-plan-execute` / `step-gate` |
 | Working-tree status & diff drift check | [`project-status`](skills/project-status/SKILL.md) | `refactor` / `change-message` |
 | Behavior-preserving code cleanup / DRY | [`refactor`](skills/refactor/SKILL.md) | `project-status` → `change-message` |
 | Pure documentation & comment refinement | [`doc-refactor`](skills/doc-refactor/SKILL.md) | `project-status` → `change-message` |
@@ -285,7 +289,7 @@ git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skill
 (cd agent-skills && go install ./cmd/agent-skills ./cmd/agent-skills-mcp ./cmd/agent-skills-lint)
 ```
 
-- **Skills requiring `agent-skills-mcp`**: `command-snippet`, `command-cache`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, and `edit-paced-execution`. If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
+- **Skills requiring `agent-skills-mcp`**: `command-snippet`, `command-cache`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, and `edit-paced-execution` (plus repo-local `.agent/skills/repo-health-audit` and `.agent/skills/skill-modernize`). If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
 - **Skill requiring `agent-skills-lint`**: `skill-review` runs `agent-skills-lint` (either standalone binary or container image) for static checks A through L (with Check L opt-in via `--protocol-rules`).
 - **Optional MCP (`git` CLI fallback)**: `git-worktree` and `cross-repo-worktree` prefer `worktree_*` tools when available and fall back to standard `git` commands otherwise. All other skills in `skills/` remain standalone without MCP. See [`docs/mcp.md`](docs/mcp.md) for flags, host configuration, and architecture details.
 

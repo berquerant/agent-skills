@@ -35,7 +35,7 @@ jobs:
       contents: write # create GitHub releases and upload release assets
     uses: berquerant/reusable-workflows/.github/workflows/goreleaser-mise-release.yml@b173690fd11d4aca518041f6298c0f09b877b56a # v0.14.0
     with:
-      pre-release-command: mise run
+      pre-release-command: mise run check
       timeout-minutes: 10
 
   publish-image:
@@ -157,7 +157,7 @@ jobs:
           done
           cosign verify \
             --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
-            --certificate-identity-regexp='^https://github\.com/berquerant/agent-skills/\.github/workflows/release\.yml@refs/tags/' \
+            --certificate-identity="https://github.com/berquerant/agent-skills/.github/workflows/release.yml@refs/tags/${tag}" \
             "${IMAGE_NAME}@${amd64_digest}" "${IMAGE_NAME}@${arm64_digest}"
           docker buildx imagetools create -t "${image}" "${IMAGE_NAME}@${arm64_digest}" "${IMAGE_NAME}@${amd64_digest}"
           digest="$(docker buildx imagetools inspect "${image}" --format='{{json .Manifest.Digest}}' | tr -d '"')"

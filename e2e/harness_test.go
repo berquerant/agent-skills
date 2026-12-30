@@ -120,9 +120,26 @@ func (tr *toolTracker) assertAllCovered(t *testing.T, advertised []string) {
 	require.Empty(t, missing, "advertised MCP tools were never exercised in E2E tests")
 }
 
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
 type mcpHarness struct {
 	session *mcp.ClientSession
-	stderr  *bytes.Buffer
+	stderr  *lockedBuffer
 	tracker *toolTracker
 	closed  bool
 }
@@ -137,7 +154,7 @@ func startMCPContainer(t *testing.T, dataDir string, tracker *toolTracker) *mcpH
 	args = append(args, dockerHardeningFlags()...)
 	args = append(args, "-v", dataDir+":/data", mcpImage())
 
-	var stderrBuf bytes.Buffer
+	var stderrBuf lockedBuffer
 	// #nosec G204 -- E2E test intentionally launches the configured local Docker image with fixed README flags.
 	cmd := exec.Command("docker", args...)
 	cmd.Stderr = &stderrBuf

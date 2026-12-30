@@ -204,6 +204,9 @@ func (m *Manager) saveVersionedSnippet(p createParams) (CreateOutput, error) {
 		}
 		ts := p.now.UTC().Format(time.RFC3339)
 		meta := initOrUpdateMeta(loaded, p, ts)
+		if err := checkDiscoveryMetadataSize(meta.Purpose, meta.Tools, meta.AccessMode, meta.Categories, meta.Args, meta.Output, meta.Tags); err != nil {
+			return err
+		}
 
 		nextVer := meta.LatestVersion + 1
 		filename := fmt.Sprintf("%s_v%d%s", p.target.Name, nextVer, p.langSpec.Extension)

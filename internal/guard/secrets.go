@@ -2,6 +2,7 @@ package guard
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -43,13 +44,40 @@ func CheckNoSecrets(texts ...string) error {
 }
 
 // RedactSecretsInString replaces any matched secret value in text with RedactedMask.
+// When a pattern defines a named "secret" capture group, only that span is replaced so
+// trailing boundary delimiters are preserved.
 func RedactSecretsInString(text string) string {
 	if text == "" {
 		return ""
 	}
 	out := text
 	for _, rule := range secretValuePatterns {
-		out = rule.pattern.ReplaceAllString(out, RedactedMask)
+		out = redactWithRule(out, rule.pattern)
 	}
 	return out
+}
+
+func redactWithRule(text string, re *regexp.Regexp) string {
+	secretIdx := re.SubexpIndex("secret")
+	if secretIdx < 0 {
+		return re.ReplaceAllString(text, RedactedMask)
+	}
+	matches := re.FindAllStringSubmatchIndex(text, -1)
+	if len(matches) == 0 {
+		return text
+	}
+	var b strings.Builder
+	b.Grow(len(text))
+	last := 0
+	for _, m := range matches {
+		start, end := m[2*secretIdx], m[2*secretIdx+1]
+		if start < 0 || end < 0 {
+			continue
+		}
+		b.WriteString(text[last:start])
+		b.WriteString(RedactedMask)
+		last = end
+	}
+	b.WriteString(text[last:])
+	return b.String()
 }

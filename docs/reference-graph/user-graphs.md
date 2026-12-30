@@ -15,6 +15,7 @@ flowchart LR
         S_agent_skills_setup["agent-skills-setup"]
         S_doctor["doctor"]
         S_explore_plan_execute["explore-plan-execute"]
+        S_partitioned_review["partitioned-review"]
         S_resolve_dependency_prs["resolve-dependency-prs"]
         S_review_remediation["review-remediation"]
         S_skill_review["skill-review"]
@@ -50,19 +51,20 @@ flowchart LR
     S_project_status["project-status"]
     T_checkpoint_append(["checkpoint_append"])
     T_checkpoint_init(["checkpoint_init"])
+    S_doctor["doctor"]
     S_multi_repo_change["multi-repo-change"]
     T_cache_delete(["cache_delete"])
     T_cache_exist(["cache_exist"])
     T_cache_purge(["cache_purge"])
     T_cache_search(["cache_search"])
     T_cache_version(["cache_version"])
-    S_doctor["doctor"]
+    S_partitioned_review["partitioned-review"]
     S_sandbox_review["sandbox-review"]
     S_cross_repo_worktree["cross-repo-worktree"]
     S_skill_creator["skill-creator"]
     S_skill_router["skill-router"]
     T_snippet_create(["snippet_create"])
-    AGG_skill_router["All distributable skills (35 skills)"]
+    AGG_skill_router["All distributable skills (36 skills)"]
     S_agent_skills_setup --> S_change_message
     S_agent_skills_setup --> S_checkpoint_log
     S_agent_skills_setup --> S_cli_command_splitter
@@ -114,6 +116,20 @@ flowchart LR
     S_explore_plan_execute -.-> T_checkpoint_init
     S_explore_plan_execute -.-> T_snippet_check_inline
     S_explore_plan_execute -.-> T_snippet_list
+    S_partitioned_review --> S_checkpoint_log
+    S_partitioned_review --> S_code_review
+    S_partitioned_review --> S_command_snippet
+    S_partitioned_review --> S_doc_refactor
+    S_partitioned_review --> S_doc_review
+    S_partitioned_review --> S_doctor
+    S_partitioned_review --> S_explore_plan_execute
+    S_partitioned_review --> S_project_audit
+    S_partitioned_review --> S_refactor
+    S_partitioned_review --> S_review_remediation
+    S_partitioned_review --> S_skill_review
+    S_partitioned_review --> S_step_gate
+    S_partitioned_review -.-> T_snippet_check_inline
+    S_partitioned_review -.-> T_snippet_list
     S_resolve_dependency_prs --> S_change_message
     S_resolve_dependency_prs --> S_code_review
     S_resolve_dependency_prs --> S_command_cache
@@ -139,6 +155,7 @@ flowchart LR
     S_review_remediation --> S_code_review
     S_review_remediation --> S_doc_review
     S_review_remediation --> S_doctor
+    S_review_remediation --> S_partitioned_review
     S_review_remediation --> S_project_audit
     S_review_remediation --> S_project_status
     S_review_remediation --> S_review_discussion
@@ -486,6 +503,7 @@ flowchart LR
         S_agent_retrospective["agent-retrospective"]
         S_agent_skills_setup["agent-skills-setup"]
         S_command_cache["command-cache"]
+        S_command_snippet["command-snippet"]
         S_evidentiary_inquiry["evidentiary-inquiry"]
         S_explore_plan_execute["explore-plan-execute"]
         S_multi_repo_change["multi-repo-change"]
@@ -507,6 +525,7 @@ flowchart LR
     S_command_cache --> T_cache_search
     S_command_cache --> T_cache_set
     S_command_cache --> T_cache_version
+    S_command_snippet --> T_cache_set
     S_evidentiary_inquiry --> T_cache_get
     S_evidentiary_inquiry --> T_cache_set
     S_explore_plan_execute --> T_cache_get
@@ -560,6 +579,7 @@ flowchart LR
         S_explore_plan_execute["explore-plan-execute"]
         S_multi_repo_change["multi-repo-change"]
         S_oss_evaluation["oss-evaluation"]
+        S_partitioned_review["partitioned-review"]
         S_project_audit["project-audit"]
         S_project_status["project-status"]
         S_resolve_dependency_prs["resolve-dependency-prs"]
@@ -600,6 +620,8 @@ flowchart LR
     S_multi_repo_change --> T_snippet_list
     S_oss_evaluation --> T_snippet_check_inline
     S_oss_evaluation --> T_snippet_list
+    S_partitioned_review --> T_snippet_check_inline
+    S_partitioned_review --> T_snippet_list
     S_project_audit --> T_snippet_check_inline
     S_project_audit --> T_snippet_list
     S_project_status --> T_snippet_check_inline

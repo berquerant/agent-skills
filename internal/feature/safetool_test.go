@@ -50,6 +50,8 @@ func TestAddSafeToolAndLogging(t *testing.T) {
 			panic("panic with ghp_1234567890abcdefghijklmnopqrstuvwxyz12")
 		case "huge":
 			return safeToolOut{Payload: strings.Repeat("X", 256)}, nil
+		case "huge_in":
+			return safeToolOut{Payload: "ok"}, nil
 		default:
 			return safeToolOut{Payload: "default"}, nil
 		}
@@ -80,6 +82,7 @@ func TestAddSafeToolAndLogging(t *testing.T) {
 		{name: "handler error", tool: "demo_tool", args: map[string]any{"mode": "err"}, wantIsError: true, wantContain: "boom"},
 		{name: "panic recovery redacts secret", tool: "demo_tool", args: map[string]any{"mode": "panic"}, wantIsError: true, wantContain: "***REDACTED***"},
 		{name: "oversized output truncated", tool: "demo_tool", args: map[string]any{"mode": "huge"}, wantIsError: true, wantContain: "output_too_large"},
+		{name: "oversized input redacts sensitive key", tool: "demo_tool", args: map[string]any{"mode": "huge_in", "api_key": "oversized-secret-" + strings.Repeat("Z", 5000)}, wantIsError: false, wantContain: `"ok"`},
 		{name: "default max fallback succeeds", tool: "default_max_tool", args: map[string]any{}, wantIsError: false, wantContain: `"ok"`},
 	}
 
@@ -97,6 +100,7 @@ func TestAddSafeToolAndLogging(t *testing.T) {
 	assert.Contains(t, logs, "***REDACTED***")
 	assert.NotContains(t, logs, "ghp_1234567890abcdefghijklmnopqrstuvwxyz12")
 	assert.NotContains(t, logs, "secret-val")
+	assert.NotContains(t, logs, "oversized-secret-")
 }
 
 func TestEnvEffectiveClock(t *testing.T) {
