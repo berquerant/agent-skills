@@ -365,6 +365,7 @@ func TestValidateDirs(t *testing.T) {
 
 func TestUsageAndHelpMarkdown(t *testing.T) {
 	u := feature.Usage()
+	assert.Contains(t, u, "Repository: https://github.com/berquerant/agent-skills")
 	assert.Contains(t, u, "## Usage")
 	assert.Contains(t, u, "## Configuration & Precedence")
 	assert.Contains(t, u, "## Flags")

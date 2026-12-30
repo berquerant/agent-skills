@@ -27,15 +27,21 @@ func TestCLISubcommands(t *testing.T) {
 		wantErrEmpty   bool
 	}{
 		{
-			name:           "version outputs server name and version",
-			args:           []string{"version"},
-			wantOutContain: []string{"agent-skills-mcp "},
-			wantErrEmpty:   true,
+			name: "version outputs server name and build metadata",
+			args: []string{"version"},
+			wantOutContain: []string{
+				"agent-skills-mcp ",
+				"commit: ",
+				"built: ",
+				"go: ",
+			},
+			wantErrEmpty: true,
 		},
 		{
 			name: "help subcommand outputs usage and flags",
 			args: []string{"help"},
 			wantOutContain: []string{
+				"Repository: https://github.com/berquerant/agent-skills",
 				"## Usage",
 				"## Configuration & Precedence",
 				"## Flags",
@@ -47,6 +53,7 @@ func TestCLISubcommands(t *testing.T) {
 			name: "--help flag on default serve outputs usage and flags",
 			args: []string{"--help"},
 			wantOutContain: []string{
+				"Repository: https://github.com/berquerant/agent-skills",
 				"## Usage",
 				"--cache-max-ttl",
 			},

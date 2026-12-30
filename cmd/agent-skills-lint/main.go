@@ -43,7 +43,7 @@ func run(args []string, out io.Writer) error {
 	if len(args) > 0 {
 		switch args[0] {
 		case "version":
-			_, err := fmt.Fprintf(out, "%s %s\n", cliName, buildinfo.Version())
+			_, err := fmt.Fprintf(out, "%s\n", buildinfo.Get().Format(cliName))
 			return err
 		case "help":
 			return printUsage(out)
@@ -105,7 +105,7 @@ func printUsage(out io.Writer) error {
 	_, _ = fmt.Fprintf(out, "Usage of %s:\n", cliName)
 	_, _ = fmt.Fprintf(out, "  %s [--strict] [--format=markdown|json] [--registration-doc=<path>...] [--protocol-rules=<path>] [path...]\n", cliName)
 	_, _ = fmt.Fprintf(out, "  %s version\n", cliName)
-	_, _ = fmt.Fprintf(out, "  %s help\n\nFlags:\n", cliName)
+	_, _ = fmt.Fprintf(out, "  %s help\n\nRepository: %s\n\nFlags:\n", cliName, buildinfo.RepoURL)
 	fs.PrintDefaults()
 	return nil
 }

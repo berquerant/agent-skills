@@ -17,19 +17,36 @@ func TestCLIUtilitySubcommands(t *testing.T) {
 		wantOutContain []string
 	}{
 		{
-			name:           "version outputs cli name and version",
-			args:           []string{"version"},
-			wantOutContain: []string{"agent-skills-lint "},
+			name: "version outputs cli name and build metadata",
+			args: []string{"version"},
+			wantOutContain: []string{
+				"agent-skills-lint ",
+				"commit: ",
+				"built: ",
+				"go: ",
+			},
 		},
 		{
-			name:           "help subcommand outputs usage and flags",
-			args:           []string{"help"},
-			wantOutContain: []string{"Usage of agent-skills-lint:", "--strict", "--format", "--protocol-rules"},
+			name: "help subcommand outputs usage and flags",
+			args: []string{"help"},
+			wantOutContain: []string{
+				"Usage of agent-skills-lint:",
+				"Repository: https://github.com/berquerant/agent-skills",
+				"--strict",
+				"--format",
+				"--protocol-rules",
+			},
 		},
 		{
-			name:           "--help flag outputs usage and flags",
-			args:           []string{"--help"},
-			wantOutContain: []string{"Usage of agent-skills-lint:", "--strict", "--format", "--protocol-rules"},
+			name: "--help flag outputs usage and flags",
+			args: []string{"--help"},
+			wantOutContain: []string{
+				"Usage of agent-skills-lint:",
+				"Repository: https://github.com/berquerant/agent-skills",
+				"--strict",
+				"--format",
+				"--protocol-rules",
+			},
 		},
 	}
 

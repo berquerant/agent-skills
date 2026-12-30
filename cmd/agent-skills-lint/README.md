@@ -13,8 +13,8 @@ Standalone CLI binary (and rootless distroless container image) for automated Ag
 | Invocation | Behavior |
 |---|---|
 | `agent-skills-lint [--strict] [--format=markdown\|json] [--registration-doc=<path>...] [--protocol-rules=<path>] [path...]` | Runs static Agent Skills Specification checks (A through K, plus opt-in Check L when `--protocol-rules` is given) across target paths (defaulting to current directory) and renders the report to `stdout`. |
-| `agent-skills-lint version` | Prints `agent-skills-lint <BuildVersion>` to `stdout`. |
-| `agent-skills-lint help` / `--help` | Prints CLI usage and flag documentation to `stdout`. |
+| `agent-skills-lint version` | Prints `agent-skills-lint <version> (commit: <commit>, built: <built>, go: <go>)` to `stdout`. |
+| `agent-skills-lint help` / `--help` | Prints CLI usage including the repository URL and flag documentation to `stdout`. |
 
 ## Invariants & Security Boundaries
 
