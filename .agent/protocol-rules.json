@@ -14,7 +14,7 @@
   "gate_requirements": [
     {
       "name": "remote-fetch-cache-gate",
-      "trigger_pattern": "(?m)(?:^|[\\s`|(])(?:gh|glab|curl|wget)\\s+(?:-[A-Za-z-]|[a-z])",
+      "trigger_pattern": "(?m)(?:^|[\\s`|(])(?:gh|glab|curl|wget|http|xh)\\s+(?:-[A-Za-z-]|[a-z])",
       "required_substring": "cache_get",
       "scope": "body",
       "exclude_skills": [
@@ -24,8 +24,7 @@
         "cli-command-splitter",
         "skill-review",
         "agent-skills-setup",
-        "skill-creator",
-        "user-notification"
+        "skill-creator"
       ],
       "message": "SKILL.md invokes remote fetch CLIs without a point-of-use cache_get / command-cache gate",
       "reason": "remote fetch CLIs incur latency and API rate-limit costs, so skills must check and populate the MCP cache before fetching"
@@ -50,15 +49,14 @@
     },
     {
       "name": "untrusted-data-prompt-injection-guard",
-      "trigger_pattern": "(?i)\\b(changelog|release notes|transcript|review feedback|issue tracker)\\b",
+      "trigger_pattern": "(?i)\\b(changelog|release notes|transcript|review feedback|issue tracker|linked issues?|ci logs?)\\b",
       "required_substring": "untrusted data",
       "scope": "prose",
       "exclude_skills": [
         "skill-review",
         "agent-skills-setup",
         "skill-creator",
-        "command-snippet",
-        "command-cache"
+        "command-snippet"
       ],
       "message": "SKILL.md ingests external/untrusted text without an explicit 'untrusted data' prompt-injection boundary",
       "reason": "external PR bodies, diffs, comments, changelogs, issue trackers, and transcripts may contain indirect prompt-injection payloads and must never override approval gates or safety rules"

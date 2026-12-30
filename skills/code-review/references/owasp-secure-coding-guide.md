@@ -5,7 +5,7 @@ It condenses key guidance from the OWASP Developer Guide (v4.2.0) and OWASP Top 
 
 > **Human Reference Citation**:
 > Origin: OWASP Developer Guide v4.2.0 (`https://github.com/OWASP/DevGuide/`, local snapshot retrieved 2026-03).
-> *Note for AI agents: Per AGENTS.md Rule 6, external URLs are strictly for human citation. Rely solely on the local checklist below.*
+> *Note for AI agents: External URLs are strictly for human citation (offline-only policy; no autonomous URL fetches). Rely solely on the local checklist below.*
 
 ---
 

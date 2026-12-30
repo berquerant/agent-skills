@@ -89,17 +89,17 @@ func (s *Service) Set(in SetInput) SetOutput {
 			Stdin: in.Stdin,
 		})
 	}
-	if in.TTL <= 0 {
-		msg := "ttl must be > 0"
+	if err := validateSetSensitivity(in); err != nil {
+		msg := err.Error()
 		return SetOutput{
 			Success: false,
-			Key:     &resolvedKey,
+			Key:     nil,
 			Version: nil,
 			Message: &msg,
 		}
 	}
-	if err := validateSetSensitivity(in); err != nil {
-		msg := err.Error()
+	if in.TTL <= 0 {
+		msg := "ttl must be > 0"
 		return SetOutput{
 			Success: false,
 			Key:     &resolvedKey,

@@ -19,8 +19,9 @@ For the 5-axis model delta matrix, the 3-phase remediation plan template, and th
 
 ## Prerequisites
 
-- Read and write access to `skills/`, `.agent/skills/`, and repository index files (`README.md`, `AGENTS.md`).
-- A POSIX-compatible shell to run `./bin/lint.sh check`, `./bin/check-skills.sh`, and `agent-skills-lint`.
+- Read and write access to `skills/`, `.agent/skills/`, `internal/skilllint/`, and repository index files (`README.md`, `AGENTS.md`).
+- **Required MCP**: `agent-skills-mcp` (`checkpoint_*` tools via `checkpoint-log`) for persisting batch audit reports and phase milestones. If unavailable, halt and prompt the user to install or connect `agent-skills-mcp`.
+- A POSIX-compatible shell with Go/`mise` to run `./bin/lint.sh check`, `./bin/check-skills.sh`, `mise run mcp:test`, and `agent-skills-lint`.
 
 ---
 
@@ -64,8 +65,7 @@ Audit the updated meta-skills against their own criteria before reviewing the re
 
 1. **Run Strict Automated Checks on Meta-Skills**:
    ```sh
-   agent-skills-lint --strict skills/skill-review
-   agent-skills-lint --strict .agent/skills/skill-modernize
+   ./bin/check-skills.sh --no-build skills/skill-review .agent/skills/skill-modernize
    ```
 2. **Evaluate All Six Qualitative Dimensions**:
    - Inspect both `skill-review` and `skill-modernize` against all 6 dimensions in `skill-review` (`references/skill-review-checklist.md`) and the **Self-Modernization Checklist** in [modernization-playbook.md](references/modernization-playbook.md).

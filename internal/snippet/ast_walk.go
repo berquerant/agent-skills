@@ -1,6 +1,8 @@
 package snippet
 
 import (
+	"fmt"
+
 	"github.com/berquerant/agent-skills/internal/syntaxtree"
 	"github.com/berquerant/agent-skills/internal/syntaxtree/parsers"
 )
@@ -52,7 +54,16 @@ const maxASTWalkDepth = 256
 // and KindSubshell increment nextDepth; sibling arms (KindBranchArm) and inline
 // boolean operators (KindBranchOp) add to BranchCount at the current depth.
 func (c *treeCollector) walk(n syntaxtree.Node, depth int) {
-	if n == nil || depth > maxASTWalkDepth {
+	if n == nil {
+		return
+	}
+	if depth > maxASTWalkDepth {
+		c.addHazard(Hazard{
+			Kind:    HazardUnsafeConstruct,
+			Line:    n.Span().StartLine,
+			Detail:  fmt.Sprintf("AST walk depth exceeded %d; subtree skipped", maxASTWalkDepth),
+			HighSev: true,
+		})
 		return
 	}
 	if depth > c.metrics.MaxNestingDepth {

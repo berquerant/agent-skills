@@ -2,6 +2,7 @@ package snippetmgr
 
 import (
 	"context"
+	"slices"
 
 	"github.com/berquerant/agent-skills/internal/feature"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -38,7 +39,7 @@ func (f *Feature) Name() string {
 
 // Tools returns the registered tool names for snippet-manager.
 func (f *Feature) Tools() []string {
-	return toolNames
+	return slices.Clone(toolNames)
 }
 
 // Register adds all snippet-manager tools to the MCP server.

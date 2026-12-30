@@ -87,6 +87,9 @@ func TestMCPContainerAllToolsAndPersistence(t *testing.T) {
 
 	// Shut down container #1 before inspecting the host bind mount and restarting.
 	h1.Close(t)
+	if t.Failed() {
+		t.Fatal("aborting Phases 3-5 because Phase 2 failed")
+	}
 
 	// Phase 3: Confirm /data subdirectories were materialized on the host bind mount.
 	t.Run("host-data-dir-populated", func(t *testing.T) {

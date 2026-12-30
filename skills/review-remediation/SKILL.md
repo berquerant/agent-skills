@@ -10,7 +10,7 @@ license: MIT
 
 # Review Remediation
 
-Use this skill to turn review findings—whether from structured audit skills (`code-review`, `doc-review`, `skill-review`, `sandbox-review`, `doctor`, `project-audit`) or free-form human and external tool feedback—into a structured, phased remediation workflow.
+Use this skill to turn review findings—whether from structured audit skills (`code-review`, `doc-review`, `skill-review`, `sandbox-review`, `doctor`, `project-audit`, `partitioned-review`) or free-form human and external tool feedback—into a structured, phased remediation workflow.
 
 Findings are triaged with the user, grouped by priority and implementation efficiency into ordered phases, executed and re-reviewed per phase until zero blocking findings remain in scope, and closed with a holistic review across all phases. For replying to PR/MR review threads without phased local remediation, use `review-discussion`; for general step-gated execution without review-finding convergence loops, use `step-gate`.
 

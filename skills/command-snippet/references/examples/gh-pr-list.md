@@ -85,19 +85,19 @@ Present this notice to the user before running the snippet:
 
 ## 6. Variations & Adaptations
 
-### Direct Output to Cache File
-If storing results directly to a local JSON cache:
+### User-Confirmed Export to File
+For repeatable query caching, pipe raw stdout directly into `cache_set` via `command-cache` rather than creating ad-hoc local cache files. Use file redirection only when the user explicitly requests an exported JSON file:
 
 ```bash
 #!/usr/bin/env bash
 #
 # Description:
 #   Fetches open pull requests with detailed metadata from GitHub CLI
-#   and writes structured JSON directly to a local cache file.
+#   and writes structured JSON to a user-confirmed export file path.
 #
 # Arguments:
 #   $1 - repo_dir    (path to local repository root)
-#   $2 - output_file (path to output JSON file)
+#   $2 - output_file (user-confirmed export JSON file path)
 #
 # Usage:
 #   ./fetch_repo_prs_to_file.sh path/to/repo /path/to/candidate_prs.json
@@ -109,9 +109,14 @@ set -euo pipefail
 
 repo_dir="${1:?Error: repository directory required}"
 output_file="${2:?Error: output file path required}"
+output_dir="$(dirname -- "${output_file}")"
 
 if [[ ! -d "${repo_dir}" ]]; then
   echo "Error: Directory not found: ${repo_dir}" >&2
+  exit 1
+fi
+if [[ ! -d "${output_dir}" ]]; then
+  echo "Error: Output directory not found: ${output_dir}" >&2
   exit 1
 fi
 

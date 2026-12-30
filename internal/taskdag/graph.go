@@ -53,6 +53,13 @@ func ValidateAndInitTasks(tasks []Task, nowRFC3339 string) ([]Task, error) {
 func normalizeTaskInit(t Task, id, nowRFC3339 string) Task {
 	t.ID = id
 	t.Resource = strings.TrimSpace(t.Resource)
+	if len(t.DependsOn) > 0 {
+		deps := make([]string, len(t.DependsOn))
+		for i, dep := range t.DependsOn {
+			deps[i] = strings.TrimSpace(dep)
+		}
+		t.DependsOn = deps
+	}
 	if t.WaitProfile != WaitProfileAsync {
 		t.WaitProfile = WaitProfileLocal
 	}

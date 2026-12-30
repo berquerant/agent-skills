@@ -54,7 +54,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph L1 ["1. Transport & CLI Entrypoint (cmd/agent-skills-mcp)"]
+    subgraph L1 ["1. Transport & CLI Entrypoints (cmd/agent-skills, cmd/agent-skills-mcp, cmd/agent-skills-lint)"]
         CLI["CLI Command Parser<br/>(serve, version, help)"]
         Signals["Signal Handler<br/>(SIGINT / SIGTERM graceful shutdown)"]
         StdioTransport["Stdio / Streamable HTTP Transport<br/>(stdout = protocol only, stderr = diagnostics)"]
@@ -76,13 +76,12 @@ flowchart TD
         F_Worktree["worktree<br/>(worktree_*)"]
     end
 
-    subgraph L4 ["4. Shared Infrastructure & Guardrails (internal/guard, internal/store, internal/pathutil, internal/set)"]
+    subgraph L4 ["4. Shared Infrastructure & Guardrails (internal/guard, internal/store, internal/pathutil, internal/set, internal/syntaxtree)"]
         Guard["Security Guard<br/>(CheckPathAllowed, CheckNoSecrets)"]
         Store["Atomic Storage<br/>(WriteAtomic, FileLock, LockPool)"]
         PathUtil["Path Utilities<br/>(SanitizeSlug, ResolveProjectBranch)"]
         SetUtil["Generic Set<br/>(Set[T], Sorted)"]
         Containment["Directory Containment<br/>(os.OpenRoot boundary enforcement)"]
-        Compression["Safe Compression<br/>(zstd with decoder memory limits)"]
     end
 
     subgraph L5 ["5. Operating System & Local Storage"]
@@ -273,8 +272,8 @@ classDiagram
    - Filesystem inspections and file extractions within workspaces or state directories use Go's `os.OpenRoot` (`*os.Root`) to prevent directory traversal attacks and symlink escapes.
 4. **Credential & Secret Protection (`internal/guard`)**:
    - All path, key, and secret detection rules are maintained declaratively in `internal/guard/rules.json` (embedded via `//go:embed`). See [`security-rules.md`](security-rules.md) for rule inclusion criteria and continuous improvement procedures.
-   - `guard.CheckPathAllowed`: Denies inspection or writes targeting sensitive paths (e.g., `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh/hosts.yml`, `/etc`).
-   - `guard.CheckNoSecrets`: Scans payloads for high-entropy tokens, private keys, and authorization headers to prevent accidental leakage into persistent state files.
+   - `guard.CheckPathAllowed`: Denies inspection or writes targeting sensitive paths (e.g., `~/.ssh`, `~/.aws/{credentials,config}`, `~/.gnupg`, `~/.config/gh/hosts.yml`, `/etc/{shadow,passwd,sudoers}`).
+   - `guard.CheckNoSecrets`: Scans payloads against declarative RE2 `secret_value_patterns` (API tokens, private key blocks, credentials URIs, and HTTP bearer headers) to prevent accidental leakage into persistent state files.
    - **No Real Identifiers or Configurations in Commits**: Real personal names, host-specific paths (e.g. user home directories), and actual environment configurations must never be committed even as examples or test fixtures; synthetic mock data and generic placeholders (`<placeholder>`, `/path/to/...`, `example.com`) are mandatory.
 5. **Atomic File Operations & Process Concurrency (`internal/store`)**:
    - All state modifications are performed via `store.WriteAtomicRoot` / `store.WriteJSONAtomicRoot` (and `store.WriteAtomic`), confining intermediate directory creation, temporary sibling writes, `fsync`, and atomic rename within `os.OpenRoot`.

@@ -58,6 +58,7 @@ flowchart LR
     T_cache_purge(["cache_purge"])
     T_cache_search(["cache_search"])
     T_cache_version(["cache_version"])
+    S_partitioned_review["partitioned-review"]
     S_sandbox_review["sandbox-review"]
     S_cross_repo_worktree["cross-repo-worktree"]
     S_skill_creator["skill-creator"]
@@ -154,6 +155,7 @@ flowchart LR
     S_review_remediation --> S_code_review
     S_review_remediation --> S_doc_review
     S_review_remediation --> S_doctor
+    S_review_remediation --> S_partitioned_review
     S_review_remediation --> S_project_audit
     S_review_remediation --> S_project_status
     S_review_remediation --> S_review_discussion
@@ -501,6 +503,7 @@ flowchart LR
         S_agent_retrospective["agent-retrospective"]
         S_agent_skills_setup["agent-skills-setup"]
         S_command_cache["command-cache"]
+        S_command_snippet["command-snippet"]
         S_evidentiary_inquiry["evidentiary-inquiry"]
         S_explore_plan_execute["explore-plan-execute"]
         S_multi_repo_change["multi-repo-change"]
@@ -522,6 +525,7 @@ flowchart LR
     S_command_cache --> T_cache_search
     S_command_cache --> T_cache_set
     S_command_cache --> T_cache_version
+    S_command_snippet --> T_cache_set
     S_evidentiary_inquiry --> T_cache_get
     S_evidentiary_inquiry --> T_cache_set
     S_explore_plan_execute --> T_cache_get

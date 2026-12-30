@@ -186,6 +186,9 @@ func (s *Storage) purgeShard(root *os.Root, shard string, all bool, now int64) s
 }
 
 func (s *Storage) ensureCapacity(root *os.Root, newSize, now int64) bool {
+	if newSize > s.config.MaxTotalCompressedCacheSize {
+		return false
+	}
 	if s.totalCompressedSize+newSize <= s.config.MaxTotalCompressedCacheSize {
 		return true
 	}
@@ -224,7 +227,10 @@ func (s *Storage) evictExpiredAcrossShards(root *os.Root, now int64) []cacheFile
 				return
 			}
 			if rec.ttlTS <= now {
-				_ = root.Remove(e.relPath)
+				if err := root.Remove(e.relPath); err != nil && !os.IsNotExist(err) {
+					valid = append(valid, rec)
+					currentTotalSize += rec.size
+				}
 			} else {
 				valid = append(valid, rec)
 				currentTotalSize += rec.size

@@ -79,7 +79,7 @@ flowchart TD
 - **Shared Strict Guarding (`internal/guard`)**:
   All MCP tools must consistently validate file paths and text inputs using the shared guard package:
   - `guard.CheckPathAllowed`: Rejects access to sensitive system and user directories (e.g. SSH keys, cloud credentials, shell startup configs, git configs/hooks, system roots, certificates). Normalize slashes (`\` → `/`) before `path.Clean`, and fail closed on symlink loops or depth-limit exhaustion.
-  - `guard.CheckNoSecrets`: Rejects high-entropy API tokens, private keys, and credential headers before writing state or logs.
+  - `guard.CheckNoSecrets`: Rejects tokens, private keys, credential URIs, and bearer headers matching declarative RE2 `secret_value_patterns` before writing state or logs.
 - **Transport & Resource-Bound Invariants**:
   - HTTP transport endpoints must cap request body sizes (`http.MaxBytesReader`), set header/body read timeouts without breaking SSE responses, and emit a warning when binding to a non-loopback address without authentication.
   - Parsers, expression evaluators, and append-only journals must enforce explicit bounds (nesting depth, frontmatter/task/title/journal size limits, and rejection of YAML anchors/aliases on untrusted inputs).
@@ -104,7 +104,7 @@ flowchart TD
   | `checkpoint` | `checkpoint_init`, `checkpoint_append`, `checkpoint_read`, `checkpoint_resume`, `checkpoint_set_status`, `checkpoint_list` | [`checkpoint-log`](../skills/checkpoint-log/SKILL.md) | Required (fail-fast) | [`path-conventions.md`](../skills/checkpoint-log/references/path-conventions.md), [`log-format.md`](../skills/checkpoint-log/references/log-format.md) |
   | `pace-guard` | `pace_start`, `pace_tick`, `pace_status`, `pace_reset`, `pace_watch`, `pace_liveness` | [`edit-paced-execution`](../skills/edit-paced-execution/SKILL.md) | Required (fail-fast) | [`pace-monitoring-guide.md`](../skills/edit-paced-execution/references/pace-monitoring-guide.md) |
   | `worktree` | `worktree_resolve_path`, `worktree_plan_commands`, `worktree_parse_list` | [`git-worktree`](../skills/git-worktree/SKILL.md), [`cross-repo-worktree`](../skills/cross-repo-worktree/SKILL.md) | Optional (`git` CLI fallback) | [`git-worktree-commands.md`](../skills/git-worktree/references/git-worktree-commands.md), [`staging-modes.md`](../skills/cross-repo-worktree/references/staging-modes.md) |
-  *(Repo-local skill `.agent/skills/repo-health-audit` also requires `agent-skills-mcp` `checkpoint_*` fail-fast; `skills/skill-review` requires standalone `agent-skills-lint`.)*
+  *(Repo-local skills `.agent/skills/repo-health-audit` and `.agent/skills/skill-modernize` also require `agent-skills-mcp` `checkpoint_*` fail-fast; `skills/skill-review` requires standalone `agent-skills-lint`.)*
 - **Fail-Fast vs. Standard-CLI Contract**:
   Required MCP skills do not maintain parallel manual fallback procedures; if `agent-skills-mcp` is unavailable, they halt and guide the user to install or connect the server. Only thin standard-CLI wrappers (`worktree`) retain concise inline `git` CLI fallbacks.
 - **Synchronized Evolutions**:
@@ -137,7 +137,7 @@ flowchart TD
   - `mise run lint` (`shellcheck` and `shfmt`)
   - `mise run check-skills` (`bin/check-skills.sh`)
   - `mise run check-skill-publish` (`gh skill publish --dry-run`; requires network & GitHub auth)
-  - `mise run check-guidelines` (`bin/check-guidelines.sh`, enforcing I4/I5/I11 parity, `AGENTS.md` ≤ 120 lines & ≤ 8 KiB, and SHA-pinned reusable workflows)
+  - `mise run check-guidelines` (`bin/check-guidelines.sh`, enforcing `.mise.toml` ↔ `docs/mcp-guidelines.md` I4 parity, I5/I11 invariants, `AGENTS.md` ≤ 120 lines & ≤ 8 KiB, and SHA-pinned reusable workflows)
   - `mise run docs:gen` / `mise run docs:diff` (regenerates `docs/reference-graph/` and synced Mermaid blocks in `docs/architecture.md` and `docs/skill-interoperability.md` via `go run ./cmd/gen-docs` and verifies zero drift)
   - `mise run mcp:build` (`go build` for `bin/agent-skills`, `bin/agent-skills-mcp`, and `bin/agent-skills-lint`)
   - `mise run mcp:test` (`go test -cover -race ./...`)

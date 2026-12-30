@@ -1,5 +1,9 @@
 tmp/
+dist/
 /bin/agent-skills
 /bin/agent-skills-mcp
 /bin/agent-skills-lint
 .git-worktree/
+.env*
+*.pem
+*.key

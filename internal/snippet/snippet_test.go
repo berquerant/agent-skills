@@ -233,6 +233,22 @@ func TestAnalyzeDynamicCommandHazardDetected(t *testing.T) {
 			code: "set -euo pipefail\nbash -lc \"$1\"\n",
 		},
 		{
+			name: "bash -cu dynamic script",
+			code: "set -euo pipefail\nbash -cu \"$1\"\n",
+		},
+		{
+			name: "bash -xcu dynamic script",
+			code: "set -euo pipefail\nbash -xcu \"$1\"\n",
+		},
+		{
+			name: "bash -c -- dynamic script",
+			code: "set -euo pipefail\nbash -c -- \"$1\"\n",
+		},
+		{
+			name: "sh -cu dynamic script",
+			code: "set -euo pipefail\nsh -cu \"$1\"\n",
+		},
+		{
 			name: "sudo bash -c wrapped dynamic script",
 			code: "set -euo pipefail\nsudo bash -c \"$1\"\n",
 		},

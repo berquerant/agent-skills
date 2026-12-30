@@ -328,7 +328,7 @@ func wordHasDynamicExpansion(w *syntax.Word) bool {
 			return false
 		}
 		switch node.(type) {
-		case *syntax.ParamExp, *syntax.CmdSubst:
+		case *syntax.ParamExp, *syntax.CmdSubst, *syntax.ArithmExp, *syntax.ProcSubst:
 			found = true
 			return false
 		}

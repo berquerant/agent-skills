@@ -95,6 +95,65 @@ func TestScanTextForSecrets(t *testing.T) {
 	}
 }
 
+func TestRedactSecretsTrailingNonWordChars(t *testing.T) {
+	tests := []struct {
+		name     string
+		text     string
+		wantOut  string
+		wantRule string
+	}{
+		{
+			name:     "GitLab token ending with ==",
+			text:     `token="glpat-123456789012345678=="`,
+			wantOut:  `token="***REDACTED***"`,
+			wantRule: "GitLab Token",
+		},
+		{
+			name:     "GCP API key ending with hyphen",
+			text:     "key=AIza1234567890123456789012345678901234- end",
+			wantOut:  "key=***REDACTED*** end",
+			wantRule: "GCP API Key",
+		},
+		{
+			name:     "HTTP Bearer token ending with ==",
+			text:     "Authorization: Bearer synthetic_01234567== next",
+			wantOut:  "***REDACTED*** next",
+			wantRule: "HTTP Bearer Token",
+		},
+		{
+			name:     "OpenAI key ending with hyphen",
+			text:     "sk-proj-1234567890123456789-",
+			wantOut:  "***REDACTED***",
+			wantRule: "OpenAI API Key",
+		},
+		{
+			name:     "Anthropic key ending with hyphen",
+			text:     "sk-ant-api03-1234567890123456789-",
+			wantOut:  "***REDACTED***",
+			wantRule: "Anthropic API Key",
+		},
+		{
+			name:     "JWT ending with hyphen",
+			text:     "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdef123-",
+			wantOut:  "***REDACTED***",
+			wantRule: "JSON Web Token",
+		},
+		{
+			name:     "URI with credentials ending with hyphen inside quotes",
+			text:     `"postgres://admin:s3cr3t@db.example.com:5432/prod-"`,
+			wantOut:  `"***REDACTED***"`,
+			wantRule: "URI with Credentials",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Contains(t, guard.ScanTextForSecrets(tt.text), tt.wantRule)
+			assert.Equal(t, tt.wantOut, guard.RedactSecretsInString(tt.text))
+		})
+	}
+}
+
 func TestSanitizeForLog(t *testing.T) {
 	payload := map[string]any{
 		"user":          "alice",

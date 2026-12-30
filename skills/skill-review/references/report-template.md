@@ -28,7 +28,7 @@ Output all file paths, line ranges, and URLs as clean, accessible Markdown links
 | Broken / absolute links | `<none / list>` |
 | Non-executable scripts | `<none / n/a / list>` |
 | Sibling references | `<skill: count, ...>` |
-| Repository registration | `<README: n, AGENTS.md: n, docs/skill-interoperability.md: n, intent-matrix.md: n>` |
+| Repository registration | `<README: n, AGENTS.md: n, (opt-in --registration-doc) docs/skill-interoperability.md: n, intent-matrix.md: n>` |
 | Duplicate reference headings | `<none / list>` |
 | External hyperlinks | `<none / annotated human-only citations>` |
 | Command & prompt hygiene | `<OK / WARN list>` |

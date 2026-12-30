@@ -6,7 +6,7 @@ A curated collection of agent skills designed for AI coding assistants (such as 
 
 This repository provides reusable skills that enforce best practices, structured workflows, safe refactoring, thorough code reviews, and project scaffolding.
 
-All skills are maintained under `skills/`.
+Distributable skills are maintained under `skills/`; repository-local skills live under `.agent/skills/`.
 
 ## Included Skills
 
@@ -63,6 +63,8 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 | High-risk, ambiguous, or irreversible changes | [`explore-plan-execute`](skills/explore-plan-execute/SKILL.md) (`scrutinize` mode) | `step-gate` → `change-message` |
 | Stepwise incremental execution with gates | [`step-gate`](skills/step-gate/SKILL.md) | `checkpoint-log` → `change-message` |
 | Task DAG execution with idle wait interleaving | [`task-dependency-pipeline`](skills/task-dependency-pipeline/SKILL.md) | `step-gate` → `change-message` |
+| Persistent milestone ledger & context recovery | [`checkpoint-log`](skills/checkpoint-log/SKILL.md) | — |
+| Edit-paced execution & stall monitoring | [`edit-paced-execution`](skills/edit-paced-execution/SKILL.md) | `checkpoint-log` / `user-notification` |
 | One-shot whole-project health check & plan | [`doctor`](skills/doctor/SKILL.md) | `review-remediation` / `refactor` / `doc-refactor` / `step-gate` |
 | PR / commit code & security review | [`code-review`](skills/code-review/SKILL.md) | `review-remediation` / `review-discussion` / `refactor` / `doc-refactor` / `explore-plan-execute` |
 | Macro repository health & maintainability audit | [`project-audit`](skills/project-audit/SKILL.md) | `review-remediation` / `refactor` / `step-gate` |
@@ -287,7 +289,7 @@ git clone --depth 1 --branch <version> https://github.com/berquerant/agent-skill
 (cd agent-skills && go install ./cmd/agent-skills ./cmd/agent-skills-mcp ./cmd/agent-skills-lint)
 ```
 
-- **Skills requiring `agent-skills-mcp`**: `command-snippet`, `command-cache`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, and `edit-paced-execution`. If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
+- **Skills requiring `agent-skills-mcp`**: `command-snippet`, `command-cache`, `cli-command-splitter`, `snippet-review`, `checkpoint-log`, `task-dependency-pipeline`, and `edit-paced-execution` (plus repo-local `.agent/skills/repo-health-audit` and `.agent/skills/skill-modernize`). If `agent-skills-mcp` is unavailable, these skills fail fast and prompt you to install or connect the server rather than running error-prone manual fallbacks.
 - **Skill requiring `agent-skills-lint`**: `skill-review` runs `agent-skills-lint` (either standalone binary or container image) for static checks A through L (with Check L opt-in via `--protocol-rules`).
 - **Optional MCP (`git` CLI fallback)**: `git-worktree` and `cross-repo-worktree` prefer `worktree_*` tools when available and fall back to standard `git` commands otherwise. All other skills in `skills/` remain standalone without MCP. See [`docs/mcp.md`](docs/mcp.md) for flags, host configuration, and architecture details.
 

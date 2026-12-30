@@ -35,7 +35,7 @@ Repository-specific evaluation criteria for `repo-health-audit`. For generic sin
   - Every Go package (`cmd/*`, `internal/*`, `e2e`) maintains paired `doc.go` (package comment only) and English `README.md` following the canonical section order.
   - Unit tests and classification rules follow table-driven patterns (`tests := []struct{ ... }`); declarative rules live in tables or embedded catalogs rather than ad-hoc `if-else` chains.
 - **Functionality**:
-  - Tool input (`In`) and output (`Out`) structs use strictly typed Go fields (no `any` or untyped interfaces that break strict MCP client schema validation).
+  - Tool input (`In`) structs use strictly typed Go fields (no `any` or untyped interfaces that break strict MCP client schema validation); output (`Out`) structs retain concrete Go types at compile time while intentionally omitting wire `outputSchema` via `feature.AddSafeToolWithMax` (Invariant I10).
   - Registered MCP tools, parameter names, and behaviors match their corresponding skills and domain references 100%.
   - Generated `docs/mcp.md` matches live CLI help output (`./bin/mcp-readme.sh`).
 - **Robustness**:

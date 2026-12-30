@@ -6,7 +6,7 @@ Guidelines and checklist for auditing dependency update and security patch PRs/M
 
 ## 1. Cost-Aware Investigation Protocol
 
-Per repository conventions (`AGENTS.md` Rule 5 & Rule 6):
+Per `command-cache` (Fetch gate) and offline-only reference policy:
 - **Batch Metadata Collection**: If not already retrieved during Step 1.1's batch query (`gh pr list --json ... > candidate_prs.json`), retrieve PR/MR details in a single query and save/cache locally:
   - **GitHub**:
     ```bash

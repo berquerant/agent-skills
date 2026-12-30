@@ -5,6 +5,7 @@
 skills/
 docs/
 bin/
+dist/
 tmp/
 cmd/gen-docs/
 e2e/
