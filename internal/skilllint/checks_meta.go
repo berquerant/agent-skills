@@ -23,6 +23,8 @@ const (
 	minRecommendedDescChars = 100
 	maxRecommendedDescChars = 350
 
+	maxCompatibilityChars = 500 // Agent Skills Specification cap on frontmatter compatibility.
+
 	maxStep1Line = 100 // Keep primary workflow top-loaded for progressive disclosure.
 )
 
@@ -94,6 +96,35 @@ func isReferencedInOtherMarkdown(targetRel, base string, mdContents map[string]s
 		}
 	}
 	return false
+}
+
+func checkBFrontmatter(fm frontmatterData, dirName string) []Finding {
+	findings := checkBFrontmatterName(fm.Name, dirName)
+	for _, key := range fm.UnknownKeys {
+		findings = append(findings, Finding{
+			Check:    CheckB,
+			Severity: SeverityError,
+			File:     "SKILL.md",
+			Message:  fmt.Sprintf("frontmatter key: FAIL (unrecognized key %q; allowed: name, description, license, compatibility, metadata, allowed-tools)", key),
+		})
+	}
+	for _, msg := range fm.TypeErrors {
+		findings = append(findings, Finding{
+			Check:    CheckB,
+			Severity: SeverityError,
+			File:     "SKILL.md",
+			Message:  fmt.Sprintf("frontmatter field: FAIL (%s)", msg),
+		})
+	}
+	if compatLen := utf8.RuneCountInString(fm.Compatibility); compatLen > maxCompatibilityChars {
+		findings = append(findings, Finding{
+			Check:    CheckB,
+			Severity: SeverityError,
+			File:     "SKILL.md",
+			Message:  fmt.Sprintf("compatibility: FAIL (exceeds %d chars: %d)", maxCompatibilityChars, compatLen),
+		})
+	}
+	return findings
 }
 
 func checkBFrontmatterName(fmName, dirName string) []Finding {

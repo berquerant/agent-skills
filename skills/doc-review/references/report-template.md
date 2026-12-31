@@ -34,7 +34,7 @@ Every finding must include four core components:
 ---
 
 <!-- If public exposure or critical execution hazards exist, insert this alert banner: -->
-> [!CRITICAL] Public Exposure or Severe Correctness Risk Detected
+> [!CAUTION] Public Exposure or Severe Correctness Risk Detected
 > <Summary of leaked credentials, internal infrastructure identifiers, or broken critical commands.>
 
 ---

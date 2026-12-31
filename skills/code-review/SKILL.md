@@ -67,7 +67,7 @@ Structure the review feedback by severity levels:
   - Direct security risks (secret leaks, injection, auth bypass) or severe bugs causing crashes/data loss.
   - Non-compliance with core secure coding controls (unvalidated inputs, raw queries, broken access controls).
   - **Public Release Hazards**: Any leak of credentials, internal infrastructure identifiers, or unapproved confidential artifacts. **If there is even the slightest risk, prominently alert and warn the user.**
-- 🟡 **Warnings / Improvements**: Suboptimal design, performance bottlenecks, edge-case bugs, maintainability debt.
+- 🟡 **Warnings / Improvements**: Suboptimal design, performance bottlenecks, edge-case bugs, maintainability debt (including reimplementing standard library features or existing shared repository utilities—such as ad-hoc set/path helpers—or duplicating docs and guideline rules instead of referencing the canonical source).
 - 🟢 **Suggestions / Nitpicks**: Style consistency, doc typos, minor refactoring ideas.
 - 💡 **Positive Notes**: Well-structured code or good patterns worth acknowledging.
 

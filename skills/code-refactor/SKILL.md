@@ -21,7 +21,7 @@ Clarify the specific objective:
 
 - **Target**: Specific modules, classes, functions, or documentation files.
 - **Goals**:
-  - **Pragmatic DRY (Don't Repeat Yourself)**: Eliminate duplicate logic, repeated blocks, and redundant declarations to the extent reasonable, avoiding premature abstraction or over-engineering.
+  - **Pragmatic DRY (Don't Repeat Yourself)**: Eliminate duplicate logic, repeated blocks, and redundant declarations to the extent reasonable—reusing standard library APIs, existing shared repository utilities (e.g., common set, path, or validation helpers instead of ad-hoc reimplementations), and canonical docs/guidelines as single sources of truth—while avoiding premature abstraction or over-engineering.
   - Code smell elimination (long functions, deep nesting, dead code, excessive coupling).
   - Modernization / idiom adoption (leveraging newer language features and conventions).
   - Architectural / structural cleanup (separation of concerns, dependency injection, modularity).
@@ -99,7 +99,7 @@ Verify: Clear next steps and recommended follow-up skills are presented to the u
 ## Guidelines
 
 - **Preserve external behavior strictly**: Keep public APIs, contracts, and observable outputs unchanged throughout the refactoring so callers experience zero regressions.
-- **Apply pragmatic DRY**: Consolidate duplicated domain logic where it improves clarity while avoiding premature abstractions that obscure control flow.
+- **Apply pragmatic DRY**: Reuse standard library features, existing shared utilities, and canonical docs/guidelines, and consolidate duplicated domain logic where it improves clarity while avoiding premature abstractions that obscure control flow.
 - **Verify green checks at every step**: Establish a passing test/lint baseline in Step 2 and re-run checks after each atomic transformation in Step 3 so any breakage is caught and reverted immediately.
 - **Review intermediate diffs**: Apply `code-review` criteria to `git diff HEAD` to catch residual duplication or style drift.
 - **Synchronize affected documentation**: Update `README.md` and agent-facing docs (`AGENTS.md`, skill references) whenever structural changes affect file paths or module boundaries.

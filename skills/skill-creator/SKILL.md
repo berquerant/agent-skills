@@ -34,7 +34,7 @@ If it is ambiguous, ask the user for the following information.
    - `scripts/` : Helper scripts (for automating complex command sequences)
    - `references/` : Detailed documentation (for content that doesn't fit in SKILL.md)
    - `examples/` : Reference implementations (when concrete examples are helpful)
-   - `resources/` : Templates or assets (for reusable files)
+   - `assets/` (or `resources/`) : Templates or static assets (for reusable files)
 
 Verify: Skill purpose, concrete triggers, planned steps, placement preference, and auxiliary file requirements are collected and confirmed with the user.
 
@@ -137,11 +137,12 @@ Verify: <How to confirm this step succeeded>
 **Generation guidelines:**
 - Do not include general coding knowledge (the agent already knows this)
 - Focus only on procedures, commands, and notes specific to this workflow
+- Restrict YAML frontmatter strictly to the six standardized `agentskills.io` keys (`name`, `description`, `license`, `compatibility` ≤ 500 chars, `metadata` string map, `allowed-tools`)
 - Keep the `description` between 100 and 350 characters for Layer 1 context efficiency
 - Include a measurable `Verify:` checkpoint for each step (beginning `## Step 1:` within the first 100 lines)
-- Move heavy documentation to `references/` and link every file under `references/`, `scripts/`, `examples/`, and `resources/` directly (1-hop) from `SKILL.md`
+- Move heavy documentation to `references/` and link every file under `references/`, `scripts/`, `examples/`, and `assets/` (or `resources/`) directly (1-hop) from `SKILL.md`
 - Format all file, directory, and reference links as clean Markdown links: `[label](relative/path.md)`
-- Pair negative constraints in `## Guidelines` with affirmative guidance and brief rationale ("Why")
+- Pair directives in `## Guidelines` with affirmative, calm, Why-first wording—avoiding hyperbolic all-caps shouting that triggers over-application on frontier models
 - Keep the skill platform-agnostic: present platform-specific tools or commands only as non-exclusive examples
 - For any step that runs shell commands or high-cost/remote fetches, include the canonical point-of-use protocol gates (`snippet_list` + `snippet_check_inline` → `command-snippet`, and `cache_get` / `cache_set` → `command-cache`) inside that step without duplicating numeric shell thresholds
 - If the target repository defines its own skill conventions (e.g. `AGENTS.md`, `CONTRIBUTING.md`), follow them over this template
@@ -158,7 +159,7 @@ Verify: Generated `SKILL.md` strictly adheres to the frontmatter specification, 
    - `scripts/` — Helper script stubs (set executable permission with `chmod +x`)
    - `references/` — Reference documentation stubs
    - `examples/` — Reference implementation stubs
-   - `resources/` — Directory for templates and assets
+   - `assets/` (or `resources/`) — Directory for templates and assets
 4. **Update repository indexes** (only if they exist): add the new skill to skill listings
    such as `README.md` tables, architecture diagrams in `AGENTS.md`, and routing matrices like `skill-router`'s `intent-matrix.md`.
    If existing skills should hand off to or reference the new skill, propose those edits.

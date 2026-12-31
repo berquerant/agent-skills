@@ -22,7 +22,7 @@ Output all file paths, line ranges, and URLs as clean, accessible Markdown links
 |---|---|
 | SKILL.md lines & Step 1 line | `<n> lines (Step 1 at line <m>)` |
 | Orphan / unreferenced files | `<OK / list>` |
-| name (pattern / length / dir match) | `<OK / WARN / FAIL ...>` |
+| Frontmatter schema & `name` (keys / types / pattern / dir match) | `<OK / WARN / FAIL ...>` |
 | description (length / trigger opener) | `<n> chars (<OK / WARN>)` |
 | Section order & `Verify:` checkpoints | `<OK / missing list>` |
 | Broken / absolute links | `<none / list>` |

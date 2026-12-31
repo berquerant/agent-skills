@@ -831,6 +831,7 @@ flowchart LR
 flowchart LR
     subgraph Skills ["Referencing Skills"]
         S_repo_health_audit["repo-health-audit"]
+        S_skill_creator["skill-creator"]
         S_skill_modernize["skill-modernize"]
         S_skill_review["skill-review"]
         S_snippet_review["snippet-review"]
@@ -849,7 +850,6 @@ flowchart LR
         T_dag_delete(["dag_delete"])
         T_dag_list(["dag_list"])
         T_dag_next(["dag_next"])
-        T_dag_render(["dag_render"])
     end
     subgraph F_snippet_analyzer ["snippet-analyzer"]
         T_snippet_audit(["snippet_audit"])
@@ -857,6 +857,7 @@ flowchart LR
     T_agent_skills_lint --> S_repo_health_audit
     T_checkpoint_append --> S_repo_health_audit
     T_checkpoint_init --> S_repo_health_audit
+    T_agent_skills_lint --> S_skill_creator
     T_agent_skills_lint --> S_skill_modernize
     T_agent_skills_lint --> S_skill_review
     T_snippet_audit --> S_snippet_review
@@ -866,7 +867,6 @@ flowchart LR
     T_dag_delete --> S_task_dependency_pipeline
     T_dag_list --> S_task_dependency_pipeline
     T_dag_next --> S_task_dependency_pipeline
-    T_dag_render --> S_task_dependency_pipeline
 ```
 
 <details>
@@ -877,6 +877,7 @@ flowchart LR
 | Node | Description |
 | --- | --- |
 | `repo-health-audit` | Skill `repo-health-audit` |
+| `skill-creator` | Skill `skill-creator` |
 | `skill-modernize` | Skill `skill-modernize` |
 | `skill-review` | Skill `skill-review` |
 | `snippet-review` | Skill `snippet-review` |
@@ -889,7 +890,6 @@ flowchart LR
 | `dag_delete` | MCP tool / CLI `dag_delete` |
 | `dag_list` | MCP tool / CLI `dag_list` |
 | `dag_next` | MCP tool / CLI `dag_next` |
-| `dag_render` | MCP tool / CLI `dag_render` |
 | `snippet_audit` | MCP tool / CLI `snippet_audit` |
 
 #### Edges
@@ -899,6 +899,7 @@ flowchart LR
 | `agent-skills-lint` | `repo-health-audit` | Changing `agent-skills-lint` impacts skill `repo-health-audit` |
 | `checkpoint_append` | `repo-health-audit` | Changing `checkpoint_append` impacts skill `repo-health-audit` |
 | `checkpoint_init` | `repo-health-audit` | Changing `checkpoint_init` impacts skill `repo-health-audit` |
+| `agent-skills-lint` | `skill-creator` | Changing `agent-skills-lint` impacts skill `skill-creator` |
 | `agent-skills-lint` | `skill-modernize` | Changing `agent-skills-lint` impacts skill `skill-modernize` |
 | `agent-skills-lint` | `skill-review` | Changing `agent-skills-lint` impacts skill `skill-review` |
 | `snippet_audit` | `snippet-review` | Changing `snippet_audit` impacts skill `snippet-review` |
@@ -908,7 +909,6 @@ flowchart LR
 | `dag_delete` | `task-dependency-pipeline` | Changing `dag_delete` impacts skill `task-dependency-pipeline` |
 | `dag_list` | `task-dependency-pipeline` | Changing `dag_list` impacts skill `task-dependency-pipeline` |
 | `dag_next` | `task-dependency-pipeline` | Changing `dag_next` impacts skill `task-dependency-pipeline` |
-| `dag_render` | `task-dependency-pipeline` | Changing `dag_render` impacts skill `task-dependency-pipeline` |
 
 </details>
 
@@ -920,9 +920,11 @@ flowchart LR
         S_task_dependency_pipeline["task-dependency-pipeline"]
     end
     subgraph F_task_dag ["task-dag"]
+        T_dag_render(["dag_render"])
         T_dag_status(["dag_status"])
         T_dag_transition(["dag_transition"])
     end
+    T_dag_render --> S_task_dependency_pipeline
     T_dag_status --> S_task_dependency_pipeline
     T_dag_transition --> S_task_dependency_pipeline
 ```
@@ -935,6 +937,7 @@ flowchart LR
 | Node | Description |
 | --- | --- |
 | `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
+| `dag_render` | MCP tool / CLI `dag_render` |
 | `dag_status` | MCP tool / CLI `dag_status` |
 | `dag_transition` | MCP tool / CLI `dag_transition` |
 
@@ -942,6 +945,7 @@ flowchart LR
 
 | Source | Destination | Description |
 | --- | --- | --- |
+| `dag_render` | `task-dependency-pipeline` | Changing `dag_render` impacts skill `task-dependency-pipeline` |
 | `dag_status` | `task-dependency-pipeline` | Changing `dag_status` impacts skill `task-dependency-pipeline` |
 | `dag_transition` | `task-dependency-pipeline` | Changing `dag_transition` impacts skill `task-dependency-pipeline` |
 

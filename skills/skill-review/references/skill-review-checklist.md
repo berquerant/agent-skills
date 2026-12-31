@@ -66,6 +66,7 @@ When a criterion requires interpretation for a specific skill, record that inter
 **Frontmatter, hard rules from the specification**
 - [ ] **[F] `name`**: 1–64 characters. Only lowercase letters, digits, and single hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`). Matches the parent directory name.
 - [ ] **[F] `description`**: Non-empty and at most 1024 characters.
+- [ ] **[F] Strict frontmatter schema & optional fields**: Only the six standardized Agent Skills Specification keys are permitted (`name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`); unrecognized vendor-specific keys fail strict cross-agent validation. When present, `compatibility` is at most 500 characters, `metadata` is a string-to-string map, and `license` / `allowed-tools` are strings.
 
 **Frontmatter, conventions (Layer 1 token economy)**
 - [ ] **[W] `name` length**: 3–30 characters is recommended, following the skill-creator convention.
@@ -79,7 +80,7 @@ When a criterion requires interpretation for a specific skill, record that inter
   4. `## Step N: …` sections
   5. `## Guidelines` (final top-level section)
 - [ ] **[W] Boundary & contract over manual CoT (`Verify:` checkpoints)**: Every `## Step N` section ends with an observable, testable `Verify:` contract rather than scripting manual chain-of-thought prompts ("think step by step") that interfere with native reasoning models.
-- [ ] **[W] Positive guidance with rationale ("Why")**: Instructions and `## Guidelines` pair directives with brief rationale ("why" the rule matters) and prefer affirmative guidance so models generalize accurately across edge cases, rather than listing unexplained negative prohibitions.
+- [ ] **[W] Positive guidance with rationale ("Why") & calm phrasing**: Instructions and `## Guidelines` pair directives with brief rationale ("why" the rule matters), prefer affirmative guidance, and use calm, direct wording—avoiding hyperbolic all-caps shouting (such as `CRITICAL: YOU MUST` or `NEVER EVER`) that causes overtriggering on frontier models.
 - [ ] **[W] Link presentation hygiene**: Instructions, report templates, and procedural steps communicate navigable file paths, line ranges, and web URLs as clean, accessible Markdown links without redundant parenthetical raw targets.
 - [ ] **[W] Command snippet modularity**: Inline shell examples stay concise (under 120 characters enforced automatically by Check K; under 4 chained operators and under 3 lines reviewed manually) and delegate multi-line or complex logic to `scripts/`, following `command-snippet`.
 - [ ] **[W] Platform and project agnostic**: The skill uses portable terminology and standard tools, presenting vendor-specific CLIs, model parameters, or tech stacks only as non-exclusive examples with generic fallbacks.

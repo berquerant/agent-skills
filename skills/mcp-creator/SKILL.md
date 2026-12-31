@@ -81,11 +81,11 @@ uv add "mcp[cli]>=2.0.0"
 touch server.py
 ```
 
-### TypeScript
+### TypeScript (SDK v2)
 
 ```bash
 npm init -y
-npm install @modelcontextprotocol/sdk
+npm install @modelcontextprotocol/server zod
 ```
 
 > [!NOTE]
@@ -98,7 +98,7 @@ Verify: `uv run mcp dev server.py` (Python) or equivalent starts without errors.
 
 ## Step 4: Implement the Server
 
-Follow [mcp-spec.md](references/mcp-spec.md) for protocol rules and [server_mcp.py](examples/server_mcp.py) for a complete runnable Python (`mcp>=2.0.0`, `MCPServer`) server covering bounded Tools (`@mcp.tool()`), Resources (`@mcp.resource("scheme://{id}")`), and Prompts (`@mcp.prompt()`).
+Follow [mcp-spec.md](references/mcp-spec.md) for MCP `2026-07-28` protocol rules (including TypeScript SDK v2 `@modelcontextprotocol/server`, Tasks extension, and Elicitation modes) and [server_mcp.py](examples/server_mcp.py) for a complete runnable Python (`mcp>=2.0.0`, `MCPServer`) server covering bounded Tools (`@mcp.tool()`), Resources (`@mcp.resource("scheme://{id}")`), and Prompts (`@mcp.prompt()`).
 
 ### Running the server
 

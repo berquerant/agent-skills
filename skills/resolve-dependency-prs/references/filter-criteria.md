@@ -24,7 +24,7 @@ Inspect PR/MR attributes (author, label, title) to quickly identify candidate de
 
 ## 2. File-Level Exclusivity Check (Strict Rule)
 
-A candidate PR/MR **MUST ONLY** touch recognized dependency manifest or lock files.
+A candidate PR/MR should touch only recognized dependency manifest or lock files so unrelated code changes are not auto-triaged as low-risk dependency updates.
 
 ### Allowed File Patterns
 

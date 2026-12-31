@@ -33,8 +33,8 @@ Implements the stateless static linter for automated Agent Skills Specification 
 | [`parser.go`](parser.go) | Frontmatter, heading, link, and file inventory parsing for skill directories. |
 | [`linter.go`](linter.go) | Entry points (`LintSkill`, `LintAll`, `LintTargets`) orchestrating check execution and deterministic sorting. |
 | [`repo_index.go`](repo_index.go) | Shared per-repository cache of sibling names/regexes, repo registration docs, and reference headings for multi-skill lint runs. |
-| [`checks_meta.go`](checks_meta.go) | Frontmatter, naming, description, and structural section checks (`Checks A–D`). |
-| [`checks_links.go`](checks_links.go) | Relative link integrity, portability/secret scanning, script permissions, external URL inventory, and command/prompt hygiene (`Checks E, F, J, K`). |
+| [`checks_meta.go`](checks_meta.go) | Frontmatter schema/strict-key validation (6 Agent Skills Spec fields), naming, description, and structural section checks (`Checks A–D`). |
+| [`checks_links.go`](checks_links.go) | Relative link integrity, portability/secret scanning, script permissions, external URL inventory, and command/prompt hygiene including manual CoT and hyperbolic all-caps checks (`Checks E, F, J, K`). |
 | [`checks_repo.go`](checks_repo.go) | Sibling references, cross-skill link detection, repository catalog registration, and duplicate reference headings (`Checks G, H, I`). |
 | [`checks_protocol.go`](checks_protocol.go) | Opt-in JSON-driven protocol gate and prose threshold rules loader & evaluator (`Check L`). Each rule requires a non-empty `reason` surfaced in finding messages. `prose_forbidden_patterns` skips fenced code blocks; `gate_requirements` supports configurable `scope` (`body` default strips frontmatter/HTML comments, `prose` also strips code fences, `raw` keeps all text). |
 | [`render.go`](render.go) | `RenderOutput` for Markdown (including G/I/J summary table) and JSON CLI report formatting. |

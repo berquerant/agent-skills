@@ -3,6 +3,7 @@ package feature
 import (
 	"reflect"
 
+	"github.com/berquerant/agent-skills/internal/set"
 	"github.com/google/jsonschema-go/jsonschema"
 )
 
@@ -26,7 +27,7 @@ func inferNormalizedSchema[T any](isOutput bool) (*jsonschema.Schema, error) {
 		return nil, err
 	}
 	if schema != nil {
-		normalizeSchemaNode(schema, make(map[*jsonschema.Schema]bool))
+		normalizeSchemaNode(schema, set.New[*jsonschema.Schema]())
 	}
 	return schema, nil
 }
@@ -37,14 +38,14 @@ func NormalizeSchema(s *jsonschema.Schema) {
 	if s == nil {
 		return
 	}
-	normalizeSchemaNode(s, make(map[*jsonschema.Schema]bool))
+	normalizeSchemaNode(s, set.New[*jsonschema.Schema]())
 }
 
-func normalizeSchemaNode(s *jsonschema.Schema, visited map[*jsonschema.Schema]bool) {
-	if s == nil || visited[s] {
+func normalizeSchemaNode(s *jsonschema.Schema, visited set.Set[*jsonschema.Schema]) {
+	if s == nil || visited.Has(s) {
 		return
 	}
-	visited[s] = true
+	visited.Add(s)
 
 	normalizeSchemaMaps(visited, s.Defs, s.Definitions, s.Properties, s.PatternProperties, s.DependentSchemas, s.DependencySchemas)
 	normalizeSchemaSlices(visited, s.PrefixItems, s.ItemsArray, s.AllOf, s.AnyOf, s.OneOf)
@@ -66,7 +67,7 @@ func normalizeSchemaNode(s *jsonschema.Schema, visited map[*jsonschema.Schema]bo
 	splitTypeArray(s)
 }
 
-func normalizeSchemaMaps(visited map[*jsonschema.Schema]bool, maps ...map[string]*jsonschema.Schema) {
+func normalizeSchemaMaps(visited set.Set[*jsonschema.Schema], maps ...map[string]*jsonschema.Schema) {
 	for _, m := range maps {
 		for _, child := range m {
 			normalizeSchemaNode(child, visited)
@@ -74,7 +75,7 @@ func normalizeSchemaMaps(visited map[*jsonschema.Schema]bool, maps ...map[string
 	}
 }
 
-func normalizeSchemaSlices(visited map[*jsonschema.Schema]bool, slices ...[]*jsonschema.Schema) {
+func normalizeSchemaSlices(visited set.Set[*jsonschema.Schema], slices ...[]*jsonschema.Schema) {
 	for _, list := range slices {
 		for _, child := range list {
 			normalizeSchemaNode(child, visited)
@@ -82,7 +83,7 @@ func normalizeSchemaSlices(visited map[*jsonschema.Schema]bool, slices ...[]*jso
 	}
 }
 
-func normalizeSchemaPtrs(visited map[*jsonschema.Schema]bool, ptrs ...*jsonschema.Schema) {
+func normalizeSchemaPtrs(visited set.Set[*jsonschema.Schema], ptrs ...*jsonschema.Schema) {
 	for _, child := range ptrs {
 		normalizeSchemaNode(child, visited)
 	}

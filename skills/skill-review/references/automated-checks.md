@@ -31,9 +31,9 @@ The linter runs read-only inspection commands and prints a structured report cov
 - **Check**: Lists all files in the skill directory, counts lines in `SKILL.md`, and verifies that every auxiliary file (`references/`, `scripts/`, `examples/`, `resources/`) is referenced directly from `SKILL.md`.
 - **Criteria**: `SKILL.md` line count under 500 lines `[F]`; 80–250 lines recommended `[W]`. Zero unreferenced (orphan) auxiliary files `[W]`.
 
-### B. Frontmatter `name` (Dimension 3)
-- **Check**: Validates regex `^[a-z0-9]+(-[a-z0-9]+)*$`, length bounds (in Unicode runes), and exact match with the parent directory name.
-- **Criteria**: 1–64 characters, valid pattern, and exact directory match `[F]`. Recommended 3–30 characters (when non-empty) `[W]`.
+### B. Frontmatter Schema & `name` (Dimension 3)
+- **Check**: Validates YAML syntax (rejecting anchors/aliases), enforces the six standardized Agent Skills Specification keys (`name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`), checks field types (`metadata` as a string-to-string map; string scalar fields) and `compatibility` length (≤ 500 Unicode runes), and validates `name` regex `^[a-z0-9]+(-[a-z0-9]+)*$`, length bounds, and exact match with the parent directory name.
+- **Criteria**: Valid YAML, recognized keys only, valid field types, `compatibility` ≤ 500 chars, and `name` 1–64 characters with valid pattern and exact directory match `[F]`. Recommended `name` 3–30 characters (when non-empty) `[W]`.
 
 ### C. Frontmatter `description` & Layer 1 Budget (Dimensions 1 & 3)
 - **Check**: Extracts `description`, computes Unicode character length, and checks the trigger opener clause.
@@ -68,8 +68,8 @@ The linter runs read-only inspection commands and prints a structured report cov
 - **Criteria**: Reports discovered external URLs as informational metadata for manual review; core procedures and specifications must stay self-contained locally, and any external URLs must remain human-only citations with a version/verification note.
 
 ### K. Inline Shell Command Modularity & Prompt Hygiene (Dimension 3)
-- **Check**: Scans fenced shell code blocks (`sh`, `bash`, `zsh`) for non-comment single-line commands reaching or exceeding 120 Unicode characters (unless the file contains `<!-- lint:ignore-check K -->`) and flags manual chain-of-thought phrases (`think step by step`).
-- **Criteria**: Automated check enforces single-line length (< 120 characters) and absence of manual CoT `[W]`; keep inline shell examples under 4 chained operators and under 3 lines during manual review, delegating complex logic to `scripts/`.
+- **Check**: Scans fenced shell code blocks (`sh`, `bash`, `zsh`) for non-comment single-line commands reaching or exceeding 120 Unicode characters (unless the file contains `<!-- lint:ignore-check K -->`) and flags manual chain-of-thought phrases (`think step by step`) plus hyperbolic all-caps directives (`CRITICAL: YOU MUST`, `NEVER EVER`, `ABSOLUTELY NEVER/MUST/FORBIDDEN`, `YOU MUST ALWAYS`, `STRICTLY FORBIDDEN`) in prose outside inline code.
+- **Criteria**: Automated check enforces single-line length (< 120 characters), absence of manual CoT, and calm non-shouting prose `[W]`; keep inline shell examples under 4 chained operators and under 3 lines during manual review, delegating complex logic to `scripts/`.
 
 ### L. Protocol Gates & Threshold Deduplication (Dimensions 4 & 5, Opt-In via `--protocol-rules`)
 - **Check**: Enabled when `--protocol-rules=<path>` supplies a declarative JSON rules file (skipped by default so external skills without `agent-skills-mcp` are unaffected). Evaluates `prose_forbidden_patterns` outside fenced code blocks (e.g., duplicated inline shell thresholds `≥120` / `120 chars`) and `gate_requirements` in `SKILL.md` with configurable `scope` (`body` default strips frontmatter and HTML comments while keeping code fences; `prose` also strips code fences; `raw` inspects full file). Common rule examples include enforcing `cache_get` on remote-fetch CLIs, `snippet_check_inline` alongside `command-snippet`, and an explicit `untrusted data` boundary for external text. Each rule requires a non-empty `reason` field explaining why the violation is flagged, which is appended to the finding message.

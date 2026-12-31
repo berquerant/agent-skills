@@ -4,7 +4,7 @@ Operational guidelines for AI agents in `agent-skills` (Go `1.27.5`). For catalo
 
 ## Skill Conventions
 - Distributable skills live in `skills/<name>/`; repo-local skills live in `.agent/skills/<name>/`.
-- Each skill requires `SKILL.md` with lowercase hyphenated `name` and third-person `description` (**when** + **what**).
+- Each skill requires `SKILL.md` with strict 6-field `agentskills.io` frontmatter (`name`, third-person `description` **when** + **what**, optional `license`/`compatibility`/`metadata`/`allowed-tools`).
 - Section order: Frontmatter → `# Title` → Prerequisites (optional) → `## Step N` (with `Verify:`) → `## Guidelines`.
 - Keep skills platform-agnostic, offline-only (no autonomous URL fetches), self-contained (relative links inside the skill dir only—never `../<sibling>/...`), and sanitized (`<placeholder>`, `/path/to/...`, `example.com`).
 - Edit skills directly under `skills/<name>/` (or `.agent/skills/<name>/`); move extensive specs to `references/`.

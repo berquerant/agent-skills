@@ -186,7 +186,8 @@ func extractMarkdownH2H3Headings(lines []string) []string {
 
 func collectReferenceMarkdownFiles(skillsRoot, repoRoot string) []string {
 	seen := set.New[string]()
-	for _, parent := range []string{filepath.Join(repoRoot, "skills"), filepath.Join(repoRoot, ".agent", "skills"), skillsRoot} {
+	var files []string
+	for _, parent := range skillSearchParents(repoRoot, skillsRoot) {
 		skillDirs, err := os.ReadDir(parent)
 		if err != nil {
 			continue
@@ -204,9 +205,16 @@ func collectReferenceMarkdownFiles(skillsRoot, repoRoot string) []string {
 				if re.IsDir() || !strings.HasSuffix(re.Name(), ".md") {
 					continue
 				}
-				seen.Add(filepath.Clean(filepath.Join(refDir, re.Name())))
+				full := filepath.Clean(filepath.Join(refDir, re.Name()))
+				canon := canonicalPath(full)
+				if seen.Has(canon) {
+					continue
+				}
+				seen.Add(canon)
+				files = append(files, full)
 			}
 		}
 	}
-	return set.Sorted(seen)
+	slices.Sort(files)
+	return files
 }
