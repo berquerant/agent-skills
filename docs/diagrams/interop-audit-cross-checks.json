@@ -53,49 +53,49 @@
       "from": "DOC",
       "to": "EI",
       "label": "Factual uncertainty",
-      "role": "Delegates ambiguous premises or version-pinned claims to evidentiary-inquiry."
+      "description": "Delegates ambiguous premises or version-pinned claims to evidentiary-inquiry."
     },
     {
       "from": "DOC",
       "to": "CR",
       "label": "Security / quality",
-      "role": "Applies code-review standards for security and code quality findings."
+      "description": "Applies code-review standards for security and code quality findings."
     },
     {
       "from": "DOC",
       "to": "DCR",
       "label": "Doc standards",
-      "role": "Applies doc-review standards for documentation and comment findings."
+      "description": "Applies doc-review standards for documentation and comment findings."
     },
     {
       "from": "DOC",
       "to": "PA",
       "label": "Maintainability",
-      "role": "Reuses project-audit maintainability standards during health checkups."
+      "description": "Reuses project-audit maintainability standards during health checkups."
     },
     {
       "from": "OE",
       "to": "CR",
       "label": "Local/vendored code",
-      "role": "Audits local or vendored OSS source code for security and quality."
+      "description": "Audits local or vendored OSS source code for security and quality."
     },
     {
       "from": "OE",
       "to": "EI",
       "label": "Integration bug",
-      "role": "Deep-dives internal integration issues with evidence-backed inquiry."
+      "description": "Deep-dives internal integration issues with evidence-backed inquiry."
     },
     {
       "from": "CR",
       "to": "DCR",
       "label": "Dedicated doc audit",
-      "role": "Hands off standalone documentation reviews to doc-review."
+      "description": "Hands off standalone documentation reviews to doc-review."
     },
     {
       "from": "SBR",
       "to": "CR",
       "label": "App security audit",
-      "role": "Defers application code and release security auditing to code-review."
+      "description": "Defers application code and release security auditing to code-review."
     }
   ]
 }

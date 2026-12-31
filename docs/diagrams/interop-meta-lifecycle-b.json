@@ -59,15 +59,15 @@
     }
   ],
   "edges": [
-    { "from": "SM", "to": "SR", "label": "Updates criteria", "role": "Updates review criteria and automated check thresholds." },
-    { "from": "SM", "to": "SC", "style": "dotted", "label": "Syncs rules", "role": "Synchronizes authoring conventions into skill-creator templates." },
-    { "from": "SM", "to": "SG", "role": "Orchestrates phased modernization steps." },
-    { "from": "SM", "to": "RF", "role": "Orchestrates structural skill fixes." },
-    { "from": "SM", "to": "DR", "role": "Orchestrates documentation updates." },
-    { "from": "RHA", "to": "RR", "role": "Phased functional or drift fixes." },
-    { "from": "RHA", "to": "SG", "role": "Step-gated cross-artifact fixes." },
-    { "from": "RHA", "to": "RF", "role": "Structural refactoring fixes." },
-    { "from": "RHA", "to": "DR", "role": "Guideline and documentation polish." },
-    { "from": "RHA", "to": "SM", "label": "Ruler gaps", "role": "Escalates mechanizable check gaps to skill-modernize." }
+    { "from": "SM", "to": "SR", "label": "Updates criteria", "description": "Updates review criteria and automated check thresholds." },
+    { "from": "SM", "to": "SC", "style": "dotted", "label": "Syncs rules", "description": "Synchronizes authoring conventions into skill-creator templates." },
+    { "from": "SM", "to": "SG", "description": "Orchestrates phased modernization steps." },
+    { "from": "SM", "to": "RF", "description": "Orchestrates structural skill fixes." },
+    { "from": "SM", "to": "DR", "description": "Orchestrates documentation updates." },
+    { "from": "RHA", "to": "RR", "description": "Phased functional or drift fixes." },
+    { "from": "RHA", "to": "SG", "description": "Step-gated cross-artifact fixes." },
+    { "from": "RHA", "to": "RF", "description": "Structural refactoring fixes." },
+    { "from": "RHA", "to": "DR", "description": "Guideline and documentation polish." },
+    { "from": "RHA", "to": "SM", "label": "Ruler gaps", "description": "Escalates mechanizable check gaps to skill-modernize." }
   ]
 }

@@ -74,11 +74,11 @@ func assertValidateCases(t *testing.T, tests []struct {
 func TestValidateBudgetsAndEndpoints(t *testing.T) {
 	tooManyEdges := make([]diagram.Edge, diagram.MaxEdgesCount+1)
 	for i := range tooManyEdges {
-		tooManyEdges[i] = diagram.Edge{From: "N0", To: "N1", Role: "links"}
+		tooManyEdges[i] = diagram.Edge{From: "N0", To: "N1", Description: "links"}
 	}
 	tooManyLabels := make([]diagram.Edge, diagram.MaxFlowLabeledEdgesCount+1)
 	for i := range tooManyLabels {
-		tooManyLabels[i] = diagram.Edge{From: "N0", To: "N1", Label: "go", Role: "links"}
+		tooManyLabels[i] = diagram.Edge{From: "N0", To: "N1", Label: "go", Description: "links"}
 	}
 	assertValidateCases(t, []struct {
 		name    string
@@ -92,7 +92,7 @@ func TestValidateBudgetsAndEndpoints(t *testing.T) {
 				Kind:      diagram.KindFlowchart,
 				Nodes:     makeNodes(3),
 				Subgroups: []diagram.Subgroup{{ID: "G1", Title: "Group 1", Nodes: []string{"N1", "N2"}}},
-				Edges:     []diagram.Edge{{From: "N0", To: "G1", Label: "calls", Role: "Calls group"}},
+				Edges:     []diagram.Edge{{From: "N0", To: "G1", Label: "calls", Description: "Calls group"}},
 			},
 		},
 		{
@@ -116,7 +116,7 @@ func TestValidateBudgetsAndEndpoints(t *testing.T) {
 				ID:    "long-label",
 				Kind:  diagram.KindFlowchart,
 				Nodes: makeNodes(2),
-				Edges: []diagram.Edge{{From: "N0", To: "N1", Label: strings.Repeat("a", diagram.MaxFlowEdgeLabelChars+1), Role: "r"}},
+				Edges: []diagram.Edge{{From: "N0", To: "N1", Label: strings.Repeat("a", diagram.MaxFlowEdgeLabelChars+1), Description: "r"}},
 			},
 			wantErr: "edge label length",
 		},
@@ -126,7 +126,7 @@ func TestValidateBudgetsAndEndpoints(t *testing.T) {
 				ID:    "br-label",
 				Kind:  diagram.KindFlowchart,
 				Nodes: makeNodes(2),
-				Edges: []diagram.Edge{{From: "N0", To: "N1", Label: "a<br/>b", Role: "r"}},
+				Edges: []diagram.Edge{{From: "N0", To: "N1", Label: "a<br/>b", Description: "r"}},
 			},
 			wantErr: "<br/>",
 		},
@@ -145,7 +145,7 @@ func TestValidateKindsAndDangling(t *testing.T) {
 				ID:    "dangling",
 				Kind:  diagram.KindFlowchart,
 				Nodes: makeNodes(1),
-				Edges: []diagram.Edge{{From: "N0", To: "MISSING", Role: "r"}},
+				Edges: []diagram.Edge{{From: "N0", To: "MISSING", Description: "r"}},
 			},
 			wantErr: "unknown destination",
 		},
@@ -155,7 +155,7 @@ func TestValidateKindsAndDangling(t *testing.T) {
 				ID:    "st-ok",
 				Kind:  diagram.KindStateV2,
 				Nodes: []diagram.Node{{ID: "OK", Description: "healthy"}},
-				Edges: []diagram.Edge{{From: "[*]", To: "OK", Label: "start", Role: "Initialize"}},
+				Edges: []diagram.Edge{{From: "[*]", To: "OK", Label: "start", Description: "Initialize"}},
 			},
 		},
 		{
@@ -167,7 +167,7 @@ func TestValidateKindsAndDangling(t *testing.T) {
 				Steps: []diagram.SeqStep{{
 					Type: "alt",
 					Branches: []diagram.SeqBranch{
-						{Label: "ok", Steps: []diagram.SeqStep{{Type: "message", From: "A", To: "B", Label: "call", Role: "Invoke"}}},
+						{Label: "ok", Steps: []diagram.SeqStep{{Type: "message", From: "A", To: "B", Label: "call", Description: "Invoke"}}},
 					},
 				}},
 			},
@@ -192,7 +192,7 @@ func TestRenderFormatsLegendWithBlankLine(t *testing.T) {
 				ID:    "fc",
 				Kind:  diagram.KindFlowchart,
 				Nodes: []diagram.Node{{ID: "A", Description: "Alpha"}, {ID: "B", Description: "Beta|pipe"}},
-				Edges: []diagram.Edge{{From: "A", To: "B", Label: "calls", Role: "Invokes B"}},
+				Edges: []diagram.Edge{{From: "A", To: "B", Label: "calls", Description: "Invokes B"}},
 			},
 			want: []string{"```mermaid\nflowchart TD", "<summary>Diagram Legend (Nodes & Edges)</summary>\n\n#### Nodes", `Beta\|pipe`, "#### Edges"},
 		},
@@ -203,9 +203,9 @@ func TestRenderFormatsLegendWithBlankLine(t *testing.T) {
 				Kind:       diagram.KindSequence,
 				Autonumber: true,
 				Nodes:      []diagram.Node{{ID: "A", Description: "User", Kind: "actor"}, {ID: "B", Description: "Server"}},
-				Steps:      []diagram.SeqStep{{Type: "message", From: "A", To: "B", Arrow: "->>", Label: "req", Role: "Send request"}},
+				Steps:      []diagram.SeqStep{{Type: "message", From: "A", To: "B", Arrow: "->>", Label: "req", Description: "Send request"}},
 			},
-			want: []string{"sequenceDiagram\n    autonumber", "#### Participants", "| # | From | To | Role |", "| 1 | `A` | `B` | Send request |"},
+			want: []string{"sequenceDiagram\n    autonumber", "#### Participants", "| # | From | To | Description |", "| 1 | `A` | `B` | Send request |"},
 		},
 		{
 			name: "class",
@@ -213,7 +213,7 @@ func TestRenderFormatsLegendWithBlankLine(t *testing.T) {
 				ID:    "cls",
 				Kind:  diagram.KindClass,
 				Nodes: []diagram.Node{{ID: "Feature", Stereotype: "interface", Description: "Base interface", Members: []string{"+Name() string"}}, {ID: "Cache", Description: "Cache feature"}},
-				Edges: []diagram.Edge{{From: "Feature", To: "Cache", Role: "Implements Feature"}},
+				Edges: []diagram.Edge{{From: "Feature", To: "Cache", Description: "Implements Feature"}},
 			},
 			want: []string{"classDiagram", "Feature <|.. Cache", "#### Classes", "#### Relations"},
 		},

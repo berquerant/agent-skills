@@ -64,26 +64,26 @@ type Subgroup struct {
 
 // Edge represents a directed connection in flowchart, stateDiagram-v2, or classDiagram.
 type Edge struct {
-	From  string `json:"from"`
-	To    string `json:"to"`
-	Label string `json:"label,omitempty"`
-	Role  string `json:"role"`
-	Style string `json:"style,omitempty"` // "solid", "dotted", "thick", "realize", "inherit", etc.
+	From        string `json:"from"`
+	To          string `json:"to"`
+	Label       string `json:"label,omitempty"`
+	Description string `json:"description"`
+	Style       string `json:"style,omitempty"` // "solid", "dotted", "thick", "realize", "inherit", etc.
 }
 
 // SeqStep represents a message, note, or control-flow block (alt/opt) in a sequenceDiagram.
 type SeqStep struct {
-	Type       string      `json:"type"` // "message", "alt", "opt", "note"
-	From       string      `json:"from,omitempty"`
-	To         string      `json:"to,omitempty"`
-	Arrow      string      `json:"arrow,omitempty"` // "->>", "-->>", "->", "-->"
-	Label      string      `json:"label,omitempty"`
-	Role       string      `json:"role,omitempty"`
-	Activate   bool        `json:"activate,omitempty"`
-	Deactivate bool        `json:"deactivate,omitempty"`
-	Condition  string      `json:"condition,omitempty"`
-	Steps      []SeqStep   `json:"steps,omitempty"`    // Nested steps for "opt".
-	Branches   []SeqBranch `json:"branches,omitempty"` // Branches for "alt".
+	Type        string      `json:"type"` // "message", "alt", "opt", "note"
+	From        string      `json:"from,omitempty"`
+	To          string      `json:"to,omitempty"`
+	Arrow       string      `json:"arrow,omitempty"` // "->>", "-->>", "->", "-->"
+	Label       string      `json:"label,omitempty"`
+	Description string      `json:"description,omitempty"`
+	Activate    bool        `json:"activate,omitempty"`
+	Deactivate  bool        `json:"deactivate,omitempty"`
+	Condition   string      `json:"condition,omitempty"`
+	Steps       []SeqStep   `json:"steps,omitempty"`    // Nested steps for "opt".
+	Branches    []SeqBranch `json:"branches,omitempty"` // Branches for "alt".
 }
 
 // SeqBranch is one branch (if / else) inside a sequenceDiagram alt block.

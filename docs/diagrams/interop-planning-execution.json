@@ -90,62 +90,62 @@
       "to": "EPE",
       "style": "dotted",
       "label": "Isolated worktree",
-      "role": "Provides an isolated branch worktree for exploration and execution."
+      "description": "Provides an isolated branch worktree for exploration and execution."
     },
     {
       "from": "EPE",
       "to": "TDP",
       "style": "dotted",
       "label": "Parallel / idle wait",
-      "role": "Hands off independent branches or async waits to DAG scheduling."
+      "description": "Hands off independent branches or async waits to DAG scheduling."
     },
     {
       "from": "EPE",
       "to": "UserApproval",
       "label": "Proposes plan",
-      "role": "Presents the standard or scrutinized plan for user sign-off."
+      "description": "Presents the standard or scrutinized plan for user sign-off."
     },
     {
       "from": "TDP",
       "to": "UserApproval",
       "label": "Topological schedule",
-      "role": "Submits ordered parallel execution waves for approval."
+      "description": "Submits ordered parallel execution waves for approval."
     },
     {
       "from": "UserApproval",
       "to": "SG",
       "label": "Plan approved",
-      "role": "Triggers step-gated execution after explicit user approval."
+      "description": "Triggers step-gated execution after explicit user approval."
     },
     {
       "from": "SG",
       "to": "PACE",
       "label": "Step execution",
-      "role": "Monitors tool-call and elapsed-time pacing during each step."
+      "description": "Monitors tool-call and elapsed-time pacing during each step."
     },
     {
       "from": "SG",
       "to": "CPL",
       "label": "Records milestones",
-      "role": "Appends verified outcomes and decisions to checkpoint-log."
+      "description": "Appends verified outcomes and decisions to checkpoint-log."
     },
     {
       "from": "SG",
       "to": "CS",
       "label": "Complex shell",
-      "role": "Extracts multi-line or flagged commands into managed snippets."
+      "description": "Extracts multi-line or flagged commands into managed snippets."
     },
     {
       "from": "CS",
       "to": "SNR",
       "label": "Audits complexity",
-      "role": "Audits snippet intelligibility and safety before execution."
+      "description": "Audits snippet intelligibility and safety before execution."
     },
     {
       "from": "SG",
       "to": "UN",
       "label": "Gate notification",
-      "role": "Notifies the user before pausing at an approval gate."
+      "description": "Notifies the user before pausing at an approval gate."
     }
   ]
 }

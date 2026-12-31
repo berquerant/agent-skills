@@ -147,8 +147,8 @@ func validateEdges(s *Spec, nodeSet, subgroupSet map[string]struct{}) []error {
 		if !isKnownEndpoint(s.Kind, e.To, nodeSet, subgroupSet) {
 			errs = append(errs, fmt.Errorf("edge[%d] unknown destination %q", i, e.To))
 		}
-		if strings.TrimSpace(e.Role) == "" {
-			errs = append(errs, fmt.Errorf("edge[%d] (%s -> %s) role is required", i, e.From, e.To))
+		if strings.TrimSpace(e.Description) == "" {
+			errs = append(errs, fmt.Errorf("edge[%d] (%s -> %s) description is required", i, e.From, e.To))
 		}
 		if e.Label != "" {
 			labeledCount++
@@ -196,8 +196,8 @@ func validateSequenceSteps(s *Spec, nodeSet map[string]struct{}) []error {
 			} else {
 				errs = append(errs, validateEdgeLabel(path, step.Label, MaxSeqEdgeLabelChars)...)
 			}
-			if strings.TrimSpace(step.Role) == "" {
-				errs = append(errs, fmt.Errorf("%s message role is required", path))
+			if strings.TrimSpace(step.Description) == "" {
+				errs = append(errs, fmt.Errorf("%s message description is required", path))
 			}
 		case "alt":
 			if len(step.Branches) == 0 {

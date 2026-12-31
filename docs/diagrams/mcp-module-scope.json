@@ -64,38 +64,38 @@
       "from": "Agent",
       "to": "Stdio",
       "label": "JSON-RPC Request",
-      "role": "Host agent sends MCP tool call request over stdio."
+      "description": "Host agent sends MCP tool call request over stdio."
     },
     {
       "from": "Stdio",
       "to": "Core",
-      "role": "Forwards decoded request to the server core and registry."
+      "description": "Forwards decoded request to the server core and registry."
     },
     {
       "from": "Core",
       "to": "Safe",
-      "role": "Invokes the registered handler via SafeTool."
+      "description": "Invokes the registered handler via SafeTool."
     },
     {
       "from": "Safe",
       "to": "Modules",
-      "role": "Executes the target feature module logic."
+      "description": "Executes the target feature module logic."
     },
     {
       "from": "Modules",
       "to": "Guard",
-      "role": "Validates boundaries and invokes atomic storage helpers."
+      "description": "Validates boundaries and invokes atomic storage helpers."
     },
     {
       "from": "Guard",
       "to": "FS",
-      "role": "Reads and writes state strictly inside os.OpenRoot."
+      "description": "Reads and writes state strictly inside os.OpenRoot."
     },
     {
       "from": "Stdio",
       "to": "Agent",
       "label": "JSON-RPC Response",
-      "role": "Returns the formatted MCP JSON-RPC response."
+      "description": "Returns the formatted MCP JSON-RPC response."
     }
   ]
 }

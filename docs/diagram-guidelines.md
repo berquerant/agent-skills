@@ -36,7 +36,7 @@ Every diagram validated by `internal/diagram` must stay readable at a glance.
 |---|---|---|---|
 | **Nodes** | ≤ 12 | **≤ 15** | `flowchart`: leaf nodes only (subgraphs are not counted as nodes). `stateDiagram-v2`: named states (`[*]` excluded). `sequenceDiagram`: participants/actors. `classDiagram`: classes/interfaces. |
 | **Edges** | ≤ 15 | **≤ 20** | Each directed connection, transition, message, or class relation counts as 1. An edge targeting or originating from a subgraph ID counts as 1 edge. |
-| **Edge labels (`flowchart` / `classDiagram`)** | ≤ 6 labeled edges, ≤ 20 chars each | **≤ 10 labeled edges, ≤ 24 chars each** | Labels are allowed for short cues, not full prose. Inline `<br/>` line breaks are forbidden inside edge labels; put full explanations in the legend `Role` column. |
+| **Edge labels (`flowchart` / `classDiagram`)** | ≤ 6 labeled edges, ≤ 20 chars each | **≤ 10 labeled edges, ≤ 24 chars each** | Labels are allowed for short cues, not full prose. Inline `<br/>` line breaks are forbidden inside edge labels; put full explanations in the legend `Description` column. |
 | **Edge labels (`stateDiagram-v2`)** | ≤ 15 labeled edges, ≤ 30 chars each | **≤ 20 labeled edges, ≤ 48 chars each** | Transition triggers carry core state-machine semantics and may appear on every transition within the character limit. |
 | **Edge labels (`sequenceDiagram`)** | ≤ 15 labeled edges, ≤ 48 chars each | **≤ 20 labeled edges, ≤ 64 chars each** | Messages carry core protocol semantics and may appear on every message within the character limit. |
 
@@ -70,7 +70,7 @@ Every rendered diagram is followed immediately by a collapsible HTML `<details>`
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `src` | `dst` | Explanation of the relationship or hand-off. |
 
@@ -81,10 +81,10 @@ Every rendered diagram is followed immediately by a collapsible HTML `<details>`
 
 | Diagram Type | Table 1 (Entities) | Table 2 (Connections) |
 |---|---|---|
-| `flowchart` | **Nodes**: `Node` \| `Description` | **Edges**: `Source` \| `Destination` \| `Role` |
-| `stateDiagram-v2` | **States**: `State` \| `Description` | **Transitions**: `From` \| `To` \| `Trigger & Role` |
-| `sequenceDiagram` | **Participants**: `Participant` \| `Description` | **Messages**: `#` \| `From` \| `To` \| `Role` *(numbered to match `autonumber`)* |
-| `classDiagram` | **Classes**: `Class` \| `Description` | **Relations**: `Source` \| `Destination` \| `Relation & Role` |
+| `flowchart` | **Nodes**: `Node` \| `Description` | **Edges**: `Source` \| `Destination` \| `Description` |
+| `stateDiagram-v2` | **States**: `State` \| `Description` | **Transitions**: `From` \| `To` \| `Trigger & Description` |
+| `sequenceDiagram` | **Participants**: `Participant` \| `Description` | **Messages**: `#` \| `From` \| `To` \| `Description` *(numbered to match `autonumber`)* |
+| `classDiagram` | **Classes**: `Class` \| `Description` | **Relations**: `Source` \| `Destination` \| `Relation & Description` |
 
 ---
 

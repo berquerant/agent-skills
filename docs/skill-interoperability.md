@@ -59,7 +59,7 @@ flowchart TD
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `Dispatch` | `Planning` | Routes multi-step or isolated workflows to planning skills. |
 | `Dispatch` | `Audit` | Routes read-only diagnostics, inquiries, and reviews to audit skills. |
@@ -135,7 +135,7 @@ flowchart TD
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `GW` | `EPE` | Provides an isolated branch worktree for exploration and execution. |
 | `EPE` | `TDP` | Hands off independent branches or async waits to DAG scheduling. |
@@ -198,7 +198,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `DOC` | `EI` | Delegates ambiguous premises or version-pinned claims to evidentiary-inquiry. |
 | `DOC` | `CR` | Applies code-review standards for security and code quality findings. |
@@ -274,7 +274,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `DOC` | `RR` | Phased multi-finding fixes across categories. |
 | `DOC` | `EPE` | Proposes bug or security fix plans. |
@@ -352,7 +352,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `SBR` | `RR` | Phased multi-finding sandbox remediation. |
 | `SBR` | `EPE` | Plans policy or configuration fixes. |
@@ -422,7 +422,7 @@ flowchart TD
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `RRDP` | `RDP` | Sequentially delegates each discovered repository to resolve-dependency-prs. |
 | `GW` | `RDP` | Creates an isolated worktree for each dependency PR. |
@@ -490,7 +490,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `SC` | `SR` | Validates newly scaffolded skills against specification checks. |
 | `SR` | `SC` | Shares skill specification and automated check criteria. |
@@ -553,7 +553,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `SM` | `SR` | Updates review criteria and automated check thresholds. |
 | `SM` | `SC` | Synchronizes authoring conventions into skill-creator templates. |

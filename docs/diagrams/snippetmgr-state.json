@@ -22,25 +22,25 @@
       "from": "[*]",
       "to": "active",
       "label": "snippet_create (mode 0400)",
-      "role": "Writes a new immutable snippet version with mode 0400."
+      "description": "Writes a new immutable snippet version with mode 0400."
     },
     {
       "from": "active",
       "to": "deprecated",
       "label": "snippet_deprecate or newer version",
-      "role": "Marks the active version deprecated when superseded or retired."
+      "description": "Marks the active version deprecated when superseded or retired."
     },
     {
       "from": "deprecated",
       "to": "cleaned",
       "label": "snippet_cleanup (file removed, metadata kept)",
-      "role": "Deletes the script file while retaining historical metadata."
+      "description": "Deletes the script file while retaining historical metadata."
     },
     {
       "from": "active",
       "to": "cleaned",
       "label": "snippet_cleanup (one-off scope)",
-      "role": "Optionally removes active one-off scripts during cleanup."
+      "description": "Optionally removes active one-off scripts during cleanup."
     }
   ]
 }

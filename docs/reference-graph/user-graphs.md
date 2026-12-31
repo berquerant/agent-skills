@@ -76,7 +76,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_agent_skills_setup` | `S_change_message` | Hub `agent-skills-setup` directly references `change-message` |
 | `S_agent_skills_setup` | `S_checkpoint_log` | Hub `agent-skills-setup` directly references `checkpoint-log` |
@@ -129,7 +129,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_agent_skills_setup` | `T_cache_get` | Hub `agent-skills-setup` uses `cache_get` |
 | `S_agent_skills_setup` | `T_cache_set` | Hub `agent-skills-setup` uses `cache_set` |
@@ -198,7 +198,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_doctor` | `S_code_review` | Hub `doctor` directly references `code-review` |
 | `S_doctor` | `S_command_snippet` | Hub `doctor` directly references `command-snippet` |
@@ -279,7 +279,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_explore_plan_execute` | `S_change_message` | Hub `explore-plan-execute` directly references `change-message` |
 | `S_explore_plan_execute` | `S_checkpoint_log` | Hub `explore-plan-execute` directly references `checkpoint-log` |
@@ -343,7 +343,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_explore_plan_execute` | `S_user_notification` | Hub `explore-plan-execute` directly references `user-notification` |
 | `S_explore_plan_execute` | `T_cache_get` | Hub `explore-plan-execute` uses `cache_get` |
@@ -421,7 +421,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_partitioned_review` | `S_checkpoint_log` | Hub `partitioned-review` directly references `checkpoint-log` |
 | `S_partitioned_review` | `S_code_review` | Hub `partitioned-review` directly references `code-review` |
@@ -506,7 +506,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_resolve_dependency_prs` | `S_change_message` | Hub `resolve-dependency-prs` directly references `change-message` |
 | `S_resolve_dependency_prs` | `S_code_review` | Hub `resolve-dependency-prs` directly references `code-review` |
@@ -565,7 +565,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_resolve_dependency_prs` | `T_cache_purge` | Hub `resolve-dependency-prs` uses `cache_purge` |
 | `S_resolve_dependency_prs` | `T_cache_search` | Hub `resolve-dependency-prs` uses `cache_search` |
@@ -634,7 +634,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_review_remediation` | `S_change_message` | Hub `review-remediation` directly references `change-message` |
 | `S_review_remediation` | `S_checkpoint_log` | Hub `review-remediation` directly references `checkpoint-log` |
@@ -717,7 +717,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_skill_review` | `S_code_review` | Hub `skill-review` directly references `code-review` |
 | `S_skill_review` | `S_command_cache` | Hub `skill-review` directly references `command-cache` |
@@ -767,7 +767,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_skill_review` | `T_snippet_check_inline` | Hub `skill-review` uses `snippet_check_inline` |
 | `S_skill_review` | `T_snippet_create` | Hub `skill-review` uses `snippet_create` |
@@ -839,7 +839,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_skill_router` | `S_agent_retrospective` | Hub `skill-router` directly references `agent-retrospective` |
 | `S_skill_router` | `S_agent_skills_setup` | Hub `skill-router` directly references `agent-skills-setup` |
@@ -922,7 +922,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_skill_router` | `S_evidentiary_inquiry` | Hub `skill-router` directly references `evidentiary-inquiry` |
 | `S_skill_router` | `S_explore_plan_execute` | Hub `skill-router` directly references `explore-plan-execute` |
@@ -987,7 +987,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_skill_router` | `S_sandbox_review` | Hub `skill-router` directly references `sandbox-review` |
 | `S_skill_router` | `S_skill_creator` | Hub `skill-router` directly references `skill-creator` |
@@ -1066,7 +1066,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_step_gate` | `S_change_message` | Hub `step-gate` directly references `change-message` |
 | `S_step_gate` | `S_checkpoint_log` | Hub `step-gate` directly references `checkpoint-log` |
@@ -1116,7 +1116,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_step_gate` | `T_checkpoint_init` | Hub `step-gate` uses `checkpoint_init` |
 | `S_step_gate` | `T_snippet_check_inline` | Hub `step-gate` uses `snippet_check_inline` |
@@ -1183,7 +1183,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_task_dependency_pipeline` | `S_change_message` | `task-dependency-pipeline` directly references `change-message` |
 | `S_task_dependency_pipeline` | `S_checkpoint_log` | `task-dependency-pipeline` directly references `checkpoint-log` |
@@ -1246,7 +1246,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_edit_paced_execution` | `S_checkpoint_log` | `edit-paced-execution` directly references `checkpoint-log` |
 | `S_edit_paced_execution` | `S_explore_plan_execute` | `edit-paced-execution` directly references `explore-plan-execute` |
@@ -1300,7 +1300,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_command_cache` | `S_command_snippet` | `command-cache` directly references `command-snippet` |
 | `S_cli_command_splitter` | `S_agent_retrospective` | `cli-command-splitter` directly references `agent-retrospective` |
@@ -1379,7 +1379,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_evidentiary_inquiry` | `S_command_cache` | `evidentiary-inquiry` directly references `command-cache` |
 | `S_evidentiary_inquiry` | `S_command_snippet` | `evidentiary-inquiry` directly references `command-snippet` |
@@ -1452,7 +1452,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_code_review` | `S_sandbox_review` | `code-review` directly references `sandbox-review` |
 | `S_doc_review` | `S_change_message` | `doc-review` directly references `change-message` |
@@ -1529,7 +1529,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_sandbox_review` | `S_code_review` | `sandbox-review` directly references `code-review` |
 | `S_sandbox_review` | `S_command_snippet` | `sandbox-review` directly references `command-snippet` |
@@ -1603,7 +1603,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_refactor` | `S_change_message` | `refactor` directly references `change-message` |
 | `S_refactor` | `S_code_review` | `refactor` directly references `code-review` |
@@ -1678,7 +1678,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_resolve_recent_dependency_prs` | `S_command_cache` | `resolve-recent-dependency-prs` directly references `command-cache` |
 | `S_resolve_recent_dependency_prs` | `S_command_snippet` | `resolve-recent-dependency-prs` directly references `command-snippet` |
@@ -1754,7 +1754,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_skill_creator` | `S_command_cache` | `skill-creator` directly references `command-cache` |
 | `S_skill_creator` | `S_command_snippet` | `skill-creator` directly references `command-snippet` |
@@ -1842,7 +1842,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_agent_retrospective` | `T_cache_set` | Skill `agent-retrospective` uses `cache_set` |
 | `S_agent_skills_setup` | `T_cache_get` | Skill `agent-skills-setup` uses `cache_get` |
@@ -1929,7 +1929,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_resolve_dependency_prs` | `T_cache_delete` | Skill `resolve-dependency-prs` uses `cache_delete` |
 | `S_resolve_dependency_prs` | `T_cache_exist` | Skill `resolve-dependency-prs` uses `cache_exist` |
@@ -2019,7 +2019,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_agent_retrospective` | `T_snippet_check_inline` | Skill `agent-retrospective` uses `snippet_check_inline` |
 | `S_agent_retrospective` | `T_snippet_list` | Skill `agent-retrospective` uses `snippet_list` |
@@ -2108,7 +2108,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_doctor` | `T_snippet_check_inline` | Skill `doctor` uses `snippet_check_inline` |
 | `S_doctor` | `T_snippet_list` | Skill `doctor` uses `snippet_list` |
@@ -2179,7 +2179,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_sandbox_review` | `T_snippet_check_inline` | Skill `sandbox-review` uses `snippet_check_inline` |
 | `S_sandbox_review` | `T_snippet_list` | Skill `sandbox-review` uses `snippet_list` |
@@ -2261,7 +2261,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_agent_retrospective` | `T_checkpoint_append` | Skill `agent-retrospective` uses `checkpoint_append` |
 | `S_agent_skills_setup` | `T_agent_skills_lint` | Skill `agent-skills-setup` uses `agent-skills-lint` |
@@ -2343,7 +2343,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_cross_repo_worktree` | `T_worktree_resolve_path` | Skill `cross-repo-worktree` uses `worktree_resolve_path` |
 | `S_edit_paced_execution` | `T_pace_liveness` | Skill `edit-paced-execution` uses `pace_liveness` |
@@ -2427,7 +2427,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_skill_review` | `T_agent_skills_lint` | Skill `skill-review` uses `agent-skills-lint` |
 | `S_snippet_review` | `T_snippet_audit` | Skill `snippet-review` uses `snippet_audit` |

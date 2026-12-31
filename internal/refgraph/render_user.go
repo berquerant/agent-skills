@@ -80,7 +80,7 @@ func (r *docRenderer) buildHubFlowcharts() []titledFlowchart {
 			edges = append(edges, mermaidEdge{
 				From: hn.ID,
 				To:   tn.ID,
-				Role: fmt.Sprintf("Hub `%s` directly references `%s`", h, tgt),
+				Description: fmt.Sprintf("Hub `%s` directly references `%s`", h, tgt),
 			})
 		}
 		for _, tool := range set.Sorted(g.SkillToTools[h]) {
@@ -91,7 +91,7 @@ func (r *docRenderer) buildHubFlowcharts() []titledFlowchart {
 				From:   hn.ID,
 				To:     tn.ID,
 				Dashed: true,
-				Role:   fmt.Sprintf("Hub `%s` uses `%s`", h, tool),
+				Description: fmt.Sprintf("Hub `%s` uses `%s`", h, tool),
 			})
 		}
 		out = append(out, partitionEdgesByBudget(fmt.Sprintf("`%s`", h), edges, nodeMeta, groupOf)...)
@@ -125,7 +125,7 @@ func (r *docRenderer) buildCategoryFlowcharts(chunk DomainChunk) []titledFlowcha
 			edges = append(edges, mermaidEdge{
 				From: sn.ID,
 				To:   dn.ID,
-				Role: fmt.Sprintf("`%s` directly references `%s`", src, dst),
+				Description: fmt.Sprintf("`%s` directly references `%s`", src, dst),
 			})
 		}
 	}

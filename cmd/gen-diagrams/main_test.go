@@ -30,7 +30,7 @@ func TestRunGenerateAndCheck(t *testing.T) {
 			{"id": "B", "description": "Target node"}
 		],
 		"edges": [
-			{"from": "A", "to": "B", "label": "next", "role": "Advances workflow"}
+			{"from": "A", "to": "B", "label": "next", "description": "Advances workflow"}
 		]
 	}`
 	writeFixture(t, dir, "docs/diagrams/demo.json", specJSON)

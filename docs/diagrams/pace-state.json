@@ -18,25 +18,25 @@
       "from": "[*]",
       "to": "OK",
       "label": "pace_start",
-      "role": "Initializes a new pacing session in the OK state."
+      "description": "Initializes a new pacing session in the OK state."
     },
     {
       "from": "OK",
       "to": "OK",
       "label": "pace_tick (edit resets baseline)",
-      "role": "Records progress; edit ticks reset the non-edit call and timer baseline."
+      "description": "Records progress; edit ticks reset the non-edit call and timer baseline."
     },
     {
       "from": "OK",
       "to": "EXCEEDED",
       "label": "time / call limit or 3 cyclic failures",
-      "role": "Halts autonomous execution until the user provides direction."
+      "description": "Halts autonomous execution until the user provides direction."
     },
     {
       "from": "EXCEEDED",
       "to": "OK",
       "label": "pace_reset (after user direction)",
-      "role": "Resets timers and counters after explicit user direction."
+      "description": "Resets timers and counters after explicit user direction."
     }
   ]
 }

@@ -64,15 +64,15 @@
     }
   ],
   "edges": [
-    { "from": "SC", "to": "SR", "label": "Validates new skill", "role": "Validates newly scaffolded skills against specification checks." },
-    { "from": "SR", "to": "SC", "style": "dotted", "label": "Shared spec/checks", "role": "Shares skill specification and automated check criteria." },
-    { "from": "SR", "to": "RR", "role": "Phased multi-finding skill fixes." },
-    { "from": "SR", "to": "SG", "role": "Suggests step-gated skill fixes." },
-    { "from": "SR", "to": "RF", "role": "Suggests structural skill cleanups." },
-    { "from": "SR", "to": "DR", "role": "Suggests documentation refinement." },
-    { "from": "AR", "to": "SC", "label": "Proposes skills", "role": "Proposes new skills extracted from recurring patterns." },
-    { "from": "AR", "to": "CS", "label": "Proposes snippets", "role": "Proposes reusable parameterized command snippets." },
-    { "from": "AR", "to": "DR", "label": "Proposes doc fixes", "role": "Proposes documentation or reference refinements." },
-    { "from": "MC", "to": "SG", "style": "dotted", "label": "Server audit/plan", "role": "Hands off new MCP server verification and planning." }
+    { "from": "SC", "to": "SR", "label": "Validates new skill", "description": "Validates newly scaffolded skills against specification checks." },
+    { "from": "SR", "to": "SC", "style": "dotted", "label": "Shared spec/checks", "description": "Shares skill specification and automated check criteria." },
+    { "from": "SR", "to": "RR", "description": "Phased multi-finding skill fixes." },
+    { "from": "SR", "to": "SG", "description": "Suggests step-gated skill fixes." },
+    { "from": "SR", "to": "RF", "description": "Suggests structural skill cleanups." },
+    { "from": "SR", "to": "DR", "description": "Suggests documentation refinement." },
+    { "from": "AR", "to": "SC", "label": "Proposes skills", "description": "Proposes new skills extracted from recurring patterns." },
+    { "from": "AR", "to": "CS", "label": "Proposes snippets", "description": "Proposes reusable parameterized command snippets." },
+    { "from": "AR", "to": "DR", "label": "Proposes doc fixes", "description": "Proposes documentation or reference refinements." },
+    { "from": "MC", "to": "SG", "style": "dotted", "label": "Server audit/plan", "description": "Hands off new MCP server verification and planning." }
   ]
 }

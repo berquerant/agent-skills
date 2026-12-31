@@ -67,37 +67,37 @@
     {
       "from": "CLI",
       "to": "Config",
-      "role": "Passes parsed CLI flags into configuration resolution."
+      "description": "Passes parsed CLI flags into configuration resolution."
     },
     {
       "from": "Signals",
       "to": "Transport",
-      "role": "Coordinates graceful shutdown of active transport listeners."
+      "description": "Coordinates graceful shutdown of active transport listeners."
     },
     {
       "from": "Config",
       "to": "Registry",
-      "role": "Enables or disables feature modules based on resolved config."
+      "description": "Enables or disables feature modules based on resolved config."
     },
     {
       "from": "Registry",
       "to": "SafeTool",
-      "role": "Registers each feature tool through the SafeTool wrapper."
+      "description": "Registers each feature tool through the SafeTool wrapper."
     },
     {
       "from": "SafeTool",
       "to": "L3",
-      "role": "Dispatches validated calls to Layer 3 feature handlers."
+      "description": "Dispatches validated calls to Layer 3 feature handlers."
     },
     {
       "from": "L3",
       "to": "L4",
-      "role": "Calls shared guardrails, atomic storage, and containment helpers."
+      "description": "Calls shared guardrails, atomic storage, and containment helpers."
     },
     {
       "from": "L4",
       "to": "L5",
-      "role": "Persists caches, checkpoints, and snippets under XDG/container directories."
+      "description": "Persists caches, checkpoints, and snippets under XDG/container directories."
     }
   ]
 }

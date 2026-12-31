@@ -73,50 +73,50 @@
     {
       "from": "Stdio",
       "to": "Dispatcher",
-      "role": "Routes parsed JSON-RPC tool calls through SafeTool."
+      "description": "Routes parsed JSON-RPC tool calls through SafeTool."
     },
     {
       "from": "Dispatcher",
       "to": "Features",
-      "role": "Dispatches guarded calls to the registered feature handler."
+      "description": "Dispatches guarded calls to the registered feature handler."
     },
     {
       "from": "Agent",
       "to": "Skills",
       "label": "1. Executes skills",
-      "role": "Executes skill instructions loaded into the agent context."
+      "description": "Executes skill instructions loaded into the agent context."
     },
     {
       "from": "SK_REQ",
       "to": "MCPServer",
       "label": "2a. MCP (fail-fast)",
-      "role": "Deterministic MCP tool call; fails fast when the server is unavailable."
+      "description": "Deterministic MCP tool call; fails fast when the server is unavailable."
     },
     {
       "from": "SK_REQ",
       "to": "REF_DOMAIN",
       "style": "dotted",
       "label": "Consults policies",
-      "role": "Consults domain policies, rubrics, and templates under references/."
+      "description": "Consults domain policies, rubrics, and templates under references/."
     },
     {
       "from": "SK_WT",
       "to": "MCPServer",
       "label": "2b. worktree_*",
-      "role": "Preferred worktree path resolution and command planning via MCP."
+      "description": "Preferred worktree path resolution and command planning via MCP."
     },
     {
       "from": "SK_WT",
       "to": "CLI_WT",
       "style": "dotted",
       "label": "2c. git fallback",
-      "role": "Falls back to standard git CLI commands when MCP is unavailable."
+      "description": "Falls back to standard git CLI commands when MCP is unavailable."
     },
     {
       "from": "MCPServer",
       "to": "Agent",
       "label": "Tool response",
-      "role": "Returns structured JSON-RPC tool response to the host agent."
+      "description": "Returns structured JSON-RPC tool response to the host agent."
     }
   ]
 }

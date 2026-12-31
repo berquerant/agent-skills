@@ -44,7 +44,7 @@ stateDiagram-v2
 
 #### Transitions
 
-| From | To | Trigger & Role |
+| From | To | Trigger & Description |
 | --- | --- | --- |
 | `[*]` | `OK` | Initializes a new pacing session in the OK state. |
 | `OK` | `OK` | Records progress; edit ticks reset the non-edit call and timer baseline. |

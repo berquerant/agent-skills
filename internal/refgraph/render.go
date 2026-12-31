@@ -106,13 +106,13 @@ func (r *docRenderer) buildMCPFlowcharts(spec mcpGraphSpec) []titledFlowchart {
 				edges = append(edges, mermaidEdge{
 					From: nodeID("T", tool),
 					To:   nodeID("S", skill),
-					Role: fmt.Sprintf("Changing `%s` impacts skill `%s`", tool, skill),
+					Description: fmt.Sprintf("Changing `%s` impacts skill `%s`", tool, skill),
 				})
 			} else {
 				edges = append(edges, mermaidEdge{
 					From: nodeID("S", skill),
 					To:   nodeID("T", tool),
-					Role: fmt.Sprintf("Skill `%s` uses `%s`", skill, tool),
+					Description: fmt.Sprintf("Skill `%s` uses `%s`", skill, tool),
 				})
 			}
 		}

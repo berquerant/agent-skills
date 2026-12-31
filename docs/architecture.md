@@ -56,7 +56,7 @@ flowchart TD
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `Stdio` | `Dispatcher` | Routes parsed JSON-RPC tool calls through SafeTool. |
 | `Dispatcher` | `Features` | Dispatches guarded calls to the registered feature handler. |
@@ -127,7 +127,7 @@ flowchart TD
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `CLI` | `Config` | Passes parsed CLI flags into configuration resolution. |
 | `Signals` | `Transport` | Coordinates graceful shutdown of active transport listeners. |
@@ -190,7 +190,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `Features` | `Guard` | Screens paths, commands, and payloads before reading or persisting. |
 | `Features` | `Store` | Persists state atomically with cross-process and in-process locks. |
@@ -269,7 +269,7 @@ sequenceDiagram
 
 #### Messages
 
-| # | From | To | Role |
+| # | From | To | Description |
 | --- | --- | --- | --- |
 | 1 | `Agent` | `Stdio` | Client sends an MCP tool invocation request. |
 | 2 | `Stdio` | `Safe` | Transport forwards the request context to SafeTool. |
@@ -384,7 +384,7 @@ classDiagram
 
 #### Relations
 
-| Source | Destination | Relation & Role |
+| Source | Destination | Relation & Description |
 | --- | --- | --- |
 | `Feature` | `CacheFeature` | Implemented by `cache` |
 | `Feature` | `TaskDAGFeature` | Implemented by `task-dag` |

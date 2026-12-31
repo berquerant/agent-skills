@@ -47,7 +47,7 @@ stateDiagram-v2
 
 #### Transitions
 
-| From | To | Trigger & Role |
+| From | To | Trigger & Description |
 | --- | --- | --- |
 | `[*]` | `active` | Writes a new immutable snippet version with mode 0400. |
 | `active` | `deprecated` | Marks the active version deprecated when superseded or retired. |

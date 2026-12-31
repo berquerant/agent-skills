@@ -37,7 +37,7 @@ func RenderFeatureClassDiagram(features []FeatureSpec) string {
 			From:  "Feature",
 			To:    cls,
 			Style: "realize",
-			Role:  fmt.Sprintf("Implemented by `%s`", feat.Name),
+			Description: fmt.Sprintf("Implemented by `%s`", feat.Name),
 		})
 	}
 	spec := &diagram.Spec{
@@ -89,7 +89,7 @@ var categoryVisuals = map[string]categoryVisual{
 var categoryHandoffs = []struct {
 	From  string
 	Label string
-	Role  string
+	Description string
 	To    string
 }{
 	{"Dispatch", "Complex intent", "Routes multi-step or isolated workflows to planning skills.", "Planning"},
@@ -149,7 +149,7 @@ func RenderCategoryOverview(categories []CategoryGroup) string {
 			From:  h.From,
 			To:    h.To,
 			Label: h.Label,
-			Role:  h.Role,
+			Description: h.Description,
 		})
 	}
 	spec := &diagram.Spec{

@@ -68,49 +68,49 @@
       "from": "RRDP",
       "to": "RDP",
       "label": "Delegates per repo",
-      "role": "Sequentially delegates each discovered repository to resolve-dependency-prs."
+      "description": "Sequentially delegates each discovered repository to resolve-dependency-prs."
     },
     {
       "from": "GW",
       "to": "RDP",
       "style": "dotted",
       "label": "Isolates PR branch",
-      "role": "Creates an isolated worktree for each dependency PR."
+      "description": "Creates an isolated worktree for each dependency PR."
     },
     {
       "from": "RDP",
       "to": "TDP",
       "style": "dotted",
       "label": "Parallel CI waits",
-      "role": "Interleaves independent tasks while waiting on CI checks."
+      "description": "Interleaves independent tasks while waiting on CI checks."
     },
     {
       "from": "RDP",
       "to": "CM",
       "style": "dotted",
       "label": "Commit/PR metadata",
-      "role": "Formats commit and PR metadata according to repository conventions."
+      "description": "Formats commit and PR metadata according to repository conventions."
     },
     {
       "from": "RDP",
       "to": "CR",
       "style": "dotted",
       "label": "Security audit",
-      "role": "Runs thorough security review for suspicious or major updates."
+      "description": "Runs thorough security review for suspicious or major updates."
     },
     {
       "from": "RDP",
       "to": "RF",
       "style": "dotted",
       "label": "Broken updates",
-      "role": "Hands off non-trivial breakage fixes to refactor."
+      "description": "Hands off non-trivial breakage fixes to refactor."
     },
     {
       "from": "RDP",
       "to": "PS",
       "style": "dotted",
       "label": "Post-merge check",
-      "role": "Verifies clean working tree and git state after merges."
+      "description": "Verifies clean working tree and git state after merges."
     }
   ]
 }

@@ -73,7 +73,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_repo_health_audit` | `S_checkpoint_log` | Repo-local skill `repo-health-audit` references `checkpoint-log` |
 | `S_repo_health_audit` | `S_code_review` | Repo-local skill `repo-health-audit` references `code-review` |
@@ -157,7 +157,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_repo_health_audit` | `T_checkpoint_append` | Repo-local skill `repo-health-audit` uses `checkpoint_append` |
 | `S_repo_health_audit` | `T_checkpoint_init` | Repo-local skill `repo-health-audit` uses `checkpoint_init` |
@@ -214,7 +214,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `S_skill_modernize` | `S_skill_review` | Repo-local skill `skill-modernize` references `skill-review` |
 | `S_skill_modernize` | `S_step_gate` | Repo-local skill `skill-modernize` references `step-gate` |
@@ -297,7 +297,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `T_cache_set` | `S_agent_retrospective` | Changing `cache_set` impacts skill `agent-retrospective` |
 | `T_cache_get` | `S_agent_skills_setup` | Changing `cache_get` impacts skill `agent-skills-setup` |
@@ -384,7 +384,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `T_cache_delete` | `S_resolve_dependency_prs` | Changing `cache_delete` impacts skill `resolve-dependency-prs` |
 | `T_cache_exist` | `S_resolve_dependency_prs` | Changing `cache_exist` impacts skill `resolve-dependency-prs` |
@@ -474,7 +474,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `T_snippet_check_inline` | `S_agent_retrospective` | Changing `snippet_check_inline` impacts skill `agent-retrospective` |
 | `T_snippet_list` | `S_agent_retrospective` | Changing `snippet_list` impacts skill `agent-retrospective` |
@@ -563,7 +563,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `T_snippet_check_inline` | `S_doctor` | Changing `snippet_check_inline` impacts skill `doctor` |
 | `T_snippet_list` | `S_doctor` | Changing `snippet_list` impacts skill `doctor` |
@@ -641,7 +641,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `T_snippet_check_inline` | `S_resolve_recent_dependency_prs` | Changing `snippet_check_inline` impacts skill `resolve-recent-dependency-prs` |
 | `T_snippet_list` | `S_resolve_recent_dependency_prs` | Changing `snippet_list` impacts skill `resolve-recent-dependency-prs` |
@@ -726,7 +726,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `T_checkpoint_append` | `S_agent_retrospective` | Changing `checkpoint_append` impacts skill `agent-retrospective` |
 | `T_agent_skills_lint` | `S_agent_skills_setup` | Changing `agent-skills-lint` impacts skill `agent-skills-setup` |
@@ -808,7 +808,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `T_worktree_resolve_path` | `S_cross_repo_worktree` | Changing `worktree_resolve_path` impacts skill `cross-repo-worktree` |
 | `T_pace_liveness` | `S_edit_paced_execution` | Changing `pace_liveness` impacts skill `edit-paced-execution` |
@@ -894,7 +894,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `T_agent_skills_lint` | `S_repo_health_audit` | Changing `agent-skills-lint` impacts skill `repo-health-audit` |
 | `T_checkpoint_append` | `S_repo_health_audit` | Changing `checkpoint_append` impacts skill `repo-health-audit` |
@@ -940,7 +940,7 @@ flowchart LR
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `T_dag_status` | `S_task_dependency_pipeline` | Changing `dag_status` impacts skill `task-dependency-pipeline` |
 | `T_dag_transition` | `S_task_dependency_pipeline` | Changing `dag_transition` impacts skill `task-dependency-pipeline` |

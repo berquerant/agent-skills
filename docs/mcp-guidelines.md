@@ -64,7 +64,7 @@ flowchart TD
 
 #### Edges
 
-| Source | Destination | Role |
+| Source | Destination | Description |
 | --- | --- | --- |
 | `Agent` | `Stdio` | Host agent sends MCP tool call request over stdio. |
 | `Stdio` | `Core` | Forwards decoded request to the server core and registry. |

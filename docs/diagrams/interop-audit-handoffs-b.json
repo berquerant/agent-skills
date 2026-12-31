@@ -69,19 +69,19 @@
     }
   ],
   "edges": [
-    { "from": "SBR", "to": "RR", "role": "Phased multi-finding sandbox remediation." },
-    { "from": "SBR", "to": "EPE", "role": "Plans policy or configuration fixes." },
-    { "from": "SBR", "to": "SG", "role": "Step-gated policy remediation." },
-    { "from": "SBR", "to": "DR", "role": "Refines declarative policy documentation." },
-    { "from": "PA", "to": "RR", "role": "Phased remediation of baseline audit findings." },
-    { "from": "PA", "to": "RF", "role": "Prioritized technical debt refactoring." },
-    { "from": "PA", "to": "SG", "role": "Phased multi-step baseline fixes." },
-    { "from": "PRV", "to": "RR", "role": "Phased fixes across review clusters." },
-    { "from": "PRV", "to": "RF", "role": "Behavior-preserving structural refactors." },
-    { "from": "PRV", "to": "DR", "role": "Documentation and guideline updates." },
-    { "from": "PRV", "to": "EPE", "role": "Cross-cluster or bug fix planning." },
-    { "from": "PRV", "to": "SG", "role": "High-risk ordered fixes." },
-    { "from": "PS", "to": "DC", "label": "Unfinished drift", "role": "Hands off unfinished work-in-progress diff patterns." },
-    { "from": "DC", "to": "EPE", "label": "Requires planning", "role": "Escalates complex continuation patterns to planning." }
+    { "from": "SBR", "to": "RR", "description": "Phased multi-finding sandbox remediation." },
+    { "from": "SBR", "to": "EPE", "description": "Plans policy or configuration fixes." },
+    { "from": "SBR", "to": "SG", "description": "Step-gated policy remediation." },
+    { "from": "SBR", "to": "DR", "description": "Refines declarative policy documentation." },
+    { "from": "PA", "to": "RR", "description": "Phased remediation of baseline audit findings." },
+    { "from": "PA", "to": "RF", "description": "Prioritized technical debt refactoring." },
+    { "from": "PA", "to": "SG", "description": "Phased multi-step baseline fixes." },
+    { "from": "PRV", "to": "RR", "description": "Phased fixes across review clusters." },
+    { "from": "PRV", "to": "RF", "description": "Behavior-preserving structural refactors." },
+    { "from": "PRV", "to": "DR", "description": "Documentation and guideline updates." },
+    { "from": "PRV", "to": "EPE", "description": "Cross-cluster or bug fix planning." },
+    { "from": "PRV", "to": "SG", "description": "High-risk ordered fixes." },
+    { "from": "PS", "to": "DC", "label": "Unfinished drift", "description": "Hands off unfinished work-in-progress diff patterns." },
+    { "from": "DC", "to": "EPE", "label": "Requires planning", "description": "Escalates complex continuation patterns to planning." }
   ]
 }

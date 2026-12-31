@@ -250,14 +250,14 @@ func renderLegendBlock(s *Spec) string {
 
 	fmt.Fprintf(&b, "\n#### %s\n\n", edgeHeading)
 	if s.Kind == KindSequence {
-		b.WriteString("| # | From | To | Role |\n| --- | --- | --- | --- |\n")
+		b.WriteString("| # | From | To | Description |\n| --- | --- | --- | --- |\n")
 		seq := 0
 		walkSequenceSteps(s.Steps, func(st SeqStep, _ string) {
 			if st.Type != "message" {
 				return
 			}
 			seq++
-			fmt.Fprintf(&b, "| %d | `%s` | `%s` | %s |\n", seq, escapeCell(st.From), escapeCell(st.To), escapeCell(st.Role))
+			fmt.Fprintf(&b, "| %d | `%s` | `%s` | %s |\n", seq, escapeCell(st.From), escapeCell(st.To), escapeCell(st.Description))
 		})
 	} else {
 		fromCol, toCol := "Source", "Destination"
@@ -266,7 +266,7 @@ func renderLegendBlock(s *Spec) string {
 		}
 		fmt.Fprintf(&b, "| %s | %s | %s |\n| --- | --- | --- |\n", fromCol, toCol, edgeCol)
 		for _, e := range s.Edges {
-			fmt.Fprintf(&b, "| `%s` | `%s` | %s |\n", escapeCell(e.From), escapeCell(e.To), escapeCell(e.Role))
+			fmt.Fprintf(&b, "| `%s` | `%s` | %s |\n", escapeCell(e.From), escapeCell(e.To), escapeCell(e.Description))
 		}
 	}
 	b.WriteString("\n</details>")
@@ -276,13 +276,13 @@ func renderLegendBlock(s *Spec) string {
 func legendHeaders(kind string) (entityHeading, entityCol, edgeHeading, edgeCol string) {
 	switch kind {
 	case KindStateV2:
-		return "States", "State", "Transitions", "Trigger & Role"
+		return "States", "State", "Transitions", "Trigger & Description"
 	case KindSequence:
-		return "Participants", "Participant", "Messages", "Role"
+		return "Participants", "Participant", "Messages", "Description"
 	case KindClass:
-		return "Classes", "Class", "Relations", "Relation & Role"
+		return "Classes", "Class", "Relations", "Relation & Description"
 	default:
-		return "Nodes", "Node", "Edges", "Role"
+		return "Nodes", "Node", "Edges", "Description"
 	}
 }
 

@@ -44,7 +44,7 @@
       "to": "Stdio",
       "arrow": "->>",
       "label": "JSON-RPC tools/call request",
-      "role": "Client sends an MCP tool invocation request."
+      "description": "Client sends an MCP tool invocation request."
     },
     {
       "type": "message",
@@ -52,7 +52,7 @@
       "to": "Safe",
       "arrow": "->>",
       "label": "Dispatch with context",
-      "role": "Transport forwards the request context to SafeTool.",
+      "description": "Transport forwards the request context to SafeTool.",
       "activate": true
     },
     {
@@ -61,7 +61,7 @@
       "to": "Feature",
       "arrow": "->>",
       "label": "Execute tool logic (with panic recovery)",
-      "role": "SafeTool invokes the feature handler inside a panic-recovering wrapper.",
+      "description": "SafeTool invokes the feature handler inside a panic-recovering wrapper.",
       "activate": true
     },
     {
@@ -70,7 +70,7 @@
       "to": "Guard",
       "arrow": "->>",
       "label": "Validate target path & secret boundaries",
-      "role": "Handler validates paths and text payloads against security guardrails."
+      "description": "Handler validates paths and text payloads against security guardrails."
     },
     {
       "type": "alt",
@@ -84,7 +84,7 @@
               "to": "Feature",
               "arrow": "-->>",
               "label": "Error: forbidden path / sensitive credential detected",
-              "role": "Guard rejects forbidden path or secret pattern."
+              "description": "Guard rejects forbidden path or secret pattern."
             },
             {
               "type": "message",
@@ -92,7 +92,7 @@
               "to": "Safe",
               "arrow": "-->>",
               "label": "Boundary error",
-              "role": "Handler returns the boundary error."
+              "description": "Handler returns the boundary error."
             },
             {
               "type": "message",
@@ -100,7 +100,7 @@
               "to": "Stdio",
               "arrow": "-->>",
               "label": "Structured error response",
-              "role": "SafeTool encodes a structured MCP error result."
+              "description": "SafeTool encodes a structured MCP error result."
             },
             {
               "type": "message",
@@ -108,7 +108,7 @@
               "to": "Agent",
               "arrow": "-->>",
               "label": "JSON-RPC error payload",
-              "role": "Transport returns the error payload to the client."
+              "description": "Transport returns the error payload to the client."
             }
           ]
         },
@@ -121,7 +121,7 @@
               "to": "Feature",
               "arrow": "-->>",
               "label": "OK",
-              "role": "Guard approves the validated input."
+              "description": "Guard approves the validated input."
             },
             {
               "type": "opt",
@@ -133,7 +133,7 @@
                   "to": "Store",
                   "arrow": "->>",
                   "label": "WriteAtomic / FileLock with os.OpenRoot",
-                  "role": "Handler persists state atomically within os.OpenRoot."
+                  "description": "Handler persists state atomically within os.OpenRoot."
                 },
                 {
                   "type": "message",
@@ -141,7 +141,7 @@
                   "to": "Feature",
                   "arrow": "-->>",
                   "label": "Written successfully",
-                  "role": "Store confirms atomic persistence succeeded."
+                  "description": "Store confirms atomic persistence succeeded."
                 }
               ]
             },
@@ -151,7 +151,7 @@
               "to": "Safe",
               "arrow": "-->>",
               "label": "Raw Tool Response Struct",
-              "role": "Handler returns its typed output struct.",
+              "description": "Handler returns its typed output struct.",
               "deactivate": true
             }
           ]
@@ -164,7 +164,7 @@
       "to": "Safe",
       "arrow": "->>",
       "label": "Truncate response if exceeding max_output_size (default: 32 KiB)",
-      "role": "Enforces the output size cap before serialization."
+      "description": "Enforces the output size cap before serialization."
     },
     {
       "type": "message",
@@ -172,7 +172,7 @@
       "to": "Stdio",
       "arrow": "->>",
       "label": "Formatted MCP CallToolResult",
-      "role": "Returns the formatted MCP tool result to transport.",
+      "description": "Returns the formatted MCP tool result to transport.",
       "deactivate": true
     },
     {
@@ -181,7 +181,7 @@
       "to": "Agent",
       "arrow": "-->>",
       "label": "JSON-RPC response",
-      "role": "Delivers the final JSON-RPC response to the host agent."
+      "description": "Delivers the final JSON-RPC response to the host agent."
     }
   ]
 }

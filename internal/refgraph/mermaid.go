@@ -34,7 +34,7 @@ type mermaidEdge struct {
 	From   string
 	To     string
 	Dashed bool
-	Role   string
+	Description string
 }
 
 // flowchart is a declarative Mermaid flowchart LR model decoupled from Markdown formatting.
@@ -106,20 +106,20 @@ func (f flowchart) toDiagramSpec() *diagram.Spec {
 	}
 	for _, e := range f.Edges {
 		style := "solid"
-		role := e.Role
+		desc := e.Description
 		if e.Dashed {
 			style = "dotted"
-			if role == "" {
-				role = "Uses MCP tool / CLI"
+			if desc == "" {
+				desc = "Uses MCP tool / CLI"
 			}
-		} else if role == "" {
-			role = "Direct skill reference"
+		} else if desc == "" {
+			desc = "Direct skill reference"
 		}
 		spec.Edges = append(spec.Edges, diagram.Edge{
-			From:  e.From,
-			To:    e.To,
-			Style: style,
-			Role:  role,
+			From:        e.From,
+			To:          e.To,
+			Style:       style,
+			Description: desc,
 		})
 	}
 	return spec

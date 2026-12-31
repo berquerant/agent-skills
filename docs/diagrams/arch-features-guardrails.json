@@ -82,27 +82,27 @@
     {
       "from": "Features",
       "to": "Guard",
-      "role": "Screens paths, commands, and payloads before reading or persisting."
+      "description": "Screens paths, commands, and payloads before reading or persisting."
     },
     {
       "from": "Features",
       "to": "Store",
-      "role": "Persists state atomically with cross-process and in-process locks."
+      "description": "Persists state atomically with cross-process and in-process locks."
     },
     {
       "from": "Features",
       "to": "PathUtil",
-      "role": "Normalizes project/branch slugs and storage keys deterministically."
+      "description": "Normalizes project/branch slugs and storage keys deterministically."
     },
     {
       "from": "Features",
       "to": "SetUtil",
-      "role": "Maintains deterministic sorted sets across domain logic."
+      "description": "Maintains deterministic sorted sets across domain logic."
     },
     {
       "from": "Store",
       "to": "Containment",
-      "role": "Performs every filesystem read/write inside an os.OpenRoot boundary."
+      "description": "Performs every filesystem read/write inside an os.OpenRoot boundary."
     }
   ]
 }

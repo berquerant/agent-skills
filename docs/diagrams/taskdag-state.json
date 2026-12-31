@@ -34,73 +34,73 @@
       "from": "[*]",
       "to": "BLOCKED",
       "label": "upstream pending",
-      "role": "Initial state when a task has incomplete upstream dependencies."
+      "description": "Initial state when a task has incomplete upstream dependencies."
     },
     {
       "from": "[*]",
       "to": "READY",
       "label": "no pending upstream",
-      "role": "Initial state when a task has no pending upstream dependencies."
+      "description": "Initial state when a task has no pending upstream dependencies."
     },
     {
       "from": "BLOCKED",
       "to": "READY",
       "label": "all upstream COMPLETED",
-      "role": "Promotes task once every upstream dependency completes."
+      "description": "Promotes task once every upstream dependency completes."
     },
     {
       "from": "READY",
       "to": "RUNNING",
       "label": "dag_transition",
-      "role": "Starts executing the task and acquires any declared resource lock."
+      "description": "Starts executing the task and acquires any declared resource lock."
     },
     {
       "from": "RUNNING",
       "to": "WAITING",
       "label": "async wait (next_poll_at)",
-      "role": "Transitions to non-blocking wait while external work runs."
+      "description": "Transitions to non-blocking wait while external work runs."
     },
     {
       "from": "WAITING",
       "to": "READY",
       "label": "cooldown elapsed / retry",
-      "role": "Returns task to READY queue for retry or re-scheduling."
+      "description": "Returns task to READY queue for retry or re-scheduling."
     },
     {
       "from": "WAITING",
       "to": "RUNNING",
       "label": "resume poll / execute",
-      "role": "Resumes polling or execution after wait condition."
+      "description": "Resumes polling or execution after wait condition."
     },
     {
       "from": "WAITING",
       "to": "COMPLETED",
       "label": "external check passed",
-      "role": "Marks task completed directly when the external check succeeds."
+      "description": "Marks task completed directly when the external check succeeds."
     },
     {
       "from": "RUNNING",
       "to": "COMPLETED",
       "label": "finished",
-      "role": "Completes task after finishing execution."
+      "description": "Completes task after finishing execution."
     },
     {
       "from": "READY",
       "to": "HALTED",
       "label": "error / blocker",
-      "role": "Halts task due to a precondition blocker or error."
+      "description": "Halts task due to a precondition blocker or error."
     },
     {
       "from": "RUNNING",
       "to": "HALTED",
       "label": "error / blocker",
-      "role": "Halts task due to an execution error or blocker."
+      "description": "Halts task due to an execution error or blocker."
     },
     {
       "from": "WAITING",
       "to": "HALTED",
       "label": "external failure",
-      "role": "Halts task when an external async check fails."
+      "description": "Halts task when an external async check fails."
     }
   ]
 }

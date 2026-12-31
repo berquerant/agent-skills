@@ -57,7 +57,7 @@ stateDiagram-v2
 
 #### Transitions
 
-| From | To | Trigger & Role |
+| From | To | Trigger & Description |
 | --- | --- | --- |
 | `[*]` | `BLOCKED` | Initial state when a task has incomplete upstream dependencies. |
 | `[*]` | `READY` | Initial state when a task has no pending upstream dependencies. |
