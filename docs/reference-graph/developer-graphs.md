@@ -5,38 +5,32 @@
 Visualizes repo-local skill references and reverse MCP tool impact across all skills (including `.agent/skills/*`).
 See [developer-impact.md](developer-impact.md) for complete reverse impact tables and [README.md](README.md) for overview.
 
-## 1. Repo-Local Skills Reference Graph
+## 1. Repo-Local Skills Reference Graphs
+
+### Repo-Local Skills (1/3)
 
 ```mermaid
 flowchart LR
-    subgraph RepoSkills [".agent/skills/ (Repo-Local)"]
-        S_repo_health_audit["repo-health-audit"]
-        S_skill_modernize["skill-modernize"]
-    end
     subgraph RefSkills ["Referenced Skills"]
-        S_change_message["change-message"]
         S_checkpoint_log["checkpoint-log"]
         S_code_review["code-review"]
         S_command_snippet["command-snippet"]
         S_doc_refactor["doc-refactor"]
         S_doc_review["doc-review"]
         S_doctor["doctor"]
-        S_edit_paced_execution["edit-paced-execution"]
-        S_evidentiary_inquiry["evidentiary-inquiry"]
         S_project_audit["project-audit"]
         S_refactor["refactor"]
         S_review_remediation["review-remediation"]
-        S_skill_creator["skill-creator"]
         S_skill_review["skill-review"]
         S_step_gate["step-gate"]
         S_user_notification["user-notification"]
     end
+    subgraph RepoSkills [".agent/skills/ (Repo-Local)"]
+        S_repo_health_audit["repo-health-audit"]
+        S_skill_modernize["skill-modernize"]
+    end
     subgraph RefTools ["Referenced MCP Tools / CLI"]
         T_agent_skills_lint(["agent-skills-lint"])
-        T_checkpoint_append(["checkpoint_append"])
-        T_checkpoint_init(["checkpoint_init"])
-        T_snippet_check_inline(["snippet_check_inline"])
-        T_snippet_list(["snippet_list"])
     end
     S_repo_health_audit --> S_checkpoint_log
     S_repo_health_audit --> S_code_review
@@ -52,6 +46,77 @@ flowchart LR
     S_repo_health_audit --> S_step_gate
     S_repo_health_audit --> S_user_notification
     S_repo_health_audit -.-> T_agent_skills_lint
+```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_checkpoint_log` | Skill `checkpoint-log` |
+| `S_code_review` | Skill `code-review` |
+| `S_command_snippet` | Skill `command-snippet` |
+| `S_doc_refactor` | Skill `doc-refactor` |
+| `S_doc_review` | Skill `doc-review` |
+| `S_doctor` | Skill `doctor` |
+| `S_project_audit` | Skill `project-audit` |
+| `S_refactor` | Skill `refactor` |
+| `S_review_remediation` | Skill `review-remediation` |
+| `S_skill_review` | Skill `skill-review` |
+| `S_step_gate` | Skill `step-gate` |
+| `S_user_notification` | Skill `user-notification` |
+| `S_repo_health_audit` | Skill `repo-health-audit` |
+| `S_skill_modernize` | Skill `skill-modernize` |
+| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `S_repo_health_audit` | `S_checkpoint_log` | Repo-local skill `repo-health-audit` references `checkpoint-log` |
+| `S_repo_health_audit` | `S_code_review` | Repo-local skill `repo-health-audit` references `code-review` |
+| `S_repo_health_audit` | `S_command_snippet` | Repo-local skill `repo-health-audit` references `command-snippet` |
+| `S_repo_health_audit` | `S_doc_refactor` | Repo-local skill `repo-health-audit` references `doc-refactor` |
+| `S_repo_health_audit` | `S_doc_review` | Repo-local skill `repo-health-audit` references `doc-review` |
+| `S_repo_health_audit` | `S_doctor` | Repo-local skill `repo-health-audit` references `doctor` |
+| `S_repo_health_audit` | `S_project_audit` | Repo-local skill `repo-health-audit` references `project-audit` |
+| `S_repo_health_audit` | `S_refactor` | Repo-local skill `repo-health-audit` references `refactor` |
+| `S_repo_health_audit` | `S_review_remediation` | Repo-local skill `repo-health-audit` references `review-remediation` |
+| `S_repo_health_audit` | `S_skill_modernize` | Repo-local skill `repo-health-audit` references `skill-modernize` |
+| `S_repo_health_audit` | `S_skill_review` | Repo-local skill `repo-health-audit` references `skill-review` |
+| `S_repo_health_audit` | `S_step_gate` | Repo-local skill `repo-health-audit` references `step-gate` |
+| `S_repo_health_audit` | `S_user_notification` | Repo-local skill `repo-health-audit` references `user-notification` |
+| `S_repo_health_audit` | `T_agent_skills_lint` | Repo-local skill `repo-health-audit` uses `agent-skills-lint` |
+
+</details>
+
+### Repo-Local Skills (2/3)
+
+```mermaid
+flowchart LR
+    subgraph RefSkills ["Referenced Skills"]
+        S_change_message["change-message"]
+        S_checkpoint_log["checkpoint-log"]
+        S_code_review["code-review"]
+        S_command_snippet["command-snippet"]
+        S_doc_refactor["doc-refactor"]
+        S_edit_paced_execution["edit-paced-execution"]
+        S_evidentiary_inquiry["evidentiary-inquiry"]
+        S_refactor["refactor"]
+        S_skill_creator["skill-creator"]
+    end
+    subgraph RepoSkills [".agent/skills/ (Repo-Local)"]
+        S_repo_health_audit["repo-health-audit"]
+        S_skill_modernize["skill-modernize"]
+    end
+    subgraph RefTools ["Referenced MCP Tools / CLI"]
+        T_checkpoint_append(["checkpoint_append"])
+        T_checkpoint_init(["checkpoint_init"])
+        T_snippet_check_inline(["snippet_check_inline"])
+        T_snippet_list(["snippet_list"])
+    end
     S_repo_health_audit -.-> T_checkpoint_append
     S_repo_health_audit -.-> T_checkpoint_init
     S_repo_health_audit -.-> T_snippet_check_inline
@@ -65,6 +130,67 @@ flowchart LR
     S_skill_modernize --> S_evidentiary_inquiry
     S_skill_modernize --> S_refactor
     S_skill_modernize --> S_skill_creator
+```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_change_message` | Skill `change-message` |
+| `S_checkpoint_log` | Skill `checkpoint-log` |
+| `S_code_review` | Skill `code-review` |
+| `S_command_snippet` | Skill `command-snippet` |
+| `S_doc_refactor` | Skill `doc-refactor` |
+| `S_edit_paced_execution` | Skill `edit-paced-execution` |
+| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
+| `S_refactor` | Skill `refactor` |
+| `S_skill_creator` | Skill `skill-creator` |
+| `S_repo_health_audit` | Skill `repo-health-audit` |
+| `S_skill_modernize` | Skill `skill-modernize` |
+| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `S_repo_health_audit` | `T_checkpoint_append` | Repo-local skill `repo-health-audit` uses `checkpoint_append` |
+| `S_repo_health_audit` | `T_checkpoint_init` | Repo-local skill `repo-health-audit` uses `checkpoint_init` |
+| `S_repo_health_audit` | `T_snippet_check_inline` | Repo-local skill `repo-health-audit` uses `snippet_check_inline` |
+| `S_repo_health_audit` | `T_snippet_list` | Repo-local skill `repo-health-audit` uses `snippet_list` |
+| `S_skill_modernize` | `S_change_message` | Repo-local skill `skill-modernize` references `change-message` |
+| `S_skill_modernize` | `S_checkpoint_log` | Repo-local skill `skill-modernize` references `checkpoint-log` |
+| `S_skill_modernize` | `S_code_review` | Repo-local skill `skill-modernize` references `code-review` |
+| `S_skill_modernize` | `S_command_snippet` | Repo-local skill `skill-modernize` references `command-snippet` |
+| `S_skill_modernize` | `S_doc_refactor` | Repo-local skill `skill-modernize` references `doc-refactor` |
+| `S_skill_modernize` | `S_edit_paced_execution` | Repo-local skill `skill-modernize` references `edit-paced-execution` |
+| `S_skill_modernize` | `S_evidentiary_inquiry` | Repo-local skill `skill-modernize` references `evidentiary-inquiry` |
+| `S_skill_modernize` | `S_refactor` | Repo-local skill `skill-modernize` references `refactor` |
+| `S_skill_modernize` | `S_skill_creator` | Repo-local skill `skill-modernize` references `skill-creator` |
+
+</details>
+
+### Repo-Local Skills (3/3)
+
+```mermaid
+flowchart LR
+    subgraph RepoSkills [".agent/skills/ (Repo-Local)"]
+        S_skill_modernize["skill-modernize"]
+    end
+    subgraph RefSkills ["Referenced Skills"]
+        S_skill_review["skill-review"]
+        S_step_gate["step-gate"]
+        S_user_notification["user-notification"]
+    end
+    subgraph RefTools ["Referenced MCP Tools / CLI"]
+        T_agent_skills_lint(["agent-skills-lint"])
+        T_snippet_check_inline(["snippet_check_inline"])
+    end
     S_skill_modernize --> S_skill_review
     S_skill_modernize --> S_step_gate
     S_skill_modernize --> S_user_notification
@@ -72,23 +198,40 @@ flowchart LR
     S_skill_modernize -.-> T_snippet_check_inline
 ```
 
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_skill_modernize` | Skill `skill-modernize` |
+| `S_skill_review` | Skill `skill-review` |
+| `S_step_gate` | Skill `step-gate` |
+| `S_user_notification` | Skill `user-notification` |
+| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
+| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `S_skill_modernize` | `S_skill_review` | Repo-local skill `skill-modernize` references `skill-review` |
+| `S_skill_modernize` | `S_step_gate` | Repo-local skill `skill-modernize` references `step-gate` |
+| `S_skill_modernize` | `S_user_notification` | Repo-local skill `skill-modernize` references `user-notification` |
+| `S_skill_modernize` | `T_agent_skills_lint` | Repo-local skill `skill-modernize` uses `agent-skills-lint` |
+| `S_skill_modernize` | `T_snippet_check_inline` | Repo-local skill `skill-modernize` uses `snippet_check_inline` |
+
+</details>
+
 ## 2. MCP Tool & CLI Impact Graphs (Reverse)
 
 Edges point from the modified tool to every skill (including `.agent/skills/*`) that directly references it.
 
-### `cache` Tools Impact
+### `cache` Tools Impact (1/2)
 
 ```mermaid
 flowchart LR
-    subgraph F_cache ["cache"]
-        T_cache_delete(["cache_delete"])
-        T_cache_exist(["cache_exist"])
-        T_cache_get(["cache_get"])
-        T_cache_purge(["cache_purge"])
-        T_cache_search(["cache_search"])
-        T_cache_set(["cache_set"])
-        T_cache_version(["cache_version"])
-    end
     subgraph Skills ["Referencing Skills"]
         S_agent_retrospective["agent-retrospective"]
         S_agent_skills_setup["agent-skills-setup"]
@@ -98,12 +241,15 @@ flowchart LR
         S_explore_plan_execute["explore-plan-execute"]
         S_multi_repo_change["multi-repo-change"]
         S_oss_evaluation["oss-evaluation"]
-        S_resolve_dependency_prs["resolve-dependency-prs"]
-        S_resolve_recent_dependency_prs["resolve-recent-dependency-prs"]
-        S_review_discussion["review-discussion"]
-        S_skill_creator["skill-creator"]
-        S_skill_review["skill-review"]
-        S_step_gate["step-gate"]
+    end
+    subgraph F_cache ["cache"]
+        T_cache_delete(["cache_delete"])
+        T_cache_exist(["cache_exist"])
+        T_cache_get(["cache_get"])
+        T_cache_purge(["cache_purge"])
+        T_cache_search(["cache_search"])
+        T_cache_set(["cache_set"])
+        T_cache_version(["cache_version"])
     end
     T_cache_set --> S_agent_retrospective
     T_cache_get --> S_agent_skills_setup
@@ -124,6 +270,78 @@ flowchart LR
     T_cache_set --> S_multi_repo_change
     T_cache_get --> S_oss_evaluation
     T_cache_set --> S_oss_evaluation
+```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_agent_retrospective` | Skill `agent-retrospective` |
+| `S_agent_skills_setup` | Skill `agent-skills-setup` |
+| `S_command_cache` | Skill `command-cache` |
+| `S_command_snippet` | Skill `command-snippet` |
+| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
+| `S_explore_plan_execute` | Skill `explore-plan-execute` |
+| `S_multi_repo_change` | Skill `multi-repo-change` |
+| `S_oss_evaluation` | Skill `oss-evaluation` |
+| `T_cache_delete` | MCP tool / CLI `cache_delete` |
+| `T_cache_exist` | MCP tool / CLI `cache_exist` |
+| `T_cache_get` | MCP tool / CLI `cache_get` |
+| `T_cache_purge` | MCP tool / CLI `cache_purge` |
+| `T_cache_search` | MCP tool / CLI `cache_search` |
+| `T_cache_set` | MCP tool / CLI `cache_set` |
+| `T_cache_version` | MCP tool / CLI `cache_version` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `T_cache_set` | `S_agent_retrospective` | Changing `cache_set` impacts skill `agent-retrospective` |
+| `T_cache_get` | `S_agent_skills_setup` | Changing `cache_get` impacts skill `agent-skills-setup` |
+| `T_cache_set` | `S_agent_skills_setup` | Changing `cache_set` impacts skill `agent-skills-setup` |
+| `T_cache_delete` | `S_command_cache` | Changing `cache_delete` impacts skill `command-cache` |
+| `T_cache_exist` | `S_command_cache` | Changing `cache_exist` impacts skill `command-cache` |
+| `T_cache_get` | `S_command_cache` | Changing `cache_get` impacts skill `command-cache` |
+| `T_cache_purge` | `S_command_cache` | Changing `cache_purge` impacts skill `command-cache` |
+| `T_cache_search` | `S_command_cache` | Changing `cache_search` impacts skill `command-cache` |
+| `T_cache_set` | `S_command_cache` | Changing `cache_set` impacts skill `command-cache` |
+| `T_cache_version` | `S_command_cache` | Changing `cache_version` impacts skill `command-cache` |
+| `T_cache_set` | `S_command_snippet` | Changing `cache_set` impacts skill `command-snippet` |
+| `T_cache_get` | `S_evidentiary_inquiry` | Changing `cache_get` impacts skill `evidentiary-inquiry` |
+| `T_cache_set` | `S_evidentiary_inquiry` | Changing `cache_set` impacts skill `evidentiary-inquiry` |
+| `T_cache_get` | `S_explore_plan_execute` | Changing `cache_get` impacts skill `explore-plan-execute` |
+| `T_cache_set` | `S_explore_plan_execute` | Changing `cache_set` impacts skill `explore-plan-execute` |
+| `T_cache_get` | `S_multi_repo_change` | Changing `cache_get` impacts skill `multi-repo-change` |
+| `T_cache_set` | `S_multi_repo_change` | Changing `cache_set` impacts skill `multi-repo-change` |
+| `T_cache_get` | `S_oss_evaluation` | Changing `cache_get` impacts skill `oss-evaluation` |
+| `T_cache_set` | `S_oss_evaluation` | Changing `cache_set` impacts skill `oss-evaluation` |
+
+</details>
+
+### `cache` Tools Impact (2/2)
+
+```mermaid
+flowchart LR
+    subgraph Skills ["Referencing Skills"]
+        S_resolve_dependency_prs["resolve-dependency-prs"]
+        S_resolve_recent_dependency_prs["resolve-recent-dependency-prs"]
+        S_review_discussion["review-discussion"]
+        S_skill_creator["skill-creator"]
+        S_skill_review["skill-review"]
+        S_step_gate["step-gate"]
+    end
+    subgraph F_cache ["cache"]
+        T_cache_delete(["cache_delete"])
+        T_cache_exist(["cache_exist"])
+        T_cache_get(["cache_get"])
+        T_cache_purge(["cache_purge"])
+        T_cache_search(["cache_search"])
+        T_cache_set(["cache_set"])
+        T_cache_version(["cache_version"])
+    end
     T_cache_delete --> S_resolve_dependency_prs
     T_cache_exist --> S_resolve_dependency_prs
     T_cache_get --> S_resolve_dependency_prs
@@ -143,19 +361,55 @@ flowchart LR
     T_cache_set --> S_step_gate
 ```
 
-### `snippet-manager` Tools Impact
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
+| `S_resolve_recent_dependency_prs` | Skill `resolve-recent-dependency-prs` |
+| `S_review_discussion` | Skill `review-discussion` |
+| `S_skill_creator` | Skill `skill-creator` |
+| `S_skill_review` | Skill `skill-review` |
+| `S_step_gate` | Skill `step-gate` |
+| `T_cache_delete` | MCP tool / CLI `cache_delete` |
+| `T_cache_exist` | MCP tool / CLI `cache_exist` |
+| `T_cache_get` | MCP tool / CLI `cache_get` |
+| `T_cache_purge` | MCP tool / CLI `cache_purge` |
+| `T_cache_search` | MCP tool / CLI `cache_search` |
+| `T_cache_set` | MCP tool / CLI `cache_set` |
+| `T_cache_version` | MCP tool / CLI `cache_version` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `T_cache_delete` | `S_resolve_dependency_prs` | Changing `cache_delete` impacts skill `resolve-dependency-prs` |
+| `T_cache_exist` | `S_resolve_dependency_prs` | Changing `cache_exist` impacts skill `resolve-dependency-prs` |
+| `T_cache_get` | `S_resolve_dependency_prs` | Changing `cache_get` impacts skill `resolve-dependency-prs` |
+| `T_cache_purge` | `S_resolve_dependency_prs` | Changing `cache_purge` impacts skill `resolve-dependency-prs` |
+| `T_cache_search` | `S_resolve_dependency_prs` | Changing `cache_search` impacts skill `resolve-dependency-prs` |
+| `T_cache_set` | `S_resolve_dependency_prs` | Changing `cache_set` impacts skill `resolve-dependency-prs` |
+| `T_cache_version` | `S_resolve_dependency_prs` | Changing `cache_version` impacts skill `resolve-dependency-prs` |
+| `T_cache_get` | `S_resolve_recent_dependency_prs` | Changing `cache_get` impacts skill `resolve-recent-dependency-prs` |
+| `T_cache_set` | `S_resolve_recent_dependency_prs` | Changing `cache_set` impacts skill `resolve-recent-dependency-prs` |
+| `T_cache_get` | `S_review_discussion` | Changing `cache_get` impacts skill `review-discussion` |
+| `T_cache_set` | `S_review_discussion` | Changing `cache_set` impacts skill `review-discussion` |
+| `T_cache_get` | `S_skill_creator` | Changing `cache_get` impacts skill `skill-creator` |
+| `T_cache_set` | `S_skill_creator` | Changing `cache_set` impacts skill `skill-creator` |
+| `T_cache_get` | `S_skill_review` | Changing `cache_get` impacts skill `skill-review` |
+| `T_cache_set` | `S_skill_review` | Changing `cache_set` impacts skill `skill-review` |
+| `T_cache_get` | `S_step_gate` | Changing `cache_get` impacts skill `step-gate` |
+| `T_cache_set` | `S_step_gate` | Changing `cache_set` impacts skill `step-gate` |
+
+</details>
+
+### `snippet-manager` Tools Impact (1/3)
 
 ```mermaid
 flowchart LR
-    subgraph F_snippet_manager ["snippet-manager"]
-        T_snippet_check_inline(["snippet_check_inline"])
-        T_snippet_cleanup(["snippet_cleanup"])
-        T_snippet_create(["snippet_create"])
-        T_snippet_deprecate(["snippet_deprecate"])
-        T_snippet_get(["snippet_get"])
-        T_snippet_list(["snippet_list"])
-        T_snippet_record_invocation(["snippet_record_invocation"])
-    end
     subgraph Skills ["Referencing Skills"]
         S_agent_retrospective["agent-retrospective"]
         S_agent_skills_setup["agent-skills-setup"]
@@ -164,23 +418,15 @@ flowchart LR
         S_command_snippet["command-snippet"]
         S_cross_repo_worktree["cross-repo-worktree"]
         S_doc_review["doc-review"]
-        S_doctor["doctor"]
-        S_evidentiary_inquiry["evidentiary-inquiry"]
-        S_explore_plan_execute["explore-plan-execute"]
-        S_multi_repo_change["multi-repo-change"]
-        S_oss_evaluation["oss-evaluation"]
-        S_partitioned_review["partitioned-review"]
-        S_project_audit["project-audit"]
-        S_project_status["project-status"]
-        S_repo_health_audit["repo-health-audit"]
-        S_resolve_dependency_prs["resolve-dependency-prs"]
-        S_resolve_recent_dependency_prs["resolve-recent-dependency-prs"]
-        S_sandbox_review["sandbox-review"]
-        S_skill_creator["skill-creator"]
-        S_skill_modernize["skill-modernize"]
-        S_skill_review["skill-review"]
-        S_snippet_review["snippet-review"]
-        S_step_gate["step-gate"]
+    end
+    subgraph F_snippet_manager ["snippet-manager"]
+        T_snippet_check_inline(["snippet_check_inline"])
+        T_snippet_cleanup(["snippet_cleanup"])
+        T_snippet_create(["snippet_create"])
+        T_snippet_deprecate(["snippet_deprecate"])
+        T_snippet_get(["snippet_get"])
+        T_snippet_list(["snippet_list"])
+        T_snippet_record_invocation(["snippet_record_invocation"])
     end
     T_snippet_check_inline --> S_agent_retrospective
     T_snippet_list --> S_agent_retrospective
@@ -202,6 +448,77 @@ flowchart LR
     T_snippet_list --> S_cross_repo_worktree
     T_snippet_check_inline --> S_doc_review
     T_snippet_list --> S_doc_review
+```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_agent_retrospective` | Skill `agent-retrospective` |
+| `S_agent_skills_setup` | Skill `agent-skills-setup` |
+| `S_cli_command_splitter` | Skill `cli-command-splitter` |
+| `S_code_review` | Skill `code-review` |
+| `S_command_snippet` | Skill `command-snippet` |
+| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
+| `S_doc_review` | Skill `doc-review` |
+| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `T_snippet_cleanup` | MCP tool / CLI `snippet_cleanup` |
+| `T_snippet_create` | MCP tool / CLI `snippet_create` |
+| `T_snippet_deprecate` | MCP tool / CLI `snippet_deprecate` |
+| `T_snippet_get` | MCP tool / CLI `snippet_get` |
+| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `T_snippet_record_invocation` | MCP tool / CLI `snippet_record_invocation` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `T_snippet_check_inline` | `S_agent_retrospective` | Changing `snippet_check_inline` impacts skill `agent-retrospective` |
+| `T_snippet_list` | `S_agent_retrospective` | Changing `snippet_list` impacts skill `agent-retrospective` |
+| `T_snippet_check_inline` | `S_agent_skills_setup` | Changing `snippet_check_inline` impacts skill `agent-skills-setup` |
+| `T_snippet_list` | `S_agent_skills_setup` | Changing `snippet_list` impacts skill `agent-skills-setup` |
+| `T_snippet_create` | `S_cli_command_splitter` | Changing `snippet_create` impacts skill `cli-command-splitter` |
+| `T_snippet_get` | `S_cli_command_splitter` | Changing `snippet_get` impacts skill `cli-command-splitter` |
+| `T_snippet_list` | `S_cli_command_splitter` | Changing `snippet_list` impacts skill `cli-command-splitter` |
+| `T_snippet_check_inline` | `S_code_review` | Changing `snippet_check_inline` impacts skill `code-review` |
+| `T_snippet_list` | `S_code_review` | Changing `snippet_list` impacts skill `code-review` |
+| `T_snippet_check_inline` | `S_command_snippet` | Changing `snippet_check_inline` impacts skill `command-snippet` |
+| `T_snippet_cleanup` | `S_command_snippet` | Changing `snippet_cleanup` impacts skill `command-snippet` |
+| `T_snippet_create` | `S_command_snippet` | Changing `snippet_create` impacts skill `command-snippet` |
+| `T_snippet_deprecate` | `S_command_snippet` | Changing `snippet_deprecate` impacts skill `command-snippet` |
+| `T_snippet_get` | `S_command_snippet` | Changing `snippet_get` impacts skill `command-snippet` |
+| `T_snippet_list` | `S_command_snippet` | Changing `snippet_list` impacts skill `command-snippet` |
+| `T_snippet_record_invocation` | `S_command_snippet` | Changing `snippet_record_invocation` impacts skill `command-snippet` |
+| `T_snippet_check_inline` | `S_cross_repo_worktree` | Changing `snippet_check_inline` impacts skill `cross-repo-worktree` |
+| `T_snippet_list` | `S_cross_repo_worktree` | Changing `snippet_list` impacts skill `cross-repo-worktree` |
+| `T_snippet_check_inline` | `S_doc_review` | Changing `snippet_check_inline` impacts skill `doc-review` |
+| `T_snippet_list` | `S_doc_review` | Changing `snippet_list` impacts skill `doc-review` |
+
+</details>
+
+### `snippet-manager` Tools Impact (2/3)
+
+```mermaid
+flowchart LR
+    subgraph Skills ["Referencing Skills"]
+        S_doctor["doctor"]
+        S_evidentiary_inquiry["evidentiary-inquiry"]
+        S_explore_plan_execute["explore-plan-execute"]
+        S_multi_repo_change["multi-repo-change"]
+        S_oss_evaluation["oss-evaluation"]
+        S_partitioned_review["partitioned-review"]
+        S_project_audit["project-audit"]
+        S_project_status["project-status"]
+        S_repo_health_audit["repo-health-audit"]
+        S_resolve_dependency_prs["resolve-dependency-prs"]
+    end
+    subgraph F_snippet_manager ["snippet-manager"]
+        T_snippet_check_inline(["snippet_check_inline"])
+        T_snippet_list(["snippet_list"])
+    end
     T_snippet_check_inline --> S_doctor
     T_snippet_list --> S_doctor
     T_snippet_check_inline --> S_evidentiary_inquiry
@@ -222,6 +539,73 @@ flowchart LR
     T_snippet_list --> S_repo_health_audit
     T_snippet_check_inline --> S_resolve_dependency_prs
     T_snippet_list --> S_resolve_dependency_prs
+```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_doctor` | Skill `doctor` |
+| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
+| `S_explore_plan_execute` | Skill `explore-plan-execute` |
+| `S_multi_repo_change` | Skill `multi-repo-change` |
+| `S_oss_evaluation` | Skill `oss-evaluation` |
+| `S_partitioned_review` | Skill `partitioned-review` |
+| `S_project_audit` | Skill `project-audit` |
+| `S_project_status` | Skill `project-status` |
+| `S_repo_health_audit` | Skill `repo-health-audit` |
+| `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
+| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `T_snippet_check_inline` | `S_doctor` | Changing `snippet_check_inline` impacts skill `doctor` |
+| `T_snippet_list` | `S_doctor` | Changing `snippet_list` impacts skill `doctor` |
+| `T_snippet_check_inline` | `S_evidentiary_inquiry` | Changing `snippet_check_inline` impacts skill `evidentiary-inquiry` |
+| `T_snippet_list` | `S_evidentiary_inquiry` | Changing `snippet_list` impacts skill `evidentiary-inquiry` |
+| `T_snippet_check_inline` | `S_explore_plan_execute` | Changing `snippet_check_inline` impacts skill `explore-plan-execute` |
+| `T_snippet_list` | `S_explore_plan_execute` | Changing `snippet_list` impacts skill `explore-plan-execute` |
+| `T_snippet_check_inline` | `S_multi_repo_change` | Changing `snippet_check_inline` impacts skill `multi-repo-change` |
+| `T_snippet_list` | `S_multi_repo_change` | Changing `snippet_list` impacts skill `multi-repo-change` |
+| `T_snippet_check_inline` | `S_oss_evaluation` | Changing `snippet_check_inline` impacts skill `oss-evaluation` |
+| `T_snippet_list` | `S_oss_evaluation` | Changing `snippet_list` impacts skill `oss-evaluation` |
+| `T_snippet_check_inline` | `S_partitioned_review` | Changing `snippet_check_inline` impacts skill `partitioned-review` |
+| `T_snippet_list` | `S_partitioned_review` | Changing `snippet_list` impacts skill `partitioned-review` |
+| `T_snippet_check_inline` | `S_project_audit` | Changing `snippet_check_inline` impacts skill `project-audit` |
+| `T_snippet_list` | `S_project_audit` | Changing `snippet_list` impacts skill `project-audit` |
+| `T_snippet_check_inline` | `S_project_status` | Changing `snippet_check_inline` impacts skill `project-status` |
+| `T_snippet_list` | `S_project_status` | Changing `snippet_list` impacts skill `project-status` |
+| `T_snippet_check_inline` | `S_repo_health_audit` | Changing `snippet_check_inline` impacts skill `repo-health-audit` |
+| `T_snippet_list` | `S_repo_health_audit` | Changing `snippet_list` impacts skill `repo-health-audit` |
+| `T_snippet_check_inline` | `S_resolve_dependency_prs` | Changing `snippet_check_inline` impacts skill `resolve-dependency-prs` |
+| `T_snippet_list` | `S_resolve_dependency_prs` | Changing `snippet_list` impacts skill `resolve-dependency-prs` |
+
+</details>
+
+### `snippet-manager` Tools Impact (3/3)
+
+```mermaid
+flowchart LR
+    subgraph Skills ["Referencing Skills"]
+        S_resolve_recent_dependency_prs["resolve-recent-dependency-prs"]
+        S_sandbox_review["sandbox-review"]
+        S_skill_creator["skill-creator"]
+        S_skill_modernize["skill-modernize"]
+        S_skill_review["skill-review"]
+        S_snippet_review["snippet-review"]
+        S_step_gate["step-gate"]
+    end
+    subgraph F_snippet_manager ["snippet-manager"]
+        T_snippet_check_inline(["snippet_check_inline"])
+        T_snippet_create(["snippet_create"])
+        T_snippet_list(["snippet_list"])
+    end
     T_snippet_check_inline --> S_resolve_recent_dependency_prs
     T_snippet_list --> S_resolve_recent_dependency_prs
     T_snippet_check_inline --> S_sandbox_review
@@ -237,10 +621,55 @@ flowchart LR
     T_snippet_list --> S_step_gate
 ```
 
-### Dedicated Feature Tools & Standalone CLI Impact
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_resolve_recent_dependency_prs` | Skill `resolve-recent-dependency-prs` |
+| `S_sandbox_review` | Skill `sandbox-review` |
+| `S_skill_creator` | Skill `skill-creator` |
+| `S_skill_modernize` | Skill `skill-modernize` |
+| `S_skill_review` | Skill `skill-review` |
+| `S_snippet_review` | Skill `snippet-review` |
+| `S_step_gate` | Skill `step-gate` |
+| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `T_snippet_create` | MCP tool / CLI `snippet_create` |
+| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `T_snippet_check_inline` | `S_resolve_recent_dependency_prs` | Changing `snippet_check_inline` impacts skill `resolve-recent-dependency-prs` |
+| `T_snippet_list` | `S_resolve_recent_dependency_prs` | Changing `snippet_list` impacts skill `resolve-recent-dependency-prs` |
+| `T_snippet_check_inline` | `S_sandbox_review` | Changing `snippet_check_inline` impacts skill `sandbox-review` |
+| `T_snippet_list` | `S_sandbox_review` | Changing `snippet_list` impacts skill `sandbox-review` |
+| `T_snippet_check_inline` | `S_skill_creator` | Changing `snippet_check_inline` impacts skill `skill-creator` |
+| `T_snippet_list` | `S_skill_creator` | Changing `snippet_list` impacts skill `skill-creator` |
+| `T_snippet_check_inline` | `S_skill_modernize` | Changing `snippet_check_inline` impacts skill `skill-modernize` |
+| `T_snippet_check_inline` | `S_skill_review` | Changing `snippet_check_inline` impacts skill `skill-review` |
+| `T_snippet_create` | `S_skill_review` | Changing `snippet_create` impacts skill `skill-review` |
+| `T_snippet_list` | `S_skill_review` | Changing `snippet_list` impacts skill `skill-review` |
+| `T_snippet_create` | `S_snippet_review` | Changing `snippet_create` impacts skill `snippet-review` |
+| `T_snippet_check_inline` | `S_step_gate` | Changing `snippet_check_inline` impacts skill `step-gate` |
+| `T_snippet_list` | `S_step_gate` | Changing `snippet_list` impacts skill `step-gate` |
+
+</details>
+
+### Dedicated Feature Tools & Standalone CLI Impact (1/4)
 
 ```mermaid
 flowchart LR
+    subgraph Skills ["Referencing Skills"]
+        S_agent_retrospective["agent-retrospective"]
+        S_agent_skills_setup["agent-skills-setup"]
+        S_checkpoint_log["checkpoint-log"]
+        S_command_snippet["command-snippet"]
+        S_cross_repo_worktree["cross-repo-worktree"]
+    end
     subgraph F_agent_skills_lint ["agent-skills-lint"]
         T_agent_skills_lint(["agent-skills-lint"])
     end
@@ -252,46 +681,12 @@ flowchart LR
         T_checkpoint_resume(["checkpoint_resume"])
         T_checkpoint_set_status(["checkpoint_set_status"])
     end
-    subgraph F_pace_guard ["pace-guard"]
-        T_pace_liveness(["pace_liveness"])
-        T_pace_reset(["pace_reset"])
-        T_pace_start(["pace_start"])
-        T_pace_status(["pace_status"])
-        T_pace_tick(["pace_tick"])
-        T_pace_watch(["pace_watch"])
-    end
     subgraph F_snippet_analyzer ["snippet-analyzer"]
         T_snippet_audit(["snippet_audit"])
-    end
-    subgraph F_task_dag ["task-dag"]
-        T_dag_create(["dag_create"])
-        T_dag_delete(["dag_delete"])
-        T_dag_list(["dag_list"])
-        T_dag_next(["dag_next"])
-        T_dag_render(["dag_render"])
-        T_dag_status(["dag_status"])
-        T_dag_transition(["dag_transition"])
     end
     subgraph F_worktree ["worktree"]
         T_worktree_parse_list(["worktree_parse_list"])
         T_worktree_plan_commands(["worktree_plan_commands"])
-        T_worktree_resolve_path(["worktree_resolve_path"])
-    end
-    subgraph Skills ["Referencing Skills"]
-        S_agent_retrospective["agent-retrospective"]
-        S_agent_skills_setup["agent-skills-setup"]
-        S_checkpoint_log["checkpoint-log"]
-        S_command_snippet["command-snippet"]
-        S_cross_repo_worktree["cross-repo-worktree"]
-        S_edit_paced_execution["edit-paced-execution"]
-        S_explore_plan_execute["explore-plan-execute"]
-        S_git_worktree["git-worktree"]
-        S_repo_health_audit["repo-health-audit"]
-        S_skill_modernize["skill-modernize"]
-        S_skill_review["skill-review"]
-        S_snippet_review["snippet-review"]
-        S_step_gate["step-gate"]
-        S_task_dependency_pipeline["task-dependency-pipeline"]
     end
     T_checkpoint_append --> S_agent_retrospective
     T_agent_skills_lint --> S_agent_skills_setup
@@ -304,6 +699,76 @@ flowchart LR
     T_snippet_audit --> S_command_snippet
     T_worktree_parse_list --> S_cross_repo_worktree
     T_worktree_plan_commands --> S_cross_repo_worktree
+```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_agent_retrospective` | Skill `agent-retrospective` |
+| `S_agent_skills_setup` | Skill `agent-skills-setup` |
+| `S_checkpoint_log` | Skill `checkpoint-log` |
+| `S_command_snippet` | Skill `command-snippet` |
+| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
+| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
+| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `T_checkpoint_list` | MCP tool / CLI `checkpoint_list` |
+| `T_checkpoint_read` | MCP tool / CLI `checkpoint_read` |
+| `T_checkpoint_resume` | MCP tool / CLI `checkpoint_resume` |
+| `T_checkpoint_set_status` | MCP tool / CLI `checkpoint_set_status` |
+| `T_snippet_audit` | MCP tool / CLI `snippet_audit` |
+| `T_worktree_parse_list` | MCP tool / CLI `worktree_parse_list` |
+| `T_worktree_plan_commands` | MCP tool / CLI `worktree_plan_commands` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `T_checkpoint_append` | `S_agent_retrospective` | Changing `checkpoint_append` impacts skill `agent-retrospective` |
+| `T_agent_skills_lint` | `S_agent_skills_setup` | Changing `agent-skills-lint` impacts skill `agent-skills-setup` |
+| `T_checkpoint_append` | `S_checkpoint_log` | Changing `checkpoint_append` impacts skill `checkpoint-log` |
+| `T_checkpoint_init` | `S_checkpoint_log` | Changing `checkpoint_init` impacts skill `checkpoint-log` |
+| `T_checkpoint_list` | `S_checkpoint_log` | Changing `checkpoint_list` impacts skill `checkpoint-log` |
+| `T_checkpoint_read` | `S_checkpoint_log` | Changing `checkpoint_read` impacts skill `checkpoint-log` |
+| `T_checkpoint_resume` | `S_checkpoint_log` | Changing `checkpoint_resume` impacts skill `checkpoint-log` |
+| `T_checkpoint_set_status` | `S_checkpoint_log` | Changing `checkpoint_set_status` impacts skill `checkpoint-log` |
+| `T_snippet_audit` | `S_command_snippet` | Changing `snippet_audit` impacts skill `command-snippet` |
+| `T_worktree_parse_list` | `S_cross_repo_worktree` | Changing `worktree_parse_list` impacts skill `cross-repo-worktree` |
+| `T_worktree_plan_commands` | `S_cross_repo_worktree` | Changing `worktree_plan_commands` impacts skill `cross-repo-worktree` |
+
+</details>
+
+### Dedicated Feature Tools & Standalone CLI Impact (2/4)
+
+```mermaid
+flowchart LR
+    subgraph Skills ["Referencing Skills"]
+        S_cross_repo_worktree["cross-repo-worktree"]
+        S_edit_paced_execution["edit-paced-execution"]
+        S_explore_plan_execute["explore-plan-execute"]
+        S_git_worktree["git-worktree"]
+    end
+    subgraph F_checkpoint ["checkpoint"]
+        T_checkpoint_append(["checkpoint_append"])
+        T_checkpoint_init(["checkpoint_init"])
+    end
+    subgraph F_pace_guard ["pace-guard"]
+        T_pace_liveness(["pace_liveness"])
+        T_pace_reset(["pace_reset"])
+        T_pace_start(["pace_start"])
+        T_pace_status(["pace_status"])
+        T_pace_tick(["pace_tick"])
+        T_pace_watch(["pace_watch"])
+    end
+    subgraph F_worktree ["worktree"]
+        T_worktree_parse_list(["worktree_parse_list"])
+        T_worktree_plan_commands(["worktree_plan_commands"])
+        T_worktree_resolve_path(["worktree_resolve_path"])
+    end
     T_worktree_resolve_path --> S_cross_repo_worktree
     T_pace_liveness --> S_edit_paced_execution
     T_pace_reset --> S_edit_paced_execution
@@ -316,6 +781,79 @@ flowchart LR
     T_worktree_parse_list --> S_git_worktree
     T_worktree_plan_commands --> S_git_worktree
     T_worktree_resolve_path --> S_git_worktree
+```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
+| `S_edit_paced_execution` | Skill `edit-paced-execution` |
+| `S_explore_plan_execute` | Skill `explore-plan-execute` |
+| `S_git_worktree` | Skill `git-worktree` |
+| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `T_pace_liveness` | MCP tool / CLI `pace_liveness` |
+| `T_pace_reset` | MCP tool / CLI `pace_reset` |
+| `T_pace_start` | MCP tool / CLI `pace_start` |
+| `T_pace_status` | MCP tool / CLI `pace_status` |
+| `T_pace_tick` | MCP tool / CLI `pace_tick` |
+| `T_pace_watch` | MCP tool / CLI `pace_watch` |
+| `T_worktree_parse_list` | MCP tool / CLI `worktree_parse_list` |
+| `T_worktree_plan_commands` | MCP tool / CLI `worktree_plan_commands` |
+| `T_worktree_resolve_path` | MCP tool / CLI `worktree_resolve_path` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `T_worktree_resolve_path` | `S_cross_repo_worktree` | Changing `worktree_resolve_path` impacts skill `cross-repo-worktree` |
+| `T_pace_liveness` | `S_edit_paced_execution` | Changing `pace_liveness` impacts skill `edit-paced-execution` |
+| `T_pace_reset` | `S_edit_paced_execution` | Changing `pace_reset` impacts skill `edit-paced-execution` |
+| `T_pace_start` | `S_edit_paced_execution` | Changing `pace_start` impacts skill `edit-paced-execution` |
+| `T_pace_status` | `S_edit_paced_execution` | Changing `pace_status` impacts skill `edit-paced-execution` |
+| `T_pace_tick` | `S_edit_paced_execution` | Changing `pace_tick` impacts skill `edit-paced-execution` |
+| `T_pace_watch` | `S_edit_paced_execution` | Changing `pace_watch` impacts skill `edit-paced-execution` |
+| `T_checkpoint_append` | `S_explore_plan_execute` | Changing `checkpoint_append` impacts skill `explore-plan-execute` |
+| `T_checkpoint_init` | `S_explore_plan_execute` | Changing `checkpoint_init` impacts skill `explore-plan-execute` |
+| `T_worktree_parse_list` | `S_git_worktree` | Changing `worktree_parse_list` impacts skill `git-worktree` |
+| `T_worktree_plan_commands` | `S_git_worktree` | Changing `worktree_plan_commands` impacts skill `git-worktree` |
+| `T_worktree_resolve_path` | `S_git_worktree` | Changing `worktree_resolve_path` impacts skill `git-worktree` |
+
+</details>
+
+### Dedicated Feature Tools & Standalone CLI Impact (3/4)
+
+```mermaid
+flowchart LR
+    subgraph Skills ["Referencing Skills"]
+        S_repo_health_audit["repo-health-audit"]
+        S_skill_modernize["skill-modernize"]
+        S_skill_review["skill-review"]
+        S_snippet_review["snippet-review"]
+        S_step_gate["step-gate"]
+        S_task_dependency_pipeline["task-dependency-pipeline"]
+    end
+    subgraph F_agent_skills_lint ["agent-skills-lint"]
+        T_agent_skills_lint(["agent-skills-lint"])
+    end
+    subgraph F_checkpoint ["checkpoint"]
+        T_checkpoint_append(["checkpoint_append"])
+        T_checkpoint_init(["checkpoint_init"])
+    end
+    subgraph F_task_dag ["task-dag"]
+        T_dag_create(["dag_create"])
+        T_dag_delete(["dag_delete"])
+        T_dag_list(["dag_list"])
+        T_dag_next(["dag_next"])
+        T_dag_render(["dag_render"])
+    end
+    subgraph F_snippet_analyzer ["snippet-analyzer"]
+        T_snippet_audit(["snippet_audit"])
+    end
     T_agent_skills_lint --> S_repo_health_audit
     T_checkpoint_append --> S_repo_health_audit
     T_checkpoint_init --> S_repo_health_audit
@@ -329,6 +867,82 @@ flowchart LR
     T_dag_list --> S_task_dependency_pipeline
     T_dag_next --> S_task_dependency_pipeline
     T_dag_render --> S_task_dependency_pipeline
+```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_repo_health_audit` | Skill `repo-health-audit` |
+| `S_skill_modernize` | Skill `skill-modernize` |
+| `S_skill_review` | Skill `skill-review` |
+| `S_snippet_review` | Skill `snippet-review` |
+| `S_step_gate` | Skill `step-gate` |
+| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
+| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
+| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `T_dag_create` | MCP tool / CLI `dag_create` |
+| `T_dag_delete` | MCP tool / CLI `dag_delete` |
+| `T_dag_list` | MCP tool / CLI `dag_list` |
+| `T_dag_next` | MCP tool / CLI `dag_next` |
+| `T_dag_render` | MCP tool / CLI `dag_render` |
+| `T_snippet_audit` | MCP tool / CLI `snippet_audit` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `T_agent_skills_lint` | `S_repo_health_audit` | Changing `agent-skills-lint` impacts skill `repo-health-audit` |
+| `T_checkpoint_append` | `S_repo_health_audit` | Changing `checkpoint_append` impacts skill `repo-health-audit` |
+| `T_checkpoint_init` | `S_repo_health_audit` | Changing `checkpoint_init` impacts skill `repo-health-audit` |
+| `T_agent_skills_lint` | `S_skill_modernize` | Changing `agent-skills-lint` impacts skill `skill-modernize` |
+| `T_agent_skills_lint` | `S_skill_review` | Changing `agent-skills-lint` impacts skill `skill-review` |
+| `T_snippet_audit` | `S_snippet_review` | Changing `snippet_audit` impacts skill `snippet-review` |
+| `T_checkpoint_append` | `S_step_gate` | Changing `checkpoint_append` impacts skill `step-gate` |
+| `T_checkpoint_init` | `S_step_gate` | Changing `checkpoint_init` impacts skill `step-gate` |
+| `T_dag_create` | `S_task_dependency_pipeline` | Changing `dag_create` impacts skill `task-dependency-pipeline` |
+| `T_dag_delete` | `S_task_dependency_pipeline` | Changing `dag_delete` impacts skill `task-dependency-pipeline` |
+| `T_dag_list` | `S_task_dependency_pipeline` | Changing `dag_list` impacts skill `task-dependency-pipeline` |
+| `T_dag_next` | `S_task_dependency_pipeline` | Changing `dag_next` impacts skill `task-dependency-pipeline` |
+| `T_dag_render` | `S_task_dependency_pipeline` | Changing `dag_render` impacts skill `task-dependency-pipeline` |
+
+</details>
+
+### Dedicated Feature Tools & Standalone CLI Impact (4/4)
+
+```mermaid
+flowchart LR
+    subgraph Skills ["Referencing Skills"]
+        S_task_dependency_pipeline["task-dependency-pipeline"]
+    end
+    subgraph F_task_dag ["task-dag"]
+        T_dag_status(["dag_status"])
+        T_dag_transition(["dag_transition"])
+    end
     T_dag_status --> S_task_dependency_pipeline
     T_dag_transition --> S_task_dependency_pipeline
 ```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
+| `T_dag_status` | MCP tool / CLI `dag_status` |
+| `T_dag_transition` | MCP tool / CLI `dag_transition` |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `T_dag_status` | `S_task_dependency_pipeline` | Changing `dag_status` impacts skill `task-dependency-pipeline` |
+| `T_dag_transition` | `S_task_dependency_pipeline` | Changing `dag_transition` impacts skill `task-dependency-pipeline` |
+
+</details>

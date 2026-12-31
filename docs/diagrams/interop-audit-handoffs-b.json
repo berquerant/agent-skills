@@ -1,0 +1,87 @@
+{
+  "id": "interop-audit-handoffs-b",
+  "kind": "flowchart",
+  "direction": "LR",
+  "target": "docs/skill-interoperability.md",
+  "marker": "diagram:interop-audit-handoffs-b",
+  "nodes": [
+    {
+      "id": "SBR",
+      "label": "sandbox-review",
+      "description": "Sandbox and harness policy audit."
+    },
+    {
+      "id": "PA",
+      "label": "project-audit",
+      "description": "Repository baseline audit and debt ranking."
+    },
+    {
+      "id": "PRV",
+      "label": "partitioned-review",
+      "description": "Cluster-partitioned parallel review with fact-checking."
+    },
+    {
+      "id": "PS",
+      "label": "project-status",
+      "description": "Working-tree diff and drift inspection."
+    },
+    {
+      "id": "DC",
+      "label": "diff-continue",
+      "description": "Completes work-in-progress diffs following existing patterns."
+    },
+    {
+      "id": "RR",
+      "label": "review-remediation",
+      "description": "Phased multi-finding fixes with holistic diff review."
+    },
+    {
+      "id": "RF",
+      "label": "refactor",
+      "description": "Behavior-preserving code cleanups."
+    },
+    {
+      "id": "DR",
+      "label": "doc-refactor",
+      "description": "Documentation refinement with zero code changes."
+    },
+    {
+      "id": "EPE",
+      "label": "explore-plan-execute",
+      "description": "Structured planning and approval gate."
+    },
+    {
+      "id": "SG",
+      "label": "step-gate",
+      "description": "Step-by-step approval-gated execution."
+    }
+  ],
+  "subgroups": [
+    {
+      "id": "AuditB",
+      "title": "Audit & Status Sources (2/2)",
+      "nodes": ["SBR", "PA", "PRV", "PS", "DC"]
+    },
+    {
+      "id": "TargetsB",
+      "title": "Remediation & Planning Targets",
+      "nodes": ["RR", "RF", "DR", "EPE", "SG"]
+    }
+  ],
+  "edges": [
+    { "from": "SBR", "to": "RR", "role": "Phased multi-finding sandbox remediation." },
+    { "from": "SBR", "to": "EPE", "role": "Plans policy or configuration fixes." },
+    { "from": "SBR", "to": "SG", "role": "Step-gated policy remediation." },
+    { "from": "SBR", "to": "DR", "role": "Refines declarative policy documentation." },
+    { "from": "PA", "to": "RR", "role": "Phased remediation of baseline audit findings." },
+    { "from": "PA", "to": "RF", "role": "Prioritized technical debt refactoring." },
+    { "from": "PA", "to": "SG", "role": "Phased multi-step baseline fixes." },
+    { "from": "PRV", "to": "RR", "role": "Phased fixes across review clusters." },
+    { "from": "PRV", "to": "RF", "role": "Behavior-preserving structural refactors." },
+    { "from": "PRV", "to": "DR", "role": "Documentation and guideline updates." },
+    { "from": "PRV", "to": "EPE", "role": "Cross-cluster or bug fix planning." },
+    { "from": "PRV", "to": "SG", "role": "High-risk ordered fixes." },
+    { "from": "PS", "to": "DC", "label": "Unfinished drift", "role": "Hands off unfinished work-in-progress diff patterns." },
+    { "from": "DC", "to": "EPE", "label": "Requires planning", "role": "Escalates complex continuation patterns to planning." }
+  ]
+}

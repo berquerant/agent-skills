@@ -1,0 +1,151 @@
+{
+  "id": "interop-planning-execution",
+  "kind": "flowchart",
+  "direction": "TD",
+  "target": "docs/skill-interoperability.md",
+  "marker": "diagram:interop-planning-execution",
+  "nodes": [
+    {
+      "id": "EPE",
+      "label": "explore-plan-execute",
+      "description": "Structured exploration, planning, and execution (standard and scrutinize modes)."
+    },
+    {
+      "id": "GW",
+      "label": "git-worktree",
+      "description": "Branch isolation under .git-worktree/ or WORKTREE_ROOT."
+    },
+    {
+      "id": "CRW",
+      "label": "cross-repo-worktree",
+      "description": "Stages external repositories under .git-worktree/_external/."
+    },
+    {
+      "id": "TDP",
+      "label": "task-dependency-pipeline",
+      "description": "DAG modeling and cooperative idle-wait scheduling."
+    },
+    {
+      "id": "SG",
+      "label": "step-gate",
+      "description": "Incremental step-by-step execution with explicit approval gates."
+    },
+    {
+      "id": "PACE",
+      "label": "edit-paced-execution",
+      "description": "Monitors tool-call and edit pacing to prevent silent loops."
+    },
+    {
+      "id": "CPL",
+      "label": "checkpoint-log",
+      "description": "Append-only UUIDv7 milestone ledger for rapid recovery."
+    },
+    {
+      "id": "CS",
+      "label": "command-snippet",
+      "description": "Extracts complex shell commands into parameterized snippet scripts."
+    },
+    {
+      "id": "CC",
+      "label": "command-cache",
+      "description": "TTL-scoped MCP cache for idempotent remote read-only fetches."
+    },
+    {
+      "id": "SNR",
+      "label": "snippet-review",
+      "description": "Audits script intelligibility, complexity, and safety."
+    },
+    {
+      "id": "UN",
+      "label": "user-notification",
+      "description": "Dispatches completion, attention, and preceding elevated-action alerts."
+    },
+    {
+      "id": "UserApproval",
+      "label": "User Sign-Off",
+      "shape": "stadium",
+      "description": "Explicit user approval before executing planned mutations."
+    }
+  ],
+  "subgroups": [
+    {
+      "id": "PlanningLayer",
+      "title": "Planning & Risk Assessment",
+      "nodes": ["EPE", "GW", "CRW", "TDP"]
+    },
+    {
+      "id": "ExecutionLayer",
+      "title": "Incremental Execution & Guards",
+      "nodes": ["SG", "PACE", "CPL", "CS", "CC", "SNR"]
+    },
+    {
+      "id": "UserGate",
+      "title": "User Interaction",
+      "nodes": ["UN", "UserApproval"]
+    }
+  ],
+  "edges": [
+    {
+      "from": "GW",
+      "to": "EPE",
+      "style": "dotted",
+      "label": "Isolated worktree",
+      "role": "Provides an isolated branch worktree for exploration and execution."
+    },
+    {
+      "from": "EPE",
+      "to": "TDP",
+      "style": "dotted",
+      "label": "Parallel / idle wait",
+      "role": "Hands off independent branches or async waits to DAG scheduling."
+    },
+    {
+      "from": "EPE",
+      "to": "UserApproval",
+      "label": "Proposes plan",
+      "role": "Presents the standard or scrutinized plan for user sign-off."
+    },
+    {
+      "from": "TDP",
+      "to": "UserApproval",
+      "label": "Topological schedule",
+      "role": "Submits ordered parallel execution waves for approval."
+    },
+    {
+      "from": "UserApproval",
+      "to": "SG",
+      "label": "Plan approved",
+      "role": "Triggers step-gated execution after explicit user approval."
+    },
+    {
+      "from": "SG",
+      "to": "PACE",
+      "label": "Step execution",
+      "role": "Monitors tool-call and elapsed-time pacing during each step."
+    },
+    {
+      "from": "SG",
+      "to": "CPL",
+      "label": "Records milestones",
+      "role": "Appends verified outcomes and decisions to checkpoint-log."
+    },
+    {
+      "from": "SG",
+      "to": "CS",
+      "label": "Complex shell",
+      "role": "Extracts multi-line or flagged commands into managed snippets."
+    },
+    {
+      "from": "CS",
+      "to": "SNR",
+      "label": "Audits complexity",
+      "role": "Audits snippet intelligibility and safety before execution."
+    },
+    {
+      "from": "SG",
+      "to": "UN",
+      "label": "Gate notification",
+      "role": "Notifies the user before pausing at an approval gate."
+    }
+  ]
+}

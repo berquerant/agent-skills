@@ -9,7 +9,7 @@ For high-level workflow narratives and sequential hand-off patterns, see [`skill
 - **Extraction Rules**:
   - **Skill → Skill**: Backticked skill names in prose (excluding YAML frontmatter and fenced code blocks) or direct Markdown links to `SKILL.md` across each skill's `SKILL.md` and local `references/`.
   - **Skill → MCP Tool / CLI**: Exact token matches for live tool names from `server.DefaultRegistry()` and `agent-skills-lint`.
-  - **Domain Categories**: Parsed directly from `AGENTS.md` (`## Skill Interoperability & Architecture`) and chunked automatically for readability.
+  - **Domain Categories**: Parsed directly from `AGENTS.md` (`## Skill Interoperability & Architecture`) and partitioned automatically within node/edge budgets.
   - **Original Reference Files**: Relative Markdown links resolving to source reference files under `skills/*/references/` and `.agent/skills/*/references/`.
 
 ## Pages

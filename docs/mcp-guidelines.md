@@ -11,7 +11,7 @@ Operational guidelines and architectural conventions for AI agents developing an
 - **External-Skill Portability for `agent-skills-lint`**:
   `agent-skills-lint` is designed to lint skills in external repositories that are not coupled to `agent-skills-mcp`. Default checks (A through K) must remain strictly specification-generic without hardcoding `agent-skills-mcp` tools, skill names, or repository-specific conventions; expose repository-specific rules strictly as opt-in flags backed by external declarative files (e.g., `--registration-doc`, `--protocol-rules=<path>`).
 - **Architecture Reference**:
-  For detailed multi-tier diagrams, component interactions, and lifecycle flows, see [architecture.md](architecture.md).
+  For detailed multi-tier diagrams, component interactions, and lifecycle flows, see [architecture.md](architecture.md). For diagram size budgets, JSON sources, and collapsible legend rules, see [diagram-guidelines.md](diagram-guidelines.md).
 - **Stdio Transport Integrity**:
   `stdout` is strictly reserved for JSON-RPC MCP messages. All server logging, operational traces, and diagnostic messages must go to `stderr` (e.g. via `env.Logger` in `internal/feature`). Never write arbitrary text to `stdout`.
 - **Offline-Only Operation (Zero Network Dependencies)**:
@@ -21,31 +21,61 @@ Operational guidelines and architectural conventions for AI agents developing an
 - **Strictly Typed Input Schemas & Compact Wire Payload (Invariant I10)**:
   Tool input (`In`) structs must define concrete, explicit Go types (never `any`, which breaks strict MCP clients such as Cursor). `feature.AddSafeToolWithMax` keeps concrete Go `Out` types for compile-time safety while registering `Out` as `any` with `mcp.AddTool` to omit bloated wire `outputSchema` (~50% `tools/list` savings) and emit JSON once via `TextContent`. List/get/resume tools default to compact payloads with opt-in flags for full history or verbose metadata.
 
+<!-- BEGIN GENERATED: diagram:mcp-module-scope -->
 ```mermaid
 flowchart TD
     subgraph Host ["Host AI Agent"]
         Agent["AI Agent / LLM Client"]
     end
-
     subgraph Server ["agent-skills-mcp (cmd/agent-skills-mcp)"]
         direction TB
-        Stdio["Stdio Transport (stdout / stderr)"]
-        Core["Server Core & Registry (internal/server, internal/feature)"]
-        Safe["SafeTool (Panic Catch & Max Output Cap)"]
-        Modules["Features: cache, task-dag, snippet-analyzer, snippet-manager, checkpoint, pace-guard, worktree"]
-        Guard["Guardrails: internal/guard, internal/store, internal/pathutil, internal/set, os.OpenRoot"]
-
-        Stdio --> Core --> Safe --> Modules --> Guard
+        Stdio["Stdio Transport"]
+        Core["Server Core & Registry"]
+        Safe["SafeTool Wrapper"]
+        Modules["Feature Modules"]
+        Guard["Guardrails & Store"]
     end
-
     subgraph Storage ["Local Storage (XDG / Container /data)"]
-        FS["Caches, Checkpoints & State"]
+        FS["Local Storage"]
     end
-
-    Agent -->|JSON-RPC Request| Stdio
+    Agent -->|"JSON-RPC Request"| Stdio
+    Stdio --> Core
+    Core --> Safe
+    Safe --> Modules
+    Modules --> Guard
     Guard --> FS
-    Stdio -->|JSON-RPC Response| Agent
+    Stdio -->|"JSON-RPC Response"| Agent
 ```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `Agent` | Host client sending JSON-RPC requests over stdio or Streamable HTTP. |
+| `Stdio` | Reserves stdout for JSON-RPC frames and writes diagnostics to stderr. |
+| `Core` | internal/server and internal/feature managing server setup and tool registration. |
+| `Safe` | Panic recovery, logging, and max output size enforcement. |
+| `Modules` | cache, task-dag, snippet-analyzer, snippet-manager, checkpoint, pace-guard, and worktree. |
+| `Guard` | internal/guard, internal/store, internal/pathutil, internal/set, and os.OpenRoot. |
+| `FS` | Caches, checkpoints, and state under XDG directories or container /data. |
+
+#### Edges
+
+| Source | Destination | Role |
+| --- | --- | --- |
+| `Agent` | `Stdio` | Host agent sends MCP tool call request over stdio. |
+| `Stdio` | `Core` | Forwards decoded request to the server core and registry. |
+| `Core` | `Safe` | Invokes the registered handler via SafeTool. |
+| `Safe` | `Modules` | Executes the target feature module logic. |
+| `Modules` | `Guard` | Validates boundaries and invokes atomic storage helpers. |
+| `Guard` | `FS` | Reads and writes state strictly inside os.OpenRoot. |
+| `Stdio` | `Agent` | Returns the formatted MCP JSON-RPC response. |
+
+</details>
+<!-- END GENERATED: diagram:mcp-module-scope -->
 
 ---
 
@@ -138,6 +168,7 @@ flowchart TD
   - `mise run check-skills` (`bin/check-skills.sh`)
   - `mise run check-skill-publish` (`gh skill publish --dry-run`; requires network & GitHub auth)
   - `mise run check-guidelines` (`bin/check-guidelines.sh`, enforcing `.mise.toml` ↔ `docs/mcp-guidelines.md` I4 parity, I5/I11 invariants, `AGENTS.md` ≤ 120 lines & ≤ 8 KiB, and SHA-pinned reusable workflows)
+  - `mise run diagrams:gen` / `mise run diagrams:diff` (generates Mermaid diagrams and collapsible legends from `docs/diagrams/*.json` via `go run ./cmd/gen-diagrams` and verifies zero drift and zero raw Mermaid blocks)
   - `mise run docs:gen` / `mise run docs:diff` (regenerates `docs/reference-graph/` and synced Mermaid blocks in `docs/architecture.md` and `docs/skill-interoperability.md` via `go run ./cmd/gen-docs` and verifies zero drift)
   - `mise run mcp:build` (`go build` for `bin/agent-skills`, `bin/agent-skills-mcp`, and `bin/agent-skills-lint`)
   - `mise run mcp:test` (`go test -cover -race ./...`)
@@ -167,7 +198,7 @@ Every Go package (`cmd/*`, `internal/*`, and `e2e`) must maintain paired package
     1. `# <package>` + 1–2 sentence summary
     2. `## Responsibilities`
     3. `## Registered MCP Tools` / `## Subcommands` / `## Key Exported API`
-    4. `## Architecture & Storage` *(optional; recommended with a Mermaid `stateDiagram-v2` or directory tree for stateful packages)*
+    4. `## Architecture & Storage` *(optional; recommended with a generated Mermaid `stateDiagram-v2` per [diagram-guidelines.md](diagram-guidelines.md) or directory tree for stateful packages)*
     5. `## Invariants & Security Boundaries`
     6. `## File Layout` *(table with relative Markdown links to files in the package)*
     7. `## Testing`

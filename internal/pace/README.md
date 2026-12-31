@@ -23,6 +23,7 @@ Implements the `pace-guard` MCP feature for edit-paced execution tracking, non-e
 
 ## Architecture & Storage
 
+<!-- BEGIN GENERATED: diagram:pace-state -->
 ```mermaid
 stateDiagram-v2
     [*] --> OK : pace_start
@@ -30,6 +31,28 @@ stateDiagram-v2
     OK --> EXCEEDED : time / call limit or 3 cyclic failures
     EXCEEDED --> OK : pace_reset (after user direction)
 ```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### States
+
+| State | Description |
+| --- | --- |
+| `OK` | Execution is within configured time, call, and cyclic-failure budgets. |
+| `EXCEEDED` | Execution is paused after exceeding time/call limits or 3 consecutive cyclic failures. |
+
+#### Transitions
+
+| From | To | Trigger & Role |
+| --- | --- | --- |
+| `[*]` | `OK` | Initializes a new pacing session in the OK state. |
+| `OK` | `OK` | Records progress; edit ticks reset the non-edit call and timer baseline. |
+| `OK` | `EXCEEDED` | Halts autonomous execution until the user provides direction. |
+| `EXCEEDED` | `OK` | Resets timers and counters after explicit user direction. |
+
+</details>
+<!-- END GENERATED: diagram:pace-state -->
 
 ## Invariants & Security Boundaries
 

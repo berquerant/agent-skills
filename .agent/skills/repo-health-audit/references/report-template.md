@@ -32,7 +32,7 @@ Use this template when compiling Step 4 reports for `repo-health-audit` (persist
 | Non-mutating `docs/mcp.md` diff | `PASS` / `FAIL` / `SKIPPED` | `<diff status>` |
 | *(Add `thorough` gates as executed)* | | |
 
-## 2. Cross-Artifact Invariant Matrix (I1–I11)
+## 2. Cross-Artifact Invariant Matrix (I1–I12)
 
 | ID | Invariant | Verdict | Evidence |
 |---|---|---|---|
@@ -47,6 +47,7 @@ Use this template when compiling Step 4 reports for `repo-health-audit` (persist
 | I9 | Token & Progressive-Disclosure Budgets | `PASS` / `WARN` / `FAIL` / `N/A` | `<file:line citations>` |
 | I10 | MCP Schema & Runtime Output Compactness | `PASS` / `WARN` / `FAIL` / `N/A` | `<file:line citations>` |
 | I11 | Non-Mutating Gates & Dynamic Parity | `PASS` / `WARN` / `FAIL` / `N/A` | `<file:line citations>` |
+| I12 | Diagram JSON SSoT, Budgets & No Raw Mermaid | `PASS` / `WARN` / `FAIL` / `N/A` | `<file:line citations>` |
 
 ## 3. Domain × Pillar Summary
 
@@ -61,7 +62,7 @@ Use this template when compiling Step 4 reports for `repo-health-audit` (persist
 
 ### `<FINDING-ID>` `[F|W|I]` `<Short Title>`
 - **Domain / Pillar**: `<skills|mcp|lint|guidelines>` / `<maintainability|functionality|robustness|efficiency>`
-- **Invariant**: `<I1–I11 or None>`
+- **Invariant**: `<I1–I12 or None>`
 - **Evidence**: `<clickable Markdown link(s) with line ranges>`
 - **Observation**: `<factual description of the drift, gap, or defect>`
 - **Impact**: `<concrete risk to maintainability, functionality, or robustness>`

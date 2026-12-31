@@ -1,6 +1,6 @@
-# Cross-Artifact Consistency Invariants (I1–I11)
+# Cross-Artifact Consistency Invariants (I1–I12)
 
-These eleven repository-specific invariants form the core of `repo-health-audit`. Evaluate every applicable invariant against actual repository files and record a verdict (`PASS`, `FAIL`, `WARN`, or `N/A`) with `file:line` evidence.
+These twelve repository-specific invariants form the core of `repo-health-audit`. Evaluate every applicable invariant against actual repository files and record a verdict (`PASS`, `FAIL`, `WARN`, or `N/A`) with `file:line` evidence.
 
 ---
 
@@ -19,6 +19,7 @@ These eleven repository-specific invariants form the core of `repo-health-audit`
 | **I9** | **Token & Progressive-Disclosure Budgets**: Always-loaded docs, `SKILL.md` files, and generated Markdown enforce both line and byte/char budgets, with on-demand reference loading cues. | `AGENTS.md`, `bin/check-guidelines.sh`, `internal/skilllint/checks_meta.go`, `docs/reference-graph/*` | `[W]` (budget pressure or eager-load phrasing) / `[F]` (hard cap exceeded) | `yes` |
 | **I10** | **MCP Schema & Runtime Output Compactness**: Serialized `tools/list` size stays within budget and list/get/resume tools default to compact payloads without duplicated history or static prose. | `internal/feature/safetool.go`, `internal/server/schema_test.go`, `internal/snippetmgr/`, `internal/checkpoint/`, `internal/pace/` | `[W]` (payload bloat) / `[F]` (wire budget exceeded) | `yes` (`tools/list` byte test) |
 | **I11** | **Non-Mutating Verification Gates & Dynamic Parity**: Every `*diff*` / `check*` task leaves tracked files untouched and I4 task lists derive dynamically from `.mise.toml`. | `.mise.toml`, `bin/check-guidelines.sh`, `cmd/gen-docs` (`--check`), `bin/mcp-readme.sh` | `[F]` (check/diff mutates tracked files) / `[W]` (hardcoded task list) | `yes` |
+| **I12** | **Diagram JSON SSoT, Size/Label Budgets & No Raw Mermaid**: In-scope docs (excluding `skills/`, `.agent/skills/`, `.agents/skills/`) contain zero raw ` ```mermaid ` blocks; static diagrams derive from `docs/diagrams/*.json` via `cmd/gen-diagrams` and dynamic graphs build via `internal/diagram`, all passing node/edge/label budgets with collapsible legend tables. | `docs/diagram-guidelines.md`, `docs/diagrams/*.json`, `internal/diagram/*`, `cmd/gen-diagrams/*`, `internal/refgraph/*`, `mise run diagrams:diff`, `mise run docs:diff` | `[F]` (raw Mermaid, drift, or budget violation) / `[W]` (guideline lag) | `yes` (`mise run diagrams:diff`, `mise run docs:diff`) |
 
 ---
 

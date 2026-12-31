@@ -1,0 +1,78 @@
+{
+  "id": "interop-meta-lifecycle-a",
+  "kind": "flowchart",
+  "direction": "LR",
+  "target": "docs/skill-interoperability.md",
+  "marker": "diagram:interop-meta-lifecycle-a",
+  "nodes": [
+    {
+      "id": "SC",
+      "label": "skill-creator",
+      "description": "Scaffolds new agent skills adhering to the repository spec."
+    },
+    {
+      "id": "SR",
+      "label": "skill-review",
+      "description": "Read-only skill audit covering checks A–L."
+    },
+    {
+      "id": "AR",
+      "label": "agent-retrospective",
+      "description": "Mines session transcripts to propose skills, snippets, and rule updates."
+    },
+    {
+      "id": "MC",
+      "label": "mcp-creator",
+      "description": "Scaffolds new MCP server projects."
+    },
+    {
+      "id": "RR",
+      "label": "review-remediation",
+      "description": "Phased fixes for multi-finding review results."
+    },
+    {
+      "id": "SG",
+      "label": "step-gate",
+      "description": "Step-by-step approval-gated execution."
+    },
+    {
+      "id": "RF",
+      "label": "refactor",
+      "description": "Structural behavior-preserving refactoring."
+    },
+    {
+      "id": "DR",
+      "label": "doc-refactor",
+      "description": "Skill documentation and rubric polish."
+    },
+    {
+      "id": "CS",
+      "label": "command-snippet",
+      "description": "Parameterizes repeated or complex shell commands."
+    }
+  ],
+  "subgroups": [
+    {
+      "id": "MetaA",
+      "title": "Authoring & Mining (1/2)",
+      "nodes": ["SC", "SR", "AR", "MC"]
+    },
+    {
+      "id": "TargetsA",
+      "title": "Remediation Hand-offs",
+      "nodes": ["RR", "SG", "RF", "DR", "CS"]
+    }
+  ],
+  "edges": [
+    { "from": "SC", "to": "SR", "label": "Validates new skill", "role": "Validates newly scaffolded skills against specification checks." },
+    { "from": "SR", "to": "SC", "style": "dotted", "label": "Shared spec/checks", "role": "Shares skill specification and automated check criteria." },
+    { "from": "SR", "to": "RR", "role": "Phased multi-finding skill fixes." },
+    { "from": "SR", "to": "SG", "role": "Suggests step-gated skill fixes." },
+    { "from": "SR", "to": "RF", "role": "Suggests structural skill cleanups." },
+    { "from": "SR", "to": "DR", "role": "Suggests documentation refinement." },
+    { "from": "AR", "to": "SC", "label": "Proposes skills", "role": "Proposes new skills extracted from recurring patterns." },
+    { "from": "AR", "to": "CS", "label": "Proposes snippets", "role": "Proposes reusable parameterized command snippets." },
+    { "from": "AR", "to": "DR", "label": "Proposes doc fixes", "role": "Proposes documentation or reference refinements." },
+    { "from": "MC", "to": "SG", "style": "dotted", "label": "Server audit/plan", "role": "Hands off new MCP server verification and planning." }
+  ]
+}

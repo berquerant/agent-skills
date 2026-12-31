@@ -1,0 +1,100 @@
+{
+  "id": "interop-audit-handoffs-a",
+  "kind": "flowchart",
+  "direction": "LR",
+  "target": "docs/skill-interoperability.md",
+  "marker": "diagram:interop-audit-handoffs-a",
+  "nodes": [
+    {
+      "id": "DOC",
+      "label": "doctor",
+      "description": "Mode-selectable health checkup."
+    },
+    {
+      "id": "EI",
+      "label": "evidentiary-inquiry",
+      "description": "Evidence-backed factual inquiry."
+    },
+    {
+      "id": "OE",
+      "label": "oss-evaluation",
+      "description": "External tool/OSS evaluation."
+    },
+    {
+      "id": "CR",
+      "label": "code-review",
+      "description": "Read-only code & security review."
+    },
+    {
+      "id": "DCR",
+      "label": "doc-review",
+      "description": "Read-only documentation review."
+    },
+    {
+      "id": "RR",
+      "label": "review-remediation",
+      "description": "Phased multi-finding fixes with holistic diff review."
+    },
+    {
+      "id": "RF",
+      "label": "refactor",
+      "description": "Behavior-preserving code cleanups."
+    },
+    {
+      "id": "DR",
+      "label": "doc-refactor",
+      "description": "Documentation refinement with zero code changes."
+    },
+    {
+      "id": "SW",
+      "label": "structured-writing",
+      "description": "Drafts new docs, RFCs, and ADRs from scratch."
+    },
+    {
+      "id": "RD",
+      "label": "review-discussion",
+      "description": "Drafts and resolves PR/MR review comments."
+    },
+    {
+      "id": "EPE",
+      "label": "explore-plan-execute",
+      "description": "Structured planning and approval gate."
+    },
+    {
+      "id": "SG",
+      "label": "step-gate",
+      "description": "Step-by-step approval-gated execution."
+    }
+  ],
+  "subgroups": [
+    {
+      "id": "AuditA",
+      "title": "Audit & Inquiry Sources (1/2)",
+      "nodes": ["DOC", "EI", "OE", "CR", "DCR"]
+    },
+    {
+      "id": "TargetsA",
+      "title": "Remediation & Planning Targets",
+      "nodes": ["RR", "RF", "DR", "SW", "RD", "EPE", "SG"]
+    }
+  ],
+  "edges": [
+    { "from": "DOC", "to": "RR", "role": "Phased multi-finding fixes across categories." },
+    { "from": "DOC", "to": "EPE", "role": "Proposes bug or security fix plans." },
+    { "from": "DOC", "to": "RF", "role": "Proposes focused behavior-preserving refactors." },
+    { "from": "DOC", "to": "DR", "role": "Proposes documentation polish." },
+    { "from": "EI", "to": "RF", "role": "Recommends structural remediation." },
+    { "from": "EI", "to": "DR", "role": "Recommends documentation remediation." },
+    { "from": "EI", "to": "SG", "role": "Recommends step-gated planned fix." },
+    { "from": "OE", "to": "EPE", "role": "Plans adoption or upgrade rollout." },
+    { "from": "OE", "to": "SW", "role": "Drafts ADR or adoption proposal." },
+    { "from": "CR", "to": "RR", "role": "Phased fixes for multi-finding code reviews." },
+    { "from": "CR", "to": "RD", "role": "Suggests PR/MR comment resolutions." },
+    { "from": "CR", "to": "DR", "role": "Suggests documentation clarity improvements." },
+    { "from": "CR", "to": "RF", "role": "Suggests focused code refactoring." },
+    { "from": "DCR", "to": "RR", "role": "Phased fixes for documentation review findings." },
+    { "from": "DCR", "to": "DR", "role": "Proposes targeted document refinement." },
+    { "from": "DCR", "to": "SW", "role": "Drafts missing documentation from scratch." },
+    { "from": "DCR", "to": "RD", "role": "Suggests review comment discussions." }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "taskdag-state",
+  "kind": "stateDiagram-v2",
+  "target": "internal/taskdag/README.md",
+  "marker": "diagram:taskdag-state",
+  "nodes": [
+    {
+      "id": "BLOCKED",
+      "description": "Waiting on one or more incomplete upstream dependency tasks."
+    },
+    {
+      "id": "READY",
+      "description": "All upstream tasks completed; eligible for execution."
+    },
+    {
+      "id": "RUNNING",
+      "description": "Currently executing (holds exclusive lock on its resource key, if any)."
+    },
+    {
+      "id": "WAITING",
+      "description": "Paused on an external asynchronous condition (e.g., CI/build) with next_poll_at."
+    },
+    {
+      "id": "COMPLETED",
+      "description": "Successfully finished; unblocks downstream dependents."
+    },
+    {
+      "id": "HALTED",
+      "description": "Stopped due to an error, blocker, or external failure."
+    }
+  ],
+  "edges": [
+    {
+      "from": "[*]",
+      "to": "BLOCKED",
+      "label": "upstream pending",
+      "role": "Initial state when a task has incomplete upstream dependencies."
+    },
+    {
+      "from": "[*]",
+      "to": "READY",
+      "label": "no pending upstream",
+      "role": "Initial state when a task has no pending upstream dependencies."
+    },
+    {
+      "from": "BLOCKED",
+      "to": "READY",
+      "label": "all upstream COMPLETED",
+      "role": "Promotes task once every upstream dependency completes."
+    },
+    {
+      "from": "READY",
+      "to": "RUNNING",
+      "label": "dag_transition",
+      "role": "Starts executing the task and acquires any declared resource lock."
+    },
+    {
+      "from": "RUNNING",
+      "to": "WAITING",
+      "label": "async wait (next_poll_at)",
+      "role": "Transitions to non-blocking wait while external work runs."
+    },
+    {
+      "from": "WAITING",
+      "to": "READY",
+      "label": "cooldown elapsed / retry",
+      "role": "Returns task to READY queue for retry or re-scheduling."
+    },
+    {
+      "from": "WAITING",
+      "to": "RUNNING",
+      "label": "resume poll / execute",
+      "role": "Resumes polling or execution after wait condition."
+    },
+    {
+      "from": "WAITING",
+      "to": "COMPLETED",
+      "label": "external check passed",
+      "role": "Marks task completed directly when the external check succeeds."
+    },
+    {
+      "from": "RUNNING",
+      "to": "COMPLETED",
+      "label": "finished",
+      "role": "Completes task after finishing execution."
+    },
+    {
+      "from": "READY",
+      "to": "HALTED",
+      "label": "error / blocker",
+      "role": "Halts task due to a precondition blocker or error."
+    },
+    {
+      "from": "RUNNING",
+      "to": "HALTED",
+      "label": "error / blocker",
+      "role": "Halts task due to an execution error or blocker."
+    },
+    {
+      "from": "WAITING",
+      "to": "HALTED",
+      "label": "external failure",
+      "role": "Halts task when an external async check fails."
+    }
+  ]
+}
