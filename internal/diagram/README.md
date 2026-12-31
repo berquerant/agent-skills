@@ -5,8 +5,8 @@ Shared specification model, budget validator, Mermaid and collapsible legend ren
 ## Responsibilities
 
 - Decode JSON diagram specifications strictly (`DisallowUnknownFields`, no trailing JSON tokens) within `os.OpenRoot`.
-- Validate node counts, edge counts, edge-label counts/lengths, forbidden `<br/>` tags in edge labels, duplicate IDs, and dangling endpoints using a single set of budget constants.
-- Render `flowchart`, `stateDiagram-v2`, `sequenceDiagram`, and `classDiagram` blocks paired with collapsible `<details>` legend tables (with a mandatory blank line after `</summary>`).
+- Validate node counts, edge counts, edge-label counts/lengths, forbidden `<br/>` tags in edge labels, duplicate IDs, dangling endpoints, non-empty subgroup titles, descriptions on edge-referenced subgroups, and unique legend display names using a single set of budget constants.
+- Render `flowchart`, `stateDiagram-v2`, `sequenceDiagram`, and `classDiagram` blocks paired with collapsible `<details>` legend tables (with a mandatory blank line after `</summary>`) whose entity and endpoint columns match the rendered Mermaid display names.
 - Synchronize `<!-- BEGIN/END GENERATED: <marker> -->` blocks fail-fast and detect raw ` ```mermaid ` fences outside generated blocks.
 
 ## Key Exported API
@@ -31,6 +31,7 @@ Shared specification model, budget validator, Mermaid and collapsible legend ren
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`spec.go`](spec.go) | Diagram spec structs and strict JSON decoders. |
 | [`validate.go`](validate.go) | Size/label budget constants and structural validators. |
+| [`display.go`](display.go) | Shared display-name resolution, subgroup edge detection, and GFM code-span formatting helpers. |
 | [`render.go`](render.go) | Mermaid and `<details>` legend table renderers. |
 | [`sync.go`](sync.go) | Marker synchronization and raw-Mermaid scanner. |
 | [`diagram_test.go`](diagram_test.go) | Table-driven unit tests for decode, validate, render, sync, and scan. |

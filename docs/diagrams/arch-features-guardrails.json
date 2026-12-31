@@ -70,6 +70,7 @@
     {
       "id": "Features",
       "title": "3. Modular Feature Domain",
+      "description": "Layer 3 MCP feature modules sharing guardrails, storage, and utility packages.",
       "nodes": ["F_Cache", "F_TaskDAG", "F_Snippet", "F_SnippetMgr", "F_Checkpoint", "F_Pace", "F_Worktree"]
     },
     {

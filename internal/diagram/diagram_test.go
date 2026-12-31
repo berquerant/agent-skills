@@ -91,7 +91,7 @@ func TestValidateBudgetsAndEndpoints(t *testing.T) {
 				ID:        "sg-ok",
 				Kind:      diagram.KindFlowchart,
 				Nodes:     makeNodes(3),
-				Subgroups: []diagram.Subgroup{{ID: "G1", Title: "Group 1", Nodes: []string{"N1", "N2"}}},
+				Subgroups: []diagram.Subgroup{{ID: "G1", Title: "Group 1", Description: "Target group", Nodes: []string{"N1", "N2"}}},
 				Edges:     []diagram.Edge{{From: "N0", To: "G1", Label: "calls", Description: "Calls group"}},
 			},
 		},
@@ -129,6 +129,40 @@ func TestValidateBudgetsAndEndpoints(t *testing.T) {
 				Edges: []diagram.Edge{{From: "N0", To: "N1", Label: "a<br/>b", Description: "r"}},
 			},
 			wantErr: "<br/>",
+		},
+	})
+}
+
+func TestValidateDisplayNamesAndSubgroups(t *testing.T) {
+	assertValidateCases(t, []struct {
+		name    string
+		spec    *diagram.Spec
+		wantErr string
+	}{
+		{
+			name:    "subgroup missing title rejected",
+			spec:    &diagram.Spec{ID: "sg-no-title", Kind: diagram.KindFlowchart, Nodes: makeNodes(2), Subgroups: []diagram.Subgroup{{ID: "G1", Nodes: []string{"N1"}}}},
+			wantErr: "title is required",
+		},
+		{
+			name:    "edge-referenced subgroup missing description rejected",
+			spec:    &diagram.Spec{ID: "sg-no-desc", Kind: diagram.KindFlowchart, Nodes: makeNodes(2), Subgroups: []diagram.Subgroup{{ID: "G1", Title: "Group 1", Nodes: []string{"N1"}}}, Edges: []diagram.Edge{{From: "N0", To: "G1", Description: "Calls group"}}},
+			wantErr: "requires a description",
+		},
+		{
+			name:    "duplicate legend display name rejected",
+			spec:    &diagram.Spec{ID: "dup-display", Kind: diagram.KindFlowchart, Nodes: []diagram.Node{{ID: "A", Label: "Worker<br/>Node", Description: "first"}, {ID: "B", Label: "Worker Node", Description: "second"}}},
+			wantErr: "duplicate legend display name",
+		},
+		{
+			name:    "node and referenced subgroup display name collision rejected",
+			spec:    &diagram.Spec{ID: "dup-sg-display", Kind: diagram.KindFlowchart, Nodes: []diagram.Node{{ID: "A", Label: "Shared", Description: "a"}, {ID: "B", Description: "b"}}, Subgroups: []diagram.Subgroup{{ID: "G1", Title: "Shared", Description: "g", Nodes: []string{"B"}}}, Edges: []diagram.Edge{{From: "A", To: "G1", Description: "links"}}},
+			wantErr: "duplicate legend display name",
+		},
+		{
+			name:    "state diagram display name matching terminal marker rejected",
+			spec:    &diagram.Spec{ID: "state-terminal-collision", Kind: diagram.KindStateV2, Nodes: []diagram.Node{{ID: "START", Label: "[*]", Description: "bad"}}},
+			wantErr: "conflicts with state terminal marker",
 		},
 	})
 }
@@ -180,45 +214,93 @@ func TestValidateKindsAndDangling(t *testing.T) {
 	})
 }
 
-func TestRenderFormatsLegendWithBlankLine(t *testing.T) {
-	tests := []struct {
-		name string
-		spec *diagram.Spec
-		want []string
-	}{
+type renderLegendCase struct {
+	name      string
+	spec      *diagram.Spec
+	want      []string
+	notInBody []string
+}
+
+func renderLegendFlowAndStateCases() []renderLegendCase {
+	return []renderLegendCase{
 		{
-			name: "flowchart",
+			name: "flowchart uses display names for nodes and subgroups",
 			spec: &diagram.Spec{
-				ID:    "fc",
-				Kind:  diagram.KindFlowchart,
-				Nodes: []diagram.Node{{ID: "A", Description: "Alpha"}, {ID: "B", Description: "Beta|pipe"}},
-				Edges: []diagram.Edge{{From: "A", To: "B", Label: "calls", Description: "Invokes B"}},
+				ID:   "fc",
+				Kind: diagram.KindFlowchart,
+				Nodes: []diagram.Node{
+					{ID: "A", Label: "Alpha Node", Description: "Alpha"},
+					{ID: "B", Label: "Beta|Node", Description: "Beta|pipe"},
+					{ID: "C", Label: "Gamma<br/>`Tick`", Description: "Gamma"},
+				},
+				Subgroups: []diagram.Subgroup{{ID: "G1", Title: "Target Group", Description: "Holds targets", Nodes: []string{"B", "C"}}},
+				Edges: []diagram.Edge{
+					{From: "A", To: "G1", Label: "calls", Description: "Invokes group"},
+					{From: "B", To: "C", Description: "Links B to C"},
+				},
 			},
-			want: []string{"```mermaid\nflowchart TD", "<summary>Diagram Legend (Nodes & Edges)</summary>\n\n#### Nodes", `Beta\|pipe`, "#### Edges"},
+			want: []string{
+				"```mermaid\nflowchart TD",
+				"<summary>Diagram Legend (Nodes & Edges)</summary>\n\n#### Nodes",
+				"| `Alpha Node` | Alpha |",
+				"| `Beta\\|Node` | Beta\\|pipe |",
+				"| `` Gamma `Tick` `` | Gamma |",
+				"| `Target Group` *(group)* | Holds targets |",
+				"| `Alpha Node` | `Target Group` | Invokes group |",
+				"| `Beta\\|Node` | `` Gamma `Tick` `` | Links B to C |",
+			},
+			notInBody: []string{"| `A` |", "| `B` |", "| `C` |", "| `G1` |"},
 		},
 		{
-			name: "sequence",
+			name: "state uses label alias and legend display name",
+			spec: &diagram.Spec{
+				ID:    "st",
+				Kind:  diagram.KindStateV2,
+				Nodes: []diagram.Node{{ID: "IDLE", Label: "Idle State", Description: "Waiting"}},
+				Edges: []diagram.Edge{{From: "[*]", To: "IDLE", Label: "boot", Description: "Starts"}},
+			},
+			want:      []string{`state "Idle State" as IDLE`, "| `Idle State` | Waiting |", "| `[*]` | `Idle State` | Starts |"},
+			notInBody: []string{"| `IDLE` |"},
+		},
+	}
+}
+
+func renderLegendSeqAndClassCases() []renderLegendCase {
+	return []renderLegendCase{
+		{
+			name: "sequence uses participant labels in legend",
 			spec: &diagram.Spec{
 				ID:         "seq",
 				Kind:       diagram.KindSequence,
 				Autonumber: true,
-				Nodes:      []diagram.Node{{ID: "A", Description: "User", Kind: "actor"}, {ID: "B", Description: "Server"}},
-				Steps:      []diagram.SeqStep{{Type: "message", From: "A", To: "B", Arrow: "->>", Label: "req", Description: "Send request"}},
+				Nodes: []diagram.Node{
+					{ID: "A", Label: "Host User", Description: "User", Kind: "actor"},
+					{ID: "B", Label: "MCP Server", Description: "Server"},
+				},
+				Steps: []diagram.SeqStep{{Type: "message", From: "A", To: "B", Arrow: "->>", Label: "req", Description: "Send request"}},
 			},
-			want: []string{"sequenceDiagram\n    autonumber", "#### Participants", "| # | From | To | Description |", "| 1 | `A` | `B` | Send request |"},
+			want:      []string{"sequenceDiagram\n    autonumber", "actor A as Host User", "#### Participants", "| `Host User` | User |", "| # | From | To | Description |", "| 1 | `Host User` | `MCP Server` | Send request |"},
+			notInBody: []string{"| `A` |", "| `B` |"},
 		},
 		{
-			name: "class",
+			name: "class uses label alias and legend display name",
 			spec: &diagram.Spec{
-				ID:    "cls",
-				Kind:  diagram.KindClass,
-				Nodes: []diagram.Node{{ID: "Feature", Stereotype: "interface", Description: "Base interface", Members: []string{"+Name() string"}}, {ID: "Cache", Description: "Cache feature"}},
+				ID:   "cls",
+				Kind: diagram.KindClass,
+				Nodes: []diagram.Node{
+					{ID: "Feature", Stereotype: "interface", Description: "Base interface", Members: []string{"+Name() string"}},
+					{ID: "Cache", Label: "Cache Module", Description: "Cache feature"},
+				},
 				Edges: []diagram.Edge{{From: "Feature", To: "Cache", Description: "Implements Feature"}},
 			},
-			want: []string{"classDiagram", "Feature <|.. Cache", "#### Classes", "#### Relations"},
+			want:      []string{"classDiagram", `class Cache["Cache Module"] {`, "Feature <|.. Cache", "#### Classes", "| `Cache Module` | Cache feature |", "#### Relations", "| `Feature` | `Cache Module` | Implements Feature |"},
+			notInBody: []string{"| `Cache` |"},
 		},
 	}
+}
 
+func TestRenderFormatsLegendWithBlankLine(t *testing.T) {
+	tests := append(renderLegendFlowAndStateCases(), renderLegendSeqAndClassCases()...)
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			out, err := diagram.Render(tc.spec)
@@ -228,6 +310,12 @@ func TestRenderFormatsLegendWithBlankLine(t *testing.T) {
 			for _, sub := range tc.want {
 				if !strings.Contains(out, sub) {
 					t.Errorf("missing %q in output:\n%s", sub, out)
+				}
+			}
+			_, legend, _ := strings.Cut(out, "<details>")
+			for _, bad := range tc.notInBody {
+				if strings.Contains(legend, bad) {
+					t.Errorf("unexpected raw ID %q in legend:\n%s", bad, legend)
 				}
 			}
 		})

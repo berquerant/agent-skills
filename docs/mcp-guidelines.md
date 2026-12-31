@@ -54,25 +54,25 @@ flowchart TD
 
 | Node | Description |
 | --- | --- |
-| `Agent` | Host client sending JSON-RPC requests over stdio or Streamable HTTP. |
-| `Stdio` | Reserves stdout for JSON-RPC frames and writes diagnostics to stderr. |
-| `Core` | internal/server and internal/feature managing server setup and tool registration. |
-| `Safe` | Panic recovery, logging, and max output size enforcement. |
-| `Modules` | cache, task-dag, snippet-analyzer, snippet-manager, checkpoint, pace-guard, and worktree. |
-| `Guard` | internal/guard, internal/store, internal/pathutil, internal/set, and os.OpenRoot. |
-| `FS` | Caches, checkpoints, and state under XDG directories or container /data. |
+| `AI Agent / LLM Client` | Host client sending JSON-RPC requests over stdio or Streamable HTTP. |
+| `Stdio Transport` | Reserves stdout for JSON-RPC frames and writes diagnostics to stderr. |
+| `Server Core & Registry` | internal/server and internal/feature managing server setup and tool registration. |
+| `SafeTool Wrapper` | Panic recovery, logging, and max output size enforcement. |
+| `Feature Modules` | cache, task-dag, snippet-analyzer, snippet-manager, checkpoint, pace-guard, and worktree. |
+| `Guardrails & Store` | internal/guard, internal/store, internal/pathutil, internal/set, and os.OpenRoot. |
+| `Local Storage` | Caches, checkpoints, and state under XDG directories or container /data. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `Agent` | `Stdio` | Host agent sends MCP tool call request over stdio. |
-| `Stdio` | `Core` | Forwards decoded request to the server core and registry. |
-| `Core` | `Safe` | Invokes the registered handler via SafeTool. |
-| `Safe` | `Modules` | Executes the target feature module logic. |
-| `Modules` | `Guard` | Validates boundaries and invokes atomic storage helpers. |
-| `Guard` | `FS` | Reads and writes state strictly inside os.OpenRoot. |
-| `Stdio` | `Agent` | Returns the formatted MCP JSON-RPC response. |
+| `AI Agent / LLM Client` | `Stdio Transport` | Host agent sends MCP tool call request over stdio. |
+| `Stdio Transport` | `Server Core & Registry` | Forwards decoded request to the server core and registry. |
+| `Server Core & Registry` | `SafeTool Wrapper` | Invokes the registered handler via SafeTool. |
+| `SafeTool Wrapper` | `Feature Modules` | Executes the target feature module logic. |
+| `Feature Modules` | `Guardrails & Store` | Validates boundaries and invokes atomic storage helpers. |
+| `Guardrails & Store` | `Local Storage` | Reads and writes state strictly inside os.OpenRoot. |
+| `Stdio Transport` | `AI Agent / LLM Client` | Returns the formatted MCP JSON-RPC response. |
 
 </details>
 <!-- END GENERATED: diagram:mcp-module-scope -->
