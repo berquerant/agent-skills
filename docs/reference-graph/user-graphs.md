@@ -2206,7 +2206,7 @@ flowchart LR
 
 </details>
 
-### Dedicated Feature Tools & Standalone CLI (1/3)
+### Dedicated Feature Tools & Standalone CLI (1/4)
 
 ```mermaid
 flowchart LR
@@ -2289,7 +2289,7 @@ flowchart LR
 
 </details>
 
-### Dedicated Feature Tools & Standalone CLI (2/3)
+### Dedicated Feature Tools & Standalone CLI (2/4)
 
 ```mermaid
 flowchart LR
@@ -2372,11 +2372,12 @@ flowchart LR
 
 </details>
 
-### Dedicated Feature Tools & Standalone CLI (3/3)
+### Dedicated Feature Tools & Standalone CLI (3/4)
 
 ```mermaid
 flowchart LR
     subgraph Skills ["Referencing Skills"]
+        S_skill_creator["skill-creator"]
         S_skill_review["skill-review"]
         S_snippet_review["snippet-review"]
         S_step_gate["step-gate"]
@@ -2396,11 +2397,11 @@ flowchart LR
         T_dag_next(["dag_next"])
         T_dag_render(["dag_render"])
         T_dag_status(["dag_status"])
-        T_dag_transition(["dag_transition"])
     end
     subgraph F_snippet_analyzer ["snippet-analyzer"]
         T_snippet_audit(["snippet_audit"])
     end
+    S_skill_creator --> T_agent_skills_lint
     S_skill_review --> T_agent_skills_lint
     S_snippet_review --> T_snippet_audit
     S_step_gate --> T_checkpoint_append
@@ -2411,7 +2412,6 @@ flowchart LR
     S_task_dependency_pipeline --> T_dag_next
     S_task_dependency_pipeline --> T_dag_render
     S_task_dependency_pipeline --> T_dag_status
-    S_task_dependency_pipeline --> T_dag_transition
 ```
 
 <details>
@@ -2421,6 +2421,7 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
+| `skill-creator` | Skill `skill-creator` |
 | `skill-review` | Skill `skill-review` |
 | `snippet-review` | Skill `snippet-review` |
 | `step-gate` | Skill `step-gate` |
@@ -2434,13 +2435,13 @@ flowchart LR
 | `dag_next` | MCP tool / CLI `dag_next` |
 | `dag_render` | MCP tool / CLI `dag_render` |
 | `dag_status` | MCP tool / CLI `dag_status` |
-| `dag_transition` | MCP tool / CLI `dag_transition` |
 | `snippet_audit` | MCP tool / CLI `snippet_audit` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
+| `skill-creator` | `agent-skills-lint` | Skill `skill-creator` uses `agent-skills-lint` |
 | `skill-review` | `agent-skills-lint` | Skill `skill-review` uses `agent-skills-lint` |
 | `snippet-review` | `snippet_audit` | Skill `snippet-review` uses `snippet_audit` |
 | `step-gate` | `checkpoint_append` | Skill `step-gate` uses `checkpoint_append` |
@@ -2451,6 +2452,36 @@ flowchart LR
 | `task-dependency-pipeline` | `dag_next` | Skill `task-dependency-pipeline` uses `dag_next` |
 | `task-dependency-pipeline` | `dag_render` | Skill `task-dependency-pipeline` uses `dag_render` |
 | `task-dependency-pipeline` | `dag_status` | Skill `task-dependency-pipeline` uses `dag_status` |
+
+</details>
+
+### Dedicated Feature Tools & Standalone CLI (4/4)
+
+```mermaid
+flowchart LR
+    subgraph Skills ["Referencing Skills"]
+        S_task_dependency_pipeline["task-dependency-pipeline"]
+    end
+    subgraph F_task_dag ["task-dag"]
+        T_dag_transition(["dag_transition"])
+    end
+    S_task_dependency_pipeline --> T_dag_transition
+```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
+| `dag_transition` | MCP tool / CLI `dag_transition` |
+
+#### Edges
+
+| Source | Destination | Description |
+| --- | --- | --- |
 | `task-dependency-pipeline` | `dag_transition` | Skill `task-dependency-pipeline` uses `dag_transition` |
 
 </details>

@@ -83,7 +83,7 @@ func lintSkillWithIndex(skillDir string, opts Options, idx *repoIndex, protocolR
 		})
 	}
 	findings = append(findings, checkAInventoryAndOrphans(skillLines, skillContent, loaded.relFiles, loaded.mdContents)...)
-	findings = append(findings, checkBFrontmatterName(fm.Name, skillName)...)
+	findings = append(findings, checkBFrontmatter(fm, skillName)...)
 	findings = append(findings, checkCFrontmatterDesc(fm.Description)...)
 	findings = append(findings, checkDStructureAndVerify(lines)...)
 	findings = append(findings, checkELinksAndPortability(skillDirAbs, loaded.mdContents)...)
@@ -170,10 +170,11 @@ func LintTargetsWithOptions(targets []string, opts Options) (BatchReport, error)
 			return BatchReport{}, err
 		}
 		for _, dirAbs := range skillDirs {
-			if seenDirs.Has(dirAbs) {
+			canon := canonicalPath(dirAbs)
+			if seenDirs.Has(canon) {
 				continue
 			}
-			seenDirs.Add(dirAbs)
+			seenDirs.Add(canon)
 			rep, lintErr := lintSkillWithIndex(dirAbs, opts, idx, protocolRules)
 			if lintErr != nil {
 				return BatchReport{}, lintErr
@@ -304,12 +305,9 @@ func discoverSkillDirs(rootAbs string) ([]string, error) {
 		return []string{rootAbs}, nil
 	}
 
-	candidates := []string{
-		filepath.Join(rootAbs, "skills"),
-		filepath.Join(rootAbs, ".agent", "skills"),
-		rootAbs,
-	}
+	candidates := skillSearchParents(rootAbs, rootAbs)
 	seen := set.New[string]()
+	var dirs []string
 	for _, parent := range candidates {
 		entries, readErr := os.ReadDir(parent)
 		if readErr != nil {
@@ -321,11 +319,34 @@ func discoverSkillDirs(rootAbs string) ([]string, error) {
 			}
 			cand := filepath.Clean(filepath.Join(parent, d.Name()))
 			if _, statErr := os.Stat(filepath.Join(cand, "SKILL.md")); statErr == nil {
-				seen.Add(cand)
+				canon := canonicalPath(cand)
+				if seen.Has(canon) {
+					continue
+				}
+				seen.Add(canon)
+				dirs = append(dirs, cand)
 			}
 		}
 	}
-	return set.Sorted(seen), nil
+	slices.Sort(dirs)
+	return dirs, nil
+}
+
+func skillSearchParents(repoRoot string, extra ...string) []string {
+	parents := make([]string, 0, 3+len(extra))
+	parents = append(parents,
+		filepath.Join(repoRoot, "skills"),
+		filepath.Join(repoRoot, ".agent", "skills"),
+		filepath.Join(repoRoot, ".agents", "skills"),
+	)
+	return append(parents, extra...)
+}
+
+func canonicalPath(path string) string {
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		return filepath.Clean(resolved)
+	}
+	return filepath.Clean(path)
 }
 
 type severityCounts struct {

@@ -1,9 +1,9 @@
 # MCP Specification Reference
 
-> [!NOTE] Local Reference Snapshot (Core architecture concepts, verified 2026-11)
-> This document is a local, self-contained summary of the Model Context Protocol (MCP) concepts.
+> [!NOTE] Local Reference Snapshot (MCP 2026-07-28, verified 2026-12)
+> This document is a local, self-contained summary of the Model Context Protocol (MCP) specification (`2026-07-28`).
 > Originally derived from: `https://modelcontextprotocol.io/specification` (for human citation only).
-> **AI agents must strictly rely on this local specification and MUST NOT fetch or access external URLs autonomously.**
+> **AI agents rely strictly on this local specification and do not fetch or access external URLs autonomously.**
 
 ---
 
@@ -76,12 +76,13 @@ Protocol methods: `prompts/list`, `prompts/get`
 ## Protocol Basics
 
 - Based on **JSON-RPC 2.0**.
-- **Stateless**: every request carries `_meta` with protocol version and
-  client capabilities.
-- **Discovery**: clients send `server/discover` to learn what the server
-  supports. Response is cacheable (`ttlMs`).
-- **Notifications**: opt-in change events via `subscriptions/listen`
-  (e.g., `notifications/tools/list_changed`).
+- **Stateless (`2026-07-28`)**: Protocol-level sessions and the legacy `initialize` handshake are removed; every request carries `_meta` with protocol version and client capabilities for horizontal scaling over Streamable HTTP.
+- **Discovery**: Clients send mandatory `server/discover` to learn what the server supports. Responses are cacheable (`ttlMs`).
+- **Notifications**: Opt-in change events via `subscriptions/listen` (e.g., `notifications/tools/list_changed`).
+- **Extensions & Tasks**: Asynchronous long-running **Tasks** live outside the stateless core inside the official extension framework.
+- **Elicitation (Dynamic User Interaction)**:
+  - **Form Mode**: Requests structured non-sensitive inputs validated by JSON Schema.
+  - **URL Mode**: Out-of-band browser interaction; required for sensitive data (passwords, API tokens, OAuth flows, payment credentials) so secrets bypass the MCP client.
 
 ---
 
@@ -109,6 +110,42 @@ if __name__ == "__main__":
 Dev/inspection:
 ```bash
 uv run mcp dev server.py
+```
+
+> Python SDK v2.x requires **Python 3.11+**.
+
+---
+
+## TypeScript SDK v2 Quick Reference (`@modelcontextprotocol/server`)
+
+SDK v2 implements the `2026-07-28` specification with split packages (`@modelcontextprotocol/server` and `@modelcontextprotocol/client`) and Standard Schema support (e.g., Zod v4). Legacy monolithic `@modelcontextprotocol/sdk` (`v1.x`) targets the `2025-11-25` revision in maintenance mode only.
+
+```typescript
+import { McpServer } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import { z } from "zod";
+
+const server = new McpServer({ name: "my-server", version: "1.0.0" });
+
+server.registerTool(
+  "add",
+  {
+    description: "Add two numbers.",
+    inputSchema: { x: z.number(), y: z.number() },
+  },
+  async ({ x, y }) => ({
+    content: [{ type: "text", text: String(x + y) }],
+  }),
+);
+
+async function main() {
+  await server.connect(new StdioServerTransport());
+  console.error("MCP server running on stdio");
+}
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
 ```
 
 ---

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/goccy/go-yaml"
@@ -18,9 +19,24 @@ var (
 	mdLinkRegex     = regexp.MustCompile(`\]\(([^)]*)\)`)
 )
 
+var allowedFrontmatterKeys = map[string]struct{}{
+	"name":          {},
+	"description":   {},
+	"license":       {},
+	"compatibility": {},
+	"metadata":      {},
+	"allowed-tools": {},
+}
+
 type frontmatterData struct {
-	Name        string `yaml:"name"`
-	Description string `yaml:"description"`
+	Name          string
+	Description   string
+	License       string
+	Compatibility string
+	Metadata      map[string]string
+	AllowedTools  string
+	UnknownKeys   []string
+	TypeErrors    []string
 }
 
 func readFileInRoot(rootDir, relPath string) ([]byte, error) {
@@ -97,13 +113,99 @@ func parseFrontmatter(lines []string) (frontmatterData, error) {
 	if hasYAMLAliasOrAnchor(raw) {
 		return frontmatterData{}, fmt.Errorf("YAML anchors and aliases are not allowed in skill frontmatter")
 	}
-	var data frontmatterData
-	if err := yaml.Unmarshal([]byte(raw), &data); err != nil {
+	var rawMap map[string]any
+	if err := yaml.Unmarshal([]byte(raw), &rawMap); err != nil {
 		return frontmatterData{}, err
+	}
+	return decodeFrontmatterMap(rawMap), nil
+}
+
+func decodeFrontmatterMap(rawMap map[string]any) frontmatterData {
+	var data frontmatterData
+	keys := make([]string, 0, len(rawMap))
+	for k := range rawMap {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+
+	for _, k := range keys {
+		if _, ok := allowedFrontmatterKeys[k]; !ok {
+			data.UnknownKeys = append(data.UnknownKeys, k)
+			continue
+		}
+		assignFrontmatterField(&data, k, rawMap[k])
 	}
 	data.Name = strings.TrimSpace(data.Name)
 	data.Description = strings.TrimSpace(strings.Join(strings.Fields(data.Description), " "))
-	return data, nil
+	data.License = strings.TrimSpace(data.License)
+	data.Compatibility = strings.TrimSpace(data.Compatibility)
+	data.AllowedTools = strings.TrimSpace(data.AllowedTools)
+	return data
+}
+
+func assignFrontmatterField(data *frontmatterData, key string, val any) {
+	if val == nil {
+		return
+	}
+	if key == "metadata" {
+		meta, errMsg := parseFrontmatterMetadata(val)
+		if errMsg != "" {
+			data.TypeErrors = append(data.TypeErrors, errMsg)
+			return
+		}
+		data.Metadata = meta
+		return
+	}
+	str, ok := val.(string)
+	if !ok {
+		data.TypeErrors = append(data.TypeErrors, fmt.Sprintf("%s must be a string", key))
+		return
+	}
+	switch key {
+	case "name":
+		data.Name = str
+	case "description":
+		data.Description = str
+	case "license":
+		data.License = str
+	case "compatibility":
+		data.Compatibility = str
+	case "allowed-tools":
+		data.AllowedTools = str
+	}
+}
+
+func parseFrontmatterMetadata(val any) (map[string]string, string) {
+	switch m := val.(type) {
+	case map[string]any:
+		out := make(map[string]string, len(m))
+		keys := make([]string, 0, len(m))
+		for k := range m {
+			keys = append(keys, k)
+		}
+		slices.Sort(keys)
+		for _, k := range keys {
+			s, ok := m[k].(string)
+			if !ok {
+				return nil, fmt.Sprintf("metadata.%s must be a string", k)
+			}
+			out[k] = s
+		}
+		return out, ""
+	case map[any]any:
+		out := make(map[string]string, len(m))
+		for k, v := range m {
+			ks, kok := k.(string)
+			vs, vok := v.(string)
+			if !kok || !vok {
+				return nil, "metadata must be a string-to-string map"
+			}
+			out[ks] = vs
+		}
+		return out, ""
+	default:
+		return nil, "metadata must be a string-to-string map"
+	}
 }
 
 // hasYAMLAliasOrAnchor inspects YAML lexer tokens so compact forms like `key:&a val` or `[&a]`

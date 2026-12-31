@@ -53,8 +53,8 @@ agent-skills-lint skills/<target-skill>
 
 Pass repeatable `--registration-doc=<path>` for non-default registration docs (default checks `README.md` and `AGENTS.md`), and `--protocol-rules=<path>` to enable opt-in Check L using a project-specific JSON rules file.
 
-- **A–D**: File inventory, `SKILL.md` line count (80–250 `[W]`, < 500 `[F]`), direct reference coverage (zero orphan files `[W]`), `name` rules (3–30 chars `[W]`), `description` Layer 1 budget (100–350 chars `[W]`, ≤ 1024 `[F]`) and trigger opener, top-loaded `## Step 1` (≤ line 100 `[W]`), section order ending with `## Guidelines`, and `Verify:` checkpoints.
-- **E–L**: Relative/absolute links, script permissions, sibling references, registration across `README.md` / `AGENTS.md` / `intent-matrix.md`, duplicate reference headings, external URLs, command/prompt hygiene (< 120 chars inline shell commands, no manual CoT `[W]`), and point-of-use protocol gates & threshold deduplication (`[W]`).
+- **A–D**: File inventory, `SKILL.md` line count (80–250 `[W]`, < 500 `[F]`), direct reference coverage (zero orphan files `[W]`), strict 6-field frontmatter schema & `name` rules (3–30 chars `[W]`), `description` Layer 1 budget (100–350 chars `[W]`, ≤ 1024 `[F]`) and trigger opener, top-loaded `## Step 1` (≤ line 100 `[W]`), section order ending with `## Guidelines`, and `Verify:` checkpoints.
+- **E–L**: Relative/absolute links, script permissions, sibling references, registration across `README.md` / `AGENTS.md` / `intent-matrix.md`, duplicate reference headings, external URLs, command/prompt hygiene (< 120 chars inline shell commands, no manual CoT or hyperbolic all-caps shouting `[W]`), and point-of-use protocol gates & threshold deduplication (`[W]`).
 
 Verify: Automated check results (both `[F]` errors and `[W]` warnings) are recorded for every target, and any false positives are triaged with evidence.
 

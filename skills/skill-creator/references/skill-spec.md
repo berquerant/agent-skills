@@ -11,7 +11,7 @@ skills/<skill_name>/
 ├── SKILL.md          # Required: Main instruction file with frontmatter
 ├── scripts/          # Optional: Helper scripts and utilities
 ├── examples/         # Optional: Reference implementations and usage patterns
-├── resources/        # Optional: Additional files, templates, or assets
+├── assets/           # Optional: Additional files, templates, or assets (or resources/)
 └── references/       # Optional: Detailed documentation or manuals
 ```
 
@@ -32,8 +32,14 @@ description: >-
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `name` | string | ✅ | 1–64 characters. Lowercase letters, numbers, and single hyphens only. Must not start or end with a hyphen, and consecutive hyphens (`--`) are forbidden. **Must match the parent directory name exactly.** Recommended 3–30 characters. |
+| `name` | string | ✅ | 1–64 characters. Lowercase letters, numbers, and single hyphens only. Must not start or end with a hyphen, and consecutive hyphens (`--`) are disallowed. **Must match the parent directory name exactly.** Recommended 3–30 characters. |
 | `description` | string | ✅ | 1–1024 characters. Non-empty. Explains when the agent should activate the skill and what it does. Uses third-person conventions (recommended roughly 100–350 characters). |
+| `license` | string | — | Optional license identifier (e.g., `MIT`) or reference to a bundled license file. |
+| `compatibility` | string | — | Optional environment requirements (target tools, packages, or network assumptions); at most 500 characters. |
+| `metadata` | map[string]string | — | Optional string-to-string key-value map for custom attributes such as `author` or `version`. |
+| `allowed-tools` | string | — | Optional experimental space-separated list of pre-approved tools. |
+
+Only these six standard frontmatter keys are permitted; avoid unrecognized vendor-specific keys so the skill passes strict cross-agent validation.
 
 ### Semantic Naming Guidance
 

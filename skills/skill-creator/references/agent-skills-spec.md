@@ -1,9 +1,9 @@
 # Agent Skills Specification Reference (Condensed)
 
-> [!NOTE] Local Reference Snapshot (v1, verified 2026-11)
-> This document is a local, self-contained summary of the core principles from the Agent Skills Specification.
+> [!NOTE] Local Reference Snapshot (v1 / AAIF, verified 2026-12)
+> This document is a local, self-contained summary of the core principles from the Agent Skills Specification (stewarded by the Agentic AI Foundation).
 > Originally derived from: `https://agentskills.io/specification` (for human citation only).
-> **AI agents must strictly rely on this local specification and MUST NOT fetch or access external URLs autonomously.**
+> **AI agents rely strictly on this local specification and do not fetch or access external URLs autonomously.**
 
 ---
 
@@ -17,7 +17,7 @@ skills/<skill-name>/
 ├── references/       # Optional: In-depth domain manuals, checklists, schemas
 ├── scripts/          # Optional: Executable automation scripts
 ├── examples/         # Optional: Concrete code/pattern examples
-└── resources/        # Optional: Reusable assets, templates, configurations
+└── assets/           # Optional: Reusable assets, templates, configurations (or resources/)
 ```
 
 - **Single source of execution**: `SKILL.md` is the primary orchestrator loaded by the agent.
@@ -37,18 +37,27 @@ description: >-
 ---
 ```
 
-### Constraints
+### Constraints (Strict 6-Field Schema)
 
-- **`name`**:
+Standard validators (such as `skills-ref` and `agent-skills-lint`) allow **only** these six top-level frontmatter keys so skills stay portable across agent harnesses; unrecognized vendor-specific keys fail validation:
+
+- **`name`** *(Required)*:
   - Length: 1–64 characters (recommended roughly 3–30 characters).
   - Format: Lowercase letters (`a-z`), digits (`0-9`), and single hyphens (`-`).
-  - Restrictions: Must NOT begin or end with a hyphen, and consecutive hyphens (`--`) are forbidden.
+  - Restrictions: Must not begin or end with a hyphen, and consecutive hyphens (`--`) are disallowed.
   - Match: Must match the parent directory name exactly.
-- **`description`**:
+- **`description`** *(Required)*:
   - Length: 1–1024 characters (recommended roughly 100–350 characters).
   - Voice: Third person (e.g. starts with `Use this skill when ...`).
-  - Content: Must clearly define both the **activation triggers** (when to run) and the **outcomes/effects** (what it does).
-  - Avoid vague language ("helps with various things").
+  - Content: Clearly defines both the **activation triggers** (when to run) and the **outcomes/effects** (what it does), avoiding vague language ("helps with various things").
+- **`license`** *(Optional)*:
+  - String naming the license (e.g., `MIT`, `Apache-2.0`) or referencing a bundled license file.
+- **`compatibility`** *(Optional)*:
+  - String of at most 500 characters describing environment requirements (target products, tool versions, system packages, or network assumptions).
+- **`metadata`** *(Optional)*:
+  - Arbitrary string-to-string key-value mapping for custom attributes (e.g., `author`, `version`).
+- **`allowed-tools`** *(Optional, Experimental)*:
+  - Space-separated string of pre-approved tools or tool patterns the skill may invoke (cross-agent support varies).
 
 ---
 

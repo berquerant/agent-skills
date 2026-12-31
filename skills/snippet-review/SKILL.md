@@ -55,7 +55,7 @@ The snippet is sufficiently intelligible and **auto-cleared for execution** (no 
 The snippet requires intervention to prevent black-box execution:
 1. **Attempt Simplification under Immutability Rule**:
    - Apply simplification strategies from [intelligibility-rubric.md](references/intelligibility-rubric.md) (inlining single-use helpers, breaking dense pipes into temporary variables, adding explanatory comments).
-   - **Snippet Immutability**: NEVER edit an existing snippet in place. Save the simplified logic via `snippet_create` using the **same base `name`** (never manually appending `_vN`; the server auto-increments to `v2`, `v3`, ...). Any prior audit rating or user notice for the previous version is void; re-evaluate the new version from Step 1.
+   - **Snippet Immutability**: Preserve write-once immutability by never editing an existing snippet in place (avoiding TOCTOU drift against prior approvals). Save the simplified logic via `snippet_create` using the **same base `name`** (never manually appending `_vN`; the server auto-increments to `v2`, `v3`, ...). Any prior audit rating or user notice for the previous version is void; re-evaluate the new version from Step 1.
    - If the score drops to Level 1 or Level 2, transition to Path A.
 2. **Open User Consultation Gate (If Simplification Fails)**:
    - If the task's inherent nature prevents reducing complexity to Level 1 or 2, do NOT execute silently.

@@ -26,6 +26,8 @@ var (
 	externalURLRegex = regexp.MustCompile(`https?://[^\s)>` + "`" + `"]+`)
 	// manualCoTPhraseRegex flags legacy manual chain-of-thought prompting replaced by Verify: checkpoints.
 	manualCoTPhraseRegex = regexp.MustCompile(`(?i)think step[- ]by[- ]step`)
+	// coerciveShoutingRegex flags hyperbolic all-caps directives that cause overtriggering in frontier models.
+	coerciveShoutingRegex = regexp.MustCompile(`\b(?:CRITICAL:\s*YOU\s+MUST|NEVER\s+EVER|ABSOLUTELY\s+(?:NEVER|MUST|FORBIDDEN)|YOU\s+MUST\s+ALWAYS|STRICTLY\s+FORBIDDEN)\b`)
 )
 
 func checkELinksAndPortability(skillDirAbs string, mdContents map[string]string) []Finding {
@@ -248,6 +250,15 @@ func inspectProseHygieneLine(rel string, lineNum int, line string) []Finding {
 			File:     rel,
 			Line:     lineNum,
 			Message:  fmt.Sprintf("manual chain-of-thought phrasing in %s:%d", rel, lineNum),
+		})
+	}
+	if coerciveShoutingRegex.MatchString(cleaned) {
+		findings = append(findings, Finding{
+			Check:    CheckK,
+			Severity: SeverityWarning,
+			File:     rel,
+			Line:     lineNum,
+			Message:  fmt.Sprintf("hyperbolic all-caps phrasing (use calm Why-first guidance) in %s:%d", rel, lineNum),
 		})
 	}
 	return findings
