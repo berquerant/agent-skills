@@ -28,7 +28,7 @@ func TestCompileGuardRulesValidation(t *testing.T) {
 				TransparentWrappers: map[string][]string{"sudo": {"-u"}},
 				MultiSubcommandCLIs: map[string]multiSubcommandCLIConfig{"git": {ValueFlags: []string{"-C"}}},
 				InlineInterpreters: map[string]inlineInterpreterConfig{
-					"bash": {ShortFlags: []string{"c"}, AllowDoubleDashAfterFlg: true, MatchShortAnywhere: true},
+					"bash": {ShortFlags: []string{"c"}, AllowDoubleDashAfterFlag: true, MatchShortAnywhere: true},
 				},
 			},
 		}

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/berquerant/agent-skills/internal/set"
@@ -30,12 +31,19 @@ type multiSubcommandCLIConfig struct {
 	AnyTwoLevel    bool     `json:"any_two_level"`
 }
 
+const (
+	// longFlagPrefix identifies GNU-style long options (e.g. "--eval") in rules.json validation.
+	longFlagPrefix = "--"
+	// shortFlagChars is the exact rune/byte length of an unprefixed short flag entry (e.g. "c").
+	shortFlagChars = 1
+)
+
 type inlineInterpreterConfig struct {
-	ShortFlags              []string `json:"short_flags"`
-	LongFlags               []string `json:"long_flags"`
-	AllowAttached           bool     `json:"allow_attached"`
-	AllowDoubleDashAfterFlg bool     `json:"allow_double_dash_after_flag"`
-	MatchShortAnywhere      bool     `json:"match_short_anywhere"`
+	ShortFlags               []string `json:"short_flags"`
+	LongFlags                []string `json:"long_flags"`
+	AllowAttached            bool     `json:"allow_attached"`
+	AllowDoubleDashAfterFlag bool     `json:"allow_double_dash_after_flag"`
+	MatchShortAnywhere       bool     `json:"match_short_anywhere"`
 }
 
 type dynamicCommandRulesConfig struct {
@@ -46,11 +54,11 @@ type dynamicCommandRulesConfig struct {
 
 // InlineInterpreterSpec describes inline script execution flags for an interpreter CLI.
 type InlineInterpreterSpec struct {
-	ShortFlags              set.Set[string] // Single-letter short flags without leading '-' (e.g. "c", "e", "p").
-	LongFlags               set.Set[string] // Long flags with leading '--' (e.g. "--eval", "--print").
-	AllowAttached           bool            // True when code may immediately follow a short flag (e.g. -cCODE).
-	AllowDoubleDashAfterFlg bool            // True when '--' between the flag and payload is skipped (e.g. bash -c -- cmd).
-	MatchShortAnywhere      bool            // True when any char in a combined short flag bundle triggers (e.g. -xcu, -pe).
+	ShortFlags               set.Set[string] // Single-letter short flags without leading '-' (e.g. "c", "e", "p").
+	LongFlags                set.Set[string] // Long flags with leading '--' (e.g. "--eval", "--print").
+	AllowAttached            bool            // True when code may immediately follow a short flag (e.g. -cCODE).
+	AllowDoubleDashAfterFlag bool            // True when '--' between the flag and payload is skipped (e.g. bash -c -- cmd).
+	MatchShortAnywhere       bool            // True when any char in a combined short flag bundle triggers (e.g. -xcu, -pe).
 }
 
 // MultiSubcommandCLISpec describes value-taking flags and two-level subcommand groups for a CLI.
@@ -208,13 +216,20 @@ func compileInlineInterpreters(raw map[string]inlineInterpreterConfig) (map[stri
 	if len(raw) == 0 {
 		return nil, fmt.Errorf("dynamic_command_rules.inline_interpreters must not be empty")
 	}
+	// Iterate in sorted key order so validation errors are deterministic across runs.
+	names := make([]string, 0, len(raw))
+	for name := range raw {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+
 	out := make(map[string]InlineInterpreterSpec, len(raw))
-	for name, spec := range raw {
+	for _, name := range names {
 		trimmed := strings.TrimSpace(name)
 		if trimmed == "" {
 			return nil, fmt.Errorf("dynamic_command_rules.inline_interpreters: key must not be empty")
 		}
-		compiled, err := compileInlineInterpreterSpec(trimmed, spec)
+		compiled, err := compileInlineInterpreterSpec(trimmed, raw[name])
 		if err != nil {
 			return nil, err
 		}
@@ -227,7 +242,7 @@ func compileInlineInterpreterSpec(name string, spec inlineInterpreterConfig) (In
 	shortFlags := set.WithCap[string](len(spec.ShortFlags))
 	for _, f := range spec.ShortFlags {
 		t := strings.TrimSpace(f)
-		if len(t) != 1 || t == "-" {
+		if len(t) != shortFlagChars || t == "-" {
 			return InlineInterpreterSpec{}, fmt.Errorf("dynamic_command_rules.inline_interpreters[%s].short_flags: %q must be a single flag character", name, f)
 		}
 		shortFlags.Add(t)
@@ -235,7 +250,7 @@ func compileInlineInterpreterSpec(name string, spec inlineInterpreterConfig) (In
 	longFlags := set.WithCap[string](len(spec.LongFlags))
 	for _, f := range spec.LongFlags {
 		t := strings.TrimSpace(f)
-		if !strings.HasPrefix(t, "--") || len(t) <= 2 || strings.Contains(t, "=") {
+		if !strings.HasPrefix(t, longFlagPrefix) || len(t) <= len(longFlagPrefix) || strings.Contains(t, "=") {
 			return InlineInterpreterSpec{}, fmt.Errorf("dynamic_command_rules.inline_interpreters[%s].long_flags: %q must start with '--' and contain no '='", name, f)
 		}
 		longFlags.Add(t)
@@ -244,11 +259,11 @@ func compileInlineInterpreterSpec(name string, spec inlineInterpreterConfig) (In
 		return InlineInterpreterSpec{}, fmt.Errorf("dynamic_command_rules.inline_interpreters[%s]: must define at least one short or long flag", name)
 	}
 	return InlineInterpreterSpec{
-		ShortFlags:              shortFlags,
-		LongFlags:               longFlags,
-		AllowAttached:           spec.AllowAttached,
-		AllowDoubleDashAfterFlg: spec.AllowDoubleDashAfterFlg,
-		MatchShortAnywhere:      spec.MatchShortAnywhere,
+		ShortFlags:               shortFlags,
+		LongFlags:                longFlags,
+		AllowAttached:            spec.AllowAttached,
+		AllowDoubleDashAfterFlag: spec.AllowDoubleDashAfterFlag,
+		MatchShortAnywhere:       spec.MatchShortAnywhere,
 	}, nil
 }
 

@@ -51,6 +51,14 @@ func baseSkillsFS() fstest.MapFS {
 	}
 }
 
+func setupExistingSkill(t *testing.T, content string) (string, *os.Root) {
+	t.Helper()
+	dir := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(dir, "alpha"), 0o750))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "alpha", "SKILL.md"), []byte(content), 0o600))
+	return dir, openTestRoot(t, dir)
+}
+
 func assertNoPrefixEntries(t *testing.T, dir string, prefixes ...string) {
 	t.Helper()
 	entries, err := os.ReadDir(dir)
@@ -62,121 +70,116 @@ func assertNoPrefixEntries(t *testing.T, dir string, prefixes ...string) {
 	}
 }
 
-func setupExistingSkill(t *testing.T, content string) (string, *os.Root) {
-	t.Helper()
-	dir := t.TempDir()
-	require.NoError(t, os.MkdirAll(filepath.Join(dir, "alpha"), 0o750))
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "alpha", "SKILL.md"), []byte(content), 0o600))
-	return dir, openTestRoot(t, dir)
-}
-
-func TestDeploySkillStageAndCreateFailures(t *testing.T) {
-	t.Run("stage failure cleans up temporary directory", func(t *testing.T) {
-		dir := t.TempDir()
-		root := openTestRoot(t, dir)
-		efs := failingReadFS{
-			base: baseSkillsFS(),
-			fail: "alpha/SKILL.md",
-			err:  errors.New("injected read error"),
-		}
-		err := deploySkillWithOps(root, efs, SkillResult{Name: "alpha", Action: ActionCreate}, defaultDeployOps(root))
-		require.ErrorContains(t, err, "stage skill")
-		require.ErrorContains(t, err, "injected read error")
-		assertNoPrefixEntries(t, dir, tmpPrefix, bakPrefix)
-	})
-
-	t.Run("create rename failure cleans up staging directory", func(t *testing.T) {
-		dir := t.TempDir()
-		root := openTestRoot(t, dir)
-		ops := deployOps{
-			rename:    func(_, _ string) error { return errors.New("rename failed") },
-			removeAll: root.RemoveAll,
-		}
-		err := deploySkillWithOps(root, baseSkillsFS(), SkillResult{Name: "alpha", Action: ActionCreate}, ops)
-		require.ErrorContains(t, err, "install skill")
-		require.ErrorContains(t, err, "rename failed")
-		assertNoPrefixEntries(t, dir, tmpPrefix, bakPrefix)
-	})
-}
-
-func TestDeploySkillReplaceRollbackPaths(t *testing.T) {
-	t.Run("replace backup rename failure preserves existing skill and cleans stage", func(t *testing.T) {
-		dir, root := setupExistingSkill(t, "old alpha\n")
-		ops := deployOps{
-			rename:    func(_, _ string) error { return errors.New("backup failed") },
-			removeAll: root.RemoveAll,
-		}
-		err := deploySkillWithOps(root, baseSkillsFS(), SkillResult{Name: "alpha", Action: ActionReplace}, ops)
-		require.ErrorContains(t, err, "backup existing skill")
-		require.ErrorContains(t, err, "backup failed")
-		assertNoPrefixEntries(t, dir, tmpPrefix, bakPrefix)
-		raw, readErr := os.ReadFile(filepath.Join(dir, "alpha", "SKILL.md"))
-		require.NoError(t, readErr)
-		assert.Equal(t, "old alpha\n", string(raw))
-	})
-
-	t.Run("replace swap failure rolls back original skill cleanly", func(t *testing.T) {
-		dir, root := setupExistingSkill(t, "old alpha\n")
+func failRenameOps(failAt map[int]error) func(root *os.Root) deployOps {
+	return func(root *os.Root) deployOps {
 		calls := 0
-		ops := deployOps{
+		return deployOps{
 			rename: func(oldname, newname string) error {
 				calls++
-				if calls == 2 {
-					return errors.New("swap failed")
+				if err, ok := failAt[calls]; ok {
+					return err
 				}
 				return root.Rename(oldname, newname)
 			},
 			removeAll: root.RemoveAll,
 		}
-		err := deploySkillWithOps(root, baseSkillsFS(), SkillResult{Name: "alpha", Action: ActionReplace}, ops)
-		require.ErrorContains(t, err, "replace skill")
-		require.ErrorContains(t, err, "swap failed")
-		assertNoPrefixEntries(t, dir, tmpPrefix, bakPrefix)
-		raw, readErr := os.ReadFile(filepath.Join(dir, "alpha", "SKILL.md"))
-		require.NoError(t, readErr)
-		assert.Equal(t, "old alpha\n", string(raw))
-	})
+	}
+}
 
-	t.Run("replace swap and rollback failure surfaces backup name", func(t *testing.T) {
-		_, root := setupExistingSkill(t, "old alpha\n")
-		calls := 0
-		ops := deployOps{
-			rename: func(oldname, newname string) error {
-				calls++
-				if calls == 2 {
-					return errors.New("swap failed")
+func TestDeploySkillFailureAndRollbackPaths(t *testing.T) {
+	tests := []struct {
+		name           string
+		action         string
+		skillsFS       fs.FS
+		buildOps       func(root *os.Root) deployOps
+		wantErrContain []string
+		wantNoLeftover bool
+		wantContent    string
+	}{
+		{
+			name:           "stage failure cleans up temporary directory",
+			action:         ActionCreate,
+			skillsFS:       failingReadFS{base: baseSkillsFS(), fail: "alpha/SKILL.md", err: errors.New("injected read error")},
+			buildOps:       defaultDeployOps,
+			wantErrContain: []string{"stage skill", "injected read error"},
+			wantNoLeftover: true,
+		},
+		{
+			name:           "create rename failure cleans up staging directory",
+			action:         ActionCreate,
+			buildOps:       failRenameOps(map[int]error{1: errors.New("rename failed")}),
+			wantErrContain: []string{"install skill", "rename failed"},
+			wantNoLeftover: true,
+		},
+		{
+			name:           "replace backup rename failure preserves existing skill",
+			action:         ActionReplace,
+			buildOps:       failRenameOps(map[int]error{1: errors.New("backup failed")}),
+			wantErrContain: []string{"backup existing skill", "backup failed"},
+			wantNoLeftover: true,
+			wantContent:    "old alpha\n",
+		},
+		{
+			name:           "replace swap failure rolls back original skill cleanly",
+			action:         ActionReplace,
+			buildOps:       failRenameOps(map[int]error{2: errors.New("swap failed")}),
+			wantErrContain: []string{"replace skill", "swap failed"},
+			wantNoLeftover: true,
+			wantContent:    "old alpha\n",
+		},
+		{
+			name:           "replace swap and rollback failure surfaces backup name",
+			action:         ActionReplace,
+			buildOps:       failRenameOps(map[int]error{2: errors.New("swap failed"), 3: errors.New("rollback failed")}),
+			wantErrContain: []string{"swap failed", "rollback from", bakPrefix + "alpha-", "rollback failed"},
+		},
+		{
+			name:   "backup removal failure surfaces backup name after swap",
+			action: ActionReplace,
+			buildOps: func(root *os.Root) deployOps {
+				return deployOps{
+					rename: root.Rename,
+					removeAll: func(name string) error {
+						if strings.HasPrefix(name, bakPrefix) {
+							return errors.New("cleanup denied")
+						}
+						return root.RemoveAll(name)
+					},
 				}
-				if calls == 3 {
-					return errors.New("rollback failed")
-				}
-				return root.Rename(oldname, newname)
 			},
-			removeAll: root.RemoveAll,
-		}
-		err := deploySkillWithOps(root, baseSkillsFS(), SkillResult{Name: "alpha", Action: ActionReplace}, ops)
-		require.ErrorContains(t, err, "swap failed")
-		require.ErrorContains(t, err, "rollback from")
-		require.ErrorContains(t, err, bakPrefix+"alpha-")
-		require.ErrorContains(t, err, "rollback failed")
-	})
+			wantErrContain: []string{"remove backup for skill", bakPrefix + "alpha-", "cleanup denied"},
+			wantContent:    "new alpha\n",
+		},
+	}
 
-	t.Run("backup removal failure surfaces backup name after swap", func(t *testing.T) {
-		dir, root := setupExistingSkill(t, "old alpha\n")
-		ops := deployOps{
-			rename: root.Rename,
-			removeAll: func(name string) error {
-				if strings.HasPrefix(name, bakPrefix) {
-					return errors.New("cleanup denied")
-				}
-				return root.RemoveAll(name)
-			},
-		}
-		err := deploySkillWithOps(root, baseSkillsFS(), SkillResult{Name: "alpha", Action: ActionReplace}, ops)
-		require.ErrorContains(t, err, "remove backup for skill")
-		require.ErrorContains(t, err, bakPrefix+"alpha-")
-		require.ErrorContains(t, err, "cleanup denied")
-		raw, readErr := os.ReadFile(filepath.Join(dir, "alpha", "SKILL.md"))
-		require.NoError(t, readErr)
-		assert.Equal(t, "new alpha\n", string(raw))
-	})
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var (
+				dir  string
+				root *os.Root
+			)
+			if tt.action == ActionReplace {
+				dir, root = setupExistingSkill(t, "old alpha\n")
+			} else {
+				dir = t.TempDir()
+				root = openTestRoot(t, dir)
+			}
+			efs := tt.skillsFS
+			if efs == nil {
+				efs = baseSkillsFS()
+			}
+			err := deploySkillWithOps(root, efs, SkillResult{Name: "alpha", Action: tt.action}, tt.buildOps(root))
+			for _, sub := range tt.wantErrContain {
+				require.ErrorContains(t, err, sub)
+			}
+			if tt.wantNoLeftover {
+				assertNoPrefixEntries(t, dir, tmpPrefix, bakPrefix)
+			}
+			if tt.wantContent != "" {
+				raw, readErr := os.ReadFile(filepath.Join(dir, "alpha", "SKILL.md"))
+				require.NoError(t, readErr)
+				assert.Equal(t, tt.wantContent, string(raw))
+			}
+		})
+	}
 }

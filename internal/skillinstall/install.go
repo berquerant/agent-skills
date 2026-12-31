@@ -146,6 +146,13 @@ func inspectTargetDir(targetDir string) (bool, error) {
 	return true, nil
 }
 
+// installPlan holds the sorted deploy actions, preserved entries, and leftover warnings for TargetDir.
+type installPlan struct {
+	skills    []SkillResult
+	preserved []string
+	warnings  []string
+}
+
 func installIntoExistingRoot(opts Options, targetDir string, skills []string) (Result, error) {
 	root, err := os.OpenRoot(targetDir)
 	if err != nil {
@@ -155,7 +162,7 @@ func installIntoExistingRoot(opts Options, targetDir string, skills []string) (R
 
 	skillSet := set.New(skills...)
 
-	plan, preserved, warnings, err := buildPlan(root, skills, skillSet)
+	plan, err := buildPlan(root, skills, skillSet)
 	if err != nil {
 		return Result{}, err
 	}
@@ -163,15 +170,15 @@ func installIntoExistingRoot(opts Options, targetDir string, skills []string) (R
 	res := Result{
 		TargetDir: targetDir,
 		DryRun:    opts.DryRun,
-		Skills:    plan,
-		Preserved: preserved,
-		Warnings:  warnings,
+		Skills:    plan.skills,
+		Preserved: plan.preserved,
+		Warnings:  plan.warnings,
 	}
 	if opts.DryRun {
 		return res, nil
 	}
 
-	for _, item := range plan {
+	for _, item := range plan.skills {
 		if err := deploySkill(root, opts.SkillsFS, item); err != nil {
 			return Result{}, err
 		}
@@ -179,30 +186,30 @@ func installIntoExistingRoot(opts Options, targetDir string, skills []string) (R
 	return res, nil
 }
 
-func buildPlan(root *os.Root, skills []string, skillSet set.Set[string]) ([]SkillResult, []string, []string, error) {
-	plan := make([]SkillResult, 0, len(skills))
+func buildPlan(root *os.Root, skills []string, skillSet set.Set[string]) (installPlan, error) {
+	actions := make([]SkillResult, 0, len(skills))
 	for _, name := range skills {
 		info, err := root.Lstat(name)
 		if err != nil {
 			if os.IsNotExist(err) {
-				plan = append(plan, SkillResult{Name: name, Action: ActionCreate})
+				actions = append(actions, SkillResult{Name: name, Action: ActionCreate})
 				continue
 			}
-			return nil, nil, nil, fmt.Errorf("inspect existing entry %q: %w", name, err)
+			return installPlan{}, fmt.Errorf("inspect existing entry %q: %w", name, err)
 		}
 		// Never follow symlinks or wipe non-directory files that collide with a skill name.
 		if info.Mode()&os.ModeSymlink != 0 {
-			return nil, nil, nil, fmt.Errorf("existing entry %q is a symlink; refusing to replace", name)
+			return installPlan{}, fmt.Errorf("existing entry %q is a symlink; refusing to replace", name)
 		}
 		if !info.IsDir() {
-			return nil, nil, nil, fmt.Errorf("existing entry %q is not a directory; refusing to replace", name)
+			return installPlan{}, fmt.Errorf("existing entry %q is not a directory; refusing to replace", name)
 		}
-		plan = append(plan, SkillResult{Name: name, Action: ActionReplace})
+		actions = append(actions, SkillResult{Name: name, Action: ActionReplace})
 	}
 
 	entries, err := fs.ReadDir(root.FS(), ".")
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("read target directory entries: %w", err)
+		return installPlan{}, fmt.Errorf("read target directory entries: %w", err)
 	}
 	var preserved, leftovers []string
 	for _, entry := range entries {
@@ -223,9 +230,15 @@ func buildPlan(root *os.Root, skills []string, skillSet set.Set[string]) ([]Skil
 		// Avoid auto-deleting because concurrent installs do not share a lock file.
 		warnings = append(warnings, fmt.Sprintf("leftover temporary or backup entry %q found in target directory (remove manually if no install is running)", name))
 	}
-	return plan, preserved, warnings, nil
+	return installPlan{
+		skills:    actions,
+		preserved: preserved,
+		warnings:  warnings,
+	}, nil
 }
 
+// deployOps abstracts rename and recursive removal inside os.Root so white-box tests
+// can inject failures without mutating package-level state.
 type deployOps struct {
 	rename    func(oldname, newname string) error
 	removeAll func(name string) error

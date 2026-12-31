@@ -14,7 +14,7 @@ Centralized security guardrail package enforcing sensitive path blocking, secret
 - **Path Guarding**: `IsSensitivePath(filePath string) (bool, string)`, `CheckPathAllowed(filePath string) error`.
 - **Secret Scanning & Redaction**: `ScanTextForSecrets(text string) []string`, `CheckNoSecrets(texts ...string) error`, `RedactSecretsInString(text string) string`.
 - **Log Scrubbing**: `RedactedMask` (`"***REDACTED***"`), `IsSensitiveKey(key string) bool`, `SanitizeForLog(v any) any`.
-- **Declarative Rules**: `SensitiveFilenames`, `SensitiveExtensions`, `SensitiveKeySubstrings`, `DynamicCommandRules`, `DynamicCommandRuleSet`, `MultiSubcommandCLISpec`.
+- **Declarative Rules**: `SensitiveFilenames`, `SensitiveExtensions`, `SensitiveKeySubstrings`, `DynamicCommandRules`, `DynamicCommandRuleSet`, `MultiSubcommandCLISpec`, `InlineInterpreterSpec`.
 
 ## Invariants & Security Boundaries
 
