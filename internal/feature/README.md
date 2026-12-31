@@ -5,7 +5,7 @@ Defines the pluggable feature contract, configuration resolution, safe tool disp
 ## Responsibilities
 
 - Define the `Feature` interface, `Clock` abstraction, runtime `Env`, and deterministic `Registry` with tool-name collision detection.
-- Parse and merge runtime `Config` with precedence `default < AGENT_SKILLS_MCP_* env < CLI flag` via `github.com/berquerant/structconfig` and `github.com/spf13/pflag`.
+- Parse and merge runtime `Config` with precedence `default < AGENT_SKILLS_MCP_* env < CLI flag` via [`internal/cliflag`](../cliflag/README.md), `github.com/berquerant/structconfig`, and `github.com/spf13/pflag`.
 - Resolve XDG base directories (`XDG_CACHE_HOME`, `XDG_STATE_HOME`), validate positive numeric limits, verify paths via [`internal/guard`](../guard/README.md) (`CheckPathAllowed`), and probe directory writability fail-fast.
 - Wrap every MCP tool handler with `AddSafeTool` / `AddSafeToolWithMax` for panic recovery, structured invocation logging (with bounded secret redaction on debug payloads), serialized output size capping (`DefaultMaxOutputBytes = 32 KiB`), and compact wire payloads (omitting wire `outputSchema` and emitting JSON once via `TextContent` per Invariant I10).
 - Infer and normalize tool JSON schemas via `NormalizeSchema`, rewriting multi-type arrays (e.g. `["null", "array"]`) into single-type `anyOf` branches while preserving nullability and metadata for strict MCP client portability.
@@ -14,7 +14,7 @@ Defines the pluggable feature contract, configuration resolution, safe tool disp
 ## Key Exported API
 
 - **Feature Contract**: `Feature`, `Env` (with `EffectiveClock`), `Clock`, `SystemClock`, `Registry`, `NewRegistry`, `Active`.
-- **Configuration**: `EnvPrefix` (`"AGENT_SKILLS_MCP_"`), `TransportStdio`, `TransportHTTP`, `DefaultHTTPAddr` (`"127.0.0.1:7999"`), `DefaultHTTPPath` (`"/mcp"`), `FeatureNames`, `Config`, `ParseConfig`, `SetFlags`, `FlagUsages`, `(*Config).ValidateDirs`, `(*Config).ToEnv`.
+- **Configuration**: `EnvPrefix` (`"AGENT_SKILLS_MCP_"`), `TransportStdio`, `TransportHTTP`, `DefaultHTTPAddr` (`"127.0.0.1:7999"`), `DefaultHTTPPath` (`"/mcp"`), `FeatureNames`, `Config`, `ResolveConfig`, `ParseConfig`, `SetFlags`, `FlagUsages`, `(*Config).ValidateDirs`, `(*Config).ToEnv`.
 - **Safe Tool Registration & Schema Normalization**: `SafeToolOptions`, `AddSafeTool[In, Out any]`, `AddSafeToolWithMax[In, Out any]`, `NormalizeSchema`, `DefaultMaxOutputBytes`.
 - **Tool Annotations**: `ReadOnlyAnnotations()`, `WriteAnnotations(idempotent bool)`, `DestructiveAnnotations(idempotent bool)`.
 - **Help Output**: `HelpMarkdown()`, `Usage()`.
@@ -32,7 +32,7 @@ Defines the pluggable feature contract, configuration resolution, safe tool disp
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`feature.go`](feature.go) | `Clock`, `SystemClock`, `Env`, `Feature`, `Registry`, `Active`, and `RegisterEnabled`. |
-| [`config.go`](config.go) | `EnvPrefix`, `FeatureNames`, `Config`, `SetFlags`, `FlagUsages`, `ParseConfig`, `SyncEnabledMap`, `ValidateDirs`, and `ToEnv`. |
+| [`config.go`](config.go) | `EnvPrefix`, `FeatureNames`, `Config`, `SetFlags`, `FlagUsages`, `ResolveConfig`, `ParseConfig`, `SyncEnabledMap`, `ValidateDirs`, and `ToEnv`. |
 | [`safetool.go`](safetool.go) | `AddSafeTool`, `AddSafeToolWithMax`, panic recovery, debug payload redaction, and `output_too_large` truncation. |
 | [`schema.go`](schema.go) | `NormalizeSchema` and schema inference rewriting multi-type arrays into single-type `anyOf` branches. |
 | [`annotations.go`](annotations.go) | `ReadOnlyAnnotations`, `WriteAnnotations`, and `DestructiveAnnotations`. |

@@ -44,7 +44,7 @@ mise run docs:diff
 | File | Role |
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
-| [`main.go`](main.go) | CLI flag parsing, `server.DefaultRegistry()` wiring, multi-file writing, and marker-block syncing. |
+| [`main.go`](main.go) | Cobra + `structconfig` CLI flag parsing via [`internal/cliflag`](../../internal/cliflag/README.md), `server.DefaultRegistry()` wiring, multi-file writing, and marker-block syncing. |
 | [`main_test.go`](main_test.go) | Unit tests for feature collection, multi-file generation, marker sync, and flag error handling. |
 
 ## Testing

@@ -4,7 +4,7 @@ Shared command-line runner for static Agent Skills Specification conformance che
 
 ## Responsibilities
 
-- Parse CLI flags (`--strict`, `--format=markdown|json`, repeatable `--registration-doc=<path>`, optional `--protocol-rules=<path>`) and utility subcommands (`version`, `help`).
+- Build a reusable Cobra command tree (`NewCommand`) binding CLI flags (`--strict`, `--format=markdown|json`, repeatable `--registration-doc=<path>`, optional `--protocol-rules=<path>`) via [`internal/cliflag`](../cliflag/README.md) (`structconfig`) and utility subcommands (`version`, `help`).
 - Delegate static inspection and output rendering to [`internal/skilllint`](../skilllint/README.md) (`LintTargetsWithOptions`, `RenderOutput`).
 - Parameterize the displayed CLI name so standalone `agent-skills-lint` and `agent-skills lint` emit accurate usage and error messages without duplicating flag definitions.
 
@@ -13,12 +13,14 @@ Shared command-line runner for static Agent Skills Specification conformance che
 | Symbol | Behavior |
 |---|---|
 | `DefaultCLIName` | Canonical standalone linter binary name (`"agent-skills-lint"`). |
+| `CommandOptions` | Configures `Use` and optional multi-word `DisplayName` for `NewCommand`. |
+| `NewCommand(opts)` | Builds the reusable Cobra command tree for mounting in standalone or unified binaries. |
 | `Run(args, out)` | Executes the linter runner using `DefaultCLIName`. |
 | `RunWithName(cliName, args, out)` | Executes the linter runner with a custom display name (e.g., `"agent-skills lint"`). |
 
 ## Invariants & Security Boundaries
 
-- **Decoupled from MCP server & embedded skills**: Imports only [`internal/buildinfo`](../buildinfo/README.md) and [`internal/skilllint`](../skilllint/README.md) so external-repo standalone builds stay minimal and portable.
+- **Decoupled from MCP server & embedded skills**: Imports only [`internal/buildinfo`](../buildinfo/README.md), [`internal/cliflag`](../cliflag/README.md), and [`internal/skilllint`](../skilllint/README.md) so external-repo standalone builds stay minimal and portable.
 - **Read-only static inspection**: Never executes target scripts or modifies workspace files.
 
 ## File Layout

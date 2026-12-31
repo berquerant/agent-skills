@@ -5,8 +5,9 @@ Unified standalone host CLI binary combining the MCP server (`mcp`), the skill l
 ## Responsibilities
 
 - Provide a single-binary installation and runtime workflow with zero external downloads (`gh skill` not required).
-- Delegate `mcp` to [`internal/mcpcli`](../../internal/mcpcli/README.md) with identical flags, `AGENT_SKILLS_MCP_*` environment variables, and strict `stdout` JSON-RPC isolation.
-- Delegate `lint` to [`internal/lintcli`](../../internal/lintcli/README.md) with display name `agent-skills lint`.
+- Compose `mcp` from [`internal/mcpcli`](../../internal/mcpcli/README.md) (`NewCommand`) with identical flags, `AGENT_SKILLS_MCP_*` environment variables, and strict `stdout` JSON-RPC isolation.
+- Compose `lint` from [`internal/lintcli`](../../internal/lintcli/README.md) (`NewCommand`) so `CommandPath()` resolves cleanly to `agent-skills lint`.
+- Bind `install` flags (`--dry-run`, `--list`) via [`internal/cliflag`](../../internal/cliflag/README.md) (`structconfig`) and configure the root Cobra command with `SilenceUsage`, `SilenceErrors`, and disabled default `completion`.
 - Extract embedded distributable skills (`skills/*`, excluding `.agent/skills/*`) via [`internal/skillinstall`](../../internal/skillinstall/README.md) with rewritten `agent-skills lint` invocations.
 - Display integrated help (including MCP host configuration and the canonical agent startup prompt) when invoked with no arguments or `help`.
 
@@ -33,7 +34,7 @@ Unified standalone host CLI binary combining the MCP server (`mcp`), the skill l
 |---|---|
 | [`doc.go`](doc.go) | Package documentation comment. |
 | [`help.go`](help.go) | Unified help text rendering including MCP config and startup prompt. |
-| [`main.go`](main.go) | Signal handling, subcommand dispatch, and `install` flag handling. |
+| [`main.go`](main.go) | Signal handling, Cobra root composition (`mcp`, `lint`, `install`, `prompt`, `version`, `help`), and `structconfig`-backed `install` flag handling. |
 | [`main_test.go`](main_test.go) | Tests for all subcommands, dry-run/list/install, lint, help, prompt, and in-memory MCP transport. |
 
 ## Testing
