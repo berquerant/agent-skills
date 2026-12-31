@@ -235,4 +235,8 @@ func TestDynamicCommandRulesLoaded(t *testing.T) {
 	assert.True(t, rules.MultiSubcommandCLIs["gh"].TwoLevelGroups.Has("pr"))
 	assert.True(t, rules.MultiSubcommandCLIs["aws"].AnyTwoLevel)
 	assert.Contains(t, rules.InlineInterpreters, "bash")
+	assert.True(t, rules.InlineInterpreters["bash"].ShortFlags.Has("c"))
+	assert.False(t, rules.InlineInterpreters["bash"].ShortFlags.Has("e"))
+	assert.True(t, rules.InlineInterpreters["node"].LongFlags.Has("--eval"))
+	assert.True(t, rules.InlineInterpreters["node"].LongFlags.Has("--print"))
 }

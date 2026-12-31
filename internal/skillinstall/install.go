@@ -50,6 +50,7 @@ type Result struct {
 	DryRun    bool          // True when no filesystem mutations were performed.
 	Skills    []SkillResult // Sorted bundled skills created/replaced (or planned).
 	Preserved []string      // Sorted pre-existing non-bundled entries left untouched.
+	Warnings  []string      // Non-fatal warnings (e.g. leftover staging/backup entries).
 }
 
 // ListSkills returns sorted directory names directly under skillsFS that contain SKILL.md.
@@ -154,7 +155,7 @@ func installIntoExistingRoot(opts Options, targetDir string, skills []string) (R
 
 	skillSet := set.New(skills...)
 
-	plan, preserved, err := buildPlan(root, skills, skillSet)
+	plan, preserved, warnings, err := buildPlan(root, skills, skillSet)
 	if err != nil {
 		return Result{}, err
 	}
@@ -164,6 +165,7 @@ func installIntoExistingRoot(opts Options, targetDir string, skills []string) (R
 		DryRun:    opts.DryRun,
 		Skills:    plan,
 		Preserved: preserved,
+		Warnings:  warnings,
 	}
 	if opts.DryRun {
 		return res, nil
@@ -177,7 +179,7 @@ func installIntoExistingRoot(opts Options, targetDir string, skills []string) (R
 	return res, nil
 }
 
-func buildPlan(root *os.Root, skills []string, skillSet set.Set[string]) ([]SkillResult, []string, error) {
+func buildPlan(root *os.Root, skills []string, skillSet set.Set[string]) ([]SkillResult, []string, []string, error) {
 	plan := make([]SkillResult, 0, len(skills))
 	for _, name := range skills {
 		info, err := root.Lstat(name)
@@ -186,62 +188,88 @@ func buildPlan(root *os.Root, skills []string, skillSet set.Set[string]) ([]Skil
 				plan = append(plan, SkillResult{Name: name, Action: ActionCreate})
 				continue
 			}
-			return nil, nil, fmt.Errorf("inspect existing entry %q: %w", name, err)
+			return nil, nil, nil, fmt.Errorf("inspect existing entry %q: %w", name, err)
 		}
 		// Never follow symlinks or wipe non-directory files that collide with a skill name.
 		if info.Mode()&os.ModeSymlink != 0 {
-			return nil, nil, fmt.Errorf("existing entry %q is a symlink; refusing to replace", name)
+			return nil, nil, nil, fmt.Errorf("existing entry %q is a symlink; refusing to replace", name)
 		}
 		if !info.IsDir() {
-			return nil, nil, fmt.Errorf("existing entry %q is not a directory; refusing to replace", name)
+			return nil, nil, nil, fmt.Errorf("existing entry %q is not a directory; refusing to replace", name)
 		}
 		plan = append(plan, SkillResult{Name: name, Action: ActionReplace})
 	}
 
 	entries, err := fs.ReadDir(root.FS(), ".")
 	if err != nil {
-		return nil, nil, fmt.Errorf("read target directory entries: %w", err)
+		return nil, nil, nil, fmt.Errorf("read target directory entries: %w", err)
 	}
-	var preserved []string
+	var preserved, leftovers []string
 	for _, entry := range entries {
 		name := entry.Name()
-		if skillSet.Has(name) || strings.HasPrefix(name, tmpPrefix) || strings.HasPrefix(name, bakPrefix) {
+		if skillSet.Has(name) {
+			continue
+		}
+		if strings.HasPrefix(name, tmpPrefix) || strings.HasPrefix(name, bakPrefix) {
+			leftovers = append(leftovers, name)
 			continue
 		}
 		preserved = append(preserved, name)
 	}
 	slices.Sort(preserved)
-	return plan, preserved, nil
+	slices.Sort(leftovers)
+	warnings := make([]string, 0, len(leftovers))
+	for _, name := range leftovers {
+		// Avoid auto-deleting because concurrent installs do not share a lock file.
+		warnings = append(warnings, fmt.Sprintf("leftover temporary or backup entry %q found in target directory (remove manually if no install is running)", name))
+	}
+	return plan, preserved, warnings, nil
+}
+
+type deployOps struct {
+	rename    func(oldname, newname string) error
+	removeAll func(name string) error
+}
+
+func defaultDeployOps(root *os.Root) deployOps {
+	return deployOps{
+		rename:    root.Rename,
+		removeAll: root.RemoveAll,
+	}
 }
 
 func deploySkill(root *os.Root, skillsFS fs.FS, item SkillResult) error {
+	return deploySkillWithOps(root, skillsFS, item, defaultDeployOps(root))
+}
+
+func deploySkillWithOps(root *os.Root, skillsFS fs.FS, item SkillResult, ops deployOps) error {
 	stageName := tmpPrefix + item.Name + "-" + store.GenerateID()
 	if err := stageSkillDir(root, skillsFS, item.Name, stageName); err != nil {
-		_ = root.RemoveAll(stageName)
+		_ = ops.removeAll(stageName)
 		return fmt.Errorf("stage skill %q: %w", item.Name, err)
 	}
 
 	if item.Action == ActionCreate {
-		if err := root.Rename(stageName, item.Name); err != nil {
-			_ = root.RemoveAll(stageName)
+		if err := ops.rename(stageName, item.Name); err != nil {
+			_ = ops.removeAll(stageName)
 			return fmt.Errorf("install skill %q: %w", item.Name, err)
 		}
 		return nil
 	}
 
 	bakName := bakPrefix + item.Name + "-" + store.GenerateID()
-	if err := root.Rename(item.Name, bakName); err != nil {
-		_ = root.RemoveAll(stageName)
+	if err := ops.rename(item.Name, bakName); err != nil {
+		_ = ops.removeAll(stageName)
 		return fmt.Errorf("backup existing skill %q: %w", item.Name, err)
 	}
-	if err := root.Rename(stageName, item.Name); err != nil {
-		_ = root.RemoveAll(stageName)
-		if rbErr := root.Rename(bakName, item.Name); rbErr != nil {
+	if err := ops.rename(stageName, item.Name); err != nil {
+		_ = ops.removeAll(stageName)
+		if rbErr := ops.rename(bakName, item.Name); rbErr != nil {
 			return fmt.Errorf("replace skill %q: %w (rollback from %q also failed: %v)", item.Name, err, bakName, rbErr)
 		}
 		return fmt.Errorf("replace skill %q: %w", item.Name, err)
 	}
-	if err := root.RemoveAll(bakName); err != nil {
+	if err := ops.removeAll(bakName); err != nil {
 		return fmt.Errorf("remove backup for skill %q (%s): %w", item.Name, bakName, err)
 	}
 	return nil

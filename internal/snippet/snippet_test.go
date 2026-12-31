@@ -179,11 +179,7 @@ func TestAnalyzeUnsupportedLanguages(t *testing.T) {
 }
 
 func TestAnalyzeDynamicCommandHazardDetected(t *testing.T) {
-	cases := []struct {
-		name string
-		code string
-		lang string
-	}{
+	cases := []dynamicCommandCase{
 		{
 			name: "direct positional command execution",
 			code: "set -euo pipefail\n\"$1\" status\n",
@@ -237,14 +233,6 @@ func TestAnalyzeDynamicCommandHazardDetected(t *testing.T) {
 			code: "set -euo pipefail\nbash -cu \"$1\"\n",
 		},
 		{
-			name: "bash -xcu dynamic script",
-			code: "set -euo pipefail\nbash -xcu \"$1\"\n",
-		},
-		{
-			name: "bash -c -- dynamic script",
-			code: "set -euo pipefail\nbash -c -- \"$1\"\n",
-		},
-		{
 			name: "sh -cu dynamic script",
 			code: "set -euo pipefail\nsh -cu \"$1\"\n",
 		},
@@ -257,16 +245,7 @@ func TestAnalyzeDynamicCommandHazardDetected(t *testing.T) {
 			code: "set -euo pipefail\nkubectl -n \"$1\" \"$2\" pods\n",
 		},
 	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			rep := snippet.Analyze(tc.code, tc.lang)
-			require.True(t, rep.OK)
-			assert.Equal(t, snippet.LevelOpaque, rep.Level)
-			assert.Equal(t, "Opaque", rep.Rating)
-			assert.Equal(t, "halt_and_decompose", rep.Status)
-			assertHasHazard(t, rep, snippet.HazardDynamicCommand)
-		})
-	}
+	assertDynamicCommandOpaque(t, cases)
 }
 
 func TestAnalyzeDynamicCommandHazardAllowed(t *testing.T) {
@@ -313,6 +292,14 @@ func TestAnalyzeDynamicCommandHazardAllowed(t *testing.T) {
 		{
 			name: "single-quoted literal dollar is not dynamic command",
 			code: "set -euo pipefail\necho '$1'\n",
+		},
+		{
+			name: "bash -e script file is not inline payload",
+			code: "set -euo pipefail\nbash -e \"$1\"\n",
+		},
+		{
+			name: "node long non-eval flag is not inline payload",
+			code: "set -euo pipefail\nnode --experimental-vm-modules \"$1\"\n",
 		},
 		{
 			name: "cd encapsulation and fixed git log",

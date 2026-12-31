@@ -3,7 +3,6 @@ package snippet
 import (
 	"fmt"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"github.com/berquerant/agent-skills/internal/guard"
@@ -213,61 +212,86 @@ func isCommandLookupFlag(opt string) bool {
 	return strings.ContainsAny(opt[1:], "vV")
 }
 
-func isShellInterpreter(cmdName string) bool {
-	switch cmdName {
-	case "sh", "bash", "zsh", "mksh", "dash", "ksh", "ash":
-		return true
-	default:
-		return false
+func matchLongExecFlag(spec guard.InlineInterpreterSpec, flag string) (flagName, inlineVal string, hasInline, matched bool) {
+	if !strings.HasPrefix(flag, "--") || spec.LongFlags.Len() == 0 {
+		return "", "", false, false
 	}
+	if spec.LongFlags.Has(flag) {
+		return flag, "", false, true
+	}
+	if eqIdx := strings.IndexByte(flag, '='); eqIdx > 0 {
+		name := flag[:eqIdx]
+		if spec.LongFlags.Has(name) {
+			return name, flag[eqIdx+1:], true, true
+		}
+	}
+	return "", "", false, false
 }
 
-func isInlineExecFlag(cmdName, opt string) bool {
-	if opt == "-c" || opt == "-e" {
-		return true
-	}
+func matchShortExecFlag(spec guard.InlineInterpreterSpec, opt string) bool {
 	if !strings.HasPrefix(opt, "-") || strings.HasPrefix(opt, "--") || len(opt) < 2 {
 		return false
 	}
-	if isShellInterpreter(cmdName) {
-		return strings.ContainsRune(opt[1:], 'c')
+	if spec.MatchShortAnywhere {
+		for _, r := range opt[1:] {
+			if spec.ShortFlags.Has(string(r)) {
+				return true
+			}
+		}
+		return false
 	}
-	last := opt[len(opt)-1]
-	return last == 'c' || last == 'e'
+	return spec.ShortFlags.Has(opt[len(opt)-1:])
 }
 
 func (c *treeCollector) checkInlineInterpreter(cmdName string, cmdIdx int, args []syntaxtree.ArgInfo, line int) {
-	if !slices.Contains(guard.DynamicCommandRules.InlineInterpreters, cmdName) {
+	spec, ok := guard.DynamicCommandRules.InlineInterpreters[cmdName]
+	if !ok {
 		return
 	}
-	shell := isShellInterpreter(cmdName)
 	for i := cmdIdx + 1; i < len(args); i++ {
-		flag := args[i].Value
-		if flag == "--" {
+		if args[i].Value == "--" {
 			return
 		}
-		if !shell && (strings.HasPrefix(flag, "-c") || strings.HasPrefix(flag, "-e")) && len(flag) > 2 {
-			payload := syntaxtree.ArgInfo{Value: flag[2:], IsDynamic: args[i].IsDynamic}
-			if c.recordInlinePayload(cmdName, flag[:2], payload, line) {
-				return
-			}
+		flagName, payload, nextIdx, matched := matchInlinePayload(spec, args, i)
+		if !matched {
 			continue
 		}
-		if !isInlineExecFlag(cmdName, flag) {
-			continue
-		}
-		payloadIdx := i + 1
-		if shell && payloadIdx < len(args) && args[payloadIdx].Value == "--" {
-			payloadIdx++
-		}
-		if payloadIdx >= len(args) {
-			continue
-		}
-		if c.recordInlinePayload(cmdName, flag, args[payloadIdx], line) {
+		if c.recordInlinePayload(cmdName, flagName, payload, line) {
 			return
 		}
-		i = payloadIdx
+		i = nextIdx
 	}
+}
+
+func matchInlinePayload(spec guard.InlineInterpreterSpec, args []syntaxtree.ArgInfo, idx int) (string, syntaxtree.ArgInfo, int, bool) {
+	flag := args[idx].Value
+	if longName, inlineVal, hasInline, matched := matchLongExecFlag(spec, flag); matched {
+		if hasInline {
+			return longName, syntaxtree.ArgInfo{Value: inlineVal, IsDynamic: args[idx].IsDynamic}, idx, true
+		}
+		if idx+1 < len(args) {
+			return longName, args[idx+1], idx + 1, true
+		}
+		return "", syntaxtree.ArgInfo{}, idx, false
+	}
+	if spec.AllowAttached && isAttachedShortExecFlag(spec, flag) {
+		return flag[:2], syntaxtree.ArgInfo{Value: flag[2:], IsDynamic: args[idx].IsDynamic}, idx, true
+	}
+	if !matchShortExecFlag(spec, flag) {
+		return "", syntaxtree.ArgInfo{}, idx, false
+	}
+	payloadIdx := idx + 1
+	if spec.AllowDoubleDashAfterFlg && payloadIdx < len(args) && args[payloadIdx].Value == "--" {
+		payloadIdx++
+	}
+	if payloadIdx >= len(args) {
+		return "", syntaxtree.ArgInfo{}, idx, false
+	}
+	return flag, args[payloadIdx], payloadIdx, true
+}
+
+func isAttachedShortExecFlag(spec guard.InlineInterpreterSpec, flag string) bool {
+	return strings.HasPrefix(flag, "-") && !strings.HasPrefix(flag, "--") && len(flag) > 2 && spec.ShortFlags.Has(flag[1:2])
 }
 
 func (c *treeCollector) recordInlinePayload(cmdName, flag string, payloadArg syntaxtree.ArgInfo, line int) bool {

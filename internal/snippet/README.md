@@ -37,7 +37,7 @@ Implements the stateless `snippet-analyzer` MCP feature performing syntax-tree s
 | [`lang_hazards.go`](lang_hazards.go) | Go (`os/exec`, `unsafe`/`plugin`/`C`, `os/signal`, `syscall`) and Python (`eval`/`exec`, `os.system`, `subprocess`, `signal`, concurrency) hazard checks driven by `hazardRules`. |
 | [`dynamic_command.go`](dynamic_command.go) | Detection of dynamic command dispatch, wrapper indirection, and multi-subcommand CLI patterns driven by `guard.DynamicCommandRules` and `hazardRules`. |
 | [`scorer.go`](scorer.go) | `Analyze`, `NormalizeLanguage`, `IsShellLanguage`, language rubric profiles, tier mapping (Levels 1–4), and driver reporting. |
-| [`snippet_test.go`](snippet_test.go), [`hazard_rules_test.go`](hazard_rules_test.go), [`fetch_pipeline_test.go`](fetch_pipeline_test.go) | Table-driven tests covering embedded hazard rules validation, fetch-filter pipeline detection, shell syntax tree metrics, each `HazardKind`, unsupported languages, syntax-error fail-closed behavior, and tier classification. |
+| [`snippet_test.go`](snippet_test.go), [`dynamic_command_test.go`](dynamic_command_test.go), [`hazard_rules_test.go`](hazard_rules_test.go), [`fetch_pipeline_test.go`](fetch_pipeline_test.go) | Table-driven tests covering embedded hazard rules validation, inline interpreter and dynamic command hazards, fetch-filter pipeline detection, shell syntax tree metrics, each `HazardKind`, unsupported languages, syntax-error fail-closed behavior, and tier classification. |
 | [`multilang_test.go`](multilang_test.go) | Table-driven tests covering Go and Python rubric levels, entrypoint normalization, hazards, and fail-closed syntax errors. |
 
 ## Testing
