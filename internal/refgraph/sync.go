@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/berquerant/agent-skills/internal/diagram"
+	"github.com/berquerant/agent-skills/internal/set"
 )
 
 // RenderFeatureClassDiagram renders the Mermaid classDiagram and collapsible legend
@@ -136,16 +137,13 @@ func RenderCategoryOverview(categories []CategoryGroup) string {
 			Nodes:       []string{vis.NodeID},
 		})
 	}
-	present := make(map[string]struct{}, len(subgroups))
+	present := set.WithCap[string](len(subgroups))
 	for _, sg := range subgroups {
-		present[sg.ID] = struct{}{}
+		present.Add(sg.ID)
 	}
 	edges := make([]diagram.Edge, 0, len(categoryHandoffs))
 	for _, h := range categoryHandoffs {
-		if _, okFrom := present[h.From]; !okFrom {
-			continue
-		}
-		if _, okTo := present[h.To]; !okTo {
+		if !present.Has(h.From) || !present.Has(h.To) {
 			continue
 		}
 		edges = append(edges, diagram.Edge{

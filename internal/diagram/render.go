@@ -3,6 +3,8 @@ package diagram
 import (
 	"fmt"
 	"strings"
+
+	"github.com/berquerant/agent-skills/internal/set"
 )
 
 // Render validates s and outputs the Mermaid code block followed immediately by
@@ -50,7 +52,7 @@ func renderFlowchart(s *Spec) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "```mermaid\nflowchart %s\n", dir)
 
-	grouped := make(map[string]struct{})
+	grouped := set.New[string]()
 	nodeByID := make(map[string]Node, len(s.Nodes))
 	for _, n := range s.Nodes {
 		nodeByID[n.ID] = n
@@ -61,13 +63,13 @@ func renderFlowchart(s *Spec) string {
 			fmt.Fprintf(&b, "        direction %s\n", sg.Direction)
 		}
 		for _, id := range sg.Nodes {
-			grouped[id] = struct{}{}
+			grouped.Add(id)
 			fmt.Fprintf(&b, "        %s\n", formatFlowNode(nodeByID[id]))
 		}
 		b.WriteString("    end\n")
 	}
 	for _, n := range s.Nodes {
-		if _, inSG := grouped[n.ID]; !inSG {
+		if !grouped.Has(n.ID) {
 			fmt.Fprintf(&b, "    %s\n", formatFlowNode(n))
 		}
 	}
@@ -251,8 +253,7 @@ func renderLegendBlock(s *Spec) string {
 		fmt.Fprintf(&b, "| %s | %s |\n", formatCodeCell(displayNames[n.ID]), escapeCell(n.Description))
 	}
 	for _, sg := range s.Subgroups {
-		_, isRef := referencedSGs[sg.ID]
-		if strings.TrimSpace(sg.Description) != "" || isRef {
+		if strings.TrimSpace(sg.Description) != "" || referencedSGs.Has(sg.ID) {
 			fmt.Fprintf(&b, "| %s *(group)* | %s |\n", formatCodeCell(displayNames[sg.ID]), escapeCell(sg.Description))
 		}
 	}

@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/berquerant/agent-skills/internal/set"
 )
 
 // Diagram size and edge-label budget constants aligned with docs/diagram-guidelines.md.
@@ -75,25 +77,25 @@ func isValidKind(kind string) bool {
 	}
 }
 
-func validateNodesAndSubgroups(s *Spec) (map[string]struct{}, map[string]struct{}, []error) {
+func validateNodesAndSubgroups(s *Spec) (set.Set[string], set.Set[string], []error) {
 	nodeSet, nodeErrs := validateNodes(s)
 	subgroupSet, sgErrs := validateSubgroups(s, nodeSet)
 	return nodeSet, subgroupSet, append(nodeErrs, sgErrs...)
 }
 
-func validateNodes(s *Spec) (map[string]struct{}, []error) {
+func validateNodes(s *Spec) (set.Set[string], []error) {
 	var errs []error
-	nodeSet := make(map[string]struct{}, len(s.Nodes))
+	nodeSet := set.WithCap[string](len(s.Nodes))
 	for _, n := range s.Nodes {
 		id := strings.TrimSpace(n.ID)
 		if id == "" {
 			errs = append(errs, errors.New("node id is required"))
 			continue
 		}
-		if _, dup := nodeSet[id]; dup {
+		if nodeSet.Has(id) {
 			errs = append(errs, fmt.Errorf("duplicate node id %q", id))
 		}
-		nodeSet[id] = struct{}{}
+		nodeSet.Add(id)
 		if strings.TrimSpace(n.Description) == "" {
 			errs = append(errs, fmt.Errorf("node %q description is required", id))
 		}
@@ -104,9 +106,9 @@ func validateNodes(s *Spec) (map[string]struct{}, []error) {
 	return nodeSet, errs
 }
 
-func validateSubgroups(s *Spec, nodeSet map[string]struct{}) (map[string]struct{}, []error) {
+func validateSubgroups(s *Spec, nodeSet set.Set[string]) (set.Set[string], []error) {
 	var errs []error
-	subgroupSet := make(map[string]struct{}, len(s.Subgroups))
+	subgroupSet := set.WithCap[string](len(s.Subgroups))
 	if len(s.Subgroups) > 0 && s.Kind != KindFlowchart {
 		errs = append(errs, fmt.Errorf("subgroups are only valid for %s", KindFlowchart))
 	}
@@ -116,18 +118,18 @@ func validateSubgroups(s *Spec, nodeSet map[string]struct{}) (map[string]struct{
 			errs = append(errs, errors.New("subgroup id is required"))
 			continue
 		}
-		if _, exists := nodeSet[sgID]; exists {
+		if nodeSet.Has(sgID) {
 			errs = append(errs, fmt.Errorf("subgroup id %q collides with node id", sgID))
 		}
-		if _, dup := subgroupSet[sgID]; dup {
+		if subgroupSet.Has(sgID) {
 			errs = append(errs, fmt.Errorf("duplicate subgroup id %q", sgID))
 		}
-		subgroupSet[sgID] = struct{}{}
+		subgroupSet.Add(sgID)
 		if strings.TrimSpace(sg.Title) == "" {
 			errs = append(errs, fmt.Errorf("subgroup %q title is required", sgID))
 		}
 		for _, member := range sg.Nodes {
-			if _, ok := nodeSet[member]; !ok {
+			if !nodeSet.Has(member) {
 				errs = append(errs, fmt.Errorf("subgroup %q references unknown node %q", sgID, member))
 			}
 		}
@@ -135,7 +137,7 @@ func validateSubgroups(s *Spec, nodeSet map[string]struct{}) (map[string]struct{
 	return subgroupSet, errs
 }
 
-func validateEdges(s *Spec, nodeSet, subgroupSet map[string]struct{}) []error {
+func validateEdges(s *Spec, nodeSet, subgroupSet set.Set[string]) []error {
 	var errs []error
 	if len(s.Edges) > MaxEdgesCount {
 		errs = append(errs, fmt.Errorf("edge count %d exceeds max %d", len(s.Edges), MaxEdgesCount))
@@ -166,13 +168,12 @@ func validateEdges(s *Spec, nodeSet, subgroupSet map[string]struct{}) []error {
 	return errs
 }
 
-func isKnownEndpoint(kind, id string, nodeSet, subgroupSet map[string]struct{}) bool {
-	if _, ok := nodeSet[id]; ok {
+func isKnownEndpoint(kind, id string, nodeSet, subgroupSet set.Set[string]) bool {
+	if nodeSet.Has(id) {
 		return true
 	}
 	if kind == KindFlowchart {
-		_, ok := subgroupSet[id]
-		return ok
+		return subgroupSet.Has(id)
 	}
 	if kind == KindStateV2 && id == "[*]" {
 		return true
@@ -180,7 +181,7 @@ func isKnownEndpoint(kind, id string, nodeSet, subgroupSet map[string]struct{}) 
 	return false
 }
 
-func validateSequenceSteps(s *Spec, nodeSet map[string]struct{}) []error {
+func validateSequenceSteps(s *Spec, nodeSet set.Set[string]) []error {
 	if len(s.Edges) > 0 {
 		return []error{fmt.Errorf("edges are not valid for %s; use steps", KindSequence)}
 	}
@@ -190,10 +191,10 @@ func validateSequenceSteps(s *Spec, nodeSet map[string]struct{}) []error {
 		switch step.Type {
 		case "message":
 			msgCount++
-			if _, ok := nodeSet[step.From]; !ok {
+			if !nodeSet.Has(step.From) {
 				errs = append(errs, fmt.Errorf("%s unknown source %q", path, step.From))
 			}
-			if _, ok := nodeSet[step.To]; !ok {
+			if !nodeSet.Has(step.To) {
 				errs = append(errs, fmt.Errorf("%s unknown destination %q", path, step.To))
 			}
 			if strings.TrimSpace(step.Label) == "" {
@@ -255,12 +256,12 @@ func validateEdgeLabel(where, label string, maxChars int) []error {
 
 func validateSubgroupEdgeDescriptions(s *Spec) []error {
 	referenced := referencedSubgroupSet(s)
-	if len(referenced) == 0 {
+	if referenced.Len() == 0 {
 		return nil
 	}
 	var errs []error
 	for _, sg := range s.Subgroups {
-		if _, ok := referenced[sg.ID]; ok && strings.TrimSpace(sg.Description) == "" {
+		if referenced.Has(sg.ID) && strings.TrimSpace(sg.Description) == "" {
 			errs = append(errs, fmt.Errorf("subgroup %q is referenced by an edge and requires a description", sg.ID))
 		}
 	}
@@ -296,8 +297,7 @@ func validateUniqueLegendDisplayNames(s *Spec) []error {
 		if strings.TrimSpace(sg.ID) == "" {
 			continue
 		}
-		_, isRef := referenced[sg.ID]
-		if strings.TrimSpace(sg.Description) != "" || isRef {
+		if strings.TrimSpace(sg.Description) != "" || referenced.Has(sg.ID) {
 			check("subgroup", sg.ID, subgroupDisplayName(sg))
 		}
 	}

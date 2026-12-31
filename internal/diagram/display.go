@@ -3,6 +3,8 @@ package diagram
 import (
 	"regexp"
 	"strings"
+
+	"github.com/berquerant/agent-skills/internal/set"
 )
 
 var htmlBreakRE = regexp.MustCompile(`(?i)<br\s*/?>`)
@@ -46,21 +48,21 @@ func resolveDisplayName(names map[string]string, id string) string {
 	return id
 }
 
-func referencedSubgroupSet(s *Spec) map[string]struct{} {
-	out := make(map[string]struct{})
+func referencedSubgroupSet(s *Spec) set.Set[string] {
+	out := set.New[string]()
 	if s.Kind != KindFlowchart || len(s.Subgroups) == 0 {
 		return out
 	}
-	sgIDs := make(map[string]struct{}, len(s.Subgroups))
+	sgIDs := set.WithCap[string](len(s.Subgroups))
 	for _, sg := range s.Subgroups {
-		sgIDs[sg.ID] = struct{}{}
+		sgIDs.Add(sg.ID)
 	}
 	for _, e := range s.Edges {
-		if _, ok := sgIDs[e.From]; ok {
-			out[e.From] = struct{}{}
+		if sgIDs.Has(e.From) {
+			out.Add(e.From)
 		}
-		if _, ok := sgIDs[e.To]; ok {
-			out[e.To] = struct{}{}
+		if sgIDs.Has(e.To) {
+			out.Add(e.To)
 		}
 	}
 	return out
