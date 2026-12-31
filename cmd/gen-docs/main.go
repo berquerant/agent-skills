@@ -1,7 +1,6 @@
 package main
 
 import (
-	"flag"
 	"fmt"
 	"maps"
 	"os"
@@ -9,8 +8,10 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/berquerant/agent-skills/internal/cliflag"
 	"github.com/berquerant/agent-skills/internal/refgraph"
 	"github.com/berquerant/agent-skills/internal/server"
+	"github.com/spf13/cobra"
 )
 
 const (
@@ -20,7 +21,6 @@ const (
 	docDirPerm  = 0o755
 	docFilePerm = 0o644
 	// Default target values and repository documentation paths updated by gen-docs.
-	defaultOutDir  = "docs/reference-graph"
 	targetAll      = "all"
 	targetRefGraph = "refgraph"
 	targetSync     = "sync"
@@ -29,6 +29,13 @@ const (
 	interopDocPath = "docs/skill-interoperability.md"
 	interopMarker  = "category-overview"
 )
+
+type docOptions struct {
+	RepoRoot string `name:"repo-root" default:"." usage:"Path to the repository root"`
+	OutDir   string `name:"out-dir" default:"docs/reference-graph" usage:"Output directory relative to repo-root"`
+	Target   string `name:"target" default:"all" usage:"Generation target: all, refgraph, or sync"`
+	Check    bool   `name:"check" default:"false" usage:"Verify generated outputs match disk without modifying any files"`
+}
 
 type collectedFeatures struct {
 	mcpOnly []refgraph.FeatureSpec // MCP server features only (used for architecture diagram).
@@ -257,32 +264,57 @@ func checkTargets(repoRoot, cleanOutDir string, feats collectedFeatures, wantRef
 	return checkGeneratedOutputs(repoRoot, mergeMaps(refFiles, syncFiles))
 }
 
+func newCommand() (*cobra.Command, error) {
+	cmd := &cobra.Command{
+		Use:   "gen-docs",
+		Short: "Generate reference-graph pages and sync generated Mermaid blocks in docs/",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			opts, err := cliflag.FromFlags[docOptions](cmd.Flags())
+			if err != nil {
+				return err
+			}
+			return execute(opts)
+		},
+	}
+	if err := cliflag.RegisterFlags[docOptions](cmd.Flags()); err != nil {
+		return nil, err
+	}
+	return cmd, nil
+}
+
+func execute(opts docOptions) error {
+	if opts.Target != targetAll && opts.Target != targetRefGraph && opts.Target != targetSync {
+		return fmt.Errorf("invalid --target %q (expected all, refgraph, or sync)", opts.Target)
+	}
+	cleanOutDir, err := validateOutDir(opts.OutDir)
+	if err != nil {
+		return err
+	}
+	feats, err := collectFeatures(opts.RepoRoot)
+	if err != nil {
+		return err
+	}
+	wantRef := opts.Target == targetAll || opts.Target == targetRefGraph
+	wantSync := opts.Target == targetAll || opts.Target == targetSync
+	if opts.Check {
+		return checkTargets(opts.RepoRoot, cleanOutDir, feats, wantRef, wantSync)
+	}
+	return executeTargets(opts.RepoRoot, cleanOutDir, feats, wantRef, wantSync)
+}
+
 func run(args []string) error {
-	fs := flag.NewFlagSet("gen-docs", flag.ContinueOnError)
-	repoRoot := fs.String("repo-root", ".", "Path to the repository root")
-	outDir := fs.String("out-dir", defaultOutDir, "Output directory relative to repo-root")
-	target := fs.String("target", targetAll, "Generation target: all, refgraph, or sync")
-	checkOnly := fs.Bool("check", false, "Verify generated outputs match disk without modifying any files")
-	if err := fs.Parse(args); err != nil {
-		return err
-	}
-	if *target != targetAll && *target != targetRefGraph && *target != targetSync {
-		return fmt.Errorf("invalid --target %q (expected all, refgraph, or sync)", *target)
-	}
-	cleanOutDir, err := validateOutDir(*outDir)
+	cmd, err := newCommand()
 	if err != nil {
 		return err
 	}
-	feats, err := collectFeatures(*repoRoot)
-	if err != nil {
-		return err
+	cliflag.ConfigureRoot(cmd, os.Stdout, os.Stderr)
+	// Cobra treats nil args as os.Args[1:]; pass an empty non-nil slice to honor empty args.
+	if args == nil {
+		args = []string{}
 	}
-	wantRef := *target == targetAll || *target == targetRefGraph
-	wantSync := *target == targetAll || *target == targetSync
-	if *checkOnly {
-		return checkTargets(*repoRoot, cleanOutDir, feats, wantRef, wantSync)
-	}
-	return executeTargets(*repoRoot, cleanOutDir, feats, wantRef, wantSync)
+	cmd.SetArgs(args)
+	return cmd.Execute()
 }
 
 func main() {

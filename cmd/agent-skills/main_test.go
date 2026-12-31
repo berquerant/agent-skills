@@ -112,6 +112,20 @@ func TestInstallAndMCPSubcommandFlags(t *testing.T) {
 			},
 		},
 		{
+			name: "mcp serve --help uses unified cli display name",
+			args: []string{"mcp", "serve", "--help"},
+			wantOutContain: []string{
+				"agent-skills mcp [serve] [flags]",
+			},
+		},
+		{
+			name: "lint help uses unified cli display name",
+			args: []string{"lint", "help"},
+			wantOutContain: []string{
+				"Usage of agent-skills lint:",
+			},
+		},
+		{
 			name: "mcp version uses unified cli display name",
 			args: []string{"mcp", "version"},
 			wantOutContain: []string{

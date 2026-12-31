@@ -2,12 +2,13 @@ package feature
 
 import (
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 
+	"github.com/berquerant/agent-skills/internal/cliflag"
 	"github.com/berquerant/agent-skills/internal/guard"
 	"github.com/berquerant/structconfig"
 	"github.com/spf13/pflag"
@@ -74,8 +75,7 @@ type Config struct {
 
 // SetFlags registers all Config fields as pflags on fs using structconfig.
 func SetFlags(fs *pflag.FlagSet) error {
-	sc := structconfig.New[Config](structconfig.WithEnvPrefix(EnvPrefix))
-	return sc.SetFlags(fs)
+	return cliflag.RegisterFlags[Config](fs, structconfig.WithEnvPrefix(EnvPrefix))
 }
 
 // FlagUsages returns the formatted pflag usage string for Config flags.
@@ -85,61 +85,39 @@ func FlagUsages() string {
 	return strings.TrimRight(fs.FlagUsages(), "\n")
 }
 
-// ParseConfig parses flags from args and resolves environment variables and XDG defaults
-// using github.com/berquerant/structconfig.
-// Precedence: CLI flag > environment variable > default value.
-func ParseConfig(args []string, homeDir string) (*Config, error) {
+// ResolveConfig resolves Config from a pre-parsed FlagSet, environment variables,
+// and XDG defaults with precedence: default < AGENT_SKILLS_MCP_* env < changed CLI flag.
+func ResolveConfig(fs *pflag.FlagSet, homeDir string) (*Config, error) {
 	if homeDir == "" {
 		if h, err := os.UserHomeDir(); err == nil {
 			homeDir = h
 		}
 	}
 
-	fs := pflag.NewFlagSet("agent-skills-mcp", pflag.ContinueOnError)
-	fs.Usage = func() {}
-	sc := structconfig.New[Config](structconfig.WithEnvPrefix(EnvPrefix))
-	merger := structconfig.NewMerger[Config]()
-
-	cfg, err := structconfig.NewConfigWithMerge(
-		sc,
-		merger,
-		fs,
-		structconfig.WithEnvPrefix(EnvPrefix),
-		structconfig.WithArguments(args),
-	)
+	cfg, err := cliflag.ResolveWithEnv[Config](fs, EnvPrefix)
 	if err != nil {
 		return nil, err
 	}
-
-	// When a flag is explicitly passed on the CLI with a value equal to the default tag
-	// (e.g. --task-dag=true when AGENT_SKILLS_MCP_TASK_DAG=false), structconfig.Merger
-	// compares against the default tag and keeps left (env) unless we apply explicitly
-	// changed flags from fs.Changed.
-	var fromFlags Config
-	if err := sc.FromFlags(&fromFlags, fs); err != nil {
-		return nil, err
-	}
-	applyChangedFlags(cfg, &fromFlags, fs)
-
 	if err := cfg.finalize(homeDir); err != nil {
 		return nil, err
 	}
 	return cfg, nil
 }
 
-func applyChangedFlags(dst, fromFlags *Config, fs *pflag.FlagSet) {
-	dstVal := reflect.ValueOf(dst).Elem()
-	srcVal := reflect.ValueOf(fromFlags).Elem()
-	typ := dstVal.Type()
-	for i := range typ.NumField() {
-		tag := typ.Field(i).Tag.Get("name")
-		if tag == "" || tag == "-" {
-			continue
-		}
-		if fs.Changed(tag) && dstVal.Field(i).CanSet() {
-			dstVal.Field(i).Set(srcVal.Field(i))
-		}
+// ParseConfig parses flags from args and resolves environment variables and XDG defaults
+// using github.com/berquerant/structconfig.
+// Precedence: CLI flag > environment variable > default value.
+func ParseConfig(args []string, homeDir string) (*Config, error) {
+	fs := pflag.NewFlagSet("agent-skills-mcp", pflag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	fs.Usage = func() {}
+	if err := SetFlags(fs); err != nil {
+		return nil, err
 	}
+	if err := fs.Parse(args); err != nil {
+		return nil, err
+	}
+	return ResolveConfig(fs, homeDir)
 }
 
 func (c *Config) finalize(homeDir string) error {

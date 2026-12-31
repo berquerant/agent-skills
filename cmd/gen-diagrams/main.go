@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"flag"
 	"fmt"
 	"io/fs"
 	"os"
@@ -10,13 +9,20 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/berquerant/agent-skills/internal/cliflag"
 	"github.com/berquerant/agent-skills/internal/diagram"
+	"github.com/spf13/cobra"
 )
 
 const (
-	defaultSpecDir = "docs/diagrams"
-	docFilePerm    = 0o644
+	docFilePerm = 0o644
 )
+
+type diagramOptions struct {
+	RepoRoot string `name:"repo-root" default:"." usage:"Path to the repository root"`
+	SpecDir  string `name:"spec-dir" default:"docs/diagrams" usage:"Directory containing JSON diagram specs relative to repo-root"`
+	Check    bool   `name:"check" default:"false" usage:"Verify generated diagrams match disk and no raw Mermaid blocks exist"`
+}
 
 type loadedSpec struct {
 	relPath  string
@@ -180,21 +186,33 @@ func writeOutputs(root *os.Root, expected map[string][]byte) error {
 	return nil
 }
 
-func run(args []string) error {
-	fs := flag.NewFlagSet("gen-diagrams", flag.ContinueOnError)
-	repoRoot := fs.String("repo-root", ".", "Path to the repository root")
-	specDir := fs.String("spec-dir", defaultSpecDir, "Directory containing JSON diagram specs relative to repo-root")
-	checkOnly := fs.Bool("check", false, "Verify generated diagrams match disk and no raw Mermaid blocks exist")
-	if err := fs.Parse(args); err != nil {
-		return err
+func newCommand() (*cobra.Command, error) {
+	cmd := &cobra.Command{
+		Use:   "gen-diagrams",
+		Short: "Validate JSON diagram specs and synchronize generated Mermaid blocks",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			opts, err := cliflag.FromFlags[diagramOptions](cmd.Flags())
+			if err != nil {
+				return err
+			}
+			return execute(opts)
+		},
 	}
-	cleanSpecDir, err := validateRelDir(*specDir)
+	if err := cliflag.RegisterFlags[diagramOptions](cmd.Flags()); err != nil {
+		return nil, err
+	}
+	return cmd, nil
+}
+
+func execute(opts diagramOptions) error {
+	cleanSpecDir, err := validateRelDir(opts.SpecDir)
 	if err != nil {
 		return err
 	}
-	root, err := os.OpenRoot(*repoRoot)
+	root, err := os.OpenRoot(opts.RepoRoot)
 	if err != nil {
-		return fmt.Errorf("open repo-root %s: %w", *repoRoot, err)
+		return fmt.Errorf("open repo-root %s: %w", opts.RepoRoot, err)
 	}
 	defer func() { _ = root.Close() }()
 
@@ -206,10 +224,24 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	if *checkOnly {
-		return checkOutputsAndRawMermaid(*repoRoot, root, expected)
+	if opts.Check {
+		return checkOutputsAndRawMermaid(opts.RepoRoot, root, expected)
 	}
 	return writeOutputs(root, expected)
+}
+
+func run(args []string) error {
+	cmd, err := newCommand()
+	if err != nil {
+		return err
+	}
+	cliflag.ConfigureRoot(cmd, os.Stdout, os.Stderr)
+	// Cobra treats nil args as os.Args[1:]; pass an empty non-nil slice to honor empty args.
+	if args == nil {
+		args = []string{}
+	}
+	cmd.SetArgs(args)
+	return cmd.Execute()
 }
 
 func main() {

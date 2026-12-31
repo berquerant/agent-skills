@@ -10,16 +10,22 @@ import (
 	"syscall"
 
 	agentskills "github.com/berquerant/agent-skills"
-	"github.com/berquerant/agent-skills/internal/buildinfo"
+	"github.com/berquerant/agent-skills/internal/cliflag"
 	"github.com/berquerant/agent-skills/internal/lintcli"
 	"github.com/berquerant/agent-skills/internal/mcpcli"
 	"github.com/berquerant/agent-skills/internal/skillinstall"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
 
 // cliName is the canonical binary name used in error prefixes and version output.
 const cliName = "agent-skills"
+
+type installOptions struct {
+	DryRun bool `name:"dry-run" default:"false" usage:"preview create/replace actions without modifying disk"`
+	List   bool `name:"list" default:"false" usage:"list bundled distributable skill names"`
+}
 
 func main() {
 	os.Exit(mainExit())
@@ -48,67 +54,100 @@ type runOptions struct {
 	transport mcp.Transport // Optional MCP transport override for tests.
 }
 
-func run(ctx context.Context, opts runOptions) error {
-	// Default to help when invoked without arguments so interactive users never hang on stdio.
-	if len(opts.args) == 0 {
-		return printHelp(opts.out)
+func newRootCommand(opts runOptions) (*cobra.Command, error) {
+	rootCmd := &cobra.Command{
+		Use:   cliName,
+		Short: "Unified standalone CLI for agent-skills",
+		Args:  cliflag.RejectUnknownSubcommand("mcp", "lint", "install", "prompt", "version", "help"),
+		// Default to help when invoked without arguments so interactive users never hang on stdio.
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return printHelp(cmd.OutOrStdout())
+		},
 	}
-	sub := opts.args[0]
-	rest := opts.args[1:]
+	rootCmd.SetHelpFunc(func(cmd *cobra.Command, _ []string) {
+		_ = printHelp(cmd.OutOrStdout())
+	})
 
-	switch sub {
-	case "help", "--help", "-h":
-		return printHelp(opts.out)
-
-	case "version":
-		_, err := fmt.Fprintf(opts.out, "%s\n", buildinfo.Get().Format(cliName))
-		return err
-
-	case "prompt":
-		_, err := fmt.Fprintf(opts.out, "%s\n", skillinstall.StartupPrompt())
-		return err
-
-	case "mcp":
-		return mcpcli.Run(ctx, mcpcli.RunOptions{
-			CLIName:   cliName + " mcp",
-			Args:      rest,
-			HomeDir:   opts.homeDir,
-			Out:       opts.out,
-			ErrOut:    opts.errOut,
-			Transport: opts.transport,
-		})
-
-	case "lint":
-		return lintcli.RunWithName(cliName+" lint", rest, opts.out)
-
-	case "install":
-		return runInstall(rest, opts.out)
-
-	default:
-		return fmt.Errorf("unknown subcommand %q (supported: mcp, lint, install, prompt, version, help)", sub)
+	mcpCmd, err := mcpcli.NewCommand(mcpcli.CommandOptions{
+		Use:       "mcp",
+		HomeDir:   opts.homeDir,
+		ErrOut:    opts.errOut,
+		Transport: opts.transport,
+	})
+	if err != nil {
+		return nil, err
 	}
+	lintCmd, err := lintcli.NewCommand(lintcli.CommandOptions{
+		Use: "lint",
+	})
+	if err != nil {
+		return nil, err
+	}
+	installCmd, err := newInstallCommand()
+	if err != nil {
+		return nil, err
+	}
+	promptCmd := &cobra.Command{
+		Use:   "prompt",
+		Short: "Print only the canonical 2-line agent startup prompt",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			_, wErr := fmt.Fprintf(cmd.OutOrStdout(), "%s\n", skillinstall.StartupPrompt())
+			return wErr
+		},
+	}
+
+	rootCmd.AddCommand(mcpCmd, lintCmd, installCmd, promptCmd, cliflag.NewVersionCommand())
+	cliflag.ConfigureRoot(rootCmd, opts.out, opts.errOut)
+	return rootCmd, nil
 }
 
-func runInstall(args []string, out io.Writer) error {
-	var (
-		dryRun bool
-		list   bool
-	)
-	fs := pflag.NewFlagSet(cliName+" install", pflag.ContinueOnError)
-	fs.SetOutput(io.Discard)
-	fs.Usage = func() {}
-	fs.BoolVar(&dryRun, "dry-run", false, "preview create/replace actions without modifying disk")
-	fs.BoolVar(&list, "list", false, "list bundled distributable skill names")
-
-	if len(args) == 1 && args[0] == "help" {
-		return printInstallHelp(out, fs.FlagUsages())
-	}
-
-	if err := fs.Parse(args); err != nil {
-		if errors.Is(err, pflag.ErrHelp) {
-			return printInstallHelp(out, fs.FlagUsages())
-		}
+func run(ctx context.Context, opts runOptions) error {
+	rootCmd, err := newRootCommand(opts)
+	if err != nil {
 		return err
+	}
+	// Cobra treats nil args as os.Args[1:]; pass an empty non-nil slice to honor empty opts.args.
+	args := opts.args
+	if args == nil {
+		args = []string{}
+	}
+	rootCmd.SetArgs(args)
+	return rootCmd.ExecuteContext(ctx)
+}
+
+func newInstallCommand() (*cobra.Command, error) {
+	installCmd := &cobra.Command{
+		Use:   "install",
+		Short: "Extract embedded distributable skills into a target directory",
+		Args:  cobra.ArbitraryArgs,
+		RunE:  runInstall,
+	}
+	if err := cliflag.RegisterFlags[installOptions](installCmd.Flags()); err != nil {
+		return nil, err
+	}
+	installCmd.SetHelpFunc(func(cmd *cobra.Command, _ []string) {
+		_ = printInstallHelp(cmd.OutOrStdout(), installFlagUsages())
+	})
+	return installCmd, nil
+}
+
+func installFlagUsages() string {
+	fs := pflag.NewFlagSet(cliName+" install", pflag.ContinueOnError)
+	_ = cliflag.RegisterFlags[installOptions](fs)
+	return fs.FlagUsages()
+}
+
+func runInstall(cmd *cobra.Command, args []string) error {
+	opts, err := cliflag.FromFlags[installOptions](cmd.Flags())
+	if err != nil {
+		return err
+	}
+	out := cmd.OutOrStdout()
+
+	// Preserve `agent-skills install help` compatibility without creating a "help" directory.
+	if len(args) == 1 && args[0] == "help" && !opts.DryRun && !opts.List {
+		return printInstallHelp(out, installFlagUsages())
 	}
 
 	skillsFS, err := agentskills.SkillsFS()
@@ -116,8 +155,8 @@ func runInstall(args []string, out io.Writer) error {
 		return fmt.Errorf("load embedded skills: %w", err)
 	}
 
-	if list {
-		if dryRun || fs.NArg() > 0 {
+	if opts.List {
+		if opts.DryRun || len(args) > 0 {
 			return errors.New("--list cannot be combined with --dry-run or a target directory")
 		}
 		names, listErr := skillinstall.ListSkills(skillsFS)
@@ -132,14 +171,14 @@ func runInstall(args []string, out io.Writer) error {
 		return nil
 	}
 
-	if fs.NArg() != 1 {
+	if len(args) != 1 {
 		return fmt.Errorf("expected exactly one target directory argument (usage: %s install [--dry-run] <dir>)", cliName)
 	}
 
 	res, err := skillinstall.Install(skillinstall.Options{
 		SkillsFS:  skillsFS,
-		TargetDir: fs.Arg(0),
-		DryRun:    dryRun,
+		TargetDir: args[0],
+		DryRun:    opts.DryRun,
 	})
 	if err != nil {
 		return err

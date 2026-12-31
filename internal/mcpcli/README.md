@@ -4,9 +4,9 @@ Shared command-line runner for starting the `agent-skills-mcp` Model Context Pro
 
 ## Responsibilities
 
-- Parse MCP CLI subcommands (`serve`, `version`, `help`), treating leading `-` flags as implicit `serve` flags.
-- Delegate flag and `AGENT_SKILLS_MCP_*` environment resolution to [`internal/feature`](../feature/README.md) (`ParseConfig`, `UsageFor`).
-- Parameterize the displayed CLI name (`CLIName`, defaulting to `server.ServerName`) for `help` and `version` output while keeping the MCP protocol server name unchanged.
+- Build a reusable Cobra command tree (`NewCommand`) supporting `serve` (default), `version`, and `help` subcommands, registering server flags locally on both the parent and `serve` commands so flags do not leak onto `version`.
+- Delegate flag and `AGENT_SKILLS_MCP_*` environment resolution to [`internal/feature`](../feature/README.md) (`SetFlags`, `ResolveConfig`, `UsageFor`) and shared Cobra setup to [`internal/cliflag`](../cliflag/README.md).
+- Parameterize the Cobra `Use` name and optional multi-word `DisplayName` (`CLIName`, defaulting to `server.ServerName`) for `help` and `version` output while keeping the MCP protocol server name unchanged.
 - Construct the server instance via [`internal/server`](../server/README.md) (`New`) and run it over `mcp.StdioTransport` (default), Streamable HTTP (`--transport=http`), or an injected `mcp.Transport`.
 - Print build metadata via [`internal/buildinfo`](../buildinfo/README.md) (`Get().Format`).
 
@@ -14,8 +14,10 @@ Shared command-line runner for starting the `agent-skills-mcp` Model Context Pro
 
 | Symbol | Behavior |
 |---|---|
-| `RunOptions` | Configures `Args`, `HomeDir`, `Out`, `ErrOut`, and optional `Transport` for `Run`. |
-| `Run(ctx, opts)` | Dispatches `serve`, `version`, and `help` subcommands and manages server lifecycle cleanup. |
+| `CommandOptions` | Configures `Use`, optional `DisplayName`, `HomeDir`, `ErrOut`, and optional `Transport` for `NewCommand`. |
+| `NewCommand(opts)` | Builds the reusable Cobra command tree (`serve`, `version`, `help`) for mounting in standalone or unified binaries. |
+| `RunOptions` | Configures `CLIName`, `Args`, `HomeDir`, `Out`, `ErrOut`, and optional `Transport` for `Run`. |
+| `Run(ctx, opts)` | Dispatches `serve`, `version`, and `help` subcommands via `NewCommand` and manages server lifecycle cleanup. |
 
 ## Invariants & Security Boundaries
 

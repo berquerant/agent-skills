@@ -19,7 +19,7 @@ Standalone CLI that validates declarative JSON diagram specs under `docs/diagram
 
 - **Directory containment**: Uses `os.OpenRoot` plus `filepath.IsLocal` validation for `--spec-dir`, JSON spec files, and target Markdown paths.
 - **No raw Mermaid**: `--check` fails if any in-scope Markdown file (excluding `skills/`, `.agent/skills/`, `.agents/skills/`, `.git/`, `.git-worktree/`, and `docs/reference-graph/`) contains a ` ```mermaid ` block outside `BEGIN/END GENERATED` markers.
-- **Zero dependency on MCP server**: Depends solely on `internal/diagram` and the Go standard library.
+- **Zero dependency on MCP server**: Depends solely on `internal/diagram`, [`internal/cliflag`](../../internal/cliflag/README.md) (Cobra/`pflag`/`structconfig`), and the Go standard library.
 
 ## File Layout
 
