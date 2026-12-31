@@ -73,7 +73,7 @@ Output all file paths, line ranges, and URLs as clean, accessible Markdown links
 - Priority order: `<IDs, highest first, or "None required">`
 - **Recommended Next Skill**:
   - Phased modifications with approval gates: `step-gate`
-  - Behavior-preserving structural changes: `refactor`
+  - Behavior-preserving structural changes: `code-refactor`
   - Documentation and comment refinements: `doc-refactor`
 ```
 
@@ -105,5 +105,5 @@ Output all file paths, line ranges, and URLs as clean, accessible Markdown links
 
 | Priority | Item | Skills | Suggested Skill |
 |---|---|---|---|
-| High | `<item>` | `<skills>` | `step-gate` / `refactor` / `doc-refactor` |
+| High | `<item>` | `<skills>` | `step-gate` / `code-refactor` / `doc-refactor` |
 ```

@@ -39,7 +39,7 @@ After updating `skill-review` and locking the baseline via self-review, group ba
   - Register missing skills in `README.md`, `AGENTS.md`, and `intent-matrix.md`.
 - **Verification Gate**: `agent-skills-lint --strict` reports `0 errors, 0 warnings` across all modified skills.
 
-#### Phase 2: Priority 1 — Structural & Risk-Proportional Refactoring (via `refactor`)
+#### Phase 2: Priority 1 — Structural & Risk-Proportional Refactoring (via `code-refactor`)
 - **Target Skills**: `<list of skills needing structural split or guardrail calibration>`
 - **Scope**:
   - Extract heavy inline templates or reference tables from `SKILL.md` into `references/` to keep `SKILL.md` $\le 250$ lines.

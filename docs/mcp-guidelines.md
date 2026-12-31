@@ -139,6 +139,11 @@ flowchart TD
   Required MCP skills do not maintain parallel manual fallback procedures; if `agent-skills-mcp` is unavailable, they halt and guide the user to install or connect the server. Only thin standard-CLI wrappers (`worktree`) retain concise inline `git` CLI fallbacks.
 - **Synchronized Evolutions**:
   Whenever a tool's API or behavior changes (e.g. adding parameters, modifying outputs, or expanding rules), update the corresponding `SKILL.md` and reference documents in the same change set. Never allow documentation and tool implementations to drift.
+- **Naming Conventions & Documented Legacy Exceptions** (enforced by `internal/server/naming_test.go`):
+  - **Feature names**: lowercase `kebab-case` (`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`), mapped to `--<name>` CLI flags and `AGENT_SKILLS_MCP_<NAME>` env vars.
+  - **Tool names**: lowercase `snake_case` `<prefix>_<action>` (`^[a-z][a-z0-9]*(_[a-z0-9]+)+$`), prefixed per feature.
+  - **Storage directory flags**: Prefer `-dir` suffix for new storage directory flags.
+  - **Legacy exceptions (preserved for compatibility and conciseness)**: `task-dag` → `dag_*`; `snippet-analyzer` (`snippet_audit`) and `snippet-manager` share `snippet_*`; `cache_exist` (singular); `--checkpoint-root` and `--snippet-root` (`-root` suffix).
 
 ---
 
@@ -163,23 +168,23 @@ flowchart TD
 - **Prohibited Tool Mentions**:
   Never mention the names of external complexity or line-counting analysis commands (or their flags) in commit messages or code comments.
 - **Verification Gate**:
-  All changes must pass `mise run check` cleanly (or `mise run check:offline` when offline, skipping network-dependent publish/license report checks; `mise run mcp:lint` aggregates Go lint/doc/license checks):
+  All changes must pass `mise run check` cleanly (or `mise run check:offline` when offline, skipping network-dependent publish/license report checks; `mise run go:lint` aggregates Go lint/doc/license and MCP schema checks):
   - `mise run lint` (`shellcheck` and `shfmt`)
   - `mise run check-skills` (`bin/check-skills.sh`)
   - `mise run check-skill-publish` (`gh skill publish --dry-run`; requires network & GitHub auth)
   - `mise run check-guidelines` (`bin/check-guidelines.sh`, enforcing `.mise.toml` ↔ `docs/mcp-guidelines.md` I4 parity, I5/I11 invariants, `AGENTS.md` ≤ 120 lines & ≤ 8 KiB, and SHA-pinned reusable workflows)
   - `mise run diagrams:gen` / `mise run diagrams:diff` (generates Mermaid diagrams and collapsible legends from `docs/diagrams/*.json` via `go run ./cmd/gen-diagrams` and verifies zero drift and zero raw Mermaid blocks)
   - `mise run docs:gen` / `mise run docs:diff` (regenerates `docs/reference-graph/` and synced Mermaid blocks in `docs/architecture.md` and `docs/skill-interoperability.md` via `go run ./cmd/gen-docs` and verifies zero drift)
-  - `mise run mcp:build` (`go build` for `bin/agent-skills`, `bin/agent-skills-mcp`, and `bin/agent-skills-lint`)
-  - `mise run mcp:test` (`go test -cover -race ./...`)
-  - `mise run mcp:fmt-check` (`./bin/check-gofmt.sh doc.go skills_embed.go skills_embed_test.go cmd internal e2e`)
-  - `mise run mcp:vet` (`go vet ./...` and `go vet -tags=e2e ./e2e/...`)
-  - `mise run mcp:fix` (`go fix -diff ./...`)
-  - `mise run mcp:golangci-lint` (`golangci-lint run --no-config --build-tags=e2e`)
-  - `mise run mcp:file-lines` (`./bin/check-file-lines.sh 400 doc.go skills_embed.go skills_embed_test.go cmd internal e2e`)
-  - `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh cmd internal e2e`)
+  - `mise run go:build` (`go build` for `bin/agent-skills`, `bin/agent-skills-mcp`, and `bin/agent-skills-lint`)
+  - `mise run go:test` (`go test -cover -race ./...`)
+  - `mise run go:fmt-check` (`./bin/check-gofmt.sh doc.go skills_embed.go skills_embed_test.go cmd internal e2e`)
+  - `mise run go:vet` (`go vet ./...` and `go vet -tags=e2e ./e2e/...`)
+  - `mise run go:fix` (`go fix -diff ./...`)
+  - `mise run go:golangci-lint` (`golangci-lint run --no-config --build-tags=e2e`)
+  - `mise run go:file-lines` (`./bin/check-file-lines.sh 400 doc.go skills_embed.go skills_embed_test.go cmd internal e2e`)
+  - `mise run go:package-docs` (`./bin/check-mcp-package-docs.sh cmd internal e2e`)
   - `mise run mcp:inspector-lint` (`./bin/check-mcp-inspector.sh` on both `bin/agent-skills-mcp serve` and `bin/agent-skills mcp serve`, via `@modelcontextprotocol/inspector`)
-  - `mise run mcp:check-licenses` (`./bin/license.sh check` and `NOTICE` diff verification; `report` requires network for HTTP license URL discovery)
+  - `mise run go:check-licenses` (`./bin/license.sh check` and `NOTICE` diff verification; `report` requires network for HTTP license URL discovery)
   - `mise run mcp:readme-gen` / `mise run mcp:readme-diff` (regenerates and checks `docs/mcp.md`)
   - `mise run lizard` (complexity check)
 
@@ -207,4 +212,4 @@ Every Go package (`cmd/*`, `internal/*`, and `e2e`) must maintain paired package
 - **Synchronized Maintenance & Enforcement**:
   - Update both `doc.go` and `README.md` whenever a package's responsibilities, exported APIs, tools, or invariants change.
   - Keep the package table in [`architecture.md`](architecture.md) linked to each package's `README.md`.
-  - Compliance is enforced automatically by `mise run mcp:package-docs` (`./bin/check-mcp-package-docs.sh cmd internal e2e`) as part of `mise run check`.
+  - Compliance is enforced automatically by `mise run go:package-docs` (`./bin/check-mcp-package-docs.sh cmd internal e2e`) as part of `mise run check`.

@@ -92,7 +92,7 @@ When a criterion requires interpretation for a specific skill, record that inter
 - [ ] **[W] Sequential hand-off & context isolation**: The skill communicates through clear outputs or externalized artifacts (supporting context compaction) and recommends a next skill for the user to approve, avoiding cascading multi-skill preloads in a single turn.
 - [ ] **[F] Read-only versus mutation separation**: An audit or review skill remains strictly read-only and never edits, creates, or deletes files in the target workspace (writing to opaque `agent-skills-mcp` storage via `snippet_create`, `cache_set`, or `checkpoint_*` does not mutate the workspace). A mutation skill obtains explicit user approval before modifying files whenever its workflow defines an approval gate.
 - [ ] **[W] Point-of-use protocol gates**: Skills whose steps run shell commands or high-cost/remote fetches place the canonical tool-call gate (`snippet_list` + `snippet_check_inline` → `command-snippet`, `cache_get` / `cache_set` → `command-cache`) inside the executing step rather than duplicating numeric shell thresholds.
-- [ ] **[W] Actionable recommendations**: When the skill identifies improvements or fixes, it names the existing mutation skill that applies, such as `refactor`, `step-gate`, or `doc-refactor` (for documentation and comment refinements).
+- [ ] **[W] Actionable recommendations**: When the skill identifies improvements or fixes, it names the existing mutation skill that applies, such as `code-refactor`, `step-gate`, or `doc-refactor` (for documentation and comment refinements).
 
 ---
 

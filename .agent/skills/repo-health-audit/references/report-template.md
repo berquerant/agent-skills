@@ -28,7 +28,7 @@ Use this template when compiling Step 4 reports for `repo-health-audit` (persist
 |---|---|---|
 | `./bin/lint.sh check` | `PASS` / `FAIL` / `SKIPPED` | `<output summary or skip reason>` |
 | `./bin/check-skills.sh` | `PASS` / `FAIL` / `SKIPPED` | `<output summary or skip reason>` |
-| `mise run mcp:test` | `PASS` / `FAIL` / `SKIPPED` | `<output summary or skip reason>` |
+| `mise run go:test` | `PASS` / `FAIL` / `SKIPPED` | `<output summary or skip reason>` |
 | Non-mutating `docs/mcp.md` diff | `PASS` / `FAIL` / `SKIPPED` | `<diff status>` |
 | *(Add `thorough` gates as executed)* | | |
 
@@ -67,12 +67,12 @@ Use this template when compiling Step 4 reports for `repo-health-audit` (persist
 - **Observation**: `<factual description of the drift, gap, or defect>`
 - **Impact**: `<concrete risk to maintainability, functionality, or robustness>`
 - **Mechanizable**: `yes` | `no` *(if `yes`, note target linter/script candidate)*
-- **Recommended Hand-Off**: `<review-remediation | step-gate | refactor | doc-refactor | skill-modernize>`
+- **Recommended Hand-Off**: `<review-remediation | step-gate | code-refactor | doc-refactor | skill-modernize>`
 
 ## 5. Prioritized Hand-Off Plan (Awaiting Approval)
 
 1. **Priority 0 (`[F]` fixes — `review-remediation` / `step-gate`)**: `<finding IDs and summary>`
-2. **Priority 1 (Structural `[W]` — `refactor`)**: `<finding IDs and summary>`
+2. **Priority 1 (Structural `[W]` — `code-refactor`)**: `<finding IDs and summary>`
 3. **Priority 2 (Documentation `[W]` — `doc-refactor`)**: `<finding IDs and summary>`
 4. **Priority 3 (Mechanization candidates — `skill-modernize`)**: `<finding IDs with mechanizable: yes>`
 ```

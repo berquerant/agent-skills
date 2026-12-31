@@ -1,6 +1,6 @@
 # Behavior-Preserving Refactoring Patterns
 
-This reference summarizes common structural refactoring patterns and safety invariants used by `refactor`.
+This reference summarizes common structural refactoring patterns and safety invariants used by `code-refactor`.
 
 ---
 

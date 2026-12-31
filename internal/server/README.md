@@ -42,6 +42,7 @@ Assembles a configured `mcp.Server` instance, structured logger, and active feat
 | [`server_test.go`](server_test.go) / [`server_logging_test.go`](server_logging_test.go) | Lifecycle, feature toggling, log level/file handling, error paths, and startup summary tests. |
 | [`schema_test.go`](schema_test.go) | External (`server_test`) JSON Schema compliance and Invariant I10 `tools/list` wire-size budget tests (`<= 40 KiB`, nil `outputSchema`). |
 | [`annotations_test.go`](annotations_test.go) | Verifies every registered tool defines explicit MCP `ToolAnnotations`. |
+| [`naming_test.go`](naming_test.go) | Verifies registered feature (`kebab-case`) and tool (`snake_case` with allowed feature prefix) naming conventions. |
 
 ## Testing
 

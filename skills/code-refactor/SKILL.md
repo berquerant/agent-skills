@@ -1,5 +1,5 @@
 ---
-name: refactor
+name: code-refactor
 description: >-
   Use this skill when the user wants to refactor code or improve documentation
   structure without changing external behavior. Guides through planning,

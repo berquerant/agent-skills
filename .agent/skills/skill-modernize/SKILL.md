@@ -21,7 +21,7 @@ For the 5-axis model delta matrix, the 3-phase remediation plan template, and th
 
 - Read and write access to `skills/`, `.agent/skills/`, `internal/skilllint/`, and repository index files (`README.md`, `AGENTS.md`).
 - **Required MCP**: `agent-skills-mcp` (`checkpoint_*` tools via `checkpoint-log`) for persisting batch audit reports and phase milestones. If unavailable, halt and prompt the user to install or connect `agent-skills-mcp`.
-- A POSIX-compatible shell with Go/`mise` to run `./bin/lint.sh check`, `./bin/check-skills.sh`, `mise run mcp:test`, and `agent-skills-lint`.
+- A POSIX-compatible shell with Go/`mise` to run `./bin/lint.sh check`, `./bin/check-skills.sh`, `mise run go:test`, and `agent-skills-lint`.
 
 ---
 
@@ -55,7 +55,7 @@ Update the repository's evaluation ruler and scaffolding templates first so all 
 2. **Synchronize `skill-creator` & Repository Conventions**:
    - Update generation guidelines in `skill-creator` and convention rules in `AGENTS.md` so new skills automatically inherit the updated standards.
 
-Verify: `skill-review` checklists, `internal/skilllint`, `skill-creator`, and `AGENTS.md` are updated and pass `./bin/lint.sh check` and `mise run mcp:test`.
+Verify: `skill-review` checklists, `internal/skilllint`, `skill-creator`, and `AGENTS.md` are updated and pass `./bin/lint.sh check` and `mise run go:test`.
 
 ---
 
@@ -85,7 +85,7 @@ Audit all skills in the repository using the locked `skill-review` baseline and 
 2. **Structure the Three-Phase Remediation Plan**:
    - Group all findings using the **Three-Phase Repository Remediation Template** in [modernization-playbook.md](references/modernization-playbook.md):
      - **Phase 1 (Priority 0 — `step-gate`)**: Resolve all `[F]` errors, SDK contradictions, orphan/multi-hop links, $>350$-char descriptions, overly long inline shell commands (per `command-snippet`), duplicate headings, and registration gaps.
-     - **Phase 2 (Priority 1 — `refactor`)**: Extract heavy inline templates to `references/` and calibrate risk-proportional guardrails.
+     - **Phase 2 (Priority 1 — `code-refactor`)**: Extract heavy inline templates to `references/` and calibrate risk-proportional guardrails.
      - **Phase 3 (Priority 2 — `doc-refactor`)**: Standardize clean Markdown links and affirmative Why-first `## Guidelines` across all skills.
 3. **Request User Approval**:
    - Present the batch report and 3-phase plan to the user and confirm whether to execute step-by-step or phase-by-phase.
@@ -99,7 +99,7 @@ Verify: The batch audit report is saved, findings are categorized into Phases 1�
 Execute the approved phases sequentially, logging milestones to `checkpoint-log` and verifying repository-wide compliance at each gate:
 
 1. **Execute & Verify Each Phase**:
-   - Hand off or execute Phase 1 (`step-gate`), Phase 2 (`refactor`), and Phase 3 (`doc-refactor`) with user confirmation and clean commits via `change-message` at each phase boundary.
+   - Hand off or execute Phase 1 (`step-gate`), Phase 2 (`code-refactor`), and Phase 3 (`doc-refactor`) with user confirmation and clean commits via `change-message` at each phase boundary.
 2. **Run Full Repository Strict Verification**:
    ```sh
    ./bin/lint.sh check && ./bin/check-skills.sh

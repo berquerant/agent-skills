@@ -89,5 +89,5 @@ When reporting technical debt, prioritize candidates using this matrix:
 
 | Impact on System | Low Effort (Quick Win) | High Effort (Strategic Project) |
 | :--- | :--- | :--- |
-| **High Impact** (Core logic, high churn) | **P0: Immediate Fix** (Guard clauses, extract helper) | **P1: Planned Refactor** (Modularization, decoupling via `refactor` skill) |
+| **High Impact** (Core logic, high churn) | **P0: Immediate Fix** (Guard clauses, extract helper) | **P1: Planned Refactor** (Modularization, decoupling via `code-refactor` skill) |
 | **Low Impact** (Peripheral, rarely touched) | **P2: Opportunistic** (Clean up during adjacent work) | **P3: Accept Debt** (Document and defer) |

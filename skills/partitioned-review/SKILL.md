@@ -117,7 +117,7 @@ Independently verify Step 4 findings against primary sources, confirm read-only 
    - Format the verified report using [report-template.md](references/report-template.md) with stable `C1`/`W1`/`S1` IDs and clickable Markdown links (`[file#Lxx-Lyy](<accessible-target>)`), placing any critical security or public exposure alert at the top.
    - Do not edit files in this skill. Recommend the matching downstream skill(s) for explicit user approval:
      - `review-remediation` for phased multi-finding remediation with per-phase convergence and holistic diff review.
-     - `refactor` for behavior-preserving structural improvements.
+     - `code-refactor` for behavior-preserving structural improvements.
      - `doc-refactor` for pure documentation or comment updates.
      - `explore-plan-execute` or `step-gate` for behavioral bug fixes, security remediation, or high-risk cross-cluster changes.
 

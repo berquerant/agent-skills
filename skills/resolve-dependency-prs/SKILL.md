@@ -165,7 +165,7 @@ If any local or remote CI checks fail (e.g., breaking API changes, deprecations,
    - Upon user approval, apply the minimal code adjustments.
    - Format commit messages adhering to `change-message`.
    - Push to remote and return to **Step 5** to re-verify.
-   - If the required refactor is extensive or changes behavioral contracts, propose handing off to `refactor` and defer merging.
+   - If the required refactor is extensive or changes behavioral contracts, propose handing off to `code-refactor` and defer merging.
 
 Verify: The user has approved the remediation plan before any file modifications are applied, and tests pass after changes.
 
@@ -213,4 +213,4 @@ Verify: The PR/MR is merged, default branch CI is verified green, and the tempor
 - **Switch context during CI waits**: Interleave work across pending repositories or independent sub-components per [multi-repo-scheduling.md](references/multi-repo-scheduling.md) rather than idling on remote CI.
 - **Push rebased branches with `--force-with-lease`**: Use `--force-with-lease` so concurrent remote updates are never overwritten.
 - **Declare `standard` vs. `thorough` mode upfront**: State the selected depth in Step 2 and follow [thorough-audit-and-verification.md](references/thorough-audit-and-verification.md) when `thorough` is chosen.
-- **Hand off non-trivial code adaptations**: Delegate broader code rewrites to `refactor` and clean up temporary worktrees upon completion.
+- **Hand off non-trivial code adaptations**: Delegate broader code rewrites to `code-refactor` and clean up temporary worktrees upon completion.
