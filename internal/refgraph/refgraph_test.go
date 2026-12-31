@@ -135,8 +135,23 @@ func TestSyncGeneratorsAndMarkerReplace(t *testing.T) {
 		{Name: "Dispatch & Routing", Skills: []string{"skill-router"}},
 		{Name: "Planning & Isolation", Skills: []string{"explore-plan-execute"}},
 	})
-	if !strings.Contains(overview, "explore-plan-execute") || !strings.Contains(overview, "flowchart TD") {
-		t.Errorf("unexpected category overview:\n%s", overview)
+	for _, want := range []string{
+		"flowchart TD",
+		"| `skill-router` |",
+		"| `Planning & Scheduling` |",
+		"| `1. Dispatch & Routing` *(group)* |",
+		"| `2. Planning & Isolation` *(group)* |",
+		"| `1. Dispatch & Routing` | `2. Planning & Isolation` |",
+	} {
+		if !strings.Contains(overview, want) {
+			t.Errorf("category overview missing %q:\n%s", want, overview)
+		}
+	}
+	_, overviewLegend, _ := strings.Cut(overview, "<details>")
+	for _, bad := range []string{"| `SR` |", "| `PLAN` |", "| `Dispatch` |", "| `Planning` |"} {
+		if strings.Contains(overviewLegend, bad) {
+			t.Errorf("category overview legend leaked raw ID %q:\n%s", bad, overviewLegend)
+		}
 	}
 
 	src := "top\n<!-- BEGIN GENERATED: block -->\nold\n<!-- END GENERATED: block -->\nbottom\n"
@@ -198,9 +213,18 @@ func TestFlowchartRender(t *testing.T) {
 		`S_alpha["alpha"]`,
 		`T_tool_one(["tool_one"])`,
 		"S_alpha -.-> T_tool_one",
+		"| `alpha` | Skill `alpha` |",
+		"| `tool_one` | MCP tool / CLI `tool_one` |",
+		"| `alpha` | `tool_one` | Uses MCP tool / CLI |",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("flowchart output missing %q:\n%s", want, out)
+		}
+	}
+	_, legend, _ := strings.Cut(out, "<details>")
+	for _, bad := range []string{"| `S_alpha` |", "| `T_tool_one` |"} {
+		if strings.Contains(legend, bad) {
+			t.Errorf("flowchart legend leaked raw ID %q:\n%s", bad, legend)
 		}
 	}
 }

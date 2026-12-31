@@ -56,7 +56,7 @@ func renderFlowchart(s *Spec) string {
 		nodeByID[n.ID] = n
 	}
 	for _, sg := range s.Subgroups {
-		fmt.Fprintf(&b, "    subgraph %s [\"%s\"]\n", sg.ID, escapeMermaidLabel(sg.Title))
+		fmt.Fprintf(&b, "    subgraph %s [\"%s\"]\n", sg.ID, escapeMermaidLabel(subgroupDisplayName(sg)))
 		if sg.Direction != "" {
 			fmt.Fprintf(&b, "        direction %s\n", sg.Direction)
 		}
@@ -84,11 +84,7 @@ func renderFlowchart(s *Spec) string {
 }
 
 func formatFlowNode(n Node) string {
-	label := n.Label
-	if label == "" {
-		label = n.ID
-	}
-	esc := escapeMermaidLabel(label)
+	esc := escapeMermaidLabel(nodeDisplayName(n))
 	switch n.Shape {
 	case "round":
 		return fmt.Sprintf("%s(\"%s\")", n.ID, esc)
@@ -123,6 +119,11 @@ func flowConnector(style string) string {
 func renderStateDiagram(s *Spec) string {
 	var b strings.Builder
 	b.WriteString("```mermaid\nstateDiagram-v2\n")
+	for _, n := range s.Nodes {
+		if label := nodeDisplayName(n); label != n.ID {
+			fmt.Fprintf(&b, "    state \"%s\" as %s\n", escapeMermaidLabel(label), n.ID)
+		}
+	}
 	for _, e := range s.Edges {
 		if e.Label != "" {
 			fmt.Fprintf(&b, "    %s --> %s : %s\n", e.From, e.To, e.Label)
@@ -145,8 +146,8 @@ func renderSequenceDiagram(s *Spec) string {
 		if kind == "" {
 			kind = "participant"
 		}
-		if n.Label != "" && n.Label != n.ID {
-			fmt.Fprintf(&b, "    %s %s as %s\n", kind, n.ID, n.Label)
+		if label := nodeDisplayName(n); label != n.ID {
+			fmt.Fprintf(&b, "    %s %s as %s\n", kind, n.ID, label)
 		} else {
 			fmt.Fprintf(&b, "    %s %s\n", kind, n.ID)
 		}
@@ -193,7 +194,11 @@ func renderClassDiagram(s *Spec) string {
 	var b strings.Builder
 	b.WriteString("```mermaid\nclassDiagram\n")
 	for _, n := range s.Nodes {
-		fmt.Fprintf(&b, "    class %s {\n", n.ID)
+		if label := nodeDisplayName(n); label != n.ID {
+			fmt.Fprintf(&b, "    class %s[\"%s\"] {\n", n.ID, escapeMermaidLabel(label))
+		} else {
+			fmt.Fprintf(&b, "    class %s {\n", n.ID)
+		}
 		if n.Stereotype != "" {
 			fmt.Fprintf(&b, "        <<%s>>\n", n.Stereotype)
 		}
@@ -236,15 +241,19 @@ func renderLegendBlock(s *Spec) string {
 	// Blank line after </summary> is required by GitHub-flavored Markdown to render tables.
 	b.WriteString("<details>\n<summary>Diagram Legend (Nodes & Edges)</summary>\n\n")
 
+	displayNames := buildDisplayNames(s)
+	referencedSGs := referencedSubgroupSet(s)
+
 	entityHeading, entityCol, edgeHeading, edgeCol := legendHeaders(s.Kind)
 	fmt.Fprintf(&b, "#### %s\n\n", entityHeading)
 	fmt.Fprintf(&b, "| %s | Description |\n| --- | --- |\n", entityCol)
 	for _, n := range s.Nodes {
-		fmt.Fprintf(&b, "| `%s` | %s |\n", escapeCell(n.ID), escapeCell(n.Description))
+		fmt.Fprintf(&b, "| %s | %s |\n", formatCodeCell(displayNames[n.ID]), escapeCell(n.Description))
 	}
 	for _, sg := range s.Subgroups {
-		if strings.TrimSpace(sg.Description) != "" {
-			fmt.Fprintf(&b, "| `%s` *(group)* | %s |\n", escapeCell(sg.ID), escapeCell(sg.Description))
+		_, isRef := referencedSGs[sg.ID]
+		if strings.TrimSpace(sg.Description) != "" || isRef {
+			fmt.Fprintf(&b, "| %s *(group)* | %s |\n", formatCodeCell(displayNames[sg.ID]), escapeCell(sg.Description))
 		}
 	}
 
@@ -257,7 +266,9 @@ func renderLegendBlock(s *Spec) string {
 				return
 			}
 			seq++
-			fmt.Fprintf(&b, "| %d | `%s` | `%s` | %s |\n", seq, escapeCell(st.From), escapeCell(st.To), escapeCell(st.Description))
+			from := formatCodeCell(resolveDisplayName(displayNames, st.From))
+			to := formatCodeCell(resolveDisplayName(displayNames, st.To))
+			fmt.Fprintf(&b, "| %d | %s | %s | %s |\n", seq, from, to, escapeCell(st.Description))
 		})
 	} else {
 		fromCol, toCol := "Source", "Destination"
@@ -266,7 +277,9 @@ func renderLegendBlock(s *Spec) string {
 		}
 		fmt.Fprintf(&b, "| %s | %s | %s |\n| --- | --- | --- |\n", fromCol, toCol, edgeCol)
 		for _, e := range s.Edges {
-			fmt.Fprintf(&b, "| `%s` | `%s` | %s |\n", escapeCell(e.From), escapeCell(e.To), escapeCell(e.Description))
+			from := formatCodeCell(resolveDisplayName(displayNames, e.From))
+			to := formatCodeCell(resolveDisplayName(displayNames, e.To))
+			fmt.Fprintf(&b, "| %s | %s | %s |\n", from, to, escapeCell(e.Description))
 		}
 	}
 	b.WriteString("\n</details>")

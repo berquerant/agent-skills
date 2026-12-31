@@ -61,6 +61,8 @@ func Validate(s *Spec) error {
 		}
 		errs = append(errs, validateEdges(s, nodeSet, subgroupSet)...)
 	}
+	errs = append(errs, validateSubgroupEdgeDescriptions(s)...)
+	errs = append(errs, validateUniqueLegendDisplayNames(s)...)
 	return prefixErrors(s.ID, errs)
 }
 
@@ -121,6 +123,9 @@ func validateSubgroups(s *Spec, nodeSet map[string]struct{}) (map[string]struct{
 			errs = append(errs, fmt.Errorf("duplicate subgroup id %q", sgID))
 		}
 		subgroupSet[sgID] = struct{}{}
+		if strings.TrimSpace(sg.Title) == "" {
+			errs = append(errs, fmt.Errorf("subgroup %q title is required", sgID))
+		}
 		for _, member := range sg.Nodes {
 			if _, ok := nodeSet[member]; !ok {
 				errs = append(errs, fmt.Errorf("subgroup %q references unknown node %q", sgID, member))
@@ -244,6 +249,57 @@ func validateEdgeLabel(where, label string, maxChars int) []error {
 	}
 	if n := utf8.RuneCountInString(label); n > maxChars {
 		errs = append(errs, fmt.Errorf("%s edge label length %d exceeds max %d: %q", where, n, maxChars, label))
+	}
+	return errs
+}
+
+func validateSubgroupEdgeDescriptions(s *Spec) []error {
+	referenced := referencedSubgroupSet(s)
+	if len(referenced) == 0 {
+		return nil
+	}
+	var errs []error
+	for _, sg := range s.Subgroups {
+		if _, ok := referenced[sg.ID]; ok && strings.TrimSpace(sg.Description) == "" {
+			errs = append(errs, fmt.Errorf("subgroup %q is referenced by an edge and requires a description", sg.ID))
+		}
+	}
+	return errs
+}
+
+func validateUniqueLegendDisplayNames(s *Spec) []error {
+	referenced := referencedSubgroupSet(s)
+	seen := make(map[string]string, len(s.Nodes)+len(s.Subgroups))
+	var errs []error
+	check := func(kind, id, display string) {
+		norm := normalizeLegendName(display)
+		if norm == "" {
+			return
+		}
+		if s.Kind == KindStateV2 && norm == "[*]" {
+			errs = append(errs, fmt.Errorf("%s %q display name %q conflicts with state terminal marker", kind, id, norm))
+			return
+		}
+		label := fmt.Sprintf("%s %q", kind, id)
+		if prev, dup := seen[norm]; dup {
+			errs = append(errs, fmt.Errorf("duplicate legend display name %q for %s and %s", norm, prev, label))
+			return
+		}
+		seen[norm] = label
+	}
+	for _, n := range s.Nodes {
+		if strings.TrimSpace(n.ID) != "" {
+			check("node", n.ID, nodeDisplayName(n))
+		}
+	}
+	for _, sg := range s.Subgroups {
+		if strings.TrimSpace(sg.ID) == "" {
+			continue
+		}
+		_, isRef := referenced[sg.ID]
+		if strings.TrimSpace(sg.Description) != "" || isRef {
+			check("subgroup", sg.ID, subgroupDisplayName(sg))
+		}
 	}
 	return errs
 }

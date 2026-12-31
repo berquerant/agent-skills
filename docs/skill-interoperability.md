@@ -50,26 +50,32 @@ flowchart TD
 
 | Node | Description |
 | --- | --- |
-| `SR` | Analyze intent & propose pipeline (skill-router) |
-| `PLAN` | Skills: explore-plan-execute, task-dependency-pipeline, git-worktree, cross-repo-worktree |
-| `EXEC` | Skills: agent-skills-setup, step-gate, edit-paced-execution, checkpoint-log, command-snippet, command-cache, cli-command-splitter, user-notification |
-| `AUD` | Skills: doctor, evidentiary-inquiry, oss-evaluation, code-review, doc-review, sandbox-review, project-audit, partitioned-review, project-status, snippet-review |
-| `REM` | Skills: code-refactor, doc-refactor, structured-writing, diff-continue, review-remediation, resolve-dependency-prs, resolve-recent-dependency-prs, multi-repo-change, change-message, review-discussion |
-| `META` | Skills: skill-creator, skill-review, skill-modernize, repo-health-audit, mcp-creator, agent-retrospective |
+| `skill-router` | Analyze intent & propose pipeline (skill-router) |
+| `Planning & Scheduling` | Skills: explore-plan-execute, task-dependency-pipeline, git-worktree, cross-repo-worktree |
+| `Setup, Gating & Execution` | Skills: agent-skills-setup, step-gate, edit-paced-execution, checkpoint-log, command-snippet, command-cache, cli-command-splitter, user-notification |
+| `Audit & Diagnostics` | Skills: doctor, evidentiary-inquiry, oss-evaluation, code-review, doc-review, sandbox-review, project-audit, partitioned-review, project-status, snippet-review |
+| `Code & Doc Authoring` | Skills: code-refactor, doc-refactor, structured-writing, diff-continue, review-remediation, resolve-dependency-prs, resolve-recent-dependency-prs, multi-repo-change, change-message, review-discussion |
+| `Skill Development` | Skills: skill-creator, skill-review, skill-modernize, repo-health-audit, mcp-creator, agent-retrospective |
+| `1. Dispatch & Routing` *(group)* | Entry-point routing and skill pipeline proposal layer. |
+| `2. Planning & Isolation` *(group)* | Task decomposition, worktree isolation, and scheduling layer. |
+| `3. Execution, Pacing & Presentation` *(group)* | Session setup, step gating, pacing, and command execution layer. |
+| `4. Audit & Inquiry (Read-Only)` *(group)* | Read-only diagnostics, inquiries, and review layer. |
+| `5. Remediation & PR Lifecycle` *(group)* | Code/doc authoring, remediation, and PR lifecycle layer. |
+| `6. Meta & Lifecycle` *(group)* | Skill authoring, auditing, modernization, and retrospective layer. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `Dispatch` | `Planning` | Routes multi-step or isolated workflows to planning skills. |
-| `Dispatch` | `Audit` | Routes read-only diagnostics, inquiries, and reviews to audit skills. |
-| `Dispatch` | `Remediation` | Routes dependency updates and PR workflows to remediation skills. |
-| `Audit` | `Planning` | Diagnoses feed into approved step-by-step plans before mutations. |
-| `Audit` | `Remediation` | Findings hand off to targeted refactoring or doc authoring skills. |
-| `Planning` | `Execution` | Approved step-by-step plan transfers to execution and pacing gates. |
-| `Execution` | `Remediation` | Executes code, documentation, or PR changes under pacing and snippet gates. |
-| `Remediation` | `Audit` | Post-change verification loops back through read-only audit skills. |
-| `Meta` | `Execution` | Evaluates, audits, and modernizes skills and execution protocols. |
+| `1. Dispatch & Routing` | `2. Planning & Isolation` | Routes multi-step or isolated workflows to planning skills. |
+| `1. Dispatch & Routing` | `4. Audit & Inquiry (Read-Only)` | Routes read-only diagnostics, inquiries, and reviews to audit skills. |
+| `1. Dispatch & Routing` | `5. Remediation & PR Lifecycle` | Routes dependency updates and PR workflows to remediation skills. |
+| `4. Audit & Inquiry (Read-Only)` | `2. Planning & Isolation` | Diagnoses feed into approved step-by-step plans before mutations. |
+| `4. Audit & Inquiry (Read-Only)` | `5. Remediation & PR Lifecycle` | Findings hand off to targeted refactoring or doc authoring skills. |
+| `2. Planning & Isolation` | `3. Execution, Pacing & Presentation` | Approved step-by-step plan transfers to execution and pacing gates. |
+| `3. Execution, Pacing & Presentation` | `5. Remediation & PR Lifecycle` | Executes code, documentation, or PR changes under pacing and snippet gates. |
+| `5. Remediation & PR Lifecycle` | `4. Audit & Inquiry (Read-Only)` | Post-change verification loops back through read-only audit skills. |
+| `6. Meta & Lifecycle` | `3. Execution, Pacing & Presentation` | Evaluates, audits, and modernizes skills and execution protocols. |
 
 </details>
 <!-- END GENERATED: category-overview -->
@@ -120,33 +126,33 @@ flowchart TD
 
 | Node | Description |
 | --- | --- |
-| `EPE` | Structured exploration, planning, and execution (standard and scrutinize modes). |
-| `GW` | Branch isolation under .git-worktree/ or WORKTREE_ROOT. |
-| `CRW` | Stages external repositories under .git-worktree/_external/. |
-| `TDP` | DAG modeling and cooperative idle-wait scheduling. |
-| `SG` | Incremental step-by-step execution with explicit approval gates. |
-| `PACE` | Monitors tool-call and edit pacing to prevent silent loops. |
-| `CPL` | Append-only UUIDv7 milestone ledger for rapid recovery. |
-| `CS` | Extracts complex shell commands into parameterized snippet scripts. |
-| `CC` | TTL-scoped MCP cache for idempotent remote read-only fetches. |
-| `SNR` | Audits script intelligibility, complexity, and safety. |
-| `UN` | Dispatches completion, attention, and preceding elevated-action alerts. |
-| `UserApproval` | Explicit user approval before executing planned mutations. |
+| `explore-plan-execute` | Structured exploration, planning, and execution (standard and scrutinize modes). |
+| `git-worktree` | Branch isolation under .git-worktree/ or WORKTREE_ROOT. |
+| `cross-repo-worktree` | Stages external repositories under .git-worktree/_external/. |
+| `task-dependency-pipeline` | DAG modeling and cooperative idle-wait scheduling. |
+| `step-gate` | Incremental step-by-step execution with explicit approval gates. |
+| `edit-paced-execution` | Monitors tool-call and edit pacing to prevent silent loops. |
+| `checkpoint-log` | Append-only UUIDv7 milestone ledger for rapid recovery. |
+| `command-snippet` | Extracts complex shell commands into parameterized snippet scripts. |
+| `command-cache` | TTL-scoped MCP cache for idempotent remote read-only fetches. |
+| `snippet-review` | Audits script intelligibility, complexity, and safety. |
+| `user-notification` | Dispatches completion, attention, and preceding elevated-action alerts. |
+| `User Sign-Off` | Explicit user approval before executing planned mutations. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `GW` | `EPE` | Provides an isolated branch worktree for exploration and execution. |
-| `EPE` | `TDP` | Hands off independent branches or async waits to DAG scheduling. |
-| `EPE` | `UserApproval` | Presents the standard or scrutinized plan for user sign-off. |
-| `TDP` | `UserApproval` | Submits ordered parallel execution waves for approval. |
-| `UserApproval` | `SG` | Triggers step-gated execution after explicit user approval. |
-| `SG` | `PACE` | Monitors tool-call and elapsed-time pacing during each step. |
-| `SG` | `CPL` | Appends verified outcomes and decisions to checkpoint-log. |
-| `SG` | `CS` | Extracts multi-line or flagged commands into managed snippets. |
-| `CS` | `SNR` | Audits snippet intelligibility and safety before execution. |
-| `SG` | `UN` | Notifies the user before pausing at an approval gate. |
+| `git-worktree` | `explore-plan-execute` | Provides an isolated branch worktree for exploration and execution. |
+| `explore-plan-execute` | `task-dependency-pipeline` | Hands off independent branches or async waits to DAG scheduling. |
+| `explore-plan-execute` | `User Sign-Off` | Presents the standard or scrutinized plan for user sign-off. |
+| `task-dependency-pipeline` | `User Sign-Off` | Submits ordered parallel execution waves for approval. |
+| `User Sign-Off` | `step-gate` | Triggers step-gated execution after explicit user approval. |
+| `step-gate` | `edit-paced-execution` | Monitors tool-call and elapsed-time pacing during each step. |
+| `step-gate` | `checkpoint-log` | Appends verified outcomes and decisions to checkpoint-log. |
+| `step-gate` | `command-snippet` | Extracts multi-line or flagged commands into managed snippets. |
+| `command-snippet` | `snippet-review` | Audits snippet intelligibility and safety before execution. |
+| `step-gate` | `user-notification` | Notifies the user before pausing at an approval gate. |
 
 </details>
 <!-- END GENERATED: diagram:interop-planning-execution -->
@@ -188,26 +194,26 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `DOC` | Mode-selectable health checkup across docs, maintainability, bugs, and security. |
-| `EI` | Evidence-backed inquiry and version-pinned fact verification. |
-| `OE` | External tool and OSS adoption/upgrade due diligence. |
-| `CR` | Read-only diff/PR review and security audit. |
-| `DCR` | Documentation, README, and specification accuracy audit. |
-| `SBR` | AI agent sandbox and execution harness policy audit. |
-| `PA` | Exhaustive repository baseline audit and technical debt prioritization. |
+| `doctor` | Mode-selectable health checkup across docs, maintainability, bugs, and security. |
+| `evidentiary-inquiry` | Evidence-backed inquiry and version-pinned fact verification. |
+| `oss-evaluation` | External tool and OSS adoption/upgrade due diligence. |
+| `code-review` | Read-only diff/PR review and security audit. |
+| `doc-review` | Documentation, README, and specification accuracy audit. |
+| `sandbox-review` | AI agent sandbox and execution harness policy audit. |
+| `project-audit` | Exhaustive repository baseline audit and technical debt prioritization. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `DOC` | `EI` | Delegates ambiguous premises or version-pinned claims to evidentiary-inquiry. |
-| `DOC` | `CR` | Applies code-review standards for security and code quality findings. |
-| `DOC` | `DCR` | Applies doc-review standards for documentation and comment findings. |
-| `DOC` | `PA` | Reuses project-audit maintainability standards during health checkups. |
-| `OE` | `CR` | Audits local or vendored OSS source code for security and quality. |
-| `OE` | `EI` | Deep-dives internal integration issues with evidence-backed inquiry. |
-| `CR` | `DCR` | Hands off standalone documentation reviews to doc-review. |
-| `SBR` | `CR` | Defers application code and release security auditing to code-review. |
+| `doctor` | `evidentiary-inquiry` | Delegates ambiguous premises or version-pinned claims to evidentiary-inquiry. |
+| `doctor` | `code-review` | Applies code-review standards for security and code quality findings. |
+| `doctor` | `doc-review` | Applies doc-review standards for documentation and comment findings. |
+| `doctor` | `project-audit` | Reuses project-audit maintainability standards during health checkups. |
+| `oss-evaluation` | `code-review` | Audits local or vendored OSS source code for security and quality. |
+| `oss-evaluation` | `evidentiary-inquiry` | Deep-dives internal integration issues with evidence-backed inquiry. |
+| `code-review` | `doc-review` | Hands off standalone documentation reviews to doc-review. |
+| `sandbox-review` | `code-review` | Defers application code and release security auditing to code-review. |
 
 </details>
 <!-- END GENERATED: diagram:interop-audit-cross-checks -->
@@ -259,40 +265,40 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `DOC` | Mode-selectable health checkup. |
-| `EI` | Evidence-backed factual inquiry. |
-| `OE` | External tool/OSS evaluation. |
-| `CR` | Read-only code & security review. |
-| `DCR` | Read-only documentation review. |
-| `RR` | Phased multi-finding fixes with holistic diff review. |
-| `RF` | Behavior-preserving code cleanups. |
-| `DR` | Documentation refinement with zero code changes. |
-| `SW` | Drafts new docs, RFCs, and ADRs from scratch. |
-| `RD` | Drafts and resolves PR/MR review comments. |
-| `EPE` | Structured planning and approval gate. |
-| `SG` | Step-by-step approval-gated execution. |
+| `doctor` | Mode-selectable health checkup. |
+| `evidentiary-inquiry` | Evidence-backed factual inquiry. |
+| `oss-evaluation` | External tool/OSS evaluation. |
+| `code-review` | Read-only code & security review. |
+| `doc-review` | Read-only documentation review. |
+| `review-remediation` | Phased multi-finding fixes with holistic diff review. |
+| `code-refactor` | Behavior-preserving code cleanups. |
+| `doc-refactor` | Documentation refinement with zero code changes. |
+| `structured-writing` | Drafts new docs, RFCs, and ADRs from scratch. |
+| `review-discussion` | Drafts and resolves PR/MR review comments. |
+| `explore-plan-execute` | Structured planning and approval gate. |
+| `step-gate` | Step-by-step approval-gated execution. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `DOC` | `RR` | Phased multi-finding fixes across categories. |
-| `DOC` | `EPE` | Proposes bug or security fix plans. |
-| `DOC` | `RF` | Proposes focused behavior-preserving refactors. |
-| `DOC` | `DR` | Proposes documentation polish. |
-| `EI` | `RF` | Recommends structural remediation. |
-| `EI` | `DR` | Recommends documentation remediation. |
-| `EI` | `SG` | Recommends step-gated planned fix. |
-| `OE` | `EPE` | Plans adoption or upgrade rollout. |
-| `OE` | `SW` | Drafts ADR or adoption proposal. |
-| `CR` | `RR` | Phased fixes for multi-finding code reviews. |
-| `CR` | `RD` | Suggests PR/MR comment resolutions. |
-| `CR` | `DR` | Suggests documentation clarity improvements. |
-| `CR` | `RF` | Suggests focused code refactoring. |
-| `DCR` | `RR` | Phased fixes for documentation review findings. |
-| `DCR` | `DR` | Proposes targeted document refinement. |
-| `DCR` | `SW` | Drafts missing documentation from scratch. |
-| `DCR` | `RD` | Suggests review comment discussions. |
+| `doctor` | `review-remediation` | Phased multi-finding fixes across categories. |
+| `doctor` | `explore-plan-execute` | Proposes bug or security fix plans. |
+| `doctor` | `code-refactor` | Proposes focused behavior-preserving refactors. |
+| `doctor` | `doc-refactor` | Proposes documentation polish. |
+| `evidentiary-inquiry` | `code-refactor` | Recommends structural remediation. |
+| `evidentiary-inquiry` | `doc-refactor` | Recommends documentation remediation. |
+| `evidentiary-inquiry` | `step-gate` | Recommends step-gated planned fix. |
+| `oss-evaluation` | `explore-plan-execute` | Plans adoption or upgrade rollout. |
+| `oss-evaluation` | `structured-writing` | Drafts ADR or adoption proposal. |
+| `code-review` | `review-remediation` | Phased fixes for multi-finding code reviews. |
+| `code-review` | `review-discussion` | Suggests PR/MR comment resolutions. |
+| `code-review` | `doc-refactor` | Suggests documentation clarity improvements. |
+| `code-review` | `code-refactor` | Suggests focused code refactoring. |
+| `doc-review` | `review-remediation` | Phased fixes for documentation review findings. |
+| `doc-review` | `doc-refactor` | Proposes targeted document refinement. |
+| `doc-review` | `structured-writing` | Drafts missing documentation from scratch. |
+| `doc-review` | `review-discussion` | Suggests review comment discussions. |
 
 </details>
 <!-- END GENERATED: diagram:interop-audit-handoffs-a -->
@@ -339,35 +345,35 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `SBR` | Sandbox and harness policy audit. |
-| `PA` | Repository baseline audit and debt ranking. |
-| `PRV` | Cluster-partitioned parallel review with fact-checking. |
-| `PS` | Working-tree diff and drift inspection. |
-| `DC` | Completes work-in-progress diffs following existing patterns. |
-| `RR` | Phased multi-finding fixes with holistic diff review. |
-| `RF` | Behavior-preserving code cleanups. |
-| `DR` | Documentation refinement with zero code changes. |
-| `EPE` | Structured planning and approval gate. |
-| `SG` | Step-by-step approval-gated execution. |
+| `sandbox-review` | Sandbox and harness policy audit. |
+| `project-audit` | Repository baseline audit and debt ranking. |
+| `partitioned-review` | Cluster-partitioned parallel review with fact-checking. |
+| `project-status` | Working-tree diff and drift inspection. |
+| `diff-continue` | Completes work-in-progress diffs following existing patterns. |
+| `review-remediation` | Phased multi-finding fixes with holistic diff review. |
+| `code-refactor` | Behavior-preserving code cleanups. |
+| `doc-refactor` | Documentation refinement with zero code changes. |
+| `explore-plan-execute` | Structured planning and approval gate. |
+| `step-gate` | Step-by-step approval-gated execution. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `SBR` | `RR` | Phased multi-finding sandbox remediation. |
-| `SBR` | `EPE` | Plans policy or configuration fixes. |
-| `SBR` | `SG` | Step-gated policy remediation. |
-| `SBR` | `DR` | Refines declarative policy documentation. |
-| `PA` | `RR` | Phased remediation of baseline audit findings. |
-| `PA` | `RF` | Prioritized technical debt refactoring. |
-| `PA` | `SG` | Phased multi-step baseline fixes. |
-| `PRV` | `RR` | Phased fixes across review clusters. |
-| `PRV` | `RF` | Behavior-preserving structural refactors. |
-| `PRV` | `DR` | Documentation and guideline updates. |
-| `PRV` | `EPE` | Cross-cluster or bug fix planning. |
-| `PRV` | `SG` | High-risk ordered fixes. |
-| `PS` | `DC` | Hands off unfinished work-in-progress diff patterns. |
-| `DC` | `EPE` | Escalates complex continuation patterns to planning. |
+| `sandbox-review` | `review-remediation` | Phased multi-finding sandbox remediation. |
+| `sandbox-review` | `explore-plan-execute` | Plans policy or configuration fixes. |
+| `sandbox-review` | `step-gate` | Step-gated policy remediation. |
+| `sandbox-review` | `doc-refactor` | Refines declarative policy documentation. |
+| `project-audit` | `review-remediation` | Phased remediation of baseline audit findings. |
+| `project-audit` | `code-refactor` | Prioritized technical debt refactoring. |
+| `project-audit` | `step-gate` | Phased multi-step baseline fixes. |
+| `partitioned-review` | `review-remediation` | Phased fixes across review clusters. |
+| `partitioned-review` | `code-refactor` | Behavior-preserving structural refactors. |
+| `partitioned-review` | `doc-refactor` | Documentation and guideline updates. |
+| `partitioned-review` | `explore-plan-execute` | Cross-cluster or bug fix planning. |
+| `partitioned-review` | `step-gate` | High-risk ordered fixes. |
+| `project-status` | `diff-continue` | Hands off unfinished work-in-progress diff patterns. |
+| `diff-continue` | `explore-plan-execute` | Escalates complex continuation patterns to planning. |
 
 </details>
 <!-- END GENERATED: diagram:interop-audit-handoffs-b -->
@@ -411,26 +417,26 @@ flowchart TD
 
 | Node | Description |
 | --- | --- |
-| `RRDP` | Discovers active repositories with open dependency or security PRs. |
-| `RDP` | Audits, builds, tests, and merges dependency PRs in one repository. |
-| `GW` | Isolates each PR branch in its own git worktree. |
-| `TDP` | Enables cooperative idle-wait interleaving during CI runs. |
-| `CM` | Formats Conventional Commit messages and PR descriptions. |
-| `CR` | Performs thorough-mode security audits on risky updates. |
-| `RF` | Handles complex fixes required by breaking dependency updates. |
-| `PS` | Checks working-tree state and drift after merging PRs. |
+| `resolve-recent-dependency-prs` | Discovers active repositories with open dependency or security PRs. |
+| `resolve-dependency-prs` | Audits, builds, tests, and merges dependency PRs in one repository. |
+| `git-worktree` | Isolates each PR branch in its own git worktree. |
+| `task-dependency-pipeline` | Enables cooperative idle-wait interleaving during CI runs. |
+| `change-message` | Formats Conventional Commit messages and PR descriptions. |
+| `code-review` | Performs thorough-mode security audits on risky updates. |
+| `code-refactor` | Handles complex fixes required by breaking dependency updates. |
+| `project-status` | Checks working-tree state and drift after merging PRs. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `RRDP` | `RDP` | Sequentially delegates each discovered repository to resolve-dependency-prs. |
-| `GW` | `RDP` | Creates an isolated worktree for each dependency PR. |
-| `RDP` | `TDP` | Interleaves independent tasks while waiting on CI checks. |
-| `RDP` | `CM` | Formats commit and PR metadata according to repository conventions. |
-| `RDP` | `CR` | Runs thorough security review for suspicious or major updates. |
-| `RDP` | `RF` | Hands off non-trivial breakage fixes to code-refactor. |
-| `RDP` | `PS` | Verifies clean working tree and git state after merges. |
+| `resolve-recent-dependency-prs` | `resolve-dependency-prs` | Sequentially delegates each discovered repository to resolve-dependency-prs. |
+| `git-worktree` | `resolve-dependency-prs` | Creates an isolated worktree for each dependency PR. |
+| `resolve-dependency-prs` | `task-dependency-pipeline` | Interleaves independent tasks while waiting on CI checks. |
+| `resolve-dependency-prs` | `change-message` | Formats commit and PR metadata according to repository conventions. |
+| `resolve-dependency-prs` | `code-review` | Runs thorough security review for suspicious or major updates. |
+| `resolve-dependency-prs` | `code-refactor` | Hands off non-trivial breakage fixes to code-refactor. |
+| `resolve-dependency-prs` | `project-status` | Verifies clean working tree and git state after merges. |
 
 </details>
 <!-- END GENERATED: diagram:interop-multi-repo-pr -->
@@ -478,30 +484,30 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `SC` | Scaffolds new agent skills adhering to the repository spec. |
-| `SR` | Read-only skill audit covering checks A–L. |
-| `AR` | Mines session transcripts to propose skills, snippets, and rule updates. |
-| `MC` | Scaffolds new MCP server projects. |
-| `RR` | Phased fixes for multi-finding review results. |
-| `SG` | Step-by-step approval-gated execution. |
-| `RF` | Structural behavior-preserving refactoring. |
-| `DR` | Skill documentation and rubric polish. |
-| `CS` | Parameterizes repeated or complex shell commands. |
+| `skill-creator` | Scaffolds new agent skills adhering to the repository spec. |
+| `skill-review` | Read-only skill audit covering checks A–L. |
+| `agent-retrospective` | Mines session transcripts to propose skills, snippets, and rule updates. |
+| `mcp-creator` | Scaffolds new MCP server projects. |
+| `review-remediation` | Phased fixes for multi-finding review results. |
+| `step-gate` | Step-by-step approval-gated execution. |
+| `code-refactor` | Structural behavior-preserving refactoring. |
+| `doc-refactor` | Skill documentation and rubric polish. |
+| `command-snippet` | Parameterizes repeated or complex shell commands. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `SC` | `SR` | Validates newly scaffolded skills against specification checks. |
-| `SR` | `SC` | Shares skill specification and automated check criteria. |
-| `SR` | `RR` | Phased multi-finding skill fixes. |
-| `SR` | `SG` | Suggests step-gated skill fixes. |
-| `SR` | `RF` | Suggests structural skill cleanups. |
-| `SR` | `DR` | Suggests documentation refinement. |
-| `AR` | `SC` | Proposes new skills extracted from recurring patterns. |
-| `AR` | `CS` | Proposes reusable parameterized command snippets. |
-| `AR` | `DR` | Proposes documentation or reference refinements. |
-| `MC` | `SG` | Hands off new MCP server verification and planning. |
+| `skill-creator` | `skill-review` | Validates newly scaffolded skills against specification checks. |
+| `skill-review` | `skill-creator` | Shares skill specification and automated check criteria. |
+| `skill-review` | `review-remediation` | Phased multi-finding skill fixes. |
+| `skill-review` | `step-gate` | Suggests step-gated skill fixes. |
+| `skill-review` | `code-refactor` | Suggests structural skill cleanups. |
+| `skill-review` | `doc-refactor` | Suggests documentation refinement. |
+| `agent-retrospective` | `skill-creator` | Proposes new skills extracted from recurring patterns. |
+| `agent-retrospective` | `command-snippet` | Proposes reusable parameterized command snippets. |
+| `agent-retrospective` | `doc-refactor` | Proposes documentation or reference refinements. |
+| `mcp-creator` | `step-gate` | Hands off new MCP server verification and planning. |
 
 </details>
 <!-- END GENERATED: diagram:interop-meta-lifecycle-a -->
@@ -542,29 +548,29 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `SM` | Evolves skills and review criteria for frontier model and harness updates. |
-| `RHA` | Repo-local read-only cross-artifact consistency audit. |
-| `SR` | Read-only skill audit covering checks A–L. |
-| `SC` | Scaffolds new agent skills adhering to the repository spec. |
-| `RR` | Phased fixes for multi-finding review results. |
-| `SG` | Step-by-step approval-gated execution. |
-| `RF` | Structural behavior-preserving refactoring. |
-| `DR` | Skill documentation and rubric polish. |
+| `skill-modernize` | Evolves skills and review criteria for frontier model and harness updates. |
+| `repo-health-audit` | Repo-local read-only cross-artifact consistency audit. |
+| `skill-review` | Read-only skill audit covering checks A–L. |
+| `skill-creator` | Scaffolds new agent skills adhering to the repository spec. |
+| `review-remediation` | Phased fixes for multi-finding review results. |
+| `step-gate` | Step-by-step approval-gated execution. |
+| `code-refactor` | Structural behavior-preserving refactoring. |
+| `doc-refactor` | Skill documentation and rubric polish. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `SM` | `SR` | Updates review criteria and automated check thresholds. |
-| `SM` | `SC` | Synchronizes authoring conventions into skill-creator templates. |
-| `SM` | `SG` | Orchestrates phased modernization steps. |
-| `SM` | `RF` | Orchestrates structural skill fixes. |
-| `SM` | `DR` | Orchestrates documentation updates. |
-| `RHA` | `RR` | Phased functional or drift fixes. |
-| `RHA` | `SG` | Step-gated cross-artifact fixes. |
-| `RHA` | `RF` | Structural refactoring fixes. |
-| `RHA` | `DR` | Guideline and documentation polish. |
-| `RHA` | `SM` | Escalates mechanizable check gaps to skill-modernize. |
+| `skill-modernize` | `skill-review` | Updates review criteria and automated check thresholds. |
+| `skill-modernize` | `skill-creator` | Synchronizes authoring conventions into skill-creator templates. |
+| `skill-modernize` | `step-gate` | Orchestrates phased modernization steps. |
+| `skill-modernize` | `code-refactor` | Orchestrates structural skill fixes. |
+| `skill-modernize` | `doc-refactor` | Orchestrates documentation updates. |
+| `repo-health-audit` | `review-remediation` | Phased functional or drift fixes. |
+| `repo-health-audit` | `step-gate` | Step-gated cross-artifact fixes. |
+| `repo-health-audit` | `code-refactor` | Structural refactoring fixes. |
+| `repo-health-audit` | `doc-refactor` | Guideline and documentation polish. |
+| `repo-health-audit` | `skill-modernize` | Escalates mechanizable check gaps to skill-modernize. |
 
 </details>
 <!-- END GENERATED: diagram:interop-meta-lifecycle-b -->

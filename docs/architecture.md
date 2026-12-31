@@ -45,27 +45,29 @@ flowchart TD
 
 | Node | Description |
 | --- | --- |
-| `Agent` | Host environment client (Antigravity, Claude Code, Cursor, Codex). |
-| `SK_REQ` | Skills requiring agent-skills-mcp fail-fast (command-snippet, command-cache, cli-command-splitter, snippet-review, checkpoint-log, task-dependency-pipeline, edit-paced-execution). |
-| `SK_WT` | Thin git CLI wrappers preferring worktree_* MCP tools (git-worktree, cross-repo-worktree). |
-| `Stdio` | stdio uses stdout JSON-RPC only; HTTP serves /mcp and /healthz. |
-| `Dispatcher` | Panic recovery, logging, and max output size truncation. |
-| `Features` | Pluggable MCP feature modules toggleable via CLI flags or environment variables. |
-| `REF_DOMAIN` | Policies, rubrics, and templates (approvable-patterns, intelligibility-rubric, command-cache-protocol, dag-scheduling-guide, pace-monitoring-guide, path-conventions, log-format). |
-| `CLI_WT` | Concise standard git CLI fallback docs (git-worktree-commands.md, staging-modes.md). |
+| `AI Agent / LLM Client` | Host environment client (Antigravity, Claude Code, Cursor, Codex). |
+| `Required MCP Skills` | Skills requiring agent-skills-mcp fail-fast (command-snippet, command-cache, cli-command-splitter, snippet-review, checkpoint-log, task-dependency-pipeline, edit-paced-execution). |
+| `Optional CLI Skills` | Thin git CLI wrappers preferring worktree_* MCP tools (git-worktree, cross-repo-worktree). |
+| `Stdio / HTTP Transport` | stdio uses stdout JSON-RPC only; HTTP serves /mcp and /healthz. |
+| `Safe Tool Dispatcher` | Panic recovery, logging, and max output size truncation. |
+| `Feature Modules` | Pluggable MCP feature modules toggleable via CLI flags or environment variables. |
+| `Domain References` | Policies, rubrics, and templates (approvable-patterns, intelligibility-rubric, command-cache-protocol, dag-scheduling-guide, pace-monitoring-guide, path-conventions, log-format). |
+| `git CLI Fallback` | Concise standard git CLI fallback docs (git-worktree-commands.md, staging-modes.md). |
+| `Agent Skills Layer (skills/)` *(group)* | Distributable agent skills grouped by MCP requirement (fail-fast vs. optional git CLI). |
+| `Companion MCP Server (agent-skills-mcp)` *(group)* | Local offline Go MCP server hosting transport, SafeTool dispatcher, and feature modules. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `Stdio` | `Dispatcher` | Routes parsed JSON-RPC tool calls through SafeTool. |
-| `Dispatcher` | `Features` | Dispatches guarded calls to the registered feature handler. |
-| `Agent` | `Skills` | Executes skill instructions loaded into the agent context. |
-| `SK_REQ` | `MCPServer` | Deterministic MCP tool call; fails fast when the server is unavailable. |
-| `SK_REQ` | `REF_DOMAIN` | Consults domain policies, rubrics, and templates under references/. |
-| `SK_WT` | `MCPServer` | Preferred worktree path resolution and command planning via MCP. |
-| `SK_WT` | `CLI_WT` | Falls back to standard git CLI commands when MCP is unavailable. |
-| `MCPServer` | `Agent` | Returns structured JSON-RPC tool response to the host agent. |
+| `Stdio / HTTP Transport` | `Safe Tool Dispatcher` | Routes parsed JSON-RPC tool calls through SafeTool. |
+| `Safe Tool Dispatcher` | `Feature Modules` | Dispatches guarded calls to the registered feature handler. |
+| `AI Agent / LLM Client` | `Agent Skills Layer (skills/)` | Executes skill instructions loaded into the agent context. |
+| `Required MCP Skills` | `Companion MCP Server (agent-skills-mcp)` | Deterministic MCP tool call; fails fast when the server is unavailable. |
+| `Required MCP Skills` | `Domain References` | Consults domain policies, rubrics, and templates under references/. |
+| `Optional CLI Skills` | `Companion MCP Server (agent-skills-mcp)` | Preferred worktree path resolution and command planning via MCP. |
+| `Optional CLI Skills` | `git CLI Fallback` | Falls back to standard git CLI commands when MCP is unavailable. |
+| `Companion MCP Server (agent-skills-mcp)` | `AI Agent / LLM Client` | Returns structured JSON-RPC tool response to the host agent. |
 
 </details>
 <!-- END GENERATED: diagram:arch-system-overview -->
@@ -115,27 +117,27 @@ flowchart TD
 
 | Node | Description |
 | --- | --- |
-| `CLI` | Parses flags and subcommands (serve, version, help) across cmd/agent-skills, cmd/agent-skills-mcp, and cmd/agent-skills-lint. |
-| `Signals` | Handles SIGINT and SIGTERM for graceful server shutdown. |
-| `Transport` | Keeps stdout reserved for JSON-RPC protocol frames and routes diagnostics to stderr. |
-| `Config` | Resolves configuration with precedence: CLI flags > AGENT_SKILLS_MCP_* env > defaults. |
-| `Registry` | Preserves deterministic registration order and detects tool-name collisions. |
-| `SafeTool` | Catches panics, caps response size (max_output_size), and logs invocations. |
-| `L3` | Layer 3 modular MCP features (internal/cache, taskdag, snippet, snippetmgr, checkpoint, pace, worktree). |
-| `L4` | Layer 4 shared security guards, atomic persistence, path utilities, sets, and os.OpenRoot containment. |
-| `L5` | Layer 5 local storage under XDG_CACHE_HOME and XDG_STATE_HOME (or container /data). |
+| `CLI Command Parser` | Parses flags and subcommands (serve, version, help) across cmd/agent-skills, cmd/agent-skills-mcp, and cmd/agent-skills-lint. |
+| `Signal Handler` | Handles SIGINT and SIGTERM for graceful server shutdown. |
+| `Stdio / HTTP Transport` | Keeps stdout reserved for JSON-RPC protocol frames and routes diagnostics to stderr. |
+| `Config Resolver` | Resolves configuration with precedence: CLI flags > AGENT_SKILLS_MCP_* env > defaults. |
+| `Feature Registry` | Preserves deterministic registration order and detects tool-name collisions. |
+| `SafeTool Wrapper` | Catches panics, caps response size (max_output_size), and logs invocations. |
+| `Feature Domain` | Layer 3 modular MCP features (internal/cache, taskdag, snippet, snippetmgr, checkpoint, pace, worktree). |
+| `Guardrails & Store` | Layer 4 shared security guards, atomic persistence, path utilities, sets, and os.OpenRoot containment. |
+| `OS & XDG Storage` | Layer 5 local storage under XDG_CACHE_HOME and XDG_STATE_HOME (or container /data). |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `CLI` | `Config` | Passes parsed CLI flags into configuration resolution. |
-| `Signals` | `Transport` | Coordinates graceful shutdown of active transport listeners. |
-| `Config` | `Registry` | Enables or disables feature modules based on resolved config. |
-| `Registry` | `SafeTool` | Registers each feature tool through the SafeTool wrapper. |
-| `SafeTool` | `L3` | Dispatches validated calls to Layer 3 feature handlers. |
-| `L3` | `L4` | Calls shared guardrails, atomic storage, and containment helpers. |
-| `L4` | `L5` | Persists caches, checkpoints, and snippets under XDG/container directories. |
+| `CLI Command Parser` | `Config Resolver` | Passes parsed CLI flags into configuration resolution. |
+| `Signal Handler` | `Stdio / HTTP Transport` | Coordinates graceful shutdown of active transport listeners. |
+| `Config Resolver` | `Feature Registry` | Enables or disables feature modules based on resolved config. |
+| `Feature Registry` | `SafeTool Wrapper` | Registers each feature tool through the SafeTool wrapper. |
+| `SafeTool Wrapper` | `Feature Domain` | Dispatches validated calls to Layer 3 feature handlers. |
+| `Feature Domain` | `Guardrails & Store` | Calls shared guardrails, atomic storage, and containment helpers. |
+| `Guardrails & Store` | `OS & XDG Storage` | Persists caches, checkpoints, and snippets under XDG/container directories. |
 
 </details>
 <!-- END GENERATED: diagram:arch-layers-overview -->
@@ -175,28 +177,29 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `F_Cache` | TTL-scoped read-only fetch cache (cache_*). |
-| `F_TaskDAG` | DAG task lifecycle and scheduling (dag_*). |
-| `F_Snippet` | Static AST/CST snippet audit (snippet_audit). |
-| `F_SnippetMgr` | Managed snippet storage and inline checks (snippet_check_inline, snippet_create, ...). |
-| `F_Checkpoint` | UUIDv7 append-only milestone ledger (checkpoint_*). |
-| `F_Pace` | Execution pacing and liveness guard (pace_*). |
-| `F_Worktree` | Deterministic git worktree path/command planner (worktree_*). |
-| `Guard` | CheckPathAllowed and CheckNoSecrets backed by internal/guard/rules.json. |
-| `Store` | WriteAtomic, FileLock, and LockPool in internal/store. |
-| `PathUtil` | SanitizeSlug and ResolveProjectBranch in internal/pathutil. |
-| `SetUtil` | Deterministic Set[T] and Sorted helpers in internal/set. |
-| `Containment` | OS-enforced directory containment preventing traversal and symlink escapes. |
+| `cache` | TTL-scoped read-only fetch cache (cache_*). |
+| `task-dag` | DAG task lifecycle and scheduling (dag_*). |
+| `snippet-analyzer` | Static AST/CST snippet audit (snippet_audit). |
+| `snippet-manager` | Managed snippet storage and inline checks (snippet_check_inline, snippet_create, ...). |
+| `checkpoint` | UUIDv7 append-only milestone ledger (checkpoint_*). |
+| `pace-guard` | Execution pacing and liveness guard (pace_*). |
+| `worktree` | Deterministic git worktree path/command planner (worktree_*). |
+| `Security Guard` | CheckPathAllowed and CheckNoSecrets backed by internal/guard/rules.json. |
+| `Atomic Storage` | WriteAtomic, FileLock, and LockPool in internal/store. |
+| `Path Utilities` | SanitizeSlug and ResolveProjectBranch in internal/pathutil. |
+| `Generic Set` | Deterministic Set[T] and Sorted helpers in internal/set. |
+| `os.OpenRoot` | OS-enforced directory containment preventing traversal and symlink escapes. |
+| `3. Modular Feature Domain` *(group)* | Layer 3 MCP feature modules sharing guardrails, storage, and utility packages. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `Features` | `Guard` | Screens paths, commands, and payloads before reading or persisting. |
-| `Features` | `Store` | Persists state atomically with cross-process and in-process locks. |
-| `Features` | `PathUtil` | Normalizes project/branch slugs and storage keys deterministically. |
-| `Features` | `SetUtil` | Maintains deterministic sorted sets across domain logic. |
-| `Store` | `Containment` | Performs every filesystem read/write inside an os.OpenRoot boundary. |
+| `3. Modular Feature Domain` | `Security Guard` | Screens paths, commands, and payloads before reading or persisting. |
+| `3. Modular Feature Domain` | `Atomic Storage` | Persists state atomically with cross-process and in-process locks. |
+| `3. Modular Feature Domain` | `Path Utilities` | Normalizes project/branch slugs and storage keys deterministically. |
+| `3. Modular Feature Domain` | `Generic Set` | Maintains deterministic sorted sets across domain logic. |
+| `Atomic Storage` | `os.OpenRoot` | Performs every filesystem read/write inside an os.OpenRoot boundary. |
 
 </details>
 <!-- END GENERATED: diagram:arch-features-guardrails -->
@@ -260,32 +263,32 @@ sequenceDiagram
 
 | Participant | Description |
 | --- | --- |
-| `Agent` | Host LLM client issuing MCP tool calls. |
-| `Stdio` | JSON-RPC transport over stdin/stdout (diagnostics on stderr). |
-| `Safe` | Wraps handlers with panic recovery, logging, and output size capping. |
-| `Guard` | Validates allowed paths and blocks sensitive credential patterns. |
-| `Feature` | Implements the specific MCP tool business logic. |
-| `Store` | Writes state atomically under os.OpenRoot with file locking. |
+| `Host AI Agent` | Host LLM client issuing MCP tool calls. |
+| `Stdio Transport` | JSON-RPC transport over stdin/stdout (diagnostics on stderr). |
+| `SafeTool Wrapper` | Wraps handlers with panic recovery, logging, and output size capping. |
+| `Guardrails (internal/guard)` | Validates allowed paths and blocks sensitive credential patterns. |
+| `Feature Domain Handler` | Implements the specific MCP tool business logic. |
+| `Atomic Store (internal/store)` | Writes state atomically under os.OpenRoot with file locking. |
 
 #### Messages
 
 | # | From | To | Description |
 | --- | --- | --- | --- |
-| 1 | `Agent` | `Stdio` | Client sends an MCP tool invocation request. |
-| 2 | `Stdio` | `Safe` | Transport forwards the request context to SafeTool. |
-| 3 | `Safe` | `Feature` | SafeTool invokes the feature handler inside a panic-recovering wrapper. |
-| 4 | `Feature` | `Guard` | Handler validates paths and text payloads against security guardrails. |
-| 5 | `Guard` | `Feature` | Guard rejects forbidden path or secret pattern. |
-| 6 | `Feature` | `Safe` | Handler returns the boundary error. |
-| 7 | `Safe` | `Stdio` | SafeTool encodes a structured MCP error result. |
-| 8 | `Stdio` | `Agent` | Transport returns the error payload to the client. |
-| 9 | `Guard` | `Feature` | Guard approves the validated input. |
-| 10 | `Feature` | `Store` | Handler persists state atomically within os.OpenRoot. |
-| 11 | `Store` | `Feature` | Store confirms atomic persistence succeeded. |
-| 12 | `Feature` | `Safe` | Handler returns its typed output struct. |
-| 13 | `Safe` | `Safe` | Enforces the output size cap before serialization. |
-| 14 | `Safe` | `Stdio` | Returns the formatted MCP tool result to transport. |
-| 15 | `Stdio` | `Agent` | Delivers the final JSON-RPC response to the host agent. |
+| 1 | `Host AI Agent` | `Stdio Transport` | Client sends an MCP tool invocation request. |
+| 2 | `Stdio Transport` | `SafeTool Wrapper` | Transport forwards the request context to SafeTool. |
+| 3 | `SafeTool Wrapper` | `Feature Domain Handler` | SafeTool invokes the feature handler inside a panic-recovering wrapper. |
+| 4 | `Feature Domain Handler` | `Guardrails (internal/guard)` | Handler validates paths and text payloads against security guardrails. |
+| 5 | `Guardrails (internal/guard)` | `Feature Domain Handler` | Guard rejects forbidden path or secret pattern. |
+| 6 | `Feature Domain Handler` | `SafeTool Wrapper` | Handler returns the boundary error. |
+| 7 | `SafeTool Wrapper` | `Stdio Transport` | SafeTool encodes a structured MCP error result. |
+| 8 | `Stdio Transport` | `Host AI Agent` | Transport returns the error payload to the client. |
+| 9 | `Guardrails (internal/guard)` | `Feature Domain Handler` | Guard approves the validated input. |
+| 10 | `Feature Domain Handler` | `Atomic Store (internal/store)` | Handler persists state atomically within os.OpenRoot. |
+| 11 | `Atomic Store (internal/store)` | `Feature Domain Handler` | Store confirms atomic persistence succeeded. |
+| 12 | `Feature Domain Handler` | `SafeTool Wrapper` | Handler returns its typed output struct. |
+| 13 | `SafeTool Wrapper` | `SafeTool Wrapper` | Enforces the output size cap before serialization. |
+| 14 | `SafeTool Wrapper` | `Stdio Transport` | Returns the formatted MCP tool result to transport. |
+| 15 | `Stdio Transport` | `Host AI Agent` | Delivers the final JSON-RPC response to the host agent. |
 
 </details>
 <!-- END GENERATED: diagram:arch-tool-lifecycle -->

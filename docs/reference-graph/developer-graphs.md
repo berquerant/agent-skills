@@ -55,40 +55,40 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_doc_refactor` | Skill `doc-refactor` |
-| `S_doc_review` | Skill `doc-review` |
-| `S_doctor` | Skill `doctor` |
-| `S_project_audit` | Skill `project-audit` |
-| `S_review_remediation` | Skill `review-remediation` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_user_notification` | Skill `user-notification` |
-| `S_repo_health_audit` | Skill `repo-health-audit` |
-| `S_skill_modernize` | Skill `skill-modernize` |
-| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `code-refactor` | Skill `code-refactor` |
+| `code-review` | Skill `code-review` |
+| `command-snippet` | Skill `command-snippet` |
+| `doc-refactor` | Skill `doc-refactor` |
+| `doc-review` | Skill `doc-review` |
+| `doctor` | Skill `doctor` |
+| `project-audit` | Skill `project-audit` |
+| `review-remediation` | Skill `review-remediation` |
+| `skill-review` | Skill `skill-review` |
+| `step-gate` | Skill `step-gate` |
+| `user-notification` | Skill `user-notification` |
+| `repo-health-audit` | Skill `repo-health-audit` |
+| `skill-modernize` | Skill `skill-modernize` |
+| `agent-skills-lint` | MCP tool / CLI `agent-skills-lint` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_repo_health_audit` | `S_checkpoint_log` | Repo-local skill `repo-health-audit` references `checkpoint-log` |
-| `S_repo_health_audit` | `S_code_refactor` | Repo-local skill `repo-health-audit` references `code-refactor` |
-| `S_repo_health_audit` | `S_code_review` | Repo-local skill `repo-health-audit` references `code-review` |
-| `S_repo_health_audit` | `S_command_snippet` | Repo-local skill `repo-health-audit` references `command-snippet` |
-| `S_repo_health_audit` | `S_doc_refactor` | Repo-local skill `repo-health-audit` references `doc-refactor` |
-| `S_repo_health_audit` | `S_doc_review` | Repo-local skill `repo-health-audit` references `doc-review` |
-| `S_repo_health_audit` | `S_doctor` | Repo-local skill `repo-health-audit` references `doctor` |
-| `S_repo_health_audit` | `S_project_audit` | Repo-local skill `repo-health-audit` references `project-audit` |
-| `S_repo_health_audit` | `S_review_remediation` | Repo-local skill `repo-health-audit` references `review-remediation` |
-| `S_repo_health_audit` | `S_skill_modernize` | Repo-local skill `repo-health-audit` references `skill-modernize` |
-| `S_repo_health_audit` | `S_skill_review` | Repo-local skill `repo-health-audit` references `skill-review` |
-| `S_repo_health_audit` | `S_step_gate` | Repo-local skill `repo-health-audit` references `step-gate` |
-| `S_repo_health_audit` | `S_user_notification` | Repo-local skill `repo-health-audit` references `user-notification` |
-| `S_repo_health_audit` | `T_agent_skills_lint` | Repo-local skill `repo-health-audit` uses `agent-skills-lint` |
+| `repo-health-audit` | `checkpoint-log` | Repo-local skill `repo-health-audit` references `checkpoint-log` |
+| `repo-health-audit` | `code-refactor` | Repo-local skill `repo-health-audit` references `code-refactor` |
+| `repo-health-audit` | `code-review` | Repo-local skill `repo-health-audit` references `code-review` |
+| `repo-health-audit` | `command-snippet` | Repo-local skill `repo-health-audit` references `command-snippet` |
+| `repo-health-audit` | `doc-refactor` | Repo-local skill `repo-health-audit` references `doc-refactor` |
+| `repo-health-audit` | `doc-review` | Repo-local skill `repo-health-audit` references `doc-review` |
+| `repo-health-audit` | `doctor` | Repo-local skill `repo-health-audit` references `doctor` |
+| `repo-health-audit` | `project-audit` | Repo-local skill `repo-health-audit` references `project-audit` |
+| `repo-health-audit` | `review-remediation` | Repo-local skill `repo-health-audit` references `review-remediation` |
+| `repo-health-audit` | `skill-modernize` | Repo-local skill `repo-health-audit` references `skill-modernize` |
+| `repo-health-audit` | `skill-review` | Repo-local skill `repo-health-audit` references `skill-review` |
+| `repo-health-audit` | `step-gate` | Repo-local skill `repo-health-audit` references `step-gate` |
+| `repo-health-audit` | `user-notification` | Repo-local skill `repo-health-audit` references `user-notification` |
+| `repo-health-audit` | `agent-skills-lint` | Repo-local skill `repo-health-audit` uses `agent-skills-lint` |
 
 </details>
 
@@ -139,39 +139,39 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_change_message` | Skill `change-message` |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_doc_refactor` | Skill `doc-refactor` |
-| `S_edit_paced_execution` | Skill `edit-paced-execution` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_skill_creator` | Skill `skill-creator` |
-| `S_repo_health_audit` | Skill `repo-health-audit` |
-| `S_skill_modernize` | Skill `skill-modernize` |
-| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
-| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `change-message` | Skill `change-message` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `code-refactor` | Skill `code-refactor` |
+| `code-review` | Skill `code-review` |
+| `command-snippet` | Skill `command-snippet` |
+| `doc-refactor` | Skill `doc-refactor` |
+| `edit-paced-execution` | Skill `edit-paced-execution` |
+| `evidentiary-inquiry` | Skill `evidentiary-inquiry` |
+| `skill-creator` | Skill `skill-creator` |
+| `repo-health-audit` | Skill `repo-health-audit` |
+| `skill-modernize` | Skill `skill-modernize` |
+| `checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_repo_health_audit` | `T_checkpoint_append` | Repo-local skill `repo-health-audit` uses `checkpoint_append` |
-| `S_repo_health_audit` | `T_checkpoint_init` | Repo-local skill `repo-health-audit` uses `checkpoint_init` |
-| `S_repo_health_audit` | `T_snippet_check_inline` | Repo-local skill `repo-health-audit` uses `snippet_check_inline` |
-| `S_repo_health_audit` | `T_snippet_list` | Repo-local skill `repo-health-audit` uses `snippet_list` |
-| `S_skill_modernize` | `S_change_message` | Repo-local skill `skill-modernize` references `change-message` |
-| `S_skill_modernize` | `S_checkpoint_log` | Repo-local skill `skill-modernize` references `checkpoint-log` |
-| `S_skill_modernize` | `S_code_refactor` | Repo-local skill `skill-modernize` references `code-refactor` |
-| `S_skill_modernize` | `S_code_review` | Repo-local skill `skill-modernize` references `code-review` |
-| `S_skill_modernize` | `S_command_snippet` | Repo-local skill `skill-modernize` references `command-snippet` |
-| `S_skill_modernize` | `S_doc_refactor` | Repo-local skill `skill-modernize` references `doc-refactor` |
-| `S_skill_modernize` | `S_edit_paced_execution` | Repo-local skill `skill-modernize` references `edit-paced-execution` |
-| `S_skill_modernize` | `S_evidentiary_inquiry` | Repo-local skill `skill-modernize` references `evidentiary-inquiry` |
-| `S_skill_modernize` | `S_skill_creator` | Repo-local skill `skill-modernize` references `skill-creator` |
+| `repo-health-audit` | `checkpoint_append` | Repo-local skill `repo-health-audit` uses `checkpoint_append` |
+| `repo-health-audit` | `checkpoint_init` | Repo-local skill `repo-health-audit` uses `checkpoint_init` |
+| `repo-health-audit` | `snippet_check_inline` | Repo-local skill `repo-health-audit` uses `snippet_check_inline` |
+| `repo-health-audit` | `snippet_list` | Repo-local skill `repo-health-audit` uses `snippet_list` |
+| `skill-modernize` | `change-message` | Repo-local skill `skill-modernize` references `change-message` |
+| `skill-modernize` | `checkpoint-log` | Repo-local skill `skill-modernize` references `checkpoint-log` |
+| `skill-modernize` | `code-refactor` | Repo-local skill `skill-modernize` references `code-refactor` |
+| `skill-modernize` | `code-review` | Repo-local skill `skill-modernize` references `code-review` |
+| `skill-modernize` | `command-snippet` | Repo-local skill `skill-modernize` references `command-snippet` |
+| `skill-modernize` | `doc-refactor` | Repo-local skill `skill-modernize` references `doc-refactor` |
+| `skill-modernize` | `edit-paced-execution` | Repo-local skill `skill-modernize` references `edit-paced-execution` |
+| `skill-modernize` | `evidentiary-inquiry` | Repo-local skill `skill-modernize` references `evidentiary-inquiry` |
+| `skill-modernize` | `skill-creator` | Repo-local skill `skill-modernize` references `skill-creator` |
 
 </details>
 
@@ -205,22 +205,22 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_skill_modernize` | Skill `skill-modernize` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_user_notification` | Skill `user-notification` |
-| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `skill-modernize` | Skill `skill-modernize` |
+| `skill-review` | Skill `skill-review` |
+| `step-gate` | Skill `step-gate` |
+| `user-notification` | Skill `user-notification` |
+| `agent-skills-lint` | MCP tool / CLI `agent-skills-lint` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_skill_modernize` | `S_skill_review` | Repo-local skill `skill-modernize` references `skill-review` |
-| `S_skill_modernize` | `S_step_gate` | Repo-local skill `skill-modernize` references `step-gate` |
-| `S_skill_modernize` | `S_user_notification` | Repo-local skill `skill-modernize` references `user-notification` |
-| `S_skill_modernize` | `T_agent_skills_lint` | Repo-local skill `skill-modernize` uses `agent-skills-lint` |
-| `S_skill_modernize` | `T_snippet_check_inline` | Repo-local skill `skill-modernize` uses `snippet_check_inline` |
+| `skill-modernize` | `skill-review` | Repo-local skill `skill-modernize` references `skill-review` |
+| `skill-modernize` | `step-gate` | Repo-local skill `skill-modernize` references `step-gate` |
+| `skill-modernize` | `user-notification` | Repo-local skill `skill-modernize` references `user-notification` |
+| `skill-modernize` | `agent-skills-lint` | Repo-local skill `skill-modernize` uses `agent-skills-lint` |
+| `skill-modernize` | `snippet_check_inline` | Repo-local skill `skill-modernize` uses `snippet_check_inline` |
 
 </details>
 
@@ -279,45 +279,45 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_agent_retrospective` | Skill `agent-retrospective` |
-| `S_agent_skills_setup` | Skill `agent-skills-setup` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_multi_repo_change` | Skill `multi-repo-change` |
-| `S_oss_evaluation` | Skill `oss-evaluation` |
-| `T_cache_delete` | MCP tool / CLI `cache_delete` |
-| `T_cache_exist` | MCP tool / CLI `cache_exist` |
-| `T_cache_get` | MCP tool / CLI `cache_get` |
-| `T_cache_purge` | MCP tool / CLI `cache_purge` |
-| `T_cache_search` | MCP tool / CLI `cache_search` |
-| `T_cache_set` | MCP tool / CLI `cache_set` |
-| `T_cache_version` | MCP tool / CLI `cache_version` |
+| `agent-retrospective` | Skill `agent-retrospective` |
+| `agent-skills-setup` | Skill `agent-skills-setup` |
+| `command-cache` | Skill `command-cache` |
+| `command-snippet` | Skill `command-snippet` |
+| `evidentiary-inquiry` | Skill `evidentiary-inquiry` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `multi-repo-change` | Skill `multi-repo-change` |
+| `oss-evaluation` | Skill `oss-evaluation` |
+| `cache_delete` | MCP tool / CLI `cache_delete` |
+| `cache_exist` | MCP tool / CLI `cache_exist` |
+| `cache_get` | MCP tool / CLI `cache_get` |
+| `cache_purge` | MCP tool / CLI `cache_purge` |
+| `cache_search` | MCP tool / CLI `cache_search` |
+| `cache_set` | MCP tool / CLI `cache_set` |
+| `cache_version` | MCP tool / CLI `cache_version` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `T_cache_set` | `S_agent_retrospective` | Changing `cache_set` impacts skill `agent-retrospective` |
-| `T_cache_get` | `S_agent_skills_setup` | Changing `cache_get` impacts skill `agent-skills-setup` |
-| `T_cache_set` | `S_agent_skills_setup` | Changing `cache_set` impacts skill `agent-skills-setup` |
-| `T_cache_delete` | `S_command_cache` | Changing `cache_delete` impacts skill `command-cache` |
-| `T_cache_exist` | `S_command_cache` | Changing `cache_exist` impacts skill `command-cache` |
-| `T_cache_get` | `S_command_cache` | Changing `cache_get` impacts skill `command-cache` |
-| `T_cache_purge` | `S_command_cache` | Changing `cache_purge` impacts skill `command-cache` |
-| `T_cache_search` | `S_command_cache` | Changing `cache_search` impacts skill `command-cache` |
-| `T_cache_set` | `S_command_cache` | Changing `cache_set` impacts skill `command-cache` |
-| `T_cache_version` | `S_command_cache` | Changing `cache_version` impacts skill `command-cache` |
-| `T_cache_set` | `S_command_snippet` | Changing `cache_set` impacts skill `command-snippet` |
-| `T_cache_get` | `S_evidentiary_inquiry` | Changing `cache_get` impacts skill `evidentiary-inquiry` |
-| `T_cache_set` | `S_evidentiary_inquiry` | Changing `cache_set` impacts skill `evidentiary-inquiry` |
-| `T_cache_get` | `S_explore_plan_execute` | Changing `cache_get` impacts skill `explore-plan-execute` |
-| `T_cache_set` | `S_explore_plan_execute` | Changing `cache_set` impacts skill `explore-plan-execute` |
-| `T_cache_get` | `S_multi_repo_change` | Changing `cache_get` impacts skill `multi-repo-change` |
-| `T_cache_set` | `S_multi_repo_change` | Changing `cache_set` impacts skill `multi-repo-change` |
-| `T_cache_get` | `S_oss_evaluation` | Changing `cache_get` impacts skill `oss-evaluation` |
-| `T_cache_set` | `S_oss_evaluation` | Changing `cache_set` impacts skill `oss-evaluation` |
+| `cache_set` | `agent-retrospective` | Changing `cache_set` impacts skill `agent-retrospective` |
+| `cache_get` | `agent-skills-setup` | Changing `cache_get` impacts skill `agent-skills-setup` |
+| `cache_set` | `agent-skills-setup` | Changing `cache_set` impacts skill `agent-skills-setup` |
+| `cache_delete` | `command-cache` | Changing `cache_delete` impacts skill `command-cache` |
+| `cache_exist` | `command-cache` | Changing `cache_exist` impacts skill `command-cache` |
+| `cache_get` | `command-cache` | Changing `cache_get` impacts skill `command-cache` |
+| `cache_purge` | `command-cache` | Changing `cache_purge` impacts skill `command-cache` |
+| `cache_search` | `command-cache` | Changing `cache_search` impacts skill `command-cache` |
+| `cache_set` | `command-cache` | Changing `cache_set` impacts skill `command-cache` |
+| `cache_version` | `command-cache` | Changing `cache_version` impacts skill `command-cache` |
+| `cache_set` | `command-snippet` | Changing `cache_set` impacts skill `command-snippet` |
+| `cache_get` | `evidentiary-inquiry` | Changing `cache_get` impacts skill `evidentiary-inquiry` |
+| `cache_set` | `evidentiary-inquiry` | Changing `cache_set` impacts skill `evidentiary-inquiry` |
+| `cache_get` | `explore-plan-execute` | Changing `cache_get` impacts skill `explore-plan-execute` |
+| `cache_set` | `explore-plan-execute` | Changing `cache_set` impacts skill `explore-plan-execute` |
+| `cache_get` | `multi-repo-change` | Changing `cache_get` impacts skill `multi-repo-change` |
+| `cache_set` | `multi-repo-change` | Changing `cache_set` impacts skill `multi-repo-change` |
+| `cache_get` | `oss-evaluation` | Changing `cache_get` impacts skill `oss-evaluation` |
+| `cache_set` | `oss-evaluation` | Changing `cache_set` impacts skill `oss-evaluation` |
 
 </details>
 
@@ -368,41 +368,41 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
-| `S_resolve_recent_dependency_prs` | Skill `resolve-recent-dependency-prs` |
-| `S_review_discussion` | Skill `review-discussion` |
-| `S_skill_creator` | Skill `skill-creator` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `T_cache_delete` | MCP tool / CLI `cache_delete` |
-| `T_cache_exist` | MCP tool / CLI `cache_exist` |
-| `T_cache_get` | MCP tool / CLI `cache_get` |
-| `T_cache_purge` | MCP tool / CLI `cache_purge` |
-| `T_cache_search` | MCP tool / CLI `cache_search` |
-| `T_cache_set` | MCP tool / CLI `cache_set` |
-| `T_cache_version` | MCP tool / CLI `cache_version` |
+| `resolve-dependency-prs` | Skill `resolve-dependency-prs` |
+| `resolve-recent-dependency-prs` | Skill `resolve-recent-dependency-prs` |
+| `review-discussion` | Skill `review-discussion` |
+| `skill-creator` | Skill `skill-creator` |
+| `skill-review` | Skill `skill-review` |
+| `step-gate` | Skill `step-gate` |
+| `cache_delete` | MCP tool / CLI `cache_delete` |
+| `cache_exist` | MCP tool / CLI `cache_exist` |
+| `cache_get` | MCP tool / CLI `cache_get` |
+| `cache_purge` | MCP tool / CLI `cache_purge` |
+| `cache_search` | MCP tool / CLI `cache_search` |
+| `cache_set` | MCP tool / CLI `cache_set` |
+| `cache_version` | MCP tool / CLI `cache_version` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `T_cache_delete` | `S_resolve_dependency_prs` | Changing `cache_delete` impacts skill `resolve-dependency-prs` |
-| `T_cache_exist` | `S_resolve_dependency_prs` | Changing `cache_exist` impacts skill `resolve-dependency-prs` |
-| `T_cache_get` | `S_resolve_dependency_prs` | Changing `cache_get` impacts skill `resolve-dependency-prs` |
-| `T_cache_purge` | `S_resolve_dependency_prs` | Changing `cache_purge` impacts skill `resolve-dependency-prs` |
-| `T_cache_search` | `S_resolve_dependency_prs` | Changing `cache_search` impacts skill `resolve-dependency-prs` |
-| `T_cache_set` | `S_resolve_dependency_prs` | Changing `cache_set` impacts skill `resolve-dependency-prs` |
-| `T_cache_version` | `S_resolve_dependency_prs` | Changing `cache_version` impacts skill `resolve-dependency-prs` |
-| `T_cache_get` | `S_resolve_recent_dependency_prs` | Changing `cache_get` impacts skill `resolve-recent-dependency-prs` |
-| `T_cache_set` | `S_resolve_recent_dependency_prs` | Changing `cache_set` impacts skill `resolve-recent-dependency-prs` |
-| `T_cache_get` | `S_review_discussion` | Changing `cache_get` impacts skill `review-discussion` |
-| `T_cache_set` | `S_review_discussion` | Changing `cache_set` impacts skill `review-discussion` |
-| `T_cache_get` | `S_skill_creator` | Changing `cache_get` impacts skill `skill-creator` |
-| `T_cache_set` | `S_skill_creator` | Changing `cache_set` impacts skill `skill-creator` |
-| `T_cache_get` | `S_skill_review` | Changing `cache_get` impacts skill `skill-review` |
-| `T_cache_set` | `S_skill_review` | Changing `cache_set` impacts skill `skill-review` |
-| `T_cache_get` | `S_step_gate` | Changing `cache_get` impacts skill `step-gate` |
-| `T_cache_set` | `S_step_gate` | Changing `cache_set` impacts skill `step-gate` |
+| `cache_delete` | `resolve-dependency-prs` | Changing `cache_delete` impacts skill `resolve-dependency-prs` |
+| `cache_exist` | `resolve-dependency-prs` | Changing `cache_exist` impacts skill `resolve-dependency-prs` |
+| `cache_get` | `resolve-dependency-prs` | Changing `cache_get` impacts skill `resolve-dependency-prs` |
+| `cache_purge` | `resolve-dependency-prs` | Changing `cache_purge` impacts skill `resolve-dependency-prs` |
+| `cache_search` | `resolve-dependency-prs` | Changing `cache_search` impacts skill `resolve-dependency-prs` |
+| `cache_set` | `resolve-dependency-prs` | Changing `cache_set` impacts skill `resolve-dependency-prs` |
+| `cache_version` | `resolve-dependency-prs` | Changing `cache_version` impacts skill `resolve-dependency-prs` |
+| `cache_get` | `resolve-recent-dependency-prs` | Changing `cache_get` impacts skill `resolve-recent-dependency-prs` |
+| `cache_set` | `resolve-recent-dependency-prs` | Changing `cache_set` impacts skill `resolve-recent-dependency-prs` |
+| `cache_get` | `review-discussion` | Changing `cache_get` impacts skill `review-discussion` |
+| `cache_set` | `review-discussion` | Changing `cache_set` impacts skill `review-discussion` |
+| `cache_get` | `skill-creator` | Changing `cache_get` impacts skill `skill-creator` |
+| `cache_set` | `skill-creator` | Changing `cache_set` impacts skill `skill-creator` |
+| `cache_get` | `skill-review` | Changing `cache_get` impacts skill `skill-review` |
+| `cache_set` | `skill-review` | Changing `cache_set` impacts skill `skill-review` |
+| `cache_get` | `step-gate` | Changing `cache_get` impacts skill `step-gate` |
+| `cache_set` | `step-gate` | Changing `cache_set` impacts skill `step-gate` |
 
 </details>
 
@@ -457,45 +457,45 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_agent_retrospective` | Skill `agent-retrospective` |
-| `S_agent_skills_setup` | Skill `agent-skills-setup` |
-| `S_cli_command_splitter` | Skill `cli-command-splitter` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
-| `S_doc_review` | Skill `doc-review` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_cleanup` | MCP tool / CLI `snippet_cleanup` |
-| `T_snippet_create` | MCP tool / CLI `snippet_create` |
-| `T_snippet_deprecate` | MCP tool / CLI `snippet_deprecate` |
-| `T_snippet_get` | MCP tool / CLI `snippet_get` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
-| `T_snippet_record_invocation` | MCP tool / CLI `snippet_record_invocation` |
+| `agent-retrospective` | Skill `agent-retrospective` |
+| `agent-skills-setup` | Skill `agent-skills-setup` |
+| `cli-command-splitter` | Skill `cli-command-splitter` |
+| `code-review` | Skill `code-review` |
+| `command-snippet` | Skill `command-snippet` |
+| `cross-repo-worktree` | Skill `cross-repo-worktree` |
+| `doc-review` | Skill `doc-review` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_cleanup` | MCP tool / CLI `snippet_cleanup` |
+| `snippet_create` | MCP tool / CLI `snippet_create` |
+| `snippet_deprecate` | MCP tool / CLI `snippet_deprecate` |
+| `snippet_get` | MCP tool / CLI `snippet_get` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
+| `snippet_record_invocation` | MCP tool / CLI `snippet_record_invocation` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `T_snippet_check_inline` | `S_agent_retrospective` | Changing `snippet_check_inline` impacts skill `agent-retrospective` |
-| `T_snippet_list` | `S_agent_retrospective` | Changing `snippet_list` impacts skill `agent-retrospective` |
-| `T_snippet_check_inline` | `S_agent_skills_setup` | Changing `snippet_check_inline` impacts skill `agent-skills-setup` |
-| `T_snippet_list` | `S_agent_skills_setup` | Changing `snippet_list` impacts skill `agent-skills-setup` |
-| `T_snippet_create` | `S_cli_command_splitter` | Changing `snippet_create` impacts skill `cli-command-splitter` |
-| `T_snippet_get` | `S_cli_command_splitter` | Changing `snippet_get` impacts skill `cli-command-splitter` |
-| `T_snippet_list` | `S_cli_command_splitter` | Changing `snippet_list` impacts skill `cli-command-splitter` |
-| `T_snippet_check_inline` | `S_code_review` | Changing `snippet_check_inline` impacts skill `code-review` |
-| `T_snippet_list` | `S_code_review` | Changing `snippet_list` impacts skill `code-review` |
-| `T_snippet_check_inline` | `S_command_snippet` | Changing `snippet_check_inline` impacts skill `command-snippet` |
-| `T_snippet_cleanup` | `S_command_snippet` | Changing `snippet_cleanup` impacts skill `command-snippet` |
-| `T_snippet_create` | `S_command_snippet` | Changing `snippet_create` impacts skill `command-snippet` |
-| `T_snippet_deprecate` | `S_command_snippet` | Changing `snippet_deprecate` impacts skill `command-snippet` |
-| `T_snippet_get` | `S_command_snippet` | Changing `snippet_get` impacts skill `command-snippet` |
-| `T_snippet_list` | `S_command_snippet` | Changing `snippet_list` impacts skill `command-snippet` |
-| `T_snippet_record_invocation` | `S_command_snippet` | Changing `snippet_record_invocation` impacts skill `command-snippet` |
-| `T_snippet_check_inline` | `S_cross_repo_worktree` | Changing `snippet_check_inline` impacts skill `cross-repo-worktree` |
-| `T_snippet_list` | `S_cross_repo_worktree` | Changing `snippet_list` impacts skill `cross-repo-worktree` |
-| `T_snippet_check_inline` | `S_doc_review` | Changing `snippet_check_inline` impacts skill `doc-review` |
-| `T_snippet_list` | `S_doc_review` | Changing `snippet_list` impacts skill `doc-review` |
+| `snippet_check_inline` | `agent-retrospective` | Changing `snippet_check_inline` impacts skill `agent-retrospective` |
+| `snippet_list` | `agent-retrospective` | Changing `snippet_list` impacts skill `agent-retrospective` |
+| `snippet_check_inline` | `agent-skills-setup` | Changing `snippet_check_inline` impacts skill `agent-skills-setup` |
+| `snippet_list` | `agent-skills-setup` | Changing `snippet_list` impacts skill `agent-skills-setup` |
+| `snippet_create` | `cli-command-splitter` | Changing `snippet_create` impacts skill `cli-command-splitter` |
+| `snippet_get` | `cli-command-splitter` | Changing `snippet_get` impacts skill `cli-command-splitter` |
+| `snippet_list` | `cli-command-splitter` | Changing `snippet_list` impacts skill `cli-command-splitter` |
+| `snippet_check_inline` | `code-review` | Changing `snippet_check_inline` impacts skill `code-review` |
+| `snippet_list` | `code-review` | Changing `snippet_list` impacts skill `code-review` |
+| `snippet_check_inline` | `command-snippet` | Changing `snippet_check_inline` impacts skill `command-snippet` |
+| `snippet_cleanup` | `command-snippet` | Changing `snippet_cleanup` impacts skill `command-snippet` |
+| `snippet_create` | `command-snippet` | Changing `snippet_create` impacts skill `command-snippet` |
+| `snippet_deprecate` | `command-snippet` | Changing `snippet_deprecate` impacts skill `command-snippet` |
+| `snippet_get` | `command-snippet` | Changing `snippet_get` impacts skill `command-snippet` |
+| `snippet_list` | `command-snippet` | Changing `snippet_list` impacts skill `command-snippet` |
+| `snippet_record_invocation` | `command-snippet` | Changing `snippet_record_invocation` impacts skill `command-snippet` |
+| `snippet_check_inline` | `cross-repo-worktree` | Changing `snippet_check_inline` impacts skill `cross-repo-worktree` |
+| `snippet_list` | `cross-repo-worktree` | Changing `snippet_list` impacts skill `cross-repo-worktree` |
+| `snippet_check_inline` | `doc-review` | Changing `snippet_check_inline` impacts skill `doc-review` |
+| `snippet_list` | `doc-review` | Changing `snippet_list` impacts skill `doc-review` |
 
 </details>
 
@@ -548,43 +548,43 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_doctor` | Skill `doctor` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_multi_repo_change` | Skill `multi-repo-change` |
-| `S_oss_evaluation` | Skill `oss-evaluation` |
-| `S_partitioned_review` | Skill `partitioned-review` |
-| `S_project_audit` | Skill `project-audit` |
-| `S_project_status` | Skill `project-status` |
-| `S_repo_health_audit` | Skill `repo-health-audit` |
-| `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `doctor` | Skill `doctor` |
+| `evidentiary-inquiry` | Skill `evidentiary-inquiry` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `multi-repo-change` | Skill `multi-repo-change` |
+| `oss-evaluation` | Skill `oss-evaluation` |
+| `partitioned-review` | Skill `partitioned-review` |
+| `project-audit` | Skill `project-audit` |
+| `project-status` | Skill `project-status` |
+| `repo-health-audit` | Skill `repo-health-audit` |
+| `resolve-dependency-prs` | Skill `resolve-dependency-prs` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `T_snippet_check_inline` | `S_doctor` | Changing `snippet_check_inline` impacts skill `doctor` |
-| `T_snippet_list` | `S_doctor` | Changing `snippet_list` impacts skill `doctor` |
-| `T_snippet_check_inline` | `S_evidentiary_inquiry` | Changing `snippet_check_inline` impacts skill `evidentiary-inquiry` |
-| `T_snippet_list` | `S_evidentiary_inquiry` | Changing `snippet_list` impacts skill `evidentiary-inquiry` |
-| `T_snippet_check_inline` | `S_explore_plan_execute` | Changing `snippet_check_inline` impacts skill `explore-plan-execute` |
-| `T_snippet_list` | `S_explore_plan_execute` | Changing `snippet_list` impacts skill `explore-plan-execute` |
-| `T_snippet_check_inline` | `S_multi_repo_change` | Changing `snippet_check_inline` impacts skill `multi-repo-change` |
-| `T_snippet_list` | `S_multi_repo_change` | Changing `snippet_list` impacts skill `multi-repo-change` |
-| `T_snippet_check_inline` | `S_oss_evaluation` | Changing `snippet_check_inline` impacts skill `oss-evaluation` |
-| `T_snippet_list` | `S_oss_evaluation` | Changing `snippet_list` impacts skill `oss-evaluation` |
-| `T_snippet_check_inline` | `S_partitioned_review` | Changing `snippet_check_inline` impacts skill `partitioned-review` |
-| `T_snippet_list` | `S_partitioned_review` | Changing `snippet_list` impacts skill `partitioned-review` |
-| `T_snippet_check_inline` | `S_project_audit` | Changing `snippet_check_inline` impacts skill `project-audit` |
-| `T_snippet_list` | `S_project_audit` | Changing `snippet_list` impacts skill `project-audit` |
-| `T_snippet_check_inline` | `S_project_status` | Changing `snippet_check_inline` impacts skill `project-status` |
-| `T_snippet_list` | `S_project_status` | Changing `snippet_list` impacts skill `project-status` |
-| `T_snippet_check_inline` | `S_repo_health_audit` | Changing `snippet_check_inline` impacts skill `repo-health-audit` |
-| `T_snippet_list` | `S_repo_health_audit` | Changing `snippet_list` impacts skill `repo-health-audit` |
-| `T_snippet_check_inline` | `S_resolve_dependency_prs` | Changing `snippet_check_inline` impacts skill `resolve-dependency-prs` |
-| `T_snippet_list` | `S_resolve_dependency_prs` | Changing `snippet_list` impacts skill `resolve-dependency-prs` |
+| `snippet_check_inline` | `doctor` | Changing `snippet_check_inline` impacts skill `doctor` |
+| `snippet_list` | `doctor` | Changing `snippet_list` impacts skill `doctor` |
+| `snippet_check_inline` | `evidentiary-inquiry` | Changing `snippet_check_inline` impacts skill `evidentiary-inquiry` |
+| `snippet_list` | `evidentiary-inquiry` | Changing `snippet_list` impacts skill `evidentiary-inquiry` |
+| `snippet_check_inline` | `explore-plan-execute` | Changing `snippet_check_inline` impacts skill `explore-plan-execute` |
+| `snippet_list` | `explore-plan-execute` | Changing `snippet_list` impacts skill `explore-plan-execute` |
+| `snippet_check_inline` | `multi-repo-change` | Changing `snippet_check_inline` impacts skill `multi-repo-change` |
+| `snippet_list` | `multi-repo-change` | Changing `snippet_list` impacts skill `multi-repo-change` |
+| `snippet_check_inline` | `oss-evaluation` | Changing `snippet_check_inline` impacts skill `oss-evaluation` |
+| `snippet_list` | `oss-evaluation` | Changing `snippet_list` impacts skill `oss-evaluation` |
+| `snippet_check_inline` | `partitioned-review` | Changing `snippet_check_inline` impacts skill `partitioned-review` |
+| `snippet_list` | `partitioned-review` | Changing `snippet_list` impacts skill `partitioned-review` |
+| `snippet_check_inline` | `project-audit` | Changing `snippet_check_inline` impacts skill `project-audit` |
+| `snippet_list` | `project-audit` | Changing `snippet_list` impacts skill `project-audit` |
+| `snippet_check_inline` | `project-status` | Changing `snippet_check_inline` impacts skill `project-status` |
+| `snippet_list` | `project-status` | Changing `snippet_list` impacts skill `project-status` |
+| `snippet_check_inline` | `repo-health-audit` | Changing `snippet_check_inline` impacts skill `repo-health-audit` |
+| `snippet_list` | `repo-health-audit` | Changing `snippet_list` impacts skill `repo-health-audit` |
+| `snippet_check_inline` | `resolve-dependency-prs` | Changing `snippet_check_inline` impacts skill `resolve-dependency-prs` |
+| `snippet_list` | `resolve-dependency-prs` | Changing `snippet_list` impacts skill `resolve-dependency-prs` |
 
 </details>
 
@@ -628,34 +628,34 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_resolve_recent_dependency_prs` | Skill `resolve-recent-dependency-prs` |
-| `S_sandbox_review` | Skill `sandbox-review` |
-| `S_skill_creator` | Skill `skill-creator` |
-| `S_skill_modernize` | Skill `skill-modernize` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_snippet_review` | Skill `snippet-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_create` | MCP tool / CLI `snippet_create` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `resolve-recent-dependency-prs` | Skill `resolve-recent-dependency-prs` |
+| `sandbox-review` | Skill `sandbox-review` |
+| `skill-creator` | Skill `skill-creator` |
+| `skill-modernize` | Skill `skill-modernize` |
+| `skill-review` | Skill `skill-review` |
+| `snippet-review` | Skill `snippet-review` |
+| `step-gate` | Skill `step-gate` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_create` | MCP tool / CLI `snippet_create` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `T_snippet_check_inline` | `S_resolve_recent_dependency_prs` | Changing `snippet_check_inline` impacts skill `resolve-recent-dependency-prs` |
-| `T_snippet_list` | `S_resolve_recent_dependency_prs` | Changing `snippet_list` impacts skill `resolve-recent-dependency-prs` |
-| `T_snippet_check_inline` | `S_sandbox_review` | Changing `snippet_check_inline` impacts skill `sandbox-review` |
-| `T_snippet_list` | `S_sandbox_review` | Changing `snippet_list` impacts skill `sandbox-review` |
-| `T_snippet_check_inline` | `S_skill_creator` | Changing `snippet_check_inline` impacts skill `skill-creator` |
-| `T_snippet_list` | `S_skill_creator` | Changing `snippet_list` impacts skill `skill-creator` |
-| `T_snippet_check_inline` | `S_skill_modernize` | Changing `snippet_check_inline` impacts skill `skill-modernize` |
-| `T_snippet_check_inline` | `S_skill_review` | Changing `snippet_check_inline` impacts skill `skill-review` |
-| `T_snippet_create` | `S_skill_review` | Changing `snippet_create` impacts skill `skill-review` |
-| `T_snippet_list` | `S_skill_review` | Changing `snippet_list` impacts skill `skill-review` |
-| `T_snippet_create` | `S_snippet_review` | Changing `snippet_create` impacts skill `snippet-review` |
-| `T_snippet_check_inline` | `S_step_gate` | Changing `snippet_check_inline` impacts skill `step-gate` |
-| `T_snippet_list` | `S_step_gate` | Changing `snippet_list` impacts skill `step-gate` |
+| `snippet_check_inline` | `resolve-recent-dependency-prs` | Changing `snippet_check_inline` impacts skill `resolve-recent-dependency-prs` |
+| `snippet_list` | `resolve-recent-dependency-prs` | Changing `snippet_list` impacts skill `resolve-recent-dependency-prs` |
+| `snippet_check_inline` | `sandbox-review` | Changing `snippet_check_inline` impacts skill `sandbox-review` |
+| `snippet_list` | `sandbox-review` | Changing `snippet_list` impacts skill `sandbox-review` |
+| `snippet_check_inline` | `skill-creator` | Changing `snippet_check_inline` impacts skill `skill-creator` |
+| `snippet_list` | `skill-creator` | Changing `snippet_list` impacts skill `skill-creator` |
+| `snippet_check_inline` | `skill-modernize` | Changing `snippet_check_inline` impacts skill `skill-modernize` |
+| `snippet_check_inline` | `skill-review` | Changing `snippet_check_inline` impacts skill `skill-review` |
+| `snippet_create` | `skill-review` | Changing `snippet_create` impacts skill `skill-review` |
+| `snippet_list` | `skill-review` | Changing `snippet_list` impacts skill `skill-review` |
+| `snippet_create` | `snippet-review` | Changing `snippet_create` impacts skill `snippet-review` |
+| `snippet_check_inline` | `step-gate` | Changing `snippet_check_inline` impacts skill `step-gate` |
+| `snippet_list` | `step-gate` | Changing `snippet_list` impacts skill `step-gate` |
 
 </details>
 
@@ -708,37 +708,37 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_agent_retrospective` | Skill `agent-retrospective` |
-| `S_agent_skills_setup` | Skill `agent-skills-setup` |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
-| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
-| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
-| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
-| `T_checkpoint_list` | MCP tool / CLI `checkpoint_list` |
-| `T_checkpoint_read` | MCP tool / CLI `checkpoint_read` |
-| `T_checkpoint_resume` | MCP tool / CLI `checkpoint_resume` |
-| `T_checkpoint_set_status` | MCP tool / CLI `checkpoint_set_status` |
-| `T_snippet_audit` | MCP tool / CLI `snippet_audit` |
-| `T_worktree_parse_list` | MCP tool / CLI `worktree_parse_list` |
-| `T_worktree_plan_commands` | MCP tool / CLI `worktree_plan_commands` |
+| `agent-retrospective` | Skill `agent-retrospective` |
+| `agent-skills-setup` | Skill `agent-skills-setup` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `command-snippet` | Skill `command-snippet` |
+| `cross-repo-worktree` | Skill `cross-repo-worktree` |
+| `agent-skills-lint` | MCP tool / CLI `agent-skills-lint` |
+| `checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `checkpoint_list` | MCP tool / CLI `checkpoint_list` |
+| `checkpoint_read` | MCP tool / CLI `checkpoint_read` |
+| `checkpoint_resume` | MCP tool / CLI `checkpoint_resume` |
+| `checkpoint_set_status` | MCP tool / CLI `checkpoint_set_status` |
+| `snippet_audit` | MCP tool / CLI `snippet_audit` |
+| `worktree_parse_list` | MCP tool / CLI `worktree_parse_list` |
+| `worktree_plan_commands` | MCP tool / CLI `worktree_plan_commands` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `T_checkpoint_append` | `S_agent_retrospective` | Changing `checkpoint_append` impacts skill `agent-retrospective` |
-| `T_agent_skills_lint` | `S_agent_skills_setup` | Changing `agent-skills-lint` impacts skill `agent-skills-setup` |
-| `T_checkpoint_append` | `S_checkpoint_log` | Changing `checkpoint_append` impacts skill `checkpoint-log` |
-| `T_checkpoint_init` | `S_checkpoint_log` | Changing `checkpoint_init` impacts skill `checkpoint-log` |
-| `T_checkpoint_list` | `S_checkpoint_log` | Changing `checkpoint_list` impacts skill `checkpoint-log` |
-| `T_checkpoint_read` | `S_checkpoint_log` | Changing `checkpoint_read` impacts skill `checkpoint-log` |
-| `T_checkpoint_resume` | `S_checkpoint_log` | Changing `checkpoint_resume` impacts skill `checkpoint-log` |
-| `T_checkpoint_set_status` | `S_checkpoint_log` | Changing `checkpoint_set_status` impacts skill `checkpoint-log` |
-| `T_snippet_audit` | `S_command_snippet` | Changing `snippet_audit` impacts skill `command-snippet` |
-| `T_worktree_parse_list` | `S_cross_repo_worktree` | Changing `worktree_parse_list` impacts skill `cross-repo-worktree` |
-| `T_worktree_plan_commands` | `S_cross_repo_worktree` | Changing `worktree_plan_commands` impacts skill `cross-repo-worktree` |
+| `checkpoint_append` | `agent-retrospective` | Changing `checkpoint_append` impacts skill `agent-retrospective` |
+| `agent-skills-lint` | `agent-skills-setup` | Changing `agent-skills-lint` impacts skill `agent-skills-setup` |
+| `checkpoint_append` | `checkpoint-log` | Changing `checkpoint_append` impacts skill `checkpoint-log` |
+| `checkpoint_init` | `checkpoint-log` | Changing `checkpoint_init` impacts skill `checkpoint-log` |
+| `checkpoint_list` | `checkpoint-log` | Changing `checkpoint_list` impacts skill `checkpoint-log` |
+| `checkpoint_read` | `checkpoint-log` | Changing `checkpoint_read` impacts skill `checkpoint-log` |
+| `checkpoint_resume` | `checkpoint-log` | Changing `checkpoint_resume` impacts skill `checkpoint-log` |
+| `checkpoint_set_status` | `checkpoint-log` | Changing `checkpoint_set_status` impacts skill `checkpoint-log` |
+| `snippet_audit` | `command-snippet` | Changing `snippet_audit` impacts skill `command-snippet` |
+| `worktree_parse_list` | `cross-repo-worktree` | Changing `worktree_parse_list` impacts skill `cross-repo-worktree` |
+| `worktree_plan_commands` | `cross-repo-worktree` | Changing `worktree_plan_commands` impacts skill `cross-repo-worktree` |
 
 </details>
 
@@ -790,38 +790,38 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
-| `S_edit_paced_execution` | Skill `edit-paced-execution` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_git_worktree` | Skill `git-worktree` |
-| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
-| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
-| `T_pace_liveness` | MCP tool / CLI `pace_liveness` |
-| `T_pace_reset` | MCP tool / CLI `pace_reset` |
-| `T_pace_start` | MCP tool / CLI `pace_start` |
-| `T_pace_status` | MCP tool / CLI `pace_status` |
-| `T_pace_tick` | MCP tool / CLI `pace_tick` |
-| `T_pace_watch` | MCP tool / CLI `pace_watch` |
-| `T_worktree_parse_list` | MCP tool / CLI `worktree_parse_list` |
-| `T_worktree_plan_commands` | MCP tool / CLI `worktree_plan_commands` |
-| `T_worktree_resolve_path` | MCP tool / CLI `worktree_resolve_path` |
+| `cross-repo-worktree` | Skill `cross-repo-worktree` |
+| `edit-paced-execution` | Skill `edit-paced-execution` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `git-worktree` | Skill `git-worktree` |
+| `checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `pace_liveness` | MCP tool / CLI `pace_liveness` |
+| `pace_reset` | MCP tool / CLI `pace_reset` |
+| `pace_start` | MCP tool / CLI `pace_start` |
+| `pace_status` | MCP tool / CLI `pace_status` |
+| `pace_tick` | MCP tool / CLI `pace_tick` |
+| `pace_watch` | MCP tool / CLI `pace_watch` |
+| `worktree_parse_list` | MCP tool / CLI `worktree_parse_list` |
+| `worktree_plan_commands` | MCP tool / CLI `worktree_plan_commands` |
+| `worktree_resolve_path` | MCP tool / CLI `worktree_resolve_path` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `T_worktree_resolve_path` | `S_cross_repo_worktree` | Changing `worktree_resolve_path` impacts skill `cross-repo-worktree` |
-| `T_pace_liveness` | `S_edit_paced_execution` | Changing `pace_liveness` impacts skill `edit-paced-execution` |
-| `T_pace_reset` | `S_edit_paced_execution` | Changing `pace_reset` impacts skill `edit-paced-execution` |
-| `T_pace_start` | `S_edit_paced_execution` | Changing `pace_start` impacts skill `edit-paced-execution` |
-| `T_pace_status` | `S_edit_paced_execution` | Changing `pace_status` impacts skill `edit-paced-execution` |
-| `T_pace_tick` | `S_edit_paced_execution` | Changing `pace_tick` impacts skill `edit-paced-execution` |
-| `T_pace_watch` | `S_edit_paced_execution` | Changing `pace_watch` impacts skill `edit-paced-execution` |
-| `T_checkpoint_append` | `S_explore_plan_execute` | Changing `checkpoint_append` impacts skill `explore-plan-execute` |
-| `T_checkpoint_init` | `S_explore_plan_execute` | Changing `checkpoint_init` impacts skill `explore-plan-execute` |
-| `T_worktree_parse_list` | `S_git_worktree` | Changing `worktree_parse_list` impacts skill `git-worktree` |
-| `T_worktree_plan_commands` | `S_git_worktree` | Changing `worktree_plan_commands` impacts skill `git-worktree` |
-| `T_worktree_resolve_path` | `S_git_worktree` | Changing `worktree_resolve_path` impacts skill `git-worktree` |
+| `worktree_resolve_path` | `cross-repo-worktree` | Changing `worktree_resolve_path` impacts skill `cross-repo-worktree` |
+| `pace_liveness` | `edit-paced-execution` | Changing `pace_liveness` impacts skill `edit-paced-execution` |
+| `pace_reset` | `edit-paced-execution` | Changing `pace_reset` impacts skill `edit-paced-execution` |
+| `pace_start` | `edit-paced-execution` | Changing `pace_start` impacts skill `edit-paced-execution` |
+| `pace_status` | `edit-paced-execution` | Changing `pace_status` impacts skill `edit-paced-execution` |
+| `pace_tick` | `edit-paced-execution` | Changing `pace_tick` impacts skill `edit-paced-execution` |
+| `pace_watch` | `edit-paced-execution` | Changing `pace_watch` impacts skill `edit-paced-execution` |
+| `checkpoint_append` | `explore-plan-execute` | Changing `checkpoint_append` impacts skill `explore-plan-execute` |
+| `checkpoint_init` | `explore-plan-execute` | Changing `checkpoint_init` impacts skill `explore-plan-execute` |
+| `worktree_parse_list` | `git-worktree` | Changing `worktree_parse_list` impacts skill `git-worktree` |
+| `worktree_plan_commands` | `git-worktree` | Changing `worktree_plan_commands` impacts skill `git-worktree` |
+| `worktree_resolve_path` | `git-worktree` | Changing `worktree_resolve_path` impacts skill `git-worktree` |
 
 </details>
 
@@ -876,39 +876,39 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_repo_health_audit` | Skill `repo-health-audit` |
-| `S_skill_modernize` | Skill `skill-modernize` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_snippet_review` | Skill `snippet-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
-| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
-| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
-| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
-| `T_dag_create` | MCP tool / CLI `dag_create` |
-| `T_dag_delete` | MCP tool / CLI `dag_delete` |
-| `T_dag_list` | MCP tool / CLI `dag_list` |
-| `T_dag_next` | MCP tool / CLI `dag_next` |
-| `T_dag_render` | MCP tool / CLI `dag_render` |
-| `T_snippet_audit` | MCP tool / CLI `snippet_audit` |
+| `repo-health-audit` | Skill `repo-health-audit` |
+| `skill-modernize` | Skill `skill-modernize` |
+| `skill-review` | Skill `skill-review` |
+| `snippet-review` | Skill `snippet-review` |
+| `step-gate` | Skill `step-gate` |
+| `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
+| `agent-skills-lint` | MCP tool / CLI `agent-skills-lint` |
+| `checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `dag_create` | MCP tool / CLI `dag_create` |
+| `dag_delete` | MCP tool / CLI `dag_delete` |
+| `dag_list` | MCP tool / CLI `dag_list` |
+| `dag_next` | MCP tool / CLI `dag_next` |
+| `dag_render` | MCP tool / CLI `dag_render` |
+| `snippet_audit` | MCP tool / CLI `snippet_audit` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `T_agent_skills_lint` | `S_repo_health_audit` | Changing `agent-skills-lint` impacts skill `repo-health-audit` |
-| `T_checkpoint_append` | `S_repo_health_audit` | Changing `checkpoint_append` impacts skill `repo-health-audit` |
-| `T_checkpoint_init` | `S_repo_health_audit` | Changing `checkpoint_init` impacts skill `repo-health-audit` |
-| `T_agent_skills_lint` | `S_skill_modernize` | Changing `agent-skills-lint` impacts skill `skill-modernize` |
-| `T_agent_skills_lint` | `S_skill_review` | Changing `agent-skills-lint` impacts skill `skill-review` |
-| `T_snippet_audit` | `S_snippet_review` | Changing `snippet_audit` impacts skill `snippet-review` |
-| `T_checkpoint_append` | `S_step_gate` | Changing `checkpoint_append` impacts skill `step-gate` |
-| `T_checkpoint_init` | `S_step_gate` | Changing `checkpoint_init` impacts skill `step-gate` |
-| `T_dag_create` | `S_task_dependency_pipeline` | Changing `dag_create` impacts skill `task-dependency-pipeline` |
-| `T_dag_delete` | `S_task_dependency_pipeline` | Changing `dag_delete` impacts skill `task-dependency-pipeline` |
-| `T_dag_list` | `S_task_dependency_pipeline` | Changing `dag_list` impacts skill `task-dependency-pipeline` |
-| `T_dag_next` | `S_task_dependency_pipeline` | Changing `dag_next` impacts skill `task-dependency-pipeline` |
-| `T_dag_render` | `S_task_dependency_pipeline` | Changing `dag_render` impacts skill `task-dependency-pipeline` |
+| `agent-skills-lint` | `repo-health-audit` | Changing `agent-skills-lint` impacts skill `repo-health-audit` |
+| `checkpoint_append` | `repo-health-audit` | Changing `checkpoint_append` impacts skill `repo-health-audit` |
+| `checkpoint_init` | `repo-health-audit` | Changing `checkpoint_init` impacts skill `repo-health-audit` |
+| `agent-skills-lint` | `skill-modernize` | Changing `agent-skills-lint` impacts skill `skill-modernize` |
+| `agent-skills-lint` | `skill-review` | Changing `agent-skills-lint` impacts skill `skill-review` |
+| `snippet_audit` | `snippet-review` | Changing `snippet_audit` impacts skill `snippet-review` |
+| `checkpoint_append` | `step-gate` | Changing `checkpoint_append` impacts skill `step-gate` |
+| `checkpoint_init` | `step-gate` | Changing `checkpoint_init` impacts skill `step-gate` |
+| `dag_create` | `task-dependency-pipeline` | Changing `dag_create` impacts skill `task-dependency-pipeline` |
+| `dag_delete` | `task-dependency-pipeline` | Changing `dag_delete` impacts skill `task-dependency-pipeline` |
+| `dag_list` | `task-dependency-pipeline` | Changing `dag_list` impacts skill `task-dependency-pipeline` |
+| `dag_next` | `task-dependency-pipeline` | Changing `dag_next` impacts skill `task-dependency-pipeline` |
+| `dag_render` | `task-dependency-pipeline` | Changing `dag_render` impacts skill `task-dependency-pipeline` |
 
 </details>
 
@@ -934,15 +934,15 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
-| `T_dag_status` | MCP tool / CLI `dag_status` |
-| `T_dag_transition` | MCP tool / CLI `dag_transition` |
+| `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
+| `dag_status` | MCP tool / CLI `dag_status` |
+| `dag_transition` | MCP tool / CLI `dag_transition` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `T_dag_status` | `S_task_dependency_pipeline` | Changing `dag_status` impacts skill `task-dependency-pipeline` |
-| `T_dag_transition` | `S_task_dependency_pipeline` | Changing `dag_transition` impacts skill `task-dependency-pipeline` |
+| `dag_status` | `task-dependency-pipeline` | Changing `dag_status` impacts skill `task-dependency-pipeline` |
+| `dag_transition` | `task-dependency-pipeline` | Changing `dag_transition` impacts skill `task-dependency-pipeline` |
 
 </details>

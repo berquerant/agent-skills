@@ -55,12 +55,14 @@
     {
       "id": "Skills",
       "title": "Agent Skills Layer (skills/)",
+      "description": "Distributable agent skills grouped by MCP requirement (fail-fast vs. optional git CLI).",
       "nodes": ["SK_REQ", "SK_WT"]
     },
     {
       "id": "MCPServer",
       "title": "Companion MCP Server (agent-skills-mcp)",
       "direction": "TB",
+      "description": "Local offline Go MCP server hosting transport, SafeTool dispatcher, and feature modules.",
       "nodes": ["Stdio", "Dispatcher", "Features"]
     },
     {

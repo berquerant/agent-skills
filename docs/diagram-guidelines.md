@@ -58,6 +58,8 @@ When a diagram exceeds the recommended or hard limit:
 
 Every rendered diagram is followed immediately by a collapsible HTML `<details>` block containing two Markdown tables. A **blank line after `</summary>` is mandatory** so GitHub-flavored Markdown renders the tables properly.
 
+Every entity name and edge/message endpoint in the legend tables uses the **exact rendered display name** shown on screen in Mermaid (`Node.Label` falling back to `Node.ID`, `Subgroup.Title` falling back to `Subgroup.ID`, and `[*]` preserved for `stateDiagram-v2`), rather than hidden internal IDs. When an edge originates from or targets a subgroup, `Subgroup.Description` is required so the subgroup appears as `` `<Subgroup Title>` *(group)* `` in the entity table as well as in the edge table. `internal/diagram.Validate` enforces non-empty subgroup titles, descriptions on edge-referenced subgroups, and unique legend display names across visible entities (normalizing line breaks and `<br/>` tags).
+
 ```markdown
 <details>
 <summary>Diagram Legend (Nodes & Edges)</summary>
@@ -66,13 +68,14 @@ Every rendered diagram is followed immediately by a collapsible HTML `<details>`
 
 | Node | Description |
 | --- | --- |
-| `id` | Concise role or summary. |
+| `Display Label` | Concise role or summary. |
+| `Group Title` *(group)* | Summary of a subgroup referenced by an edge. |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `src` | `dst` | Explanation of the relationship or hand-off. |
+| `Source Label` | `Destination Label` | Explanation of the relationship or hand-off. |
 
 </details>
 ```

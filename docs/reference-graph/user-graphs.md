@@ -58,40 +58,40 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_agent_skills_setup` | Skill `agent-skills-setup` |
-| `S_change_message` | Skill `change-message` |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_cli_command_splitter` | Skill `cli-command-splitter` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_edit_paced_execution` | Skill `edit-paced-execution` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_review_discussion` | Skill `review-discussion` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_snippet_review` | Skill `snippet-review` |
-| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
-| `S_user_notification` | Skill `user-notification` |
-| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
+| `agent-skills-setup` | Skill `agent-skills-setup` |
+| `change-message` | Skill `change-message` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `cli-command-splitter` | Skill `cli-command-splitter` |
+| `command-cache` | Skill `command-cache` |
+| `command-snippet` | Skill `command-snippet` |
+| `edit-paced-execution` | Skill `edit-paced-execution` |
+| `evidentiary-inquiry` | Skill `evidentiary-inquiry` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `review-discussion` | Skill `review-discussion` |
+| `skill-review` | Skill `skill-review` |
+| `snippet-review` | Skill `snippet-review` |
+| `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
+| `user-notification` | Skill `user-notification` |
+| `agent-skills-lint` | MCP tool / CLI `agent-skills-lint` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_agent_skills_setup` | `S_change_message` | Hub `agent-skills-setup` directly references `change-message` |
-| `S_agent_skills_setup` | `S_checkpoint_log` | Hub `agent-skills-setup` directly references `checkpoint-log` |
-| `S_agent_skills_setup` | `S_cli_command_splitter` | Hub `agent-skills-setup` directly references `cli-command-splitter` |
-| `S_agent_skills_setup` | `S_command_cache` | Hub `agent-skills-setup` directly references `command-cache` |
-| `S_agent_skills_setup` | `S_command_snippet` | Hub `agent-skills-setup` directly references `command-snippet` |
-| `S_agent_skills_setup` | `S_edit_paced_execution` | Hub `agent-skills-setup` directly references `edit-paced-execution` |
-| `S_agent_skills_setup` | `S_evidentiary_inquiry` | Hub `agent-skills-setup` directly references `evidentiary-inquiry` |
-| `S_agent_skills_setup` | `S_explore_plan_execute` | Hub `agent-skills-setup` directly references `explore-plan-execute` |
-| `S_agent_skills_setup` | `S_review_discussion` | Hub `agent-skills-setup` directly references `review-discussion` |
-| `S_agent_skills_setup` | `S_skill_review` | Hub `agent-skills-setup` directly references `skill-review` |
-| `S_agent_skills_setup` | `S_snippet_review` | Hub `agent-skills-setup` directly references `snippet-review` |
-| `S_agent_skills_setup` | `S_task_dependency_pipeline` | Hub `agent-skills-setup` directly references `task-dependency-pipeline` |
-| `S_agent_skills_setup` | `S_user_notification` | Hub `agent-skills-setup` directly references `user-notification` |
-| `S_agent_skills_setup` | `T_agent_skills_lint` | Hub `agent-skills-setup` uses `agent-skills-lint` |
+| `agent-skills-setup` | `change-message` | Hub `agent-skills-setup` directly references `change-message` |
+| `agent-skills-setup` | `checkpoint-log` | Hub `agent-skills-setup` directly references `checkpoint-log` |
+| `agent-skills-setup` | `cli-command-splitter` | Hub `agent-skills-setup` directly references `cli-command-splitter` |
+| `agent-skills-setup` | `command-cache` | Hub `agent-skills-setup` directly references `command-cache` |
+| `agent-skills-setup` | `command-snippet` | Hub `agent-skills-setup` directly references `command-snippet` |
+| `agent-skills-setup` | `edit-paced-execution` | Hub `agent-skills-setup` directly references `edit-paced-execution` |
+| `agent-skills-setup` | `evidentiary-inquiry` | Hub `agent-skills-setup` directly references `evidentiary-inquiry` |
+| `agent-skills-setup` | `explore-plan-execute` | Hub `agent-skills-setup` directly references `explore-plan-execute` |
+| `agent-skills-setup` | `review-discussion` | Hub `agent-skills-setup` directly references `review-discussion` |
+| `agent-skills-setup` | `skill-review` | Hub `agent-skills-setup` directly references `skill-review` |
+| `agent-skills-setup` | `snippet-review` | Hub `agent-skills-setup` directly references `snippet-review` |
+| `agent-skills-setup` | `task-dependency-pipeline` | Hub `agent-skills-setup` directly references `task-dependency-pipeline` |
+| `agent-skills-setup` | `user-notification` | Hub `agent-skills-setup` directly references `user-notification` |
+| `agent-skills-setup` | `agent-skills-lint` | Hub `agent-skills-setup` uses `agent-skills-lint` |
 
 </details>
 
@@ -121,20 +121,20 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_agent_skills_setup` | Skill `agent-skills-setup` |
-| `T_cache_get` | MCP tool / CLI `cache_get` |
-| `T_cache_set` | MCP tool / CLI `cache_set` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `agent-skills-setup` | Skill `agent-skills-setup` |
+| `cache_get` | MCP tool / CLI `cache_get` |
+| `cache_set` | MCP tool / CLI `cache_set` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_agent_skills_setup` | `T_cache_get` | Hub `agent-skills-setup` uses `cache_get` |
-| `S_agent_skills_setup` | `T_cache_set` | Hub `agent-skills-setup` uses `cache_set` |
-| `S_agent_skills_setup` | `T_snippet_check_inline` | Hub `agent-skills-setup` uses `snippet_check_inline` |
-| `S_agent_skills_setup` | `T_snippet_list` | Hub `agent-skills-setup` uses `snippet_list` |
+| `agent-skills-setup` | `cache_get` | Hub `agent-skills-setup` uses `cache_get` |
+| `agent-skills-setup` | `cache_set` | Hub `agent-skills-setup` uses `cache_set` |
+| `agent-skills-setup` | `snippet_check_inline` | Hub `agent-skills-setup` uses `snippet_check_inline` |
+| `agent-skills-setup` | `snippet_list` | Hub `agent-skills-setup` uses `snippet_list` |
 
 </details>
 
@@ -182,36 +182,36 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_doc_refactor` | Skill `doc-refactor` |
-| `S_doc_review` | Skill `doc-review` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_project_audit` | Skill `project-audit` |
-| `S_review_remediation` | Skill `review-remediation` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_doctor` | Skill `doctor` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `code-refactor` | Skill `code-refactor` |
+| `code-review` | Skill `code-review` |
+| `command-snippet` | Skill `command-snippet` |
+| `doc-refactor` | Skill `doc-refactor` |
+| `doc-review` | Skill `doc-review` |
+| `evidentiary-inquiry` | Skill `evidentiary-inquiry` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `project-audit` | Skill `project-audit` |
+| `review-remediation` | Skill `review-remediation` |
+| `step-gate` | Skill `step-gate` |
+| `doctor` | Skill `doctor` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_doctor` | `S_code_refactor` | Hub `doctor` directly references `code-refactor` |
-| `S_doctor` | `S_code_review` | Hub `doctor` directly references `code-review` |
-| `S_doctor` | `S_command_snippet` | Hub `doctor` directly references `command-snippet` |
-| `S_doctor` | `S_doc_refactor` | Hub `doctor` directly references `doc-refactor` |
-| `S_doctor` | `S_doc_review` | Hub `doctor` directly references `doc-review` |
-| `S_doctor` | `S_evidentiary_inquiry` | Hub `doctor` directly references `evidentiary-inquiry` |
-| `S_doctor` | `S_explore_plan_execute` | Hub `doctor` directly references `explore-plan-execute` |
-| `S_doctor` | `S_project_audit` | Hub `doctor` directly references `project-audit` |
-| `S_doctor` | `S_review_remediation` | Hub `doctor` directly references `review-remediation` |
-| `S_doctor` | `S_step_gate` | Hub `doctor` directly references `step-gate` |
-| `S_doctor` | `T_snippet_check_inline` | Hub `doctor` uses `snippet_check_inline` |
-| `S_doctor` | `T_snippet_list` | Hub `doctor` uses `snippet_list` |
+| `doctor` | `code-refactor` | Hub `doctor` directly references `code-refactor` |
+| `doctor` | `code-review` | Hub `doctor` directly references `code-review` |
+| `doctor` | `command-snippet` | Hub `doctor` directly references `command-snippet` |
+| `doctor` | `doc-refactor` | Hub `doctor` directly references `doc-refactor` |
+| `doctor` | `doc-review` | Hub `doctor` directly references `doc-review` |
+| `doctor` | `evidentiary-inquiry` | Hub `doctor` directly references `evidentiary-inquiry` |
+| `doctor` | `explore-plan-execute` | Hub `doctor` directly references `explore-plan-execute` |
+| `doctor` | `project-audit` | Hub `doctor` directly references `project-audit` |
+| `doctor` | `review-remediation` | Hub `doctor` directly references `review-remediation` |
+| `doctor` | `step-gate` | Hub `doctor` directly references `step-gate` |
+| `doctor` | `snippet_check_inline` | Hub `doctor` uses `snippet_check_inline` |
+| `doctor` | `snippet_list` | Hub `doctor` uses `snippet_list` |
 
 </details>
 
@@ -261,40 +261,40 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_change_message` | Skill `change-message` |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_doc_review` | Skill `doc-review` |
-| `S_edit_paced_execution` | Skill `edit-paced-execution` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_git_worktree` | Skill `git-worktree` |
-| `S_project_status` | Skill `project-status` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_snippet_review` | Skill `snippet-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
+| `change-message` | Skill `change-message` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `code-review` | Skill `code-review` |
+| `command-cache` | Skill `command-cache` |
+| `command-snippet` | Skill `command-snippet` |
+| `doc-review` | Skill `doc-review` |
+| `edit-paced-execution` | Skill `edit-paced-execution` |
+| `evidentiary-inquiry` | Skill `evidentiary-inquiry` |
+| `git-worktree` | Skill `git-worktree` |
+| `project-status` | Skill `project-status` |
+| `skill-review` | Skill `skill-review` |
+| `snippet-review` | Skill `snippet-review` |
+| `step-gate` | Skill `step-gate` |
+| `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_explore_plan_execute` | `S_change_message` | Hub `explore-plan-execute` directly references `change-message` |
-| `S_explore_plan_execute` | `S_checkpoint_log` | Hub `explore-plan-execute` directly references `checkpoint-log` |
-| `S_explore_plan_execute` | `S_code_review` | Hub `explore-plan-execute` directly references `code-review` |
-| `S_explore_plan_execute` | `S_command_cache` | Hub `explore-plan-execute` directly references `command-cache` |
-| `S_explore_plan_execute` | `S_command_snippet` | Hub `explore-plan-execute` directly references `command-snippet` |
-| `S_explore_plan_execute` | `S_doc_review` | Hub `explore-plan-execute` directly references `doc-review` |
-| `S_explore_plan_execute` | `S_edit_paced_execution` | Hub `explore-plan-execute` directly references `edit-paced-execution` |
-| `S_explore_plan_execute` | `S_evidentiary_inquiry` | Hub `explore-plan-execute` directly references `evidentiary-inquiry` |
-| `S_explore_plan_execute` | `S_git_worktree` | Hub `explore-plan-execute` directly references `git-worktree` |
-| `S_explore_plan_execute` | `S_project_status` | Hub `explore-plan-execute` directly references `project-status` |
-| `S_explore_plan_execute` | `S_skill_review` | Hub `explore-plan-execute` directly references `skill-review` |
-| `S_explore_plan_execute` | `S_snippet_review` | Hub `explore-plan-execute` directly references `snippet-review` |
-| `S_explore_plan_execute` | `S_step_gate` | Hub `explore-plan-execute` directly references `step-gate` |
-| `S_explore_plan_execute` | `S_task_dependency_pipeline` | Hub `explore-plan-execute` directly references `task-dependency-pipeline` |
+| `explore-plan-execute` | `change-message` | Hub `explore-plan-execute` directly references `change-message` |
+| `explore-plan-execute` | `checkpoint-log` | Hub `explore-plan-execute` directly references `checkpoint-log` |
+| `explore-plan-execute` | `code-review` | Hub `explore-plan-execute` directly references `code-review` |
+| `explore-plan-execute` | `command-cache` | Hub `explore-plan-execute` directly references `command-cache` |
+| `explore-plan-execute` | `command-snippet` | Hub `explore-plan-execute` directly references `command-snippet` |
+| `explore-plan-execute` | `doc-review` | Hub `explore-plan-execute` directly references `doc-review` |
+| `explore-plan-execute` | `edit-paced-execution` | Hub `explore-plan-execute` directly references `edit-paced-execution` |
+| `explore-plan-execute` | `evidentiary-inquiry` | Hub `explore-plan-execute` directly references `evidentiary-inquiry` |
+| `explore-plan-execute` | `git-worktree` | Hub `explore-plan-execute` directly references `git-worktree` |
+| `explore-plan-execute` | `project-status` | Hub `explore-plan-execute` directly references `project-status` |
+| `explore-plan-execute` | `skill-review` | Hub `explore-plan-execute` directly references `skill-review` |
+| `explore-plan-execute` | `snippet-review` | Hub `explore-plan-execute` directly references `snippet-review` |
+| `explore-plan-execute` | `step-gate` | Hub `explore-plan-execute` directly references `step-gate` |
+| `explore-plan-execute` | `task-dependency-pipeline` | Hub `explore-plan-execute` directly references `task-dependency-pipeline` |
 
 </details>
 
@@ -332,26 +332,26 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_user_notification` | Skill `user-notification` |
-| `T_cache_get` | MCP tool / CLI `cache_get` |
-| `T_cache_set` | MCP tool / CLI `cache_set` |
-| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
-| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `user-notification` | Skill `user-notification` |
+| `cache_get` | MCP tool / CLI `cache_get` |
+| `cache_set` | MCP tool / CLI `cache_set` |
+| `checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_explore_plan_execute` | `S_user_notification` | Hub `explore-plan-execute` directly references `user-notification` |
-| `S_explore_plan_execute` | `T_cache_get` | Hub `explore-plan-execute` uses `cache_get` |
-| `S_explore_plan_execute` | `T_cache_set` | Hub `explore-plan-execute` uses `cache_set` |
-| `S_explore_plan_execute` | `T_checkpoint_append` | Hub `explore-plan-execute` uses `checkpoint_append` |
-| `S_explore_plan_execute` | `T_checkpoint_init` | Hub `explore-plan-execute` uses `checkpoint_init` |
-| `S_explore_plan_execute` | `T_snippet_check_inline` | Hub `explore-plan-execute` uses `snippet_check_inline` |
-| `S_explore_plan_execute` | `T_snippet_list` | Hub `explore-plan-execute` uses `snippet_list` |
+| `explore-plan-execute` | `user-notification` | Hub `explore-plan-execute` directly references `user-notification` |
+| `explore-plan-execute` | `cache_get` | Hub `explore-plan-execute` uses `cache_get` |
+| `explore-plan-execute` | `cache_set` | Hub `explore-plan-execute` uses `cache_set` |
+| `explore-plan-execute` | `checkpoint_append` | Hub `explore-plan-execute` uses `checkpoint_append` |
+| `explore-plan-execute` | `checkpoint_init` | Hub `explore-plan-execute` uses `checkpoint_init` |
+| `explore-plan-execute` | `snippet_check_inline` | Hub `explore-plan-execute` uses `snippet_check_inline` |
+| `explore-plan-execute` | `snippet_list` | Hub `explore-plan-execute` uses `snippet_list` |
 
 </details>
 
@@ -403,40 +403,40 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_doc_refactor` | Skill `doc-refactor` |
-| `S_doc_review` | Skill `doc-review` |
-| `S_doctor` | Skill `doctor` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_project_audit` | Skill `project-audit` |
-| `S_review_remediation` | Skill `review-remediation` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_partitioned_review` | Skill `partitioned-review` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `code-refactor` | Skill `code-refactor` |
+| `code-review` | Skill `code-review` |
+| `command-snippet` | Skill `command-snippet` |
+| `doc-refactor` | Skill `doc-refactor` |
+| `doc-review` | Skill `doc-review` |
+| `doctor` | Skill `doctor` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `project-audit` | Skill `project-audit` |
+| `review-remediation` | Skill `review-remediation` |
+| `skill-review` | Skill `skill-review` |
+| `step-gate` | Skill `step-gate` |
+| `partitioned-review` | Skill `partitioned-review` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_partitioned_review` | `S_checkpoint_log` | Hub `partitioned-review` directly references `checkpoint-log` |
-| `S_partitioned_review` | `S_code_refactor` | Hub `partitioned-review` directly references `code-refactor` |
-| `S_partitioned_review` | `S_code_review` | Hub `partitioned-review` directly references `code-review` |
-| `S_partitioned_review` | `S_command_snippet` | Hub `partitioned-review` directly references `command-snippet` |
-| `S_partitioned_review` | `S_doc_refactor` | Hub `partitioned-review` directly references `doc-refactor` |
-| `S_partitioned_review` | `S_doc_review` | Hub `partitioned-review` directly references `doc-review` |
-| `S_partitioned_review` | `S_doctor` | Hub `partitioned-review` directly references `doctor` |
-| `S_partitioned_review` | `S_explore_plan_execute` | Hub `partitioned-review` directly references `explore-plan-execute` |
-| `S_partitioned_review` | `S_project_audit` | Hub `partitioned-review` directly references `project-audit` |
-| `S_partitioned_review` | `S_review_remediation` | Hub `partitioned-review` directly references `review-remediation` |
-| `S_partitioned_review` | `S_skill_review` | Hub `partitioned-review` directly references `skill-review` |
-| `S_partitioned_review` | `S_step_gate` | Hub `partitioned-review` directly references `step-gate` |
-| `S_partitioned_review` | `T_snippet_check_inline` | Hub `partitioned-review` uses `snippet_check_inline` |
-| `S_partitioned_review` | `T_snippet_list` | Hub `partitioned-review` uses `snippet_list` |
+| `partitioned-review` | `checkpoint-log` | Hub `partitioned-review` directly references `checkpoint-log` |
+| `partitioned-review` | `code-refactor` | Hub `partitioned-review` directly references `code-refactor` |
+| `partitioned-review` | `code-review` | Hub `partitioned-review` directly references `code-review` |
+| `partitioned-review` | `command-snippet` | Hub `partitioned-review` directly references `command-snippet` |
+| `partitioned-review` | `doc-refactor` | Hub `partitioned-review` directly references `doc-refactor` |
+| `partitioned-review` | `doc-review` | Hub `partitioned-review` directly references `doc-review` |
+| `partitioned-review` | `doctor` | Hub `partitioned-review` directly references `doctor` |
+| `partitioned-review` | `explore-plan-execute` | Hub `partitioned-review` directly references `explore-plan-execute` |
+| `partitioned-review` | `project-audit` | Hub `partitioned-review` directly references `project-audit` |
+| `partitioned-review` | `review-remediation` | Hub `partitioned-review` directly references `review-remediation` |
+| `partitioned-review` | `skill-review` | Hub `partitioned-review` directly references `skill-review` |
+| `partitioned-review` | `step-gate` | Hub `partitioned-review` directly references `step-gate` |
+| `partitioned-review` | `snippet_check_inline` | Hub `partitioned-review` uses `snippet_check_inline` |
+| `partitioned-review` | `snippet_list` | Hub `partitioned-review` uses `snippet_list` |
 
 </details>
 
@@ -488,40 +488,40 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_change_message` | Skill `change-message` |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_git_worktree` | Skill `git-worktree` |
-| `S_multi_repo_change` | Skill `multi-repo-change` |
-| `S_project_status` | Skill `project-status` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
-| `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
-| `T_cache_delete` | MCP tool / CLI `cache_delete` |
-| `T_cache_exist` | MCP tool / CLI `cache_exist` |
-| `T_cache_get` | MCP tool / CLI `cache_get` |
+| `change-message` | Skill `change-message` |
+| `code-refactor` | Skill `code-refactor` |
+| `code-review` | Skill `code-review` |
+| `command-cache` | Skill `command-cache` |
+| `command-snippet` | Skill `command-snippet` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `git-worktree` | Skill `git-worktree` |
+| `multi-repo-change` | Skill `multi-repo-change` |
+| `project-status` | Skill `project-status` |
+| `step-gate` | Skill `step-gate` |
+| `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
+| `resolve-dependency-prs` | Skill `resolve-dependency-prs` |
+| `cache_delete` | MCP tool / CLI `cache_delete` |
+| `cache_exist` | MCP tool / CLI `cache_exist` |
+| `cache_get` | MCP tool / CLI `cache_get` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_resolve_dependency_prs` | `S_change_message` | Hub `resolve-dependency-prs` directly references `change-message` |
-| `S_resolve_dependency_prs` | `S_code_refactor` | Hub `resolve-dependency-prs` directly references `code-refactor` |
-| `S_resolve_dependency_prs` | `S_code_review` | Hub `resolve-dependency-prs` directly references `code-review` |
-| `S_resolve_dependency_prs` | `S_command_cache` | Hub `resolve-dependency-prs` directly references `command-cache` |
-| `S_resolve_dependency_prs` | `S_command_snippet` | Hub `resolve-dependency-prs` directly references `command-snippet` |
-| `S_resolve_dependency_prs` | `S_explore_plan_execute` | Hub `resolve-dependency-prs` directly references `explore-plan-execute` |
-| `S_resolve_dependency_prs` | `S_git_worktree` | Hub `resolve-dependency-prs` directly references `git-worktree` |
-| `S_resolve_dependency_prs` | `S_multi_repo_change` | Hub `resolve-dependency-prs` directly references `multi-repo-change` |
-| `S_resolve_dependency_prs` | `S_project_status` | Hub `resolve-dependency-prs` directly references `project-status` |
-| `S_resolve_dependency_prs` | `S_step_gate` | Hub `resolve-dependency-prs` directly references `step-gate` |
-| `S_resolve_dependency_prs` | `S_task_dependency_pipeline` | Hub `resolve-dependency-prs` directly references `task-dependency-pipeline` |
-| `S_resolve_dependency_prs` | `T_cache_delete` | Hub `resolve-dependency-prs` uses `cache_delete` |
-| `S_resolve_dependency_prs` | `T_cache_exist` | Hub `resolve-dependency-prs` uses `cache_exist` |
-| `S_resolve_dependency_prs` | `T_cache_get` | Hub `resolve-dependency-prs` uses `cache_get` |
+| `resolve-dependency-prs` | `change-message` | Hub `resolve-dependency-prs` directly references `change-message` |
+| `resolve-dependency-prs` | `code-refactor` | Hub `resolve-dependency-prs` directly references `code-refactor` |
+| `resolve-dependency-prs` | `code-review` | Hub `resolve-dependency-prs` directly references `code-review` |
+| `resolve-dependency-prs` | `command-cache` | Hub `resolve-dependency-prs` directly references `command-cache` |
+| `resolve-dependency-prs` | `command-snippet` | Hub `resolve-dependency-prs` directly references `command-snippet` |
+| `resolve-dependency-prs` | `explore-plan-execute` | Hub `resolve-dependency-prs` directly references `explore-plan-execute` |
+| `resolve-dependency-prs` | `git-worktree` | Hub `resolve-dependency-prs` directly references `git-worktree` |
+| `resolve-dependency-prs` | `multi-repo-change` | Hub `resolve-dependency-prs` directly references `multi-repo-change` |
+| `resolve-dependency-prs` | `project-status` | Hub `resolve-dependency-prs` directly references `project-status` |
+| `resolve-dependency-prs` | `step-gate` | Hub `resolve-dependency-prs` directly references `step-gate` |
+| `resolve-dependency-prs` | `task-dependency-pipeline` | Hub `resolve-dependency-prs` directly references `task-dependency-pipeline` |
+| `resolve-dependency-prs` | `cache_delete` | Hub `resolve-dependency-prs` uses `cache_delete` |
+| `resolve-dependency-prs` | `cache_exist` | Hub `resolve-dependency-prs` uses `cache_exist` |
+| `resolve-dependency-prs` | `cache_get` | Hub `resolve-dependency-prs` uses `cache_get` |
 
 </details>
 
@@ -555,24 +555,24 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
-| `T_cache_purge` | MCP tool / CLI `cache_purge` |
-| `T_cache_search` | MCP tool / CLI `cache_search` |
-| `T_cache_set` | MCP tool / CLI `cache_set` |
-| `T_cache_version` | MCP tool / CLI `cache_version` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `resolve-dependency-prs` | Skill `resolve-dependency-prs` |
+| `cache_purge` | MCP tool / CLI `cache_purge` |
+| `cache_search` | MCP tool / CLI `cache_search` |
+| `cache_set` | MCP tool / CLI `cache_set` |
+| `cache_version` | MCP tool / CLI `cache_version` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_resolve_dependency_prs` | `T_cache_purge` | Hub `resolve-dependency-prs` uses `cache_purge` |
-| `S_resolve_dependency_prs` | `T_cache_search` | Hub `resolve-dependency-prs` uses `cache_search` |
-| `S_resolve_dependency_prs` | `T_cache_set` | Hub `resolve-dependency-prs` uses `cache_set` |
-| `S_resolve_dependency_prs` | `T_cache_version` | Hub `resolve-dependency-prs` uses `cache_version` |
-| `S_resolve_dependency_prs` | `T_snippet_check_inline` | Hub `resolve-dependency-prs` uses `snippet_check_inline` |
-| `S_resolve_dependency_prs` | `T_snippet_list` | Hub `resolve-dependency-prs` uses `snippet_list` |
+| `resolve-dependency-prs` | `cache_purge` | Hub `resolve-dependency-prs` uses `cache_purge` |
+| `resolve-dependency-prs` | `cache_search` | Hub `resolve-dependency-prs` uses `cache_search` |
+| `resolve-dependency-prs` | `cache_set` | Hub `resolve-dependency-prs` uses `cache_set` |
+| `resolve-dependency-prs` | `cache_version` | Hub `resolve-dependency-prs` uses `cache_version` |
+| `resolve-dependency-prs` | `snippet_check_inline` | Hub `resolve-dependency-prs` uses `snippet_check_inline` |
+| `resolve-dependency-prs` | `snippet_list` | Hub `resolve-dependency-prs` uses `snippet_list` |
 
 </details>
 
@@ -618,36 +618,36 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_change_message` | Skill `change-message` |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_code_review` | Skill `code-review` |
-| `S_doc_review` | Skill `doc-review` |
-| `S_doctor` | Skill `doctor` |
-| `S_partitioned_review` | Skill `partitioned-review` |
-| `S_project_audit` | Skill `project-audit` |
-| `S_project_status` | Skill `project-status` |
-| `S_review_discussion` | Skill `review-discussion` |
-| `S_sandbox_review` | Skill `sandbox-review` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_review_remediation` | Skill `review-remediation` |
+| `change-message` | Skill `change-message` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `code-review` | Skill `code-review` |
+| `doc-review` | Skill `doc-review` |
+| `doctor` | Skill `doctor` |
+| `partitioned-review` | Skill `partitioned-review` |
+| `project-audit` | Skill `project-audit` |
+| `project-status` | Skill `project-status` |
+| `review-discussion` | Skill `review-discussion` |
+| `sandbox-review` | Skill `sandbox-review` |
+| `skill-review` | Skill `skill-review` |
+| `step-gate` | Skill `step-gate` |
+| `review-remediation` | Skill `review-remediation` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_review_remediation` | `S_change_message` | Hub `review-remediation` directly references `change-message` |
-| `S_review_remediation` | `S_checkpoint_log` | Hub `review-remediation` directly references `checkpoint-log` |
-| `S_review_remediation` | `S_code_review` | Hub `review-remediation` directly references `code-review` |
-| `S_review_remediation` | `S_doc_review` | Hub `review-remediation` directly references `doc-review` |
-| `S_review_remediation` | `S_doctor` | Hub `review-remediation` directly references `doctor` |
-| `S_review_remediation` | `S_partitioned_review` | Hub `review-remediation` directly references `partitioned-review` |
-| `S_review_remediation` | `S_project_audit` | Hub `review-remediation` directly references `project-audit` |
-| `S_review_remediation` | `S_project_status` | Hub `review-remediation` directly references `project-status` |
-| `S_review_remediation` | `S_review_discussion` | Hub `review-remediation` directly references `review-discussion` |
-| `S_review_remediation` | `S_sandbox_review` | Hub `review-remediation` directly references `sandbox-review` |
-| `S_review_remediation` | `S_skill_review` | Hub `review-remediation` directly references `skill-review` |
-| `S_review_remediation` | `S_step_gate` | Hub `review-remediation` directly references `step-gate` |
+| `review-remediation` | `change-message` | Hub `review-remediation` directly references `change-message` |
+| `review-remediation` | `checkpoint-log` | Hub `review-remediation` directly references `checkpoint-log` |
+| `review-remediation` | `code-review` | Hub `review-remediation` directly references `code-review` |
+| `review-remediation` | `doc-review` | Hub `review-remediation` directly references `doc-review` |
+| `review-remediation` | `doctor` | Hub `review-remediation` directly references `doctor` |
+| `review-remediation` | `partitioned-review` | Hub `review-remediation` directly references `partitioned-review` |
+| `review-remediation` | `project-audit` | Hub `review-remediation` directly references `project-audit` |
+| `review-remediation` | `project-status` | Hub `review-remediation` directly references `project-status` |
+| `review-remediation` | `review-discussion` | Hub `review-remediation` directly references `review-discussion` |
+| `review-remediation` | `sandbox-review` | Hub `review-remediation` directly references `sandbox-review` |
+| `review-remediation` | `skill-review` | Hub `review-remediation` directly references `skill-review` |
+| `review-remediation` | `step-gate` | Hub `review-remediation` directly references `step-gate` |
 
 </details>
 
@@ -699,40 +699,40 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
-| `S_doc_refactor` | Skill `doc-refactor` |
-| `S_git_worktree` | Skill `git-worktree` |
-| `S_review_remediation` | Skill `review-remediation` |
-| `S_skill_creator` | Skill `skill-creator` |
-| `S_skill_router` | Skill `skill-router` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_skill_review` | Skill `skill-review` |
-| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
-| `T_cache_get` | MCP tool / CLI `cache_get` |
-| `T_cache_set` | MCP tool / CLI `cache_set` |
+| `code-refactor` | Skill `code-refactor` |
+| `code-review` | Skill `code-review` |
+| `command-cache` | Skill `command-cache` |
+| `command-snippet` | Skill `command-snippet` |
+| `cross-repo-worktree` | Skill `cross-repo-worktree` |
+| `doc-refactor` | Skill `doc-refactor` |
+| `git-worktree` | Skill `git-worktree` |
+| `review-remediation` | Skill `review-remediation` |
+| `skill-creator` | Skill `skill-creator` |
+| `skill-router` | Skill `skill-router` |
+| `step-gate` | Skill `step-gate` |
+| `skill-review` | Skill `skill-review` |
+| `agent-skills-lint` | MCP tool / CLI `agent-skills-lint` |
+| `cache_get` | MCP tool / CLI `cache_get` |
+| `cache_set` | MCP tool / CLI `cache_set` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_skill_review` | `S_code_refactor` | Hub `skill-review` directly references `code-refactor` |
-| `S_skill_review` | `S_code_review` | Hub `skill-review` directly references `code-review` |
-| `S_skill_review` | `S_command_cache` | Hub `skill-review` directly references `command-cache` |
-| `S_skill_review` | `S_command_snippet` | Hub `skill-review` directly references `command-snippet` |
-| `S_skill_review` | `S_cross_repo_worktree` | Hub `skill-review` directly references `cross-repo-worktree` |
-| `S_skill_review` | `S_doc_refactor` | Hub `skill-review` directly references `doc-refactor` |
-| `S_skill_review` | `S_git_worktree` | Hub `skill-review` directly references `git-worktree` |
-| `S_skill_review` | `S_review_remediation` | Hub `skill-review` directly references `review-remediation` |
-| `S_skill_review` | `S_skill_creator` | Hub `skill-review` directly references `skill-creator` |
-| `S_skill_review` | `S_skill_router` | Hub `skill-review` directly references `skill-router` |
-| `S_skill_review` | `S_step_gate` | Hub `skill-review` directly references `step-gate` |
-| `S_skill_review` | `T_agent_skills_lint` | Hub `skill-review` uses `agent-skills-lint` |
-| `S_skill_review` | `T_cache_get` | Hub `skill-review` uses `cache_get` |
-| `S_skill_review` | `T_cache_set` | Hub `skill-review` uses `cache_set` |
+| `skill-review` | `code-refactor` | Hub `skill-review` directly references `code-refactor` |
+| `skill-review` | `code-review` | Hub `skill-review` directly references `code-review` |
+| `skill-review` | `command-cache` | Hub `skill-review` directly references `command-cache` |
+| `skill-review` | `command-snippet` | Hub `skill-review` directly references `command-snippet` |
+| `skill-review` | `cross-repo-worktree` | Hub `skill-review` directly references `cross-repo-worktree` |
+| `skill-review` | `doc-refactor` | Hub `skill-review` directly references `doc-refactor` |
+| `skill-review` | `git-worktree` | Hub `skill-review` directly references `git-worktree` |
+| `skill-review` | `review-remediation` | Hub `skill-review` directly references `review-remediation` |
+| `skill-review` | `skill-creator` | Hub `skill-review` directly references `skill-creator` |
+| `skill-review` | `skill-router` | Hub `skill-review` directly references `skill-router` |
+| `skill-review` | `step-gate` | Hub `skill-review` directly references `step-gate` |
+| `skill-review` | `agent-skills-lint` | Hub `skill-review` uses `agent-skills-lint` |
+| `skill-review` | `cache_get` | Hub `skill-review` uses `cache_get` |
+| `skill-review` | `cache_set` | Hub `skill-review` uses `cache_set` |
 
 </details>
 
@@ -760,18 +760,18 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_skill_review` | Skill `skill-review` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_create` | MCP tool / CLI `snippet_create` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `skill-review` | Skill `skill-review` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_create` | MCP tool / CLI `snippet_create` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_skill_review` | `T_snippet_check_inline` | Hub `skill-review` uses `snippet_check_inline` |
-| `S_skill_review` | `T_snippet_create` | Hub `skill-review` uses `snippet_create` |
-| `S_skill_review` | `T_snippet_list` | Hub `skill-review` uses `snippet_list` |
+| `skill-review` | `snippet_check_inline` | Hub `skill-review` uses `snippet_check_inline` |
+| `skill-review` | `snippet_create` | Hub `skill-review` uses `snippet_create` |
+| `skill-review` | `snippet_list` | Hub `skill-review` uses `snippet_list` |
 
 </details>
 
@@ -821,40 +821,40 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_agent_retrospective` | Skill `agent-retrospective` |
-| `S_agent_skills_setup` | Skill `agent-skills-setup` |
-| `S_change_message` | Skill `change-message` |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_cli_command_splitter` | Skill `cli-command-splitter` |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
-| `S_diff_continue` | Skill `diff-continue` |
-| `S_doc_refactor` | Skill `doc-refactor` |
-| `S_doc_review` | Skill `doc-review` |
-| `S_doctor` | Skill `doctor` |
-| `S_skill_router` | Skill `skill-router` |
+| `agent-retrospective` | Skill `agent-retrospective` |
+| `agent-skills-setup` | Skill `agent-skills-setup` |
+| `change-message` | Skill `change-message` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `cli-command-splitter` | Skill `cli-command-splitter` |
+| `code-refactor` | Skill `code-refactor` |
+| `code-review` | Skill `code-review` |
+| `command-cache` | Skill `command-cache` |
+| `command-snippet` | Skill `command-snippet` |
+| `cross-repo-worktree` | Skill `cross-repo-worktree` |
+| `diff-continue` | Skill `diff-continue` |
+| `doc-refactor` | Skill `doc-refactor` |
+| `doc-review` | Skill `doc-review` |
+| `doctor` | Skill `doctor` |
+| `skill-router` | Skill `skill-router` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_skill_router` | `S_agent_retrospective` | Hub `skill-router` directly references `agent-retrospective` |
-| `S_skill_router` | `S_agent_skills_setup` | Hub `skill-router` directly references `agent-skills-setup` |
-| `S_skill_router` | `S_change_message` | Hub `skill-router` directly references `change-message` |
-| `S_skill_router` | `S_checkpoint_log` | Hub `skill-router` directly references `checkpoint-log` |
-| `S_skill_router` | `S_cli_command_splitter` | Hub `skill-router` directly references `cli-command-splitter` |
-| `S_skill_router` | `S_code_refactor` | Hub `skill-router` directly references `code-refactor` |
-| `S_skill_router` | `S_code_review` | Hub `skill-router` directly references `code-review` |
-| `S_skill_router` | `S_command_cache` | Hub `skill-router` directly references `command-cache` |
-| `S_skill_router` | `S_command_snippet` | Hub `skill-router` directly references `command-snippet` |
-| `S_skill_router` | `S_cross_repo_worktree` | Hub `skill-router` directly references `cross-repo-worktree` |
-| `S_skill_router` | `S_diff_continue` | Hub `skill-router` directly references `diff-continue` |
-| `S_skill_router` | `S_doc_refactor` | Hub `skill-router` directly references `doc-refactor` |
-| `S_skill_router` | `S_doc_review` | Hub `skill-router` directly references `doc-review` |
-| `S_skill_router` | `S_doctor` | Hub `skill-router` directly references `doctor` |
+| `skill-router` | `agent-retrospective` | Hub `skill-router` directly references `agent-retrospective` |
+| `skill-router` | `agent-skills-setup` | Hub `skill-router` directly references `agent-skills-setup` |
+| `skill-router` | `change-message` | Hub `skill-router` directly references `change-message` |
+| `skill-router` | `checkpoint-log` | Hub `skill-router` directly references `checkpoint-log` |
+| `skill-router` | `cli-command-splitter` | Hub `skill-router` directly references `cli-command-splitter` |
+| `skill-router` | `code-refactor` | Hub `skill-router` directly references `code-refactor` |
+| `skill-router` | `code-review` | Hub `skill-router` directly references `code-review` |
+| `skill-router` | `command-cache` | Hub `skill-router` directly references `command-cache` |
+| `skill-router` | `command-snippet` | Hub `skill-router` directly references `command-snippet` |
+| `skill-router` | `cross-repo-worktree` | Hub `skill-router` directly references `cross-repo-worktree` |
+| `skill-router` | `diff-continue` | Hub `skill-router` directly references `diff-continue` |
+| `skill-router` | `doc-refactor` | Hub `skill-router` directly references `doc-refactor` |
+| `skill-router` | `doc-review` | Hub `skill-router` directly references `doc-review` |
+| `skill-router` | `doctor` | Hub `skill-router` directly references `doctor` |
 
 </details>
 
@@ -904,40 +904,40 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_edit_paced_execution` | Skill `edit-paced-execution` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_git_worktree` | Skill `git-worktree` |
-| `S_mcp_creator` | Skill `mcp-creator` |
-| `S_multi_repo_change` | Skill `multi-repo-change` |
-| `S_oss_evaluation` | Skill `oss-evaluation` |
-| `S_partitioned_review` | Skill `partitioned-review` |
-| `S_project_audit` | Skill `project-audit` |
-| `S_project_status` | Skill `project-status` |
-| `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
-| `S_resolve_recent_dependency_prs` | Skill `resolve-recent-dependency-prs` |
-| `S_review_discussion` | Skill `review-discussion` |
-| `S_review_remediation` | Skill `review-remediation` |
-| `S_skill_router` | Skill `skill-router` |
+| `edit-paced-execution` | Skill `edit-paced-execution` |
+| `evidentiary-inquiry` | Skill `evidentiary-inquiry` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `git-worktree` | Skill `git-worktree` |
+| `mcp-creator` | Skill `mcp-creator` |
+| `multi-repo-change` | Skill `multi-repo-change` |
+| `oss-evaluation` | Skill `oss-evaluation` |
+| `partitioned-review` | Skill `partitioned-review` |
+| `project-audit` | Skill `project-audit` |
+| `project-status` | Skill `project-status` |
+| `resolve-dependency-prs` | Skill `resolve-dependency-prs` |
+| `resolve-recent-dependency-prs` | Skill `resolve-recent-dependency-prs` |
+| `review-discussion` | Skill `review-discussion` |
+| `review-remediation` | Skill `review-remediation` |
+| `skill-router` | Skill `skill-router` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_skill_router` | `S_edit_paced_execution` | Hub `skill-router` directly references `edit-paced-execution` |
-| `S_skill_router` | `S_evidentiary_inquiry` | Hub `skill-router` directly references `evidentiary-inquiry` |
-| `S_skill_router` | `S_explore_plan_execute` | Hub `skill-router` directly references `explore-plan-execute` |
-| `S_skill_router` | `S_git_worktree` | Hub `skill-router` directly references `git-worktree` |
-| `S_skill_router` | `S_mcp_creator` | Hub `skill-router` directly references `mcp-creator` |
-| `S_skill_router` | `S_multi_repo_change` | Hub `skill-router` directly references `multi-repo-change` |
-| `S_skill_router` | `S_oss_evaluation` | Hub `skill-router` directly references `oss-evaluation` |
-| `S_skill_router` | `S_partitioned_review` | Hub `skill-router` directly references `partitioned-review` |
-| `S_skill_router` | `S_project_audit` | Hub `skill-router` directly references `project-audit` |
-| `S_skill_router` | `S_project_status` | Hub `skill-router` directly references `project-status` |
-| `S_skill_router` | `S_resolve_dependency_prs` | Hub `skill-router` directly references `resolve-dependency-prs` |
-| `S_skill_router` | `S_resolve_recent_dependency_prs` | Hub `skill-router` directly references `resolve-recent-dependency-prs` |
-| `S_skill_router` | `S_review_discussion` | Hub `skill-router` directly references `review-discussion` |
-| `S_skill_router` | `S_review_remediation` | Hub `skill-router` directly references `review-remediation` |
+| `skill-router` | `edit-paced-execution` | Hub `skill-router` directly references `edit-paced-execution` |
+| `skill-router` | `evidentiary-inquiry` | Hub `skill-router` directly references `evidentiary-inquiry` |
+| `skill-router` | `explore-plan-execute` | Hub `skill-router` directly references `explore-plan-execute` |
+| `skill-router` | `git-worktree` | Hub `skill-router` directly references `git-worktree` |
+| `skill-router` | `mcp-creator` | Hub `skill-router` directly references `mcp-creator` |
+| `skill-router` | `multi-repo-change` | Hub `skill-router` directly references `multi-repo-change` |
+| `skill-router` | `oss-evaluation` | Hub `skill-router` directly references `oss-evaluation` |
+| `skill-router` | `partitioned-review` | Hub `skill-router` directly references `partitioned-review` |
+| `skill-router` | `project-audit` | Hub `skill-router` directly references `project-audit` |
+| `skill-router` | `project-status` | Hub `skill-router` directly references `project-status` |
+| `skill-router` | `resolve-dependency-prs` | Hub `skill-router` directly references `resolve-dependency-prs` |
+| `skill-router` | `resolve-recent-dependency-prs` | Hub `skill-router` directly references `resolve-recent-dependency-prs` |
+| `skill-router` | `review-discussion` | Hub `skill-router` directly references `review-discussion` |
+| `skill-router` | `review-remediation` | Hub `skill-router` directly references `review-remediation` |
 
 </details>
 
@@ -975,28 +975,28 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_sandbox_review` | Skill `sandbox-review` |
-| `S_skill_creator` | Skill `skill-creator` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_snippet_review` | Skill `snippet-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_structured_writing` | Skill `structured-writing` |
-| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
-| `S_user_notification` | Skill `user-notification` |
-| `S_skill_router` | Skill `skill-router` |
+| `sandbox-review` | Skill `sandbox-review` |
+| `skill-creator` | Skill `skill-creator` |
+| `skill-review` | Skill `skill-review` |
+| `snippet-review` | Skill `snippet-review` |
+| `step-gate` | Skill `step-gate` |
+| `structured-writing` | Skill `structured-writing` |
+| `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
+| `user-notification` | Skill `user-notification` |
+| `skill-router` | Skill `skill-router` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_skill_router` | `S_sandbox_review` | Hub `skill-router` directly references `sandbox-review` |
-| `S_skill_router` | `S_skill_creator` | Hub `skill-router` directly references `skill-creator` |
-| `S_skill_router` | `S_skill_review` | Hub `skill-router` directly references `skill-review` |
-| `S_skill_router` | `S_snippet_review` | Hub `skill-router` directly references `snippet-review` |
-| `S_skill_router` | `S_step_gate` | Hub `skill-router` directly references `step-gate` |
-| `S_skill_router` | `S_structured_writing` | Hub `skill-router` directly references `structured-writing` |
-| `S_skill_router` | `S_task_dependency_pipeline` | Hub `skill-router` directly references `task-dependency-pipeline` |
-| `S_skill_router` | `S_user_notification` | Hub `skill-router` directly references `user-notification` |
+| `skill-router` | `sandbox-review` | Hub `skill-router` directly references `sandbox-review` |
+| `skill-router` | `skill-creator` | Hub `skill-router` directly references `skill-creator` |
+| `skill-router` | `skill-review` | Hub `skill-router` directly references `skill-review` |
+| `skill-router` | `snippet-review` | Hub `skill-router` directly references `snippet-review` |
+| `skill-router` | `step-gate` | Hub `skill-router` directly references `step-gate` |
+| `skill-router` | `structured-writing` | Hub `skill-router` directly references `structured-writing` |
+| `skill-router` | `task-dependency-pipeline` | Hub `skill-router` directly references `task-dependency-pipeline` |
+| `skill-router` | `user-notification` | Hub `skill-router` directly references `user-notification` |
 
 </details>
 
@@ -1048,40 +1048,40 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_change_message` | Skill `change-message` |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_doc_review` | Skill `doc-review` |
-| `S_edit_paced_execution` | Skill `edit-paced-execution` |
-| `S_project_status` | Skill `project-status` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
-| `S_user_notification` | Skill `user-notification` |
-| `S_step_gate` | Skill `step-gate` |
-| `T_cache_get` | MCP tool / CLI `cache_get` |
-| `T_cache_set` | MCP tool / CLI `cache_set` |
-| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `change-message` | Skill `change-message` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `code-review` | Skill `code-review` |
+| `command-cache` | Skill `command-cache` |
+| `command-snippet` | Skill `command-snippet` |
+| `doc-review` | Skill `doc-review` |
+| `edit-paced-execution` | Skill `edit-paced-execution` |
+| `project-status` | Skill `project-status` |
+| `skill-review` | Skill `skill-review` |
+| `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
+| `user-notification` | Skill `user-notification` |
+| `step-gate` | Skill `step-gate` |
+| `cache_get` | MCP tool / CLI `cache_get` |
+| `cache_set` | MCP tool / CLI `cache_set` |
+| `checkpoint_append` | MCP tool / CLI `checkpoint_append` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_step_gate` | `S_change_message` | Hub `step-gate` directly references `change-message` |
-| `S_step_gate` | `S_checkpoint_log` | Hub `step-gate` directly references `checkpoint-log` |
-| `S_step_gate` | `S_code_review` | Hub `step-gate` directly references `code-review` |
-| `S_step_gate` | `S_command_cache` | Hub `step-gate` directly references `command-cache` |
-| `S_step_gate` | `S_command_snippet` | Hub `step-gate` directly references `command-snippet` |
-| `S_step_gate` | `S_doc_review` | Hub `step-gate` directly references `doc-review` |
-| `S_step_gate` | `S_edit_paced_execution` | Hub `step-gate` directly references `edit-paced-execution` |
-| `S_step_gate` | `S_project_status` | Hub `step-gate` directly references `project-status` |
-| `S_step_gate` | `S_skill_review` | Hub `step-gate` directly references `skill-review` |
-| `S_step_gate` | `S_task_dependency_pipeline` | Hub `step-gate` directly references `task-dependency-pipeline` |
-| `S_step_gate` | `S_user_notification` | Hub `step-gate` directly references `user-notification` |
-| `S_step_gate` | `T_cache_get` | Hub `step-gate` uses `cache_get` |
-| `S_step_gate` | `T_cache_set` | Hub `step-gate` uses `cache_set` |
-| `S_step_gate` | `T_checkpoint_append` | Hub `step-gate` uses `checkpoint_append` |
+| `step-gate` | `change-message` | Hub `step-gate` directly references `change-message` |
+| `step-gate` | `checkpoint-log` | Hub `step-gate` directly references `checkpoint-log` |
+| `step-gate` | `code-review` | Hub `step-gate` directly references `code-review` |
+| `step-gate` | `command-cache` | Hub `step-gate` directly references `command-cache` |
+| `step-gate` | `command-snippet` | Hub `step-gate` directly references `command-snippet` |
+| `step-gate` | `doc-review` | Hub `step-gate` directly references `doc-review` |
+| `step-gate` | `edit-paced-execution` | Hub `step-gate` directly references `edit-paced-execution` |
+| `step-gate` | `project-status` | Hub `step-gate` directly references `project-status` |
+| `step-gate` | `skill-review` | Hub `step-gate` directly references `skill-review` |
+| `step-gate` | `task-dependency-pipeline` | Hub `step-gate` directly references `task-dependency-pipeline` |
+| `step-gate` | `user-notification` | Hub `step-gate` directly references `user-notification` |
+| `step-gate` | `cache_get` | Hub `step-gate` uses `cache_get` |
+| `step-gate` | `cache_set` | Hub `step-gate` uses `cache_set` |
+| `step-gate` | `checkpoint_append` | Hub `step-gate` uses `checkpoint_append` |
 
 </details>
 
@@ -1109,18 +1109,18 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_step_gate` | Skill `step-gate` |
-| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `step-gate` | Skill `step-gate` |
+| `checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_step_gate` | `T_checkpoint_init` | Hub `step-gate` uses `checkpoint_init` |
-| `S_step_gate` | `T_snippet_check_inline` | Hub `step-gate` uses `snippet_check_inline` |
-| `S_step_gate` | `T_snippet_list` | Hub `step-gate` uses `snippet_list` |
+| `step-gate` | `checkpoint_init` | Hub `step-gate` uses `checkpoint_init` |
+| `step-gate` | `snippet_check_inline` | Hub `step-gate` uses `snippet_check_inline` |
+| `step-gate` | `snippet_list` | Hub `step-gate` uses `snippet_list` |
 
 </details>
 
@@ -1169,35 +1169,35 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_change_message` | Skill `change-message` |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_multi_repo_change` | Skill `multi-repo-change` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_user_notification` | Skill `user-notification` |
-| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
-| `S_git_worktree` | Skill `git-worktree` |
-| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
+| `change-message` | Skill `change-message` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `command-snippet` | Skill `command-snippet` |
+| `evidentiary-inquiry` | Skill `evidentiary-inquiry` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `multi-repo-change` | Skill `multi-repo-change` |
+| `step-gate` | Skill `step-gate` |
+| `user-notification` | Skill `user-notification` |
+| `cross-repo-worktree` | Skill `cross-repo-worktree` |
+| `git-worktree` | Skill `git-worktree` |
+| `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_task_dependency_pipeline` | `S_change_message` | `task-dependency-pipeline` directly references `change-message` |
-| `S_task_dependency_pipeline` | `S_checkpoint_log` | `task-dependency-pipeline` directly references `checkpoint-log` |
-| `S_task_dependency_pipeline` | `S_explore_plan_execute` | `task-dependency-pipeline` directly references `explore-plan-execute` |
-| `S_task_dependency_pipeline` | `S_git_worktree` | `task-dependency-pipeline` directly references `git-worktree` |
-| `S_task_dependency_pipeline` | `S_step_gate` | `task-dependency-pipeline` directly references `step-gate` |
-| `S_git_worktree` | `S_explore_plan_execute` | `git-worktree` directly references `explore-plan-execute` |
-| `S_git_worktree` | `S_multi_repo_change` | `git-worktree` directly references `multi-repo-change` |
-| `S_git_worktree` | `S_user_notification` | `git-worktree` directly references `user-notification` |
-| `S_cross_repo_worktree` | `S_change_message` | `cross-repo-worktree` directly references `change-message` |
-| `S_cross_repo_worktree` | `S_command_snippet` | `cross-repo-worktree` directly references `command-snippet` |
-| `S_cross_repo_worktree` | `S_evidentiary_inquiry` | `cross-repo-worktree` directly references `evidentiary-inquiry` |
-| `S_cross_repo_worktree` | `S_explore_plan_execute` | `cross-repo-worktree` directly references `explore-plan-execute` |
-| `S_cross_repo_worktree` | `S_multi_repo_change` | `cross-repo-worktree` directly references `multi-repo-change` |
+| `task-dependency-pipeline` | `change-message` | `task-dependency-pipeline` directly references `change-message` |
+| `task-dependency-pipeline` | `checkpoint-log` | `task-dependency-pipeline` directly references `checkpoint-log` |
+| `task-dependency-pipeline` | `explore-plan-execute` | `task-dependency-pipeline` directly references `explore-plan-execute` |
+| `task-dependency-pipeline` | `git-worktree` | `task-dependency-pipeline` directly references `git-worktree` |
+| `task-dependency-pipeline` | `step-gate` | `task-dependency-pipeline` directly references `step-gate` |
+| `git-worktree` | `explore-plan-execute` | `git-worktree` directly references `explore-plan-execute` |
+| `git-worktree` | `multi-repo-change` | `git-worktree` directly references `multi-repo-change` |
+| `git-worktree` | `user-notification` | `git-worktree` directly references `user-notification` |
+| `cross-repo-worktree` | `change-message` | `cross-repo-worktree` directly references `change-message` |
+| `cross-repo-worktree` | `command-snippet` | `cross-repo-worktree` directly references `command-snippet` |
+| `cross-repo-worktree` | `evidentiary-inquiry` | `cross-repo-worktree` directly references `evidentiary-inquiry` |
+| `cross-repo-worktree` | `explore-plan-execute` | `cross-repo-worktree` directly references `explore-plan-execute` |
+| `cross-repo-worktree` | `multi-repo-change` | `cross-repo-worktree` directly references `multi-repo-change` |
 
 </details>
 
@@ -1235,28 +1235,28 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_edit_paced_execution` | Skill `edit-paced-execution` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_snippet_review` | Skill `snippet-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_user_notification` | Skill `user-notification` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `command-snippet` | Skill `command-snippet` |
+| `edit-paced-execution` | Skill `edit-paced-execution` |
+| `command-cache` | Skill `command-cache` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `snippet-review` | Skill `snippet-review` |
+| `step-gate` | Skill `step-gate` |
+| `user-notification` | Skill `user-notification` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_edit_paced_execution` | `S_checkpoint_log` | `edit-paced-execution` directly references `checkpoint-log` |
-| `S_edit_paced_execution` | `S_explore_plan_execute` | `edit-paced-execution` directly references `explore-plan-execute` |
-| `S_edit_paced_execution` | `S_step_gate` | `edit-paced-execution` directly references `step-gate` |
-| `S_edit_paced_execution` | `S_user_notification` | `edit-paced-execution` directly references `user-notification` |
-| `S_checkpoint_log` | `S_explore_plan_execute` | `checkpoint-log` directly references `explore-plan-execute` |
-| `S_checkpoint_log` | `S_step_gate` | `checkpoint-log` directly references `step-gate` |
-| `S_command_snippet` | `S_command_cache` | `command-snippet` directly references `command-cache` |
-| `S_command_snippet` | `S_snippet_review` | `command-snippet` directly references `snippet-review` |
-| `S_command_snippet` | `S_user_notification` | `command-snippet` directly references `user-notification` |
+| `edit-paced-execution` | `checkpoint-log` | `edit-paced-execution` directly references `checkpoint-log` |
+| `edit-paced-execution` | `explore-plan-execute` | `edit-paced-execution` directly references `explore-plan-execute` |
+| `edit-paced-execution` | `step-gate` | `edit-paced-execution` directly references `step-gate` |
+| `edit-paced-execution` | `user-notification` | `edit-paced-execution` directly references `user-notification` |
+| `checkpoint-log` | `explore-plan-execute` | `checkpoint-log` directly references `explore-plan-execute` |
+| `checkpoint-log` | `step-gate` | `checkpoint-log` directly references `step-gate` |
+| `command-snippet` | `command-cache` | `command-snippet` directly references `command-cache` |
+| `command-snippet` | `snippet-review` | `command-snippet` directly references `snippet-review` |
+| `command-snippet` | `user-notification` | `command-snippet` directly references `user-notification` |
 
 </details>
 
@@ -1290,24 +1290,24 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_agent_retrospective` | Skill `agent-retrospective` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_cli_command_splitter` | Skill `cli-command-splitter` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_user_notification` | Skill `user-notification` |
+| `agent-retrospective` | Skill `agent-retrospective` |
+| `command-snippet` | Skill `command-snippet` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `step-gate` | Skill `step-gate` |
+| `cli-command-splitter` | Skill `cli-command-splitter` |
+| `command-cache` | Skill `command-cache` |
+| `user-notification` | Skill `user-notification` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_command_cache` | `S_command_snippet` | `command-cache` directly references `command-snippet` |
-| `S_cli_command_splitter` | `S_agent_retrospective` | `cli-command-splitter` directly references `agent-retrospective` |
-| `S_cli_command_splitter` | `S_command_snippet` | `cli-command-splitter` directly references `command-snippet` |
-| `S_user_notification` | `S_command_snippet` | `user-notification` directly references `command-snippet` |
-| `S_user_notification` | `S_explore_plan_execute` | `user-notification` directly references `explore-plan-execute` |
-| `S_user_notification` | `S_step_gate` | `user-notification` directly references `step-gate` |
+| `command-cache` | `command-snippet` | `command-cache` directly references `command-snippet` |
+| `cli-command-splitter` | `agent-retrospective` | `cli-command-splitter` directly references `agent-retrospective` |
+| `cli-command-splitter` | `command-snippet` | `cli-command-splitter` directly references `command-snippet` |
+| `user-notification` | `command-snippet` | `user-notification` directly references `command-snippet` |
+| `user-notification` | `explore-plan-execute` | `user-notification` directly references `explore-plan-execute` |
+| `user-notification` | `step-gate` | `user-notification` directly references `step-gate` |
 
 </details>
 
@@ -1362,45 +1362,45 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_doc_refactor` | Skill `doc-refactor` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
-| `S_review_discussion` | Skill `review-discussion` |
-| `S_review_remediation` | Skill `review-remediation` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_structured_writing` | Skill `structured-writing` |
-| `S_code_review` | Skill `code-review` |
-| `S_doc_review` | Skill `doc-review` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_oss_evaluation` | Skill `oss-evaluation` |
+| `code-refactor` | Skill `code-refactor` |
+| `command-cache` | Skill `command-cache` |
+| `command-snippet` | Skill `command-snippet` |
+| `doc-refactor` | Skill `doc-refactor` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `resolve-dependency-prs` | Skill `resolve-dependency-prs` |
+| `review-discussion` | Skill `review-discussion` |
+| `review-remediation` | Skill `review-remediation` |
+| `step-gate` | Skill `step-gate` |
+| `structured-writing` | Skill `structured-writing` |
+| `code-review` | Skill `code-review` |
+| `doc-review` | Skill `doc-review` |
+| `evidentiary-inquiry` | Skill `evidentiary-inquiry` |
+| `oss-evaluation` | Skill `oss-evaluation` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_evidentiary_inquiry` | `S_code_refactor` | `evidentiary-inquiry` directly references `code-refactor` |
-| `S_evidentiary_inquiry` | `S_command_cache` | `evidentiary-inquiry` directly references `command-cache` |
-| `S_evidentiary_inquiry` | `S_command_snippet` | `evidentiary-inquiry` directly references `command-snippet` |
-| `S_evidentiary_inquiry` | `S_doc_refactor` | `evidentiary-inquiry` directly references `doc-refactor` |
-| `S_evidentiary_inquiry` | `S_explore_plan_execute` | `evidentiary-inquiry` directly references `explore-plan-execute` |
-| `S_evidentiary_inquiry` | `S_step_gate` | `evidentiary-inquiry` directly references `step-gate` |
-| `S_oss_evaluation` | `S_code_review` | `oss-evaluation` directly references `code-review` |
-| `S_oss_evaluation` | `S_command_cache` | `oss-evaluation` directly references `command-cache` |
-| `S_oss_evaluation` | `S_command_snippet` | `oss-evaluation` directly references `command-snippet` |
-| `S_oss_evaluation` | `S_evidentiary_inquiry` | `oss-evaluation` directly references `evidentiary-inquiry` |
-| `S_oss_evaluation` | `S_explore_plan_execute` | `oss-evaluation` directly references `explore-plan-execute` |
-| `S_oss_evaluation` | `S_resolve_dependency_prs` | `oss-evaluation` directly references `resolve-dependency-prs` |
-| `S_oss_evaluation` | `S_structured_writing` | `oss-evaluation` directly references `structured-writing` |
-| `S_code_review` | `S_code_refactor` | `code-review` directly references `code-refactor` |
-| `S_code_review` | `S_command_snippet` | `code-review` directly references `command-snippet` |
-| `S_code_review` | `S_doc_refactor` | `code-review` directly references `doc-refactor` |
-| `S_code_review` | `S_doc_review` | `code-review` directly references `doc-review` |
-| `S_code_review` | `S_explore_plan_execute` | `code-review` directly references `explore-plan-execute` |
-| `S_code_review` | `S_review_discussion` | `code-review` directly references `review-discussion` |
-| `S_code_review` | `S_review_remediation` | `code-review` directly references `review-remediation` |
+| `evidentiary-inquiry` | `code-refactor` | `evidentiary-inquiry` directly references `code-refactor` |
+| `evidentiary-inquiry` | `command-cache` | `evidentiary-inquiry` directly references `command-cache` |
+| `evidentiary-inquiry` | `command-snippet` | `evidentiary-inquiry` directly references `command-snippet` |
+| `evidentiary-inquiry` | `doc-refactor` | `evidentiary-inquiry` directly references `doc-refactor` |
+| `evidentiary-inquiry` | `explore-plan-execute` | `evidentiary-inquiry` directly references `explore-plan-execute` |
+| `evidentiary-inquiry` | `step-gate` | `evidentiary-inquiry` directly references `step-gate` |
+| `oss-evaluation` | `code-review` | `oss-evaluation` directly references `code-review` |
+| `oss-evaluation` | `command-cache` | `oss-evaluation` directly references `command-cache` |
+| `oss-evaluation` | `command-snippet` | `oss-evaluation` directly references `command-snippet` |
+| `oss-evaluation` | `evidentiary-inquiry` | `oss-evaluation` directly references `evidentiary-inquiry` |
+| `oss-evaluation` | `explore-plan-execute` | `oss-evaluation` directly references `explore-plan-execute` |
+| `oss-evaluation` | `resolve-dependency-prs` | `oss-evaluation` directly references `resolve-dependency-prs` |
+| `oss-evaluation` | `structured-writing` | `oss-evaluation` directly references `structured-writing` |
+| `code-review` | `code-refactor` | `code-review` directly references `code-refactor` |
+| `code-review` | `command-snippet` | `code-review` directly references `command-snippet` |
+| `code-review` | `doc-refactor` | `code-review` directly references `doc-refactor` |
+| `code-review` | `doc-review` | `code-review` directly references `doc-review` |
+| `code-review` | `explore-plan-execute` | `code-review` directly references `explore-plan-execute` |
+| `code-review` | `review-discussion` | `code-review` directly references `review-discussion` |
+| `code-review` | `review-remediation` | `code-review` directly references `review-remediation` |
 
 </details>
 
@@ -1439,29 +1439,29 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_change_message` | Skill `change-message` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_doc_refactor` | Skill `doc-refactor` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_review_discussion` | Skill `review-discussion` |
-| `S_review_remediation` | Skill `review-remediation` |
-| `S_sandbox_review` | Skill `sandbox-review` |
-| `S_structured_writing` | Skill `structured-writing` |
-| `S_code_review` | Skill `code-review` |
-| `S_doc_review` | Skill `doc-review` |
+| `change-message` | Skill `change-message` |
+| `command-snippet` | Skill `command-snippet` |
+| `doc-refactor` | Skill `doc-refactor` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `review-discussion` | Skill `review-discussion` |
+| `review-remediation` | Skill `review-remediation` |
+| `sandbox-review` | Skill `sandbox-review` |
+| `structured-writing` | Skill `structured-writing` |
+| `code-review` | Skill `code-review` |
+| `doc-review` | Skill `doc-review` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_code_review` | `S_sandbox_review` | `code-review` directly references `sandbox-review` |
-| `S_doc_review` | `S_change_message` | `doc-review` directly references `change-message` |
-| `S_doc_review` | `S_command_snippet` | `doc-review` directly references `command-snippet` |
-| `S_doc_review` | `S_doc_refactor` | `doc-review` directly references `doc-refactor` |
-| `S_doc_review` | `S_explore_plan_execute` | `doc-review` directly references `explore-plan-execute` |
-| `S_doc_review` | `S_review_discussion` | `doc-review` directly references `review-discussion` |
-| `S_doc_review` | `S_review_remediation` | `doc-review` directly references `review-remediation` |
-| `S_doc_review` | `S_structured_writing` | `doc-review` directly references `structured-writing` |
+| `code-review` | `sandbox-review` | `code-review` directly references `sandbox-review` |
+| `doc-review` | `change-message` | `doc-review` directly references `change-message` |
+| `doc-review` | `command-snippet` | `doc-review` directly references `command-snippet` |
+| `doc-review` | `doc-refactor` | `doc-review` directly references `doc-refactor` |
+| `doc-review` | `explore-plan-execute` | `doc-review` directly references `explore-plan-execute` |
+| `doc-review` | `review-discussion` | `doc-review` directly references `review-discussion` |
+| `doc-review` | `review-remediation` | `doc-review` directly references `review-remediation` |
+| `doc-review` | `structured-writing` | `doc-review` directly references `structured-writing` |
 
 </details>
 
@@ -1513,42 +1513,42 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_change_message` | Skill `change-message` |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_diff_continue` | Skill `diff-continue` |
-| `S_doc_refactor` | Skill `doc-refactor` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_review_remediation` | Skill `review-remediation` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_project_audit` | Skill `project-audit` |
-| `S_project_status` | Skill `project-status` |
-| `S_sandbox_review` | Skill `sandbox-review` |
-| `S_snippet_review` | Skill `snippet-review` |
+| `change-message` | Skill `change-message` |
+| `code-refactor` | Skill `code-refactor` |
+| `code-review` | Skill `code-review` |
+| `command-snippet` | Skill `command-snippet` |
+| `diff-continue` | Skill `diff-continue` |
+| `doc-refactor` | Skill `doc-refactor` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `review-remediation` | Skill `review-remediation` |
+| `step-gate` | Skill `step-gate` |
+| `project-audit` | Skill `project-audit` |
+| `project-status` | Skill `project-status` |
+| `sandbox-review` | Skill `sandbox-review` |
+| `snippet-review` | Skill `snippet-review` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_sandbox_review` | `S_code_review` | `sandbox-review` directly references `code-review` |
-| `S_sandbox_review` | `S_command_snippet` | `sandbox-review` directly references `command-snippet` |
-| `S_sandbox_review` | `S_doc_refactor` | `sandbox-review` directly references `doc-refactor` |
-| `S_sandbox_review` | `S_explore_plan_execute` | `sandbox-review` directly references `explore-plan-execute` |
-| `S_sandbox_review` | `S_review_remediation` | `sandbox-review` directly references `review-remediation` |
-| `S_sandbox_review` | `S_step_gate` | `sandbox-review` directly references `step-gate` |
-| `S_project_audit` | `S_code_refactor` | `project-audit` directly references `code-refactor` |
-| `S_project_audit` | `S_code_review` | `project-audit` directly references `code-review` |
-| `S_project_audit` | `S_command_snippet` | `project-audit` directly references `command-snippet` |
-| `S_project_audit` | `S_project_status` | `project-audit` directly references `project-status` |
-| `S_project_audit` | `S_review_remediation` | `project-audit` directly references `review-remediation` |
-| `S_project_audit` | `S_step_gate` | `project-audit` directly references `step-gate` |
-| `S_project_status` | `S_change_message` | `project-status` directly references `change-message` |
-| `S_project_status` | `S_code_refactor` | `project-status` directly references `code-refactor` |
-| `S_project_status` | `S_command_snippet` | `project-status` directly references `command-snippet` |
-| `S_project_status` | `S_diff_continue` | `project-status` directly references `diff-continue` |
-| `S_project_status` | `S_explore_plan_execute` | `project-status` directly references `explore-plan-execute` |
-| `S_snippet_review` | `S_command_snippet` | `snippet-review` directly references `command-snippet` |
+| `sandbox-review` | `code-review` | `sandbox-review` directly references `code-review` |
+| `sandbox-review` | `command-snippet` | `sandbox-review` directly references `command-snippet` |
+| `sandbox-review` | `doc-refactor` | `sandbox-review` directly references `doc-refactor` |
+| `sandbox-review` | `explore-plan-execute` | `sandbox-review` directly references `explore-plan-execute` |
+| `sandbox-review` | `review-remediation` | `sandbox-review` directly references `review-remediation` |
+| `sandbox-review` | `step-gate` | `sandbox-review` directly references `step-gate` |
+| `project-audit` | `code-refactor` | `project-audit` directly references `code-refactor` |
+| `project-audit` | `code-review` | `project-audit` directly references `code-review` |
+| `project-audit` | `command-snippet` | `project-audit` directly references `command-snippet` |
+| `project-audit` | `project-status` | `project-audit` directly references `project-status` |
+| `project-audit` | `review-remediation` | `project-audit` directly references `review-remediation` |
+| `project-audit` | `step-gate` | `project-audit` directly references `step-gate` |
+| `project-status` | `change-message` | `project-status` directly references `change-message` |
+| `project-status` | `code-refactor` | `project-status` directly references `code-refactor` |
+| `project-status` | `command-snippet` | `project-status` directly references `command-snippet` |
+| `project-status` | `diff-continue` | `project-status` directly references `diff-continue` |
+| `project-status` | `explore-plan-execute` | `project-status` directly references `explore-plan-execute` |
+| `snippet-review` | `command-snippet` | `snippet-review` directly references `command-snippet` |
 
 </details>
 
@@ -1591,33 +1591,33 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_change_message` | Skill `change-message` |
-| `S_code_review` | Skill `code-review` |
-| `S_doc_review` | Skill `doc-review` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_project_status` | Skill `project-status` |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_diff_continue` | Skill `diff-continue` |
-| `S_doc_refactor` | Skill `doc-refactor` |
-| `S_structured_writing` | Skill `structured-writing` |
+| `change-message` | Skill `change-message` |
+| `code-review` | Skill `code-review` |
+| `doc-review` | Skill `doc-review` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `project-status` | Skill `project-status` |
+| `code-refactor` | Skill `code-refactor` |
+| `diff-continue` | Skill `diff-continue` |
+| `doc-refactor` | Skill `doc-refactor` |
+| `structured-writing` | Skill `structured-writing` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_code_refactor` | `S_change_message` | `code-refactor` directly references `change-message` |
-| `S_code_refactor` | `S_code_review` | `code-refactor` directly references `code-review` |
-| `S_code_refactor` | `S_doc_refactor` | `code-refactor` directly references `doc-refactor` |
-| `S_code_refactor` | `S_project_status` | `code-refactor` directly references `project-status` |
-| `S_doc_refactor` | `S_change_message` | `doc-refactor` directly references `change-message` |
-| `S_doc_refactor` | `S_code_refactor` | `doc-refactor` directly references `code-refactor` |
-| `S_doc_refactor` | `S_project_status` | `doc-refactor` directly references `project-status` |
-| `S_structured_writing` | `S_change_message` | `structured-writing` directly references `change-message` |
-| `S_structured_writing` | `S_doc_refactor` | `structured-writing` directly references `doc-refactor` |
-| `S_structured_writing` | `S_doc_review` | `structured-writing` directly references `doc-review` |
-| `S_diff_continue` | `S_change_message` | `diff-continue` directly references `change-message` |
-| `S_diff_continue` | `S_explore_plan_execute` | `diff-continue` directly references `explore-plan-execute` |
-| `S_diff_continue` | `S_project_status` | `diff-continue` directly references `project-status` |
+| `code-refactor` | `change-message` | `code-refactor` directly references `change-message` |
+| `code-refactor` | `code-review` | `code-refactor` directly references `code-review` |
+| `code-refactor` | `doc-refactor` | `code-refactor` directly references `doc-refactor` |
+| `code-refactor` | `project-status` | `code-refactor` directly references `project-status` |
+| `doc-refactor` | `change-message` | `doc-refactor` directly references `change-message` |
+| `doc-refactor` | `code-refactor` | `doc-refactor` directly references `code-refactor` |
+| `doc-refactor` | `project-status` | `doc-refactor` directly references `project-status` |
+| `structured-writing` | `change-message` | `structured-writing` directly references `change-message` |
+| `structured-writing` | `doc-refactor` | `structured-writing` directly references `doc-refactor` |
+| `structured-writing` | `doc-review` | `structured-writing` directly references `doc-review` |
+| `diff-continue` | `change-message` | `diff-continue` directly references `change-message` |
+| `diff-continue` | `explore-plan-execute` | `diff-continue` directly references `explore-plan-execute` |
+| `diff-continue` | `project-status` | `diff-continue` directly references `project-status` |
 
 </details>
 
@@ -1663,36 +1663,36 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_change_message` | Skill `change-message` |
-| `S_multi_repo_change` | Skill `multi-repo-change` |
-| `S_resolve_recent_dependency_prs` | Skill `resolve-recent-dependency-prs` |
-| `S_review_discussion` | Skill `review-discussion` |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_git_worktree` | Skill `git-worktree` |
-| `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
-| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
+| `change-message` | Skill `change-message` |
+| `multi-repo-change` | Skill `multi-repo-change` |
+| `resolve-recent-dependency-prs` | Skill `resolve-recent-dependency-prs` |
+| `review-discussion` | Skill `review-discussion` |
+| `code-refactor` | Skill `code-refactor` |
+| `command-cache` | Skill `command-cache` |
+| `command-snippet` | Skill `command-snippet` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `git-worktree` | Skill `git-worktree` |
+| `resolve-dependency-prs` | Skill `resolve-dependency-prs` |
+| `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_resolve_recent_dependency_prs` | `S_command_cache` | `resolve-recent-dependency-prs` directly references `command-cache` |
-| `S_resolve_recent_dependency_prs` | `S_command_snippet` | `resolve-recent-dependency-prs` directly references `command-snippet` |
-| `S_resolve_recent_dependency_prs` | `S_git_worktree` | `resolve-recent-dependency-prs` directly references `git-worktree` |
-| `S_resolve_recent_dependency_prs` | `S_resolve_dependency_prs` | `resolve-recent-dependency-prs` directly references `resolve-dependency-prs` |
-| `S_resolve_recent_dependency_prs` | `S_task_dependency_pipeline` | `resolve-recent-dependency-prs` directly references `task-dependency-pipeline` |
-| `S_multi_repo_change` | `S_change_message` | `multi-repo-change` directly references `change-message` |
-| `S_multi_repo_change` | `S_command_cache` | `multi-repo-change` directly references `command-cache` |
-| `S_multi_repo_change` | `S_command_snippet` | `multi-repo-change` directly references `command-snippet` |
-| `S_multi_repo_change` | `S_git_worktree` | `multi-repo-change` directly references `git-worktree` |
-| `S_change_message` | `S_explore_plan_execute` | `change-message` directly references `explore-plan-execute` |
-| `S_change_message` | `S_multi_repo_change` | `change-message` directly references `multi-repo-change` |
-| `S_review_discussion` | `S_change_message` | `review-discussion` directly references `change-message` |
-| `S_review_discussion` | `S_code_refactor` | `review-discussion` directly references `code-refactor` |
-| `S_review_discussion` | `S_command_cache` | `review-discussion` directly references `command-cache` |
+| `resolve-recent-dependency-prs` | `command-cache` | `resolve-recent-dependency-prs` directly references `command-cache` |
+| `resolve-recent-dependency-prs` | `command-snippet` | `resolve-recent-dependency-prs` directly references `command-snippet` |
+| `resolve-recent-dependency-prs` | `git-worktree` | `resolve-recent-dependency-prs` directly references `git-worktree` |
+| `resolve-recent-dependency-prs` | `resolve-dependency-prs` | `resolve-recent-dependency-prs` directly references `resolve-dependency-prs` |
+| `resolve-recent-dependency-prs` | `task-dependency-pipeline` | `resolve-recent-dependency-prs` directly references `task-dependency-pipeline` |
+| `multi-repo-change` | `change-message` | `multi-repo-change` directly references `change-message` |
+| `multi-repo-change` | `command-cache` | `multi-repo-change` directly references `command-cache` |
+| `multi-repo-change` | `command-snippet` | `multi-repo-change` directly references `command-snippet` |
+| `multi-repo-change` | `git-worktree` | `multi-repo-change` directly references `git-worktree` |
+| `change-message` | `explore-plan-execute` | `change-message` directly references `explore-plan-execute` |
+| `change-message` | `multi-repo-change` | `change-message` directly references `multi-repo-change` |
+| `review-discussion` | `change-message` | `review-discussion` directly references `change-message` |
+| `review-discussion` | `code-refactor` | `review-discussion` directly references `code-refactor` |
+| `review-discussion` | `command-cache` | `review-discussion` directly references `command-cache` |
 
 </details>
 
@@ -1744,42 +1744,42 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_agent_retrospective` | Skill `agent-retrospective` |
-| `S_mcp_creator` | Skill `mcp-creator` |
-| `S_skill_creator` | Skill `skill-creator` |
-| `S_code_refactor` | Skill `code-refactor` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_doc_refactor` | Skill `doc-refactor` |
-| `S_doctor` | Skill `doctor` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_git_worktree` | Skill `git-worktree` |
-| `S_sandbox_review` | Skill `sandbox-review` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_skill_router` | Skill `skill-router` |
+| `agent-retrospective` | Skill `agent-retrospective` |
+| `mcp-creator` | Skill `mcp-creator` |
+| `skill-creator` | Skill `skill-creator` |
+| `code-refactor` | Skill `code-refactor` |
+| `code-review` | Skill `code-review` |
+| `command-cache` | Skill `command-cache` |
+| `command-snippet` | Skill `command-snippet` |
+| `doc-refactor` | Skill `doc-refactor` |
+| `doctor` | Skill `doctor` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `git-worktree` | Skill `git-worktree` |
+| `sandbox-review` | Skill `sandbox-review` |
+| `skill-review` | Skill `skill-review` |
+| `skill-router` | Skill `skill-router` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_skill_creator` | `S_code_refactor` | `skill-creator` directly references `code-refactor` |
-| `S_skill_creator` | `S_code_review` | `skill-creator` directly references `code-review` |
-| `S_skill_creator` | `S_command_cache` | `skill-creator` directly references `command-cache` |
-| `S_skill_creator` | `S_command_snippet` | `skill-creator` directly references `command-snippet` |
-| `S_skill_creator` | `S_doc_refactor` | `skill-creator` directly references `doc-refactor` |
-| `S_skill_creator` | `S_doctor` | `skill-creator` directly references `doctor` |
-| `S_skill_creator` | `S_git_worktree` | `skill-creator` directly references `git-worktree` |
-| `S_skill_creator` | `S_skill_review` | `skill-creator` directly references `skill-review` |
-| `S_skill_creator` | `S_skill_router` | `skill-creator` directly references `skill-router` |
-| `S_mcp_creator` | `S_code_review` | `mcp-creator` directly references `code-review` |
-| `S_mcp_creator` | `S_explore_plan_execute` | `mcp-creator` directly references `explore-plan-execute` |
-| `S_mcp_creator` | `S_sandbox_review` | `mcp-creator` directly references `sandbox-review` |
-| `S_agent_retrospective` | `S_code_refactor` | `agent-retrospective` directly references `code-refactor` |
-| `S_agent_retrospective` | `S_command_snippet` | `agent-retrospective` directly references `command-snippet` |
-| `S_agent_retrospective` | `S_doc_refactor` | `agent-retrospective` directly references `doc-refactor` |
-| `S_agent_retrospective` | `S_sandbox_review` | `agent-retrospective` directly references `sandbox-review` |
-| `S_agent_retrospective` | `S_skill_creator` | `agent-retrospective` directly references `skill-creator` |
+| `skill-creator` | `code-refactor` | `skill-creator` directly references `code-refactor` |
+| `skill-creator` | `code-review` | `skill-creator` directly references `code-review` |
+| `skill-creator` | `command-cache` | `skill-creator` directly references `command-cache` |
+| `skill-creator` | `command-snippet` | `skill-creator` directly references `command-snippet` |
+| `skill-creator` | `doc-refactor` | `skill-creator` directly references `doc-refactor` |
+| `skill-creator` | `doctor` | `skill-creator` directly references `doctor` |
+| `skill-creator` | `git-worktree` | `skill-creator` directly references `git-worktree` |
+| `skill-creator` | `skill-review` | `skill-creator` directly references `skill-review` |
+| `skill-creator` | `skill-router` | `skill-creator` directly references `skill-router` |
+| `mcp-creator` | `code-review` | `mcp-creator` directly references `code-review` |
+| `mcp-creator` | `explore-plan-execute` | `mcp-creator` directly references `explore-plan-execute` |
+| `mcp-creator` | `sandbox-review` | `mcp-creator` directly references `sandbox-review` |
+| `agent-retrospective` | `code-refactor` | `agent-retrospective` directly references `code-refactor` |
+| `agent-retrospective` | `command-snippet` | `agent-retrospective` directly references `command-snippet` |
+| `agent-retrospective` | `doc-refactor` | `agent-retrospective` directly references `doc-refactor` |
+| `agent-retrospective` | `sandbox-review` | `agent-retrospective` directly references `sandbox-review` |
+| `agent-retrospective` | `skill-creator` | `agent-retrospective` directly references `skill-creator` |
 
 </details>
 
@@ -1836,45 +1836,45 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_agent_retrospective` | Skill `agent-retrospective` |
-| `S_agent_skills_setup` | Skill `agent-skills-setup` |
-| `S_command_cache` | Skill `command-cache` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_multi_repo_change` | Skill `multi-repo-change` |
-| `S_oss_evaluation` | Skill `oss-evaluation` |
-| `T_cache_delete` | MCP tool / CLI `cache_delete` |
-| `T_cache_exist` | MCP tool / CLI `cache_exist` |
-| `T_cache_get` | MCP tool / CLI `cache_get` |
-| `T_cache_purge` | MCP tool / CLI `cache_purge` |
-| `T_cache_search` | MCP tool / CLI `cache_search` |
-| `T_cache_set` | MCP tool / CLI `cache_set` |
-| `T_cache_version` | MCP tool / CLI `cache_version` |
+| `agent-retrospective` | Skill `agent-retrospective` |
+| `agent-skills-setup` | Skill `agent-skills-setup` |
+| `command-cache` | Skill `command-cache` |
+| `command-snippet` | Skill `command-snippet` |
+| `evidentiary-inquiry` | Skill `evidentiary-inquiry` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `multi-repo-change` | Skill `multi-repo-change` |
+| `oss-evaluation` | Skill `oss-evaluation` |
+| `cache_delete` | MCP tool / CLI `cache_delete` |
+| `cache_exist` | MCP tool / CLI `cache_exist` |
+| `cache_get` | MCP tool / CLI `cache_get` |
+| `cache_purge` | MCP tool / CLI `cache_purge` |
+| `cache_search` | MCP tool / CLI `cache_search` |
+| `cache_set` | MCP tool / CLI `cache_set` |
+| `cache_version` | MCP tool / CLI `cache_version` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_agent_retrospective` | `T_cache_set` | Skill `agent-retrospective` uses `cache_set` |
-| `S_agent_skills_setup` | `T_cache_get` | Skill `agent-skills-setup` uses `cache_get` |
-| `S_agent_skills_setup` | `T_cache_set` | Skill `agent-skills-setup` uses `cache_set` |
-| `S_command_cache` | `T_cache_delete` | Skill `command-cache` uses `cache_delete` |
-| `S_command_cache` | `T_cache_exist` | Skill `command-cache` uses `cache_exist` |
-| `S_command_cache` | `T_cache_get` | Skill `command-cache` uses `cache_get` |
-| `S_command_cache` | `T_cache_purge` | Skill `command-cache` uses `cache_purge` |
-| `S_command_cache` | `T_cache_search` | Skill `command-cache` uses `cache_search` |
-| `S_command_cache` | `T_cache_set` | Skill `command-cache` uses `cache_set` |
-| `S_command_cache` | `T_cache_version` | Skill `command-cache` uses `cache_version` |
-| `S_command_snippet` | `T_cache_set` | Skill `command-snippet` uses `cache_set` |
-| `S_evidentiary_inquiry` | `T_cache_get` | Skill `evidentiary-inquiry` uses `cache_get` |
-| `S_evidentiary_inquiry` | `T_cache_set` | Skill `evidentiary-inquiry` uses `cache_set` |
-| `S_explore_plan_execute` | `T_cache_get` | Skill `explore-plan-execute` uses `cache_get` |
-| `S_explore_plan_execute` | `T_cache_set` | Skill `explore-plan-execute` uses `cache_set` |
-| `S_multi_repo_change` | `T_cache_get` | Skill `multi-repo-change` uses `cache_get` |
-| `S_multi_repo_change` | `T_cache_set` | Skill `multi-repo-change` uses `cache_set` |
-| `S_oss_evaluation` | `T_cache_get` | Skill `oss-evaluation` uses `cache_get` |
-| `S_oss_evaluation` | `T_cache_set` | Skill `oss-evaluation` uses `cache_set` |
+| `agent-retrospective` | `cache_set` | Skill `agent-retrospective` uses `cache_set` |
+| `agent-skills-setup` | `cache_get` | Skill `agent-skills-setup` uses `cache_get` |
+| `agent-skills-setup` | `cache_set` | Skill `agent-skills-setup` uses `cache_set` |
+| `command-cache` | `cache_delete` | Skill `command-cache` uses `cache_delete` |
+| `command-cache` | `cache_exist` | Skill `command-cache` uses `cache_exist` |
+| `command-cache` | `cache_get` | Skill `command-cache` uses `cache_get` |
+| `command-cache` | `cache_purge` | Skill `command-cache` uses `cache_purge` |
+| `command-cache` | `cache_search` | Skill `command-cache` uses `cache_search` |
+| `command-cache` | `cache_set` | Skill `command-cache` uses `cache_set` |
+| `command-cache` | `cache_version` | Skill `command-cache` uses `cache_version` |
+| `command-snippet` | `cache_set` | Skill `command-snippet` uses `cache_set` |
+| `evidentiary-inquiry` | `cache_get` | Skill `evidentiary-inquiry` uses `cache_get` |
+| `evidentiary-inquiry` | `cache_set` | Skill `evidentiary-inquiry` uses `cache_set` |
+| `explore-plan-execute` | `cache_get` | Skill `explore-plan-execute` uses `cache_get` |
+| `explore-plan-execute` | `cache_set` | Skill `explore-plan-execute` uses `cache_set` |
+| `multi-repo-change` | `cache_get` | Skill `multi-repo-change` uses `cache_get` |
+| `multi-repo-change` | `cache_set` | Skill `multi-repo-change` uses `cache_set` |
+| `oss-evaluation` | `cache_get` | Skill `oss-evaluation` uses `cache_get` |
+| `oss-evaluation` | `cache_set` | Skill `oss-evaluation` uses `cache_set` |
 
 </details>
 
@@ -1925,41 +1925,41 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
-| `S_resolve_recent_dependency_prs` | Skill `resolve-recent-dependency-prs` |
-| `S_review_discussion` | Skill `review-discussion` |
-| `S_skill_creator` | Skill `skill-creator` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `T_cache_delete` | MCP tool / CLI `cache_delete` |
-| `T_cache_exist` | MCP tool / CLI `cache_exist` |
-| `T_cache_get` | MCP tool / CLI `cache_get` |
-| `T_cache_purge` | MCP tool / CLI `cache_purge` |
-| `T_cache_search` | MCP tool / CLI `cache_search` |
-| `T_cache_set` | MCP tool / CLI `cache_set` |
-| `T_cache_version` | MCP tool / CLI `cache_version` |
+| `resolve-dependency-prs` | Skill `resolve-dependency-prs` |
+| `resolve-recent-dependency-prs` | Skill `resolve-recent-dependency-prs` |
+| `review-discussion` | Skill `review-discussion` |
+| `skill-creator` | Skill `skill-creator` |
+| `skill-review` | Skill `skill-review` |
+| `step-gate` | Skill `step-gate` |
+| `cache_delete` | MCP tool / CLI `cache_delete` |
+| `cache_exist` | MCP tool / CLI `cache_exist` |
+| `cache_get` | MCP tool / CLI `cache_get` |
+| `cache_purge` | MCP tool / CLI `cache_purge` |
+| `cache_search` | MCP tool / CLI `cache_search` |
+| `cache_set` | MCP tool / CLI `cache_set` |
+| `cache_version` | MCP tool / CLI `cache_version` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_resolve_dependency_prs` | `T_cache_delete` | Skill `resolve-dependency-prs` uses `cache_delete` |
-| `S_resolve_dependency_prs` | `T_cache_exist` | Skill `resolve-dependency-prs` uses `cache_exist` |
-| `S_resolve_dependency_prs` | `T_cache_get` | Skill `resolve-dependency-prs` uses `cache_get` |
-| `S_resolve_dependency_prs` | `T_cache_purge` | Skill `resolve-dependency-prs` uses `cache_purge` |
-| `S_resolve_dependency_prs` | `T_cache_search` | Skill `resolve-dependency-prs` uses `cache_search` |
-| `S_resolve_dependency_prs` | `T_cache_set` | Skill `resolve-dependency-prs` uses `cache_set` |
-| `S_resolve_dependency_prs` | `T_cache_version` | Skill `resolve-dependency-prs` uses `cache_version` |
-| `S_resolve_recent_dependency_prs` | `T_cache_get` | Skill `resolve-recent-dependency-prs` uses `cache_get` |
-| `S_resolve_recent_dependency_prs` | `T_cache_set` | Skill `resolve-recent-dependency-prs` uses `cache_set` |
-| `S_review_discussion` | `T_cache_get` | Skill `review-discussion` uses `cache_get` |
-| `S_review_discussion` | `T_cache_set` | Skill `review-discussion` uses `cache_set` |
-| `S_skill_creator` | `T_cache_get` | Skill `skill-creator` uses `cache_get` |
-| `S_skill_creator` | `T_cache_set` | Skill `skill-creator` uses `cache_set` |
-| `S_skill_review` | `T_cache_get` | Skill `skill-review` uses `cache_get` |
-| `S_skill_review` | `T_cache_set` | Skill `skill-review` uses `cache_set` |
-| `S_step_gate` | `T_cache_get` | Skill `step-gate` uses `cache_get` |
-| `S_step_gate` | `T_cache_set` | Skill `step-gate` uses `cache_set` |
+| `resolve-dependency-prs` | `cache_delete` | Skill `resolve-dependency-prs` uses `cache_delete` |
+| `resolve-dependency-prs` | `cache_exist` | Skill `resolve-dependency-prs` uses `cache_exist` |
+| `resolve-dependency-prs` | `cache_get` | Skill `resolve-dependency-prs` uses `cache_get` |
+| `resolve-dependency-prs` | `cache_purge` | Skill `resolve-dependency-prs` uses `cache_purge` |
+| `resolve-dependency-prs` | `cache_search` | Skill `resolve-dependency-prs` uses `cache_search` |
+| `resolve-dependency-prs` | `cache_set` | Skill `resolve-dependency-prs` uses `cache_set` |
+| `resolve-dependency-prs` | `cache_version` | Skill `resolve-dependency-prs` uses `cache_version` |
+| `resolve-recent-dependency-prs` | `cache_get` | Skill `resolve-recent-dependency-prs` uses `cache_get` |
+| `resolve-recent-dependency-prs` | `cache_set` | Skill `resolve-recent-dependency-prs` uses `cache_set` |
+| `review-discussion` | `cache_get` | Skill `review-discussion` uses `cache_get` |
+| `review-discussion` | `cache_set` | Skill `review-discussion` uses `cache_set` |
+| `skill-creator` | `cache_get` | Skill `skill-creator` uses `cache_get` |
+| `skill-creator` | `cache_set` | Skill `skill-creator` uses `cache_set` |
+| `skill-review` | `cache_get` | Skill `skill-review` uses `cache_get` |
+| `skill-review` | `cache_set` | Skill `skill-review` uses `cache_set` |
+| `step-gate` | `cache_get` | Skill `step-gate` uses `cache_get` |
+| `step-gate` | `cache_set` | Skill `step-gate` uses `cache_set` |
 
 </details>
 
@@ -2014,45 +2014,45 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_agent_retrospective` | Skill `agent-retrospective` |
-| `S_agent_skills_setup` | Skill `agent-skills-setup` |
-| `S_cli_command_splitter` | Skill `cli-command-splitter` |
-| `S_code_review` | Skill `code-review` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
-| `S_doc_review` | Skill `doc-review` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_cleanup` | MCP tool / CLI `snippet_cleanup` |
-| `T_snippet_create` | MCP tool / CLI `snippet_create` |
-| `T_snippet_deprecate` | MCP tool / CLI `snippet_deprecate` |
-| `T_snippet_get` | MCP tool / CLI `snippet_get` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
-| `T_snippet_record_invocation` | MCP tool / CLI `snippet_record_invocation` |
+| `agent-retrospective` | Skill `agent-retrospective` |
+| `agent-skills-setup` | Skill `agent-skills-setup` |
+| `cli-command-splitter` | Skill `cli-command-splitter` |
+| `code-review` | Skill `code-review` |
+| `command-snippet` | Skill `command-snippet` |
+| `cross-repo-worktree` | Skill `cross-repo-worktree` |
+| `doc-review` | Skill `doc-review` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_cleanup` | MCP tool / CLI `snippet_cleanup` |
+| `snippet_create` | MCP tool / CLI `snippet_create` |
+| `snippet_deprecate` | MCP tool / CLI `snippet_deprecate` |
+| `snippet_get` | MCP tool / CLI `snippet_get` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
+| `snippet_record_invocation` | MCP tool / CLI `snippet_record_invocation` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_agent_retrospective` | `T_snippet_check_inline` | Skill `agent-retrospective` uses `snippet_check_inline` |
-| `S_agent_retrospective` | `T_snippet_list` | Skill `agent-retrospective` uses `snippet_list` |
-| `S_agent_skills_setup` | `T_snippet_check_inline` | Skill `agent-skills-setup` uses `snippet_check_inline` |
-| `S_agent_skills_setup` | `T_snippet_list` | Skill `agent-skills-setup` uses `snippet_list` |
-| `S_cli_command_splitter` | `T_snippet_create` | Skill `cli-command-splitter` uses `snippet_create` |
-| `S_cli_command_splitter` | `T_snippet_get` | Skill `cli-command-splitter` uses `snippet_get` |
-| `S_cli_command_splitter` | `T_snippet_list` | Skill `cli-command-splitter` uses `snippet_list` |
-| `S_code_review` | `T_snippet_check_inline` | Skill `code-review` uses `snippet_check_inline` |
-| `S_code_review` | `T_snippet_list` | Skill `code-review` uses `snippet_list` |
-| `S_command_snippet` | `T_snippet_check_inline` | Skill `command-snippet` uses `snippet_check_inline` |
-| `S_command_snippet` | `T_snippet_cleanup` | Skill `command-snippet` uses `snippet_cleanup` |
-| `S_command_snippet` | `T_snippet_create` | Skill `command-snippet` uses `snippet_create` |
-| `S_command_snippet` | `T_snippet_deprecate` | Skill `command-snippet` uses `snippet_deprecate` |
-| `S_command_snippet` | `T_snippet_get` | Skill `command-snippet` uses `snippet_get` |
-| `S_command_snippet` | `T_snippet_list` | Skill `command-snippet` uses `snippet_list` |
-| `S_command_snippet` | `T_snippet_record_invocation` | Skill `command-snippet` uses `snippet_record_invocation` |
-| `S_cross_repo_worktree` | `T_snippet_check_inline` | Skill `cross-repo-worktree` uses `snippet_check_inline` |
-| `S_cross_repo_worktree` | `T_snippet_list` | Skill `cross-repo-worktree` uses `snippet_list` |
-| `S_doc_review` | `T_snippet_check_inline` | Skill `doc-review` uses `snippet_check_inline` |
-| `S_doc_review` | `T_snippet_list` | Skill `doc-review` uses `snippet_list` |
+| `agent-retrospective` | `snippet_check_inline` | Skill `agent-retrospective` uses `snippet_check_inline` |
+| `agent-retrospective` | `snippet_list` | Skill `agent-retrospective` uses `snippet_list` |
+| `agent-skills-setup` | `snippet_check_inline` | Skill `agent-skills-setup` uses `snippet_check_inline` |
+| `agent-skills-setup` | `snippet_list` | Skill `agent-skills-setup` uses `snippet_list` |
+| `cli-command-splitter` | `snippet_create` | Skill `cli-command-splitter` uses `snippet_create` |
+| `cli-command-splitter` | `snippet_get` | Skill `cli-command-splitter` uses `snippet_get` |
+| `cli-command-splitter` | `snippet_list` | Skill `cli-command-splitter` uses `snippet_list` |
+| `code-review` | `snippet_check_inline` | Skill `code-review` uses `snippet_check_inline` |
+| `code-review` | `snippet_list` | Skill `code-review` uses `snippet_list` |
+| `command-snippet` | `snippet_check_inline` | Skill `command-snippet` uses `snippet_check_inline` |
+| `command-snippet` | `snippet_cleanup` | Skill `command-snippet` uses `snippet_cleanup` |
+| `command-snippet` | `snippet_create` | Skill `command-snippet` uses `snippet_create` |
+| `command-snippet` | `snippet_deprecate` | Skill `command-snippet` uses `snippet_deprecate` |
+| `command-snippet` | `snippet_get` | Skill `command-snippet` uses `snippet_get` |
+| `command-snippet` | `snippet_list` | Skill `command-snippet` uses `snippet_list` |
+| `command-snippet` | `snippet_record_invocation` | Skill `command-snippet` uses `snippet_record_invocation` |
+| `cross-repo-worktree` | `snippet_check_inline` | Skill `cross-repo-worktree` uses `snippet_check_inline` |
+| `cross-repo-worktree` | `snippet_list` | Skill `cross-repo-worktree` uses `snippet_list` |
+| `doc-review` | `snippet_check_inline` | Skill `doc-review` uses `snippet_check_inline` |
+| `doc-review` | `snippet_list` | Skill `doc-review` uses `snippet_list` |
 
 </details>
 
@@ -2105,43 +2105,43 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_doctor` | Skill `doctor` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_multi_repo_change` | Skill `multi-repo-change` |
-| `S_oss_evaluation` | Skill `oss-evaluation` |
-| `S_partitioned_review` | Skill `partitioned-review` |
-| `S_project_audit` | Skill `project-audit` |
-| `S_project_status` | Skill `project-status` |
-| `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
-| `S_resolve_recent_dependency_prs` | Skill `resolve-recent-dependency-prs` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `doctor` | Skill `doctor` |
+| `evidentiary-inquiry` | Skill `evidentiary-inquiry` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `multi-repo-change` | Skill `multi-repo-change` |
+| `oss-evaluation` | Skill `oss-evaluation` |
+| `partitioned-review` | Skill `partitioned-review` |
+| `project-audit` | Skill `project-audit` |
+| `project-status` | Skill `project-status` |
+| `resolve-dependency-prs` | Skill `resolve-dependency-prs` |
+| `resolve-recent-dependency-prs` | Skill `resolve-recent-dependency-prs` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_doctor` | `T_snippet_check_inline` | Skill `doctor` uses `snippet_check_inline` |
-| `S_doctor` | `T_snippet_list` | Skill `doctor` uses `snippet_list` |
-| `S_evidentiary_inquiry` | `T_snippet_check_inline` | Skill `evidentiary-inquiry` uses `snippet_check_inline` |
-| `S_evidentiary_inquiry` | `T_snippet_list` | Skill `evidentiary-inquiry` uses `snippet_list` |
-| `S_explore_plan_execute` | `T_snippet_check_inline` | Skill `explore-plan-execute` uses `snippet_check_inline` |
-| `S_explore_plan_execute` | `T_snippet_list` | Skill `explore-plan-execute` uses `snippet_list` |
-| `S_multi_repo_change` | `T_snippet_check_inline` | Skill `multi-repo-change` uses `snippet_check_inline` |
-| `S_multi_repo_change` | `T_snippet_list` | Skill `multi-repo-change` uses `snippet_list` |
-| `S_oss_evaluation` | `T_snippet_check_inline` | Skill `oss-evaluation` uses `snippet_check_inline` |
-| `S_oss_evaluation` | `T_snippet_list` | Skill `oss-evaluation` uses `snippet_list` |
-| `S_partitioned_review` | `T_snippet_check_inline` | Skill `partitioned-review` uses `snippet_check_inline` |
-| `S_partitioned_review` | `T_snippet_list` | Skill `partitioned-review` uses `snippet_list` |
-| `S_project_audit` | `T_snippet_check_inline` | Skill `project-audit` uses `snippet_check_inline` |
-| `S_project_audit` | `T_snippet_list` | Skill `project-audit` uses `snippet_list` |
-| `S_project_status` | `T_snippet_check_inline` | Skill `project-status` uses `snippet_check_inline` |
-| `S_project_status` | `T_snippet_list` | Skill `project-status` uses `snippet_list` |
-| `S_resolve_dependency_prs` | `T_snippet_check_inline` | Skill `resolve-dependency-prs` uses `snippet_check_inline` |
-| `S_resolve_dependency_prs` | `T_snippet_list` | Skill `resolve-dependency-prs` uses `snippet_list` |
-| `S_resolve_recent_dependency_prs` | `T_snippet_check_inline` | Skill `resolve-recent-dependency-prs` uses `snippet_check_inline` |
-| `S_resolve_recent_dependency_prs` | `T_snippet_list` | Skill `resolve-recent-dependency-prs` uses `snippet_list` |
+| `doctor` | `snippet_check_inline` | Skill `doctor` uses `snippet_check_inline` |
+| `doctor` | `snippet_list` | Skill `doctor` uses `snippet_list` |
+| `evidentiary-inquiry` | `snippet_check_inline` | Skill `evidentiary-inquiry` uses `snippet_check_inline` |
+| `evidentiary-inquiry` | `snippet_list` | Skill `evidentiary-inquiry` uses `snippet_list` |
+| `explore-plan-execute` | `snippet_check_inline` | Skill `explore-plan-execute` uses `snippet_check_inline` |
+| `explore-plan-execute` | `snippet_list` | Skill `explore-plan-execute` uses `snippet_list` |
+| `multi-repo-change` | `snippet_check_inline` | Skill `multi-repo-change` uses `snippet_check_inline` |
+| `multi-repo-change` | `snippet_list` | Skill `multi-repo-change` uses `snippet_list` |
+| `oss-evaluation` | `snippet_check_inline` | Skill `oss-evaluation` uses `snippet_check_inline` |
+| `oss-evaluation` | `snippet_list` | Skill `oss-evaluation` uses `snippet_list` |
+| `partitioned-review` | `snippet_check_inline` | Skill `partitioned-review` uses `snippet_check_inline` |
+| `partitioned-review` | `snippet_list` | Skill `partitioned-review` uses `snippet_list` |
+| `project-audit` | `snippet_check_inline` | Skill `project-audit` uses `snippet_check_inline` |
+| `project-audit` | `snippet_list` | Skill `project-audit` uses `snippet_list` |
+| `project-status` | `snippet_check_inline` | Skill `project-status` uses `snippet_check_inline` |
+| `project-status` | `snippet_list` | Skill `project-status` uses `snippet_list` |
+| `resolve-dependency-prs` | `snippet_check_inline` | Skill `resolve-dependency-prs` uses `snippet_check_inline` |
+| `resolve-dependency-prs` | `snippet_list` | Skill `resolve-dependency-prs` uses `snippet_list` |
+| `resolve-recent-dependency-prs` | `snippet_check_inline` | Skill `resolve-recent-dependency-prs` uses `snippet_check_inline` |
+| `resolve-recent-dependency-prs` | `snippet_list` | Skill `resolve-recent-dependency-prs` uses `snippet_list` |
 
 </details>
 
@@ -2180,29 +2180,29 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_sandbox_review` | Skill `sandbox-review` |
-| `S_skill_creator` | Skill `skill-creator` |
-| `S_skill_review` | Skill `skill-review` |
-| `S_snippet_review` | Skill `snippet-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `T_snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
-| `T_snippet_create` | MCP tool / CLI `snippet_create` |
-| `T_snippet_list` | MCP tool / CLI `snippet_list` |
+| `sandbox-review` | Skill `sandbox-review` |
+| `skill-creator` | Skill `skill-creator` |
+| `skill-review` | Skill `skill-review` |
+| `snippet-review` | Skill `snippet-review` |
+| `step-gate` | Skill `step-gate` |
+| `snippet_check_inline` | MCP tool / CLI `snippet_check_inline` |
+| `snippet_create` | MCP tool / CLI `snippet_create` |
+| `snippet_list` | MCP tool / CLI `snippet_list` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_sandbox_review` | `T_snippet_check_inline` | Skill `sandbox-review` uses `snippet_check_inline` |
-| `S_sandbox_review` | `T_snippet_list` | Skill `sandbox-review` uses `snippet_list` |
-| `S_skill_creator` | `T_snippet_check_inline` | Skill `skill-creator` uses `snippet_check_inline` |
-| `S_skill_creator` | `T_snippet_list` | Skill `skill-creator` uses `snippet_list` |
-| `S_skill_review` | `T_snippet_check_inline` | Skill `skill-review` uses `snippet_check_inline` |
-| `S_skill_review` | `T_snippet_create` | Skill `skill-review` uses `snippet_create` |
-| `S_skill_review` | `T_snippet_list` | Skill `skill-review` uses `snippet_list` |
-| `S_snippet_review` | `T_snippet_create` | Skill `snippet-review` uses `snippet_create` |
-| `S_step_gate` | `T_snippet_check_inline` | Skill `step-gate` uses `snippet_check_inline` |
-| `S_step_gate` | `T_snippet_list` | Skill `step-gate` uses `snippet_list` |
+| `sandbox-review` | `snippet_check_inline` | Skill `sandbox-review` uses `snippet_check_inline` |
+| `sandbox-review` | `snippet_list` | Skill `sandbox-review` uses `snippet_list` |
+| `skill-creator` | `snippet_check_inline` | Skill `skill-creator` uses `snippet_check_inline` |
+| `skill-creator` | `snippet_list` | Skill `skill-creator` uses `snippet_list` |
+| `skill-review` | `snippet_check_inline` | Skill `skill-review` uses `snippet_check_inline` |
+| `skill-review` | `snippet_create` | Skill `skill-review` uses `snippet_create` |
+| `skill-review` | `snippet_list` | Skill `skill-review` uses `snippet_list` |
+| `snippet-review` | `snippet_create` | Skill `snippet-review` uses `snippet_create` |
+| `step-gate` | `snippet_check_inline` | Skill `step-gate` uses `snippet_check_inline` |
+| `step-gate` | `snippet_list` | Skill `step-gate` uses `snippet_list` |
 
 </details>
 
@@ -2255,37 +2255,37 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_agent_retrospective` | Skill `agent-retrospective` |
-| `S_agent_skills_setup` | Skill `agent-skills-setup` |
-| `S_checkpoint_log` | Skill `checkpoint-log` |
-| `S_command_snippet` | Skill `command-snippet` |
-| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
-| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
-| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
-| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
-| `T_checkpoint_list` | MCP tool / CLI `checkpoint_list` |
-| `T_checkpoint_read` | MCP tool / CLI `checkpoint_read` |
-| `T_checkpoint_resume` | MCP tool / CLI `checkpoint_resume` |
-| `T_checkpoint_set_status` | MCP tool / CLI `checkpoint_set_status` |
-| `T_snippet_audit` | MCP tool / CLI `snippet_audit` |
-| `T_worktree_parse_list` | MCP tool / CLI `worktree_parse_list` |
-| `T_worktree_plan_commands` | MCP tool / CLI `worktree_plan_commands` |
+| `agent-retrospective` | Skill `agent-retrospective` |
+| `agent-skills-setup` | Skill `agent-skills-setup` |
+| `checkpoint-log` | Skill `checkpoint-log` |
+| `command-snippet` | Skill `command-snippet` |
+| `cross-repo-worktree` | Skill `cross-repo-worktree` |
+| `agent-skills-lint` | MCP tool / CLI `agent-skills-lint` |
+| `checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `checkpoint_list` | MCP tool / CLI `checkpoint_list` |
+| `checkpoint_read` | MCP tool / CLI `checkpoint_read` |
+| `checkpoint_resume` | MCP tool / CLI `checkpoint_resume` |
+| `checkpoint_set_status` | MCP tool / CLI `checkpoint_set_status` |
+| `snippet_audit` | MCP tool / CLI `snippet_audit` |
+| `worktree_parse_list` | MCP tool / CLI `worktree_parse_list` |
+| `worktree_plan_commands` | MCP tool / CLI `worktree_plan_commands` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_agent_retrospective` | `T_checkpoint_append` | Skill `agent-retrospective` uses `checkpoint_append` |
-| `S_agent_skills_setup` | `T_agent_skills_lint` | Skill `agent-skills-setup` uses `agent-skills-lint` |
-| `S_checkpoint_log` | `T_checkpoint_append` | Skill `checkpoint-log` uses `checkpoint_append` |
-| `S_checkpoint_log` | `T_checkpoint_init` | Skill `checkpoint-log` uses `checkpoint_init` |
-| `S_checkpoint_log` | `T_checkpoint_list` | Skill `checkpoint-log` uses `checkpoint_list` |
-| `S_checkpoint_log` | `T_checkpoint_read` | Skill `checkpoint-log` uses `checkpoint_read` |
-| `S_checkpoint_log` | `T_checkpoint_resume` | Skill `checkpoint-log` uses `checkpoint_resume` |
-| `S_checkpoint_log` | `T_checkpoint_set_status` | Skill `checkpoint-log` uses `checkpoint_set_status` |
-| `S_command_snippet` | `T_snippet_audit` | Skill `command-snippet` uses `snippet_audit` |
-| `S_cross_repo_worktree` | `T_worktree_parse_list` | Skill `cross-repo-worktree` uses `worktree_parse_list` |
-| `S_cross_repo_worktree` | `T_worktree_plan_commands` | Skill `cross-repo-worktree` uses `worktree_plan_commands` |
+| `agent-retrospective` | `checkpoint_append` | Skill `agent-retrospective` uses `checkpoint_append` |
+| `agent-skills-setup` | `agent-skills-lint` | Skill `agent-skills-setup` uses `agent-skills-lint` |
+| `checkpoint-log` | `checkpoint_append` | Skill `checkpoint-log` uses `checkpoint_append` |
+| `checkpoint-log` | `checkpoint_init` | Skill `checkpoint-log` uses `checkpoint_init` |
+| `checkpoint-log` | `checkpoint_list` | Skill `checkpoint-log` uses `checkpoint_list` |
+| `checkpoint-log` | `checkpoint_read` | Skill `checkpoint-log` uses `checkpoint_read` |
+| `checkpoint-log` | `checkpoint_resume` | Skill `checkpoint-log` uses `checkpoint_resume` |
+| `checkpoint-log` | `checkpoint_set_status` | Skill `checkpoint-log` uses `checkpoint_set_status` |
+| `command-snippet` | `snippet_audit` | Skill `command-snippet` uses `snippet_audit` |
+| `cross-repo-worktree` | `worktree_parse_list` | Skill `cross-repo-worktree` uses `worktree_parse_list` |
+| `cross-repo-worktree` | `worktree_plan_commands` | Skill `cross-repo-worktree` uses `worktree_plan_commands` |
 
 </details>
 
@@ -2337,38 +2337,38 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
-| `S_edit_paced_execution` | Skill `edit-paced-execution` |
-| `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_git_worktree` | Skill `git-worktree` |
-| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
-| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
-| `T_pace_liveness` | MCP tool / CLI `pace_liveness` |
-| `T_pace_reset` | MCP tool / CLI `pace_reset` |
-| `T_pace_start` | MCP tool / CLI `pace_start` |
-| `T_pace_status` | MCP tool / CLI `pace_status` |
-| `T_pace_tick` | MCP tool / CLI `pace_tick` |
-| `T_pace_watch` | MCP tool / CLI `pace_watch` |
-| `T_worktree_parse_list` | MCP tool / CLI `worktree_parse_list` |
-| `T_worktree_plan_commands` | MCP tool / CLI `worktree_plan_commands` |
-| `T_worktree_resolve_path` | MCP tool / CLI `worktree_resolve_path` |
+| `cross-repo-worktree` | Skill `cross-repo-worktree` |
+| `edit-paced-execution` | Skill `edit-paced-execution` |
+| `explore-plan-execute` | Skill `explore-plan-execute` |
+| `git-worktree` | Skill `git-worktree` |
+| `checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `pace_liveness` | MCP tool / CLI `pace_liveness` |
+| `pace_reset` | MCP tool / CLI `pace_reset` |
+| `pace_start` | MCP tool / CLI `pace_start` |
+| `pace_status` | MCP tool / CLI `pace_status` |
+| `pace_tick` | MCP tool / CLI `pace_tick` |
+| `pace_watch` | MCP tool / CLI `pace_watch` |
+| `worktree_parse_list` | MCP tool / CLI `worktree_parse_list` |
+| `worktree_plan_commands` | MCP tool / CLI `worktree_plan_commands` |
+| `worktree_resolve_path` | MCP tool / CLI `worktree_resolve_path` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_cross_repo_worktree` | `T_worktree_resolve_path` | Skill `cross-repo-worktree` uses `worktree_resolve_path` |
-| `S_edit_paced_execution` | `T_pace_liveness` | Skill `edit-paced-execution` uses `pace_liveness` |
-| `S_edit_paced_execution` | `T_pace_reset` | Skill `edit-paced-execution` uses `pace_reset` |
-| `S_edit_paced_execution` | `T_pace_start` | Skill `edit-paced-execution` uses `pace_start` |
-| `S_edit_paced_execution` | `T_pace_status` | Skill `edit-paced-execution` uses `pace_status` |
-| `S_edit_paced_execution` | `T_pace_tick` | Skill `edit-paced-execution` uses `pace_tick` |
-| `S_edit_paced_execution` | `T_pace_watch` | Skill `edit-paced-execution` uses `pace_watch` |
-| `S_explore_plan_execute` | `T_checkpoint_append` | Skill `explore-plan-execute` uses `checkpoint_append` |
-| `S_explore_plan_execute` | `T_checkpoint_init` | Skill `explore-plan-execute` uses `checkpoint_init` |
-| `S_git_worktree` | `T_worktree_parse_list` | Skill `git-worktree` uses `worktree_parse_list` |
-| `S_git_worktree` | `T_worktree_plan_commands` | Skill `git-worktree` uses `worktree_plan_commands` |
-| `S_git_worktree` | `T_worktree_resolve_path` | Skill `git-worktree` uses `worktree_resolve_path` |
+| `cross-repo-worktree` | `worktree_resolve_path` | Skill `cross-repo-worktree` uses `worktree_resolve_path` |
+| `edit-paced-execution` | `pace_liveness` | Skill `edit-paced-execution` uses `pace_liveness` |
+| `edit-paced-execution` | `pace_reset` | Skill `edit-paced-execution` uses `pace_reset` |
+| `edit-paced-execution` | `pace_start` | Skill `edit-paced-execution` uses `pace_start` |
+| `edit-paced-execution` | `pace_status` | Skill `edit-paced-execution` uses `pace_status` |
+| `edit-paced-execution` | `pace_tick` | Skill `edit-paced-execution` uses `pace_tick` |
+| `edit-paced-execution` | `pace_watch` | Skill `edit-paced-execution` uses `pace_watch` |
+| `explore-plan-execute` | `checkpoint_append` | Skill `explore-plan-execute` uses `checkpoint_append` |
+| `explore-plan-execute` | `checkpoint_init` | Skill `explore-plan-execute` uses `checkpoint_init` |
+| `git-worktree` | `worktree_parse_list` | Skill `git-worktree` uses `worktree_parse_list` |
+| `git-worktree` | `worktree_plan_commands` | Skill `git-worktree` uses `worktree_plan_commands` |
+| `git-worktree` | `worktree_resolve_path` | Skill `git-worktree` uses `worktree_resolve_path` |
 
 </details>
 
@@ -2421,36 +2421,36 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_skill_review` | Skill `skill-review` |
-| `S_snippet_review` | Skill `snippet-review` |
-| `S_step_gate` | Skill `step-gate` |
-| `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
-| `T_agent_skills_lint` | MCP tool / CLI `agent-skills-lint` |
-| `T_checkpoint_append` | MCP tool / CLI `checkpoint_append` |
-| `T_checkpoint_init` | MCP tool / CLI `checkpoint_init` |
-| `T_dag_create` | MCP tool / CLI `dag_create` |
-| `T_dag_delete` | MCP tool / CLI `dag_delete` |
-| `T_dag_list` | MCP tool / CLI `dag_list` |
-| `T_dag_next` | MCP tool / CLI `dag_next` |
-| `T_dag_render` | MCP tool / CLI `dag_render` |
-| `T_dag_status` | MCP tool / CLI `dag_status` |
-| `T_dag_transition` | MCP tool / CLI `dag_transition` |
-| `T_snippet_audit` | MCP tool / CLI `snippet_audit` |
+| `skill-review` | Skill `skill-review` |
+| `snippet-review` | Skill `snippet-review` |
+| `step-gate` | Skill `step-gate` |
+| `task-dependency-pipeline` | Skill `task-dependency-pipeline` |
+| `agent-skills-lint` | MCP tool / CLI `agent-skills-lint` |
+| `checkpoint_append` | MCP tool / CLI `checkpoint_append` |
+| `checkpoint_init` | MCP tool / CLI `checkpoint_init` |
+| `dag_create` | MCP tool / CLI `dag_create` |
+| `dag_delete` | MCP tool / CLI `dag_delete` |
+| `dag_list` | MCP tool / CLI `dag_list` |
+| `dag_next` | MCP tool / CLI `dag_next` |
+| `dag_render` | MCP tool / CLI `dag_render` |
+| `dag_status` | MCP tool / CLI `dag_status` |
+| `dag_transition` | MCP tool / CLI `dag_transition` |
+| `snippet_audit` | MCP tool / CLI `snippet_audit` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_skill_review` | `T_agent_skills_lint` | Skill `skill-review` uses `agent-skills-lint` |
-| `S_snippet_review` | `T_snippet_audit` | Skill `snippet-review` uses `snippet_audit` |
-| `S_step_gate` | `T_checkpoint_append` | Skill `step-gate` uses `checkpoint_append` |
-| `S_step_gate` | `T_checkpoint_init` | Skill `step-gate` uses `checkpoint_init` |
-| `S_task_dependency_pipeline` | `T_dag_create` | Skill `task-dependency-pipeline` uses `dag_create` |
-| `S_task_dependency_pipeline` | `T_dag_delete` | Skill `task-dependency-pipeline` uses `dag_delete` |
-| `S_task_dependency_pipeline` | `T_dag_list` | Skill `task-dependency-pipeline` uses `dag_list` |
-| `S_task_dependency_pipeline` | `T_dag_next` | Skill `task-dependency-pipeline` uses `dag_next` |
-| `S_task_dependency_pipeline` | `T_dag_render` | Skill `task-dependency-pipeline` uses `dag_render` |
-| `S_task_dependency_pipeline` | `T_dag_status` | Skill `task-dependency-pipeline` uses `dag_status` |
-| `S_task_dependency_pipeline` | `T_dag_transition` | Skill `task-dependency-pipeline` uses `dag_transition` |
+| `skill-review` | `agent-skills-lint` | Skill `skill-review` uses `agent-skills-lint` |
+| `snippet-review` | `snippet_audit` | Skill `snippet-review` uses `snippet_audit` |
+| `step-gate` | `checkpoint_append` | Skill `step-gate` uses `checkpoint_append` |
+| `step-gate` | `checkpoint_init` | Skill `step-gate` uses `checkpoint_init` |
+| `task-dependency-pipeline` | `dag_create` | Skill `task-dependency-pipeline` uses `dag_create` |
+| `task-dependency-pipeline` | `dag_delete` | Skill `task-dependency-pipeline` uses `dag_delete` |
+| `task-dependency-pipeline` | `dag_list` | Skill `task-dependency-pipeline` uses `dag_list` |
+| `task-dependency-pipeline` | `dag_next` | Skill `task-dependency-pipeline` uses `dag_next` |
+| `task-dependency-pipeline` | `dag_render` | Skill `task-dependency-pipeline` uses `dag_render` |
+| `task-dependency-pipeline` | `dag_status` | Skill `task-dependency-pipeline` uses `dag_status` |
+| `task-dependency-pipeline` | `dag_transition` | Skill `task-dependency-pipeline` uses `dag_transition` |
 
 </details>

@@ -71,19 +71,20 @@ func featureClassName(name string) string {
 }
 
 type categoryVisual struct {
-	SubgraphID string
-	Title      string
-	NodeID     string
-	NodeTitle  string
+	SubgraphID  string
+	Title       string
+	Description string
+	NodeID      string
+	NodeTitle   string
 }
 
 var categoryVisuals = map[string]categoryVisual{
-	"Dispatch & Routing":          {SubgraphID: "Dispatch", Title: "1. Dispatch & Routing", NodeID: "SR", NodeTitle: "skill-router"},
-	"Planning & Isolation":        {SubgraphID: "Planning", Title: "2. Planning & Isolation", NodeID: "PLAN", NodeTitle: "Planning & Scheduling"},
-	"Execution & Pacing":          {SubgraphID: "Execution", Title: "3. Execution, Pacing & Presentation", NodeID: "EXEC", NodeTitle: "Setup, Gating & Execution"},
-	"Audit & Inquiry (Read-Only)": {SubgraphID: "Audit", Title: "4. Audit & Inquiry (Read-Only)", NodeID: "AUD", NodeTitle: "Audit & Diagnostics"},
-	"Remediation & PR Lifecycle":  {SubgraphID: "Remediation", Title: "5. Remediation & PR Lifecycle", NodeID: "REM", NodeTitle: "Code & Doc Authoring"},
-	"Meta & Lifecycle":            {SubgraphID: "Meta", Title: "6. Meta & Lifecycle", NodeID: "META", NodeTitle: "Skill Development"},
+	"Dispatch & Routing":          {SubgraphID: "Dispatch", Title: "1. Dispatch & Routing", Description: "Entry-point routing and skill pipeline proposal layer.", NodeID: "SR", NodeTitle: "skill-router"},
+	"Planning & Isolation":        {SubgraphID: "Planning", Title: "2. Planning & Isolation", Description: "Task decomposition, worktree isolation, and scheduling layer.", NodeID: "PLAN", NodeTitle: "Planning & Scheduling"},
+	"Execution & Pacing":          {SubgraphID: "Execution", Title: "3. Execution, Pacing & Presentation", Description: "Session setup, step gating, pacing, and command execution layer.", NodeID: "EXEC", NodeTitle: "Setup, Gating & Execution"},
+	"Audit & Inquiry (Read-Only)": {SubgraphID: "Audit", Title: "4. Audit & Inquiry (Read-Only)", Description: "Read-only diagnostics, inquiries, and review layer.", NodeID: "AUD", NodeTitle: "Audit & Diagnostics"},
+	"Remediation & PR Lifecycle":  {SubgraphID: "Remediation", Title: "5. Remediation & PR Lifecycle", Description: "Code/doc authoring, remediation, and PR lifecycle layer.", NodeID: "REM", NodeTitle: "Code & Doc Authoring"},
+	"Meta & Lifecycle":            {SubgraphID: "Meta", Title: "6. Meta & Lifecycle", Description: "Skill authoring, auditing, modernization, and retrospective layer.", NodeID: "META", NodeTitle: "Skill Development"},
 }
 
 var categoryHandoffs = []struct {
@@ -112,10 +113,11 @@ func RenderCategoryOverview(categories []CategoryGroup) string {
 		vis, ok := categoryVisuals[cat.Name]
 		if !ok {
 			vis = categoryVisual{
-				SubgraphID: nodeID("Cat", cat.Name),
-				Title:      fmt.Sprintf("%d. %s", i+1, cat.Name),
-				NodeID:     nodeID("N", cat.Name),
-				NodeTitle:  cat.Name,
+				SubgraphID:  nodeID("Cat", cat.Name),
+				Title:       fmt.Sprintf("%d. %s", i+1, cat.Name),
+				Description: fmt.Sprintf("Category container for %s.", cat.Name),
+				NodeID:      nodeID("N", cat.Name),
+				NodeTitle:   cat.Name,
 			}
 		}
 		desc := fmt.Sprintf("Skills: %s", strings.Join(cat.Skills, ", "))
@@ -128,9 +130,10 @@ func RenderCategoryOverview(categories []CategoryGroup) string {
 			Description: desc,
 		})
 		subgroups = append(subgroups, diagram.Subgroup{
-			ID:    vis.SubgraphID,
-			Title: vis.Title,
-			Nodes: []string{vis.NodeID},
+			ID:          vis.SubgraphID,
+			Title:       vis.Title,
+			Description: vis.Description,
+			Nodes:       []string{vis.NodeID},
 		})
 	}
 	present := make(map[string]struct{}, len(subgroups))
