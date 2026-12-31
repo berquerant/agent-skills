@@ -163,6 +163,11 @@ func printInstallResult(out io.Writer, res skillinstall.Result) error {
 			return err
 		}
 	}
+	for _, w := range res.Warnings {
+		if _, err := fmt.Fprintf(out, "warning: %s\n", w); err != nil {
+			return err
+		}
+	}
 	_, err := fmt.Fprintf(
 		out,
 		"%s: %s (created: %d, replaced: %d, preserved: %d)\n",

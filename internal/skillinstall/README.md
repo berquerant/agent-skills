@@ -15,7 +15,7 @@ Installs embedded distributable skills into a user-specified directory with cont
 |---|---|
 | `ActionCreate`, `ActionReplace` | Per-skill plan/install action kinds. |
 | `Options` | Configures `SkillsFS`, `TargetDir`, and `DryRun`. |
-| `Result` / `SkillResult` | Deterministic summary of installed/planned skills and preserved pre-existing entries. |
+| `Result` / `SkillResult` | Deterministic summary of installed/planned skills, preserved pre-existing entries, and non-fatal warnings (e.g. leftover `.tmp-`/`.bak-` entries). |
 | `ListSkills(skillsFS)` | Returns sorted skill names containing `SKILL.md`. |
 | `Install(opts)` | Validates boundaries, previews or atomically deploys all skills, and leaves unbundled entries untouched. |
 | `RewriteLintCommand(content)` | Rewrites `agent-skills-lint` references and container-image phrasing for the unified CLI in Markdown text. |
@@ -27,6 +27,7 @@ Installs embedded distributable skills into a user-specified directory with cont
 - **Symlink safety**: Refuses to replace existing symlinks or non-directory entries matching a bundled skill name so external targets are never traversed or deleted.
 - **Atomic stage-and-swap**: Stages each skill into a UUIDv7-named temporary sibling inside `os.Root`, swaps existing directories through a backup name, rolls back on rename failure (surfacing the backup name if rollback itself fails), and deletes the backup only after the swap succeeds.
 - **Script permissions**: Writes files under `<skill>/scripts/` with mode `0755` because Go `embed.FS` does not preserve Unix execute bits.
+- **Leftover reporting**: Detects pre-existing `.tmp-agent-skills-*` and `.bak-agent-skills-*` entries and reports them via `Result.Warnings` without auto-deleting them, avoiding races with concurrent installs.
 - **Unbundled preservation**: Leaves pre-existing directories not present in `SkillsFS` untouched (matching `gh skill` behavior).
 
 ## File Layout
@@ -38,7 +39,8 @@ Installs embedded distributable skills into a user-specified directory with cont
 | [`rewrite.go`](rewrite.go) | Markdown rewrite from `agent-skills-lint` to `agent-skills lint`. |
 | [`prompt.go`](prompt.go) | Embedded accessor for the canonical agent startup prompt. |
 | [`startup_prompt.txt`](startup_prompt.txt) | Single-source-of-truth startup directive text. |
-| [`install_test.go`](install_test.go) | Table-driven tests for create, replace, preserve, dry-run, symlink/path rejection, script permissions, and embedded round-trip linting. |
+| [`install_test.go`](install_test.go) | Table-driven tests for create, replace, preserve, leftover warnings, dry-run, symlink/path rejection, script permissions, and embedded round-trip linting. |
+| [`deploy_test.go`](deploy_test.go) | White-box unit tests for stage cleanup, rename failure, rollback, and backup-removal failure paths. |
 | [`rewrite_test.go`](rewrite_test.go) | Unit tests for ordered lint-command rewriting. |
 | [`prompt_test.go`](prompt_test.go) | Drift check ensuring `startup_prompt.txt` matches `README.md`. |
 

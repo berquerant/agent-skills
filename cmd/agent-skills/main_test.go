@@ -171,12 +171,14 @@ func TestInstallAndLintSubcommands(t *testing.T) {
 	_, statErr := os.Stat(target)
 	assert.True(t, os.IsNotExist(statErr))
 
+	require.NoError(t, os.MkdirAll(filepath.Join(target, ".tmp-agent-skills-leftover"), 0o750))
 	var installOut bytes.Buffer
 	require.NoError(t, run(t.Context(), runOptions{
 		args:   []string{"install", target},
 		out:    &installOut,
 		errOut: &bytes.Buffer{},
 	}))
+	assert.Contains(t, installOut.String(), "warning: leftover temporary or backup entry \".tmp-agent-skills-leftover\"")
 	assert.Contains(t, installOut.String(), "installed:")
 
 	var lintOut bytes.Buffer

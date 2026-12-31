@@ -83,13 +83,18 @@ func TestInstallCreateReplaceAndPreserve(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotZero(t, scriptInfo.Mode()&0o100, "scripts/ files must be executable")
 
-	// Add stale file inside alpha and an unbundled deprecated skill.
+	// Add stale file inside alpha, an unbundled deprecated skill, and leftover staging/backup dirs.
 	stalePath := filepath.Join(target, "alpha", "stale.md")
 	require.NoError(t, os.WriteFile(stalePath, []byte("old"), 0o600))
 	deprecatedDir := filepath.Join(target, "deprecated-skill")
 	require.NoError(t, os.MkdirAll(deprecatedDir, 0o750))
+	leftoverTmp := filepath.Join(target, ".tmp-agent-skills-alpha-stale")
+	leftoverBak := filepath.Join(target, ".bak-agent-skills-beta-stale")
+	require.NoError(t, os.MkdirAll(leftoverTmp, 0o750))
+	require.NoError(t, os.MkdirAll(leftoverBak, 0o750))
 
-	// Re-install replaces alpha cleanly (removing stale.md) while preserving deprecated-skill.
+	// Re-install replaces alpha cleanly (removing stale.md), preserves deprecated-skill,
+	// and reports leftover staging/backup entries without deleting them.
 	res2, err := skillinstall.Install(skillinstall.Options{
 		SkillsFS:  efs,
 		TargetDir: target,
@@ -100,11 +105,18 @@ func TestInstallCreateReplaceAndPreserve(t *testing.T) {
 		{Name: "beta", Action: skillinstall.ActionReplace},
 	}, res2.Skills)
 	assert.Equal(t, []string{"deprecated-skill"}, res2.Preserved)
+	require.Len(t, res2.Warnings, 2)
+	assert.Contains(t, res2.Warnings[0], ".bak-agent-skills-beta-stale")
+	assert.Contains(t, res2.Warnings[1], ".tmp-agent-skills-alpha-stale")
 
 	_, staleErr := os.Stat(stalePath)
 	assert.True(t, os.IsNotExist(staleErr), "replaced skill directory must not keep stale files")
 	_, depErr := os.Stat(deprecatedDir)
 	require.NoError(t, depErr, "unbundled skill directories must be preserved")
+	_, tmpErr := os.Stat(leftoverTmp)
+	require.NoError(t, tmpErr, "leftover staging dir must not be auto-deleted without locking")
+	_, bakErr := os.Stat(leftoverBak)
+	require.NoError(t, bakErr, "leftover backup dir must not be auto-deleted without locking")
 }
 
 func TestInstallRejectsUnsafeTargets(t *testing.T) {

@@ -27,7 +27,9 @@ func TestCompileGuardRulesValidation(t *testing.T) {
 			DynamicCommandRules: dynamicCommandRulesConfig{
 				TransparentWrappers: map[string][]string{"sudo": {"-u"}},
 				MultiSubcommandCLIs: map[string]multiSubcommandCLIConfig{"git": {ValueFlags: []string{"-C"}}},
-				InlineInterpreters:  []string{"bash"},
+				InlineInterpreters: map[string]inlineInterpreterConfig{
+					"bash": {ShortFlags: []string{"c"}, AllowDoubleDashAfterFlag: true, MatchShortAnywhere: true},
+				},
 			},
 		}
 	}
@@ -61,6 +63,32 @@ func TestCompileGuardRulesValidation(t *testing.T) {
 			name:    "empty secret_value_patterns reason",
 			mutate:  func(c *rulesConfig) { c.SecretValuePatterns[0].Reason = "" },
 			wantErr: "secret_value_patterns[0] (Demo Token): reason",
+		},
+		{
+			name:    "empty inline_interpreters map",
+			mutate:  func(c *rulesConfig) { c.DynamicCommandRules.InlineInterpreters = nil },
+			wantErr: "dynamic_command_rules.inline_interpreters must not be empty",
+		},
+		{
+			name: "inline_interpreters entry with no flags",
+			mutate: func(c *rulesConfig) {
+				c.DynamicCommandRules.InlineInterpreters["node"] = inlineInterpreterConfig{}
+			},
+			wantErr: "must define at least one short or long flag",
+		},
+		{
+			name: "inline_interpreters invalid short flag",
+			mutate: func(c *rulesConfig) {
+				c.DynamicCommandRules.InlineInterpreters["bash"] = inlineInterpreterConfig{ShortFlags: []string{"-c"}}
+			},
+			wantErr: "must be a single flag character",
+		},
+		{
+			name: "inline_interpreters invalid long flag",
+			mutate: func(c *rulesConfig) {
+				c.DynamicCommandRules.InlineInterpreters["node"] = inlineInterpreterConfig{LongFlags: []string{"eval"}}
+			},
+			wantErr: "must start with '--'",
 		},
 	}
 

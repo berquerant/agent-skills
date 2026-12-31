@@ -3,7 +3,6 @@ package snippet
 import (
 	"fmt"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"github.com/berquerant/agent-skills/internal/guard"
@@ -213,61 +212,117 @@ func isCommandLookupFlag(opt string) bool {
 	return strings.ContainsAny(opt[1:], "vV")
 }
 
-func isShellInterpreter(cmdName string) bool {
-	switch cmdName {
-	case "sh", "bash", "zsh", "mksh", "dash", "ksh", "ash":
-		return true
-	default:
-		return false
-	}
+// shortFlagTokenBytes is the byte length of a single-letter short flag token (e.g. "-c", "-e").
+const shortFlagTokenBytes = 2
+
+// longExecMatch captures a matched long inline-execution flag and an optional '=' value.
+type longExecMatch struct {
+	flagName  string
+	inlineVal string
+	hasInline bool
 }
 
-func isInlineExecFlag(cmdName, opt string) bool {
-	if opt == "-c" || opt == "-e" {
-		return true
+// inlinePayloadMatch captures a matched inline-execution flag, its script argument,
+// and the last argument index consumed from the call's argument slice.
+type inlinePayloadMatch struct {
+	flagName string
+	payload  syntaxtree.ArgInfo
+	nextIdx  int
+}
+
+func isShortFlagToken(opt string) bool {
+	return strings.HasPrefix(opt, "-") && !strings.HasPrefix(opt, "--") && len(opt) >= shortFlagTokenBytes
+}
+
+func matchLongExecFlag(spec guard.InlineInterpreterSpec, flag string) (longExecMatch, bool) {
+	if !strings.HasPrefix(flag, "--") || spec.LongFlags.Len() == 0 {
+		return longExecMatch{}, false
 	}
-	if !strings.HasPrefix(opt, "-") || strings.HasPrefix(opt, "--") || len(opt) < 2 {
+	if spec.LongFlags.Has(flag) {
+		return longExecMatch{flagName: flag}, true
+	}
+	if eqIdx := strings.IndexByte(flag, '='); eqIdx > 0 {
+		name := flag[:eqIdx]
+		if spec.LongFlags.Has(name) {
+			return longExecMatch{flagName: name, inlineVal: flag[eqIdx+1:], hasInline: true}, true
+		}
+	}
+	return longExecMatch{}, false
+}
+
+func matchShortExecFlag(spec guard.InlineInterpreterSpec, opt string) bool {
+	if !isShortFlagToken(opt) {
 		return false
 	}
-	if isShellInterpreter(cmdName) {
-		return strings.ContainsRune(opt[1:], 'c')
+	if spec.MatchShortAnywhere {
+		for _, r := range opt[1:] {
+			if spec.ShortFlags.Has(string(r)) {
+				return true
+			}
+		}
+		return false
 	}
-	last := opt[len(opt)-1]
-	return last == 'c' || last == 'e'
+	return spec.ShortFlags.Has(opt[len(opt)-1:])
 }
 
 func (c *treeCollector) checkInlineInterpreter(cmdName string, cmdIdx int, args []syntaxtree.ArgInfo, line int) {
-	if !slices.Contains(guard.DynamicCommandRules.InlineInterpreters, cmdName) {
+	spec, ok := guard.DynamicCommandRules.InlineInterpreters[cmdName]
+	if !ok {
 		return
 	}
-	shell := isShellInterpreter(cmdName)
 	for i := cmdIdx + 1; i < len(args); i++ {
-		flag := args[i].Value
-		if flag == "--" {
+		if args[i].Value == "--" {
 			return
 		}
-		if !shell && (strings.HasPrefix(flag, "-c") || strings.HasPrefix(flag, "-e")) && len(flag) > 2 {
-			payload := syntaxtree.ArgInfo{Value: flag[2:], IsDynamic: args[i].IsDynamic}
-			if c.recordInlinePayload(cmdName, flag[:2], payload, line) {
-				return
-			}
+		match, matched := matchInlinePayload(spec, args, i)
+		if !matched {
 			continue
 		}
-		if !isInlineExecFlag(cmdName, flag) {
-			continue
-		}
-		payloadIdx := i + 1
-		if shell && payloadIdx < len(args) && args[payloadIdx].Value == "--" {
-			payloadIdx++
-		}
-		if payloadIdx >= len(args) {
-			continue
-		}
-		if c.recordInlinePayload(cmdName, flag, args[payloadIdx], line) {
+		if c.recordInlinePayload(cmdName, match.flagName, match.payload, line) {
 			return
 		}
-		i = payloadIdx
+		i = match.nextIdx
 	}
+}
+
+func matchInlinePayload(spec guard.InlineInterpreterSpec, args []syntaxtree.ArgInfo, idx int) (inlinePayloadMatch, bool) {
+	flag := args[idx].Value
+	if m, matched := matchLongExecFlag(spec, flag); matched {
+		if m.hasInline {
+			return inlinePayloadMatch{
+				flagName: m.flagName,
+				payload:  syntaxtree.ArgInfo{Value: m.inlineVal, IsDynamic: args[idx].IsDynamic},
+				nextIdx:  idx,
+			}, true
+		}
+		if idx+1 < len(args) {
+			return inlinePayloadMatch{flagName: m.flagName, payload: args[idx+1], nextIdx: idx + 1}, true
+		}
+		return inlinePayloadMatch{}, false
+	}
+	if spec.AllowAttached && isAttachedShortExecFlag(spec, flag) {
+		return inlinePayloadMatch{
+			flagName: flag[:shortFlagTokenBytes],
+			payload:  syntaxtree.ArgInfo{Value: flag[shortFlagTokenBytes:], IsDynamic: args[idx].IsDynamic},
+			nextIdx:  idx,
+		}, true
+	}
+	if !matchShortExecFlag(spec, flag) {
+		return inlinePayloadMatch{}, false
+	}
+	payloadIdx := idx + 1
+	if spec.AllowDoubleDashAfterFlag && payloadIdx < len(args) && args[payloadIdx].Value == "--" {
+		payloadIdx++
+	}
+	if payloadIdx >= len(args) {
+		return inlinePayloadMatch{}, false
+	}
+	return inlinePayloadMatch{flagName: flag, payload: args[payloadIdx], nextIdx: payloadIdx}, true
+}
+
+func isAttachedShortExecFlag(spec guard.InlineInterpreterSpec, flag string) bool {
+	// Require at least one payload byte immediately following the "-<flag>" prefix.
+	return isShortFlagToken(flag) && len(flag) > shortFlagTokenBytes && spec.ShortFlags.Has(flag[1:shortFlagTokenBytes])
 }
 
 func (c *treeCollector) recordInlinePayload(cmdName, flag string, payloadArg syntaxtree.ArgInfo, line int) bool {

@@ -261,6 +261,39 @@
         "value_flags": []
       }
     },
-    "inline_interpreters": ["python", "python3", "node", "ruby", "bash", "sh", "zsh"]
+    "inline_interpreters": {
+      "python": {
+        "short_flags": ["c"],
+        "allow_attached": true
+      },
+      "python3": {
+        "short_flags": ["c"],
+        "allow_attached": true
+      },
+      "node": {
+        "short_flags": ["e", "p"],
+        "long_flags": ["--eval", "--print"],
+        "match_short_anywhere": true
+      },
+      "ruby": {
+        "short_flags": ["e"],
+        "allow_attached": true
+      },
+      "bash": {
+        "short_flags": ["c"],
+        "allow_double_dash_after_flag": true,
+        "match_short_anywhere": true
+      },
+      "sh": {
+        "short_flags": ["c"],
+        "allow_double_dash_after_flag": true,
+        "match_short_anywhere": true
+      },
+      "zsh": {
+        "short_flags": ["c"],
+        "allow_double_dash_after_flag": true,
+        "match_short_anywhere": true
+      }
+    }
   }
 }
