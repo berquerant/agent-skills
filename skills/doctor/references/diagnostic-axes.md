@@ -57,9 +57,9 @@ Use this table in Step 4 to assign an owner skill to each plan item.
 | Finding type | Owner skill | Notes |
 |---|---|---|
 | Documentation and comment gaps or quality (A) | `doc-refactor` | Pure documentation and comments, no code change. Use `comprehensive` mode when new comments are needed. |
-| Structural problems and debt (B) | `refactor` | Behavior-preserving. |
-| Latent bugs (C) | `explore-plan-execute` | Fixes change behavior, which `refactor` never does. Plan the fix and its test first. Any behavior-preserving cleanup afterward goes to `refactor`. |
-| Security issues (D) | `explore-plan-execute` | Treat critical items as P0. Use `step-gate` when the fix is high-risk or spans several steps. Behavior-preserving cleanup afterward goes to `refactor`. |
+| Structural problems and debt (B) | `code-refactor` | Behavior-preserving. |
+| Latent bugs (C) | `explore-plan-execute` | Fixes change behavior, which `code-refactor` never does. Plan the fix and its test first. Any behavior-preserving cleanup afterward goes to `code-refactor`. |
+| Security issues (D) | `explore-plan-execute` | Treat critical items as P0. Use `step-gate` when the fix is high-risk or spans several steps. Behavior-preserving cleanup afterward goes to `code-refactor`. |
 | Multiple findings across priorities/axes | `review-remediation` | Phased remediation with per-phase convergence and a final holistic review. |
 | Several dependent items, or high-risk changes | `step-gate` | One approved step at a time. |
 | Fixes that need a design | `explore-plan-execute` | Full implementation plan first. |

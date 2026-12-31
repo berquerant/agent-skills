@@ -62,8 +62,8 @@ Use the following loop whenever new credential formats, tool configs, or false p
 2. **Add Tests**: Add synthetic positive and negative cases to [`internal/guard/guard_test.go`](../internal/guard/guard_test.go).
 3. **Verify**:
    ```bash
-   mise run mcp:test
-   mise run mcp:lint
+   mise run go:test
+   mise run go:lint
    ```
    Package initialization validates JSON structure and compiles every regex; any invalid pattern fails tests immediately.
 4. **Review & Commit**: Confirm no real secrets or personal paths appear in the diff and commit with Conventional Commits (e.g., `fix(mcp): add <provider> credential rule to guard rules.json`).

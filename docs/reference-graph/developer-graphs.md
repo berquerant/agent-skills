@@ -13,13 +13,13 @@ See [developer-impact.md](developer-impact.md) for complete reverse impact table
 flowchart LR
     subgraph RefSkills ["Referenced Skills"]
         S_checkpoint_log["checkpoint-log"]
+        S_code_refactor["code-refactor"]
         S_code_review["code-review"]
         S_command_snippet["command-snippet"]
         S_doc_refactor["doc-refactor"]
         S_doc_review["doc-review"]
         S_doctor["doctor"]
         S_project_audit["project-audit"]
-        S_refactor["refactor"]
         S_review_remediation["review-remediation"]
         S_skill_review["skill-review"]
         S_step_gate["step-gate"]
@@ -33,13 +33,13 @@ flowchart LR
         T_agent_skills_lint(["agent-skills-lint"])
     end
     S_repo_health_audit --> S_checkpoint_log
+    S_repo_health_audit --> S_code_refactor
     S_repo_health_audit --> S_code_review
     S_repo_health_audit --> S_command_snippet
     S_repo_health_audit --> S_doc_refactor
     S_repo_health_audit --> S_doc_review
     S_repo_health_audit --> S_doctor
     S_repo_health_audit --> S_project_audit
-    S_repo_health_audit --> S_refactor
     S_repo_health_audit --> S_review_remediation
     S_repo_health_audit --> S_skill_modernize
     S_repo_health_audit --> S_skill_review
@@ -56,13 +56,13 @@ flowchart LR
 | Node | Description |
 | --- | --- |
 | `S_checkpoint_log` | Skill `checkpoint-log` |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_code_review` | Skill `code-review` |
 | `S_command_snippet` | Skill `command-snippet` |
 | `S_doc_refactor` | Skill `doc-refactor` |
 | `S_doc_review` | Skill `doc-review` |
 | `S_doctor` | Skill `doctor` |
 | `S_project_audit` | Skill `project-audit` |
-| `S_refactor` | Skill `refactor` |
 | `S_review_remediation` | Skill `review-remediation` |
 | `S_skill_review` | Skill `skill-review` |
 | `S_step_gate` | Skill `step-gate` |
@@ -76,13 +76,13 @@ flowchart LR
 | Source | Destination | Description |
 | --- | --- | --- |
 | `S_repo_health_audit` | `S_checkpoint_log` | Repo-local skill `repo-health-audit` references `checkpoint-log` |
+| `S_repo_health_audit` | `S_code_refactor` | Repo-local skill `repo-health-audit` references `code-refactor` |
 | `S_repo_health_audit` | `S_code_review` | Repo-local skill `repo-health-audit` references `code-review` |
 | `S_repo_health_audit` | `S_command_snippet` | Repo-local skill `repo-health-audit` references `command-snippet` |
 | `S_repo_health_audit` | `S_doc_refactor` | Repo-local skill `repo-health-audit` references `doc-refactor` |
 | `S_repo_health_audit` | `S_doc_review` | Repo-local skill `repo-health-audit` references `doc-review` |
 | `S_repo_health_audit` | `S_doctor` | Repo-local skill `repo-health-audit` references `doctor` |
 | `S_repo_health_audit` | `S_project_audit` | Repo-local skill `repo-health-audit` references `project-audit` |
-| `S_repo_health_audit` | `S_refactor` | Repo-local skill `repo-health-audit` references `refactor` |
 | `S_repo_health_audit` | `S_review_remediation` | Repo-local skill `repo-health-audit` references `review-remediation` |
 | `S_repo_health_audit` | `S_skill_modernize` | Repo-local skill `repo-health-audit` references `skill-modernize` |
 | `S_repo_health_audit` | `S_skill_review` | Repo-local skill `repo-health-audit` references `skill-review` |
@@ -99,12 +99,12 @@ flowchart LR
     subgraph RefSkills ["Referenced Skills"]
         S_change_message["change-message"]
         S_checkpoint_log["checkpoint-log"]
+        S_code_refactor["code-refactor"]
         S_code_review["code-review"]
         S_command_snippet["command-snippet"]
         S_doc_refactor["doc-refactor"]
         S_edit_paced_execution["edit-paced-execution"]
         S_evidentiary_inquiry["evidentiary-inquiry"]
-        S_refactor["refactor"]
         S_skill_creator["skill-creator"]
     end
     subgraph RepoSkills [".agent/skills/ (Repo-Local)"]
@@ -123,12 +123,12 @@ flowchart LR
     S_repo_health_audit -.-> T_snippet_list
     S_skill_modernize --> S_change_message
     S_skill_modernize --> S_checkpoint_log
+    S_skill_modernize --> S_code_refactor
     S_skill_modernize --> S_code_review
     S_skill_modernize --> S_command_snippet
     S_skill_modernize --> S_doc_refactor
     S_skill_modernize --> S_edit_paced_execution
     S_skill_modernize --> S_evidentiary_inquiry
-    S_skill_modernize --> S_refactor
     S_skill_modernize --> S_skill_creator
 ```
 
@@ -141,12 +141,12 @@ flowchart LR
 | --- | --- |
 | `S_change_message` | Skill `change-message` |
 | `S_checkpoint_log` | Skill `checkpoint-log` |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_code_review` | Skill `code-review` |
 | `S_command_snippet` | Skill `command-snippet` |
 | `S_doc_refactor` | Skill `doc-refactor` |
 | `S_edit_paced_execution` | Skill `edit-paced-execution` |
 | `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_refactor` | Skill `refactor` |
 | `S_skill_creator` | Skill `skill-creator` |
 | `S_repo_health_audit` | Skill `repo-health-audit` |
 | `S_skill_modernize` | Skill `skill-modernize` |
@@ -165,12 +165,12 @@ flowchart LR
 | `S_repo_health_audit` | `T_snippet_list` | Repo-local skill `repo-health-audit` uses `snippet_list` |
 | `S_skill_modernize` | `S_change_message` | Repo-local skill `skill-modernize` references `change-message` |
 | `S_skill_modernize` | `S_checkpoint_log` | Repo-local skill `skill-modernize` references `checkpoint-log` |
+| `S_skill_modernize` | `S_code_refactor` | Repo-local skill `skill-modernize` references `code-refactor` |
 | `S_skill_modernize` | `S_code_review` | Repo-local skill `skill-modernize` references `code-review` |
 | `S_skill_modernize` | `S_command_snippet` | Repo-local skill `skill-modernize` references `command-snippet` |
 | `S_skill_modernize` | `S_doc_refactor` | Repo-local skill `skill-modernize` references `doc-refactor` |
 | `S_skill_modernize` | `S_edit_paced_execution` | Repo-local skill `skill-modernize` references `edit-paced-execution` |
 | `S_skill_modernize` | `S_evidentiary_inquiry` | Repo-local skill `skill-modernize` references `evidentiary-inquiry` |
-| `S_skill_modernize` | `S_refactor` | Repo-local skill `skill-modernize` references `refactor` |
 | `S_skill_modernize` | `S_skill_creator` | Repo-local skill `skill-modernize` references `skill-creator` |
 
 </details>

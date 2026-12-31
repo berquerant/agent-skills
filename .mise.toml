@@ -17,20 +17,20 @@ run = "./bin/lint.sh check"
 
 [tasks.fmt]
 description = "Format shell scripts with shfmt and Go code with go fmt"
-depends = ["mcp:fmt"]
+depends = ["go:fmt"]
 run = "./bin/lint.sh fmt"
 
-[tasks."mcp:fmt"]
+[tasks."go:fmt"]
 description = "Run go fmt on Go packages"
 run = "go fmt ./..."
 
-[tasks."mcp:fmt-check"]
+[tasks."go:fmt-check"]
 description = "Verify Go source files are formatted with gofmt"
 run = "./bin/check-gofmt.sh doc.go skills_embed.go skills_embed_test.go cmd internal e2e"
 
 [tasks.check-skills]
 description = "Run automated quality checks across all skills"
-depends = ["mcp:build"]
+depends = ["go:build"]
 run = "./bin/check-skills.sh --no-build"
 
 [tasks.check-skill-publish]
@@ -41,12 +41,12 @@ run = "gh skill publish --dry-run"
 description = "Verify guideline invariants (AGENTS.md line budget, I4/I5 parity, SHA-pinned reusable workflows)"
 run = "./bin/check-guidelines.sh"
 
-[tasks."mcp:fix"]
+[tasks."go:fix"]
 description = "Run go fix -diff on Go packages"
 run = "go fix -diff ./..."
 
 # Default 'go vet ./...' skips //go:build e2e files; vet ./e2e/... explicitly with -tags=e2e.
-[tasks."mcp:vet"]
+[tasks."go:vet"]
 description = "Run go vet on Go packages"
 run = """
 go vet ./...
@@ -54,45 +54,45 @@ go vet -tags=e2e ./e2e/...
 """
 
 # --build-tags=e2e includes //go:build e2e files in addition to all default (untagged) Go files.
-[tasks."mcp:golangci-lint"]
+[tasks."go:golangci-lint"]
 description = "Run golangci-lint on Go packages"
 run = "golangci-lint run --no-config --build-tags=e2e"
 
 [tasks."mcp:readme-gen"]
 description = "Generate docs/mcp.md from CLI help output"
-depends = ["mcp:build"]
+depends = ["go:build"]
 run = "./bin/mcp-readme.sh --no-build > docs/mcp.md"
 
 [tasks."mcp:readme-diff"]
 description = "Verify docs/mcp.md is up to date without modifying it"
-depends = ["mcp:build"]
+depends = ["go:build"]
 run = "./bin/mcp-readme.sh --no-build | diff -u docs/mcp.md -"
 
 [tasks.lizard]
 description = "Run lizard complexity check"
 run = "lizard -w -C 15 -L 100 -s cyclomatic_complexity doc.go skills_embed.go skills_embed_test.go cmd internal e2e"
 
-[tasks."mcp:file-lines"]
+[tasks."go:file-lines"]
 description = "Verify Go source files stay within the per-file line limit"
 run = "./bin/check-file-lines.sh 400 doc.go skills_embed.go skills_embed_test.go cmd internal e2e"
 
-[tasks."mcp:package-docs"]
+[tasks."go:package-docs"]
 description = "Verify every Go package has a doc.go (package comment only) and README.md"
 run = "./bin/check-mcp-package-docs.sh cmd internal e2e"
 
 [tasks."mcp:inspector-lint"]
 description = "Verify MCP tool schemas pass @modelcontextprotocol/inspector strict checks with zero warnings"
-depends = ["mcp:build"]
+depends = ["go:build"]
 run = """
 ./bin/check-mcp-inspector.sh bin/agent-skills-mcp serve
 ./bin/check-mcp-inspector.sh bin/agent-skills mcp serve
 """
 
-[tasks."mcp:notice"]
+[tasks."go:notice"]
 description = "Generate NOTICE third-party licenses report"
 run = "./bin/license.sh report > NOTICE"
 
-[tasks."mcp:check-licenses"]
+[tasks."go:check-licenses"]
 description = "Verify NOTICE is up to date and check third-party licenses"
 run = """
 tmp="$(mktemp)"
@@ -102,15 +102,15 @@ diff -u NOTICE "$tmp"
 ./bin/license.sh check
 """
 
-[tasks."mcp:lint"]
+[tasks."go:lint"]
 description = "Run all lint and doc checks on Go packages"
-depends = ["mcp:check-licenses", "mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "mcp:inspector-lint", "lizard"]
+depends = ["go:check-licenses", "go:fmt-check", "go:fix", "go:vet", "go:golangci-lint", "mcp:readme-diff", "go:file-lines", "go:package-docs", "mcp:inspector-lint", "lizard"]
 
-[tasks."mcp:test"]
-description = "Run agent-skills-mcp tests with coverage and race detector"
+[tasks."go:test"]
+description = "Run Go unit and integration tests with coverage and race detector"
 run = "go test -cover -race ./..."
 
-[tasks."mcp:build"]
+[tasks."go:build"]
 description = "Build agent-skills, agent-skills-mcp, and agent-skills-lint binaries to bin/"
 run = """
 commit="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
@@ -150,8 +150,8 @@ run = "go run ./cmd/gen-docs --check"
 
 [tasks."check:offline"]
 description = "Run all offline-safe checks (excludes network-dependent publish and license report checks)"
-depends = ["lint", "check-skills", "check-guidelines", "diagrams:diff", "docs:diff", "mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "mcp:inspector-lint", "lizard", "mcp:test", "mcp:build"]
+depends = ["lint", "check-skills", "check-guidelines", "diagrams:diff", "docs:diff", "go:fmt-check", "go:fix", "go:vet", "go:golangci-lint", "mcp:readme-diff", "go:file-lines", "go:package-docs", "mcp:inspector-lint", "lizard", "go:test", "go:build"]
 
 [tasks.check]
 description = "Run all checks"
-depends = ["lint", "check-skills", "check-skill-publish", "check-guidelines", "diagrams:diff", "docs:diff", "mcp:lint", "mcp:test", "mcp:build"]
+depends = ["lint", "check-skills", "check-skill-publish", "check-guidelines", "diagrams:diff", "docs:diff", "go:lint", "go:test", "go:build"]

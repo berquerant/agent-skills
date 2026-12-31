@@ -21,9 +21,9 @@ jobs:
       contents: read
     uses: berquerant/reusable-workflows/.github/workflows/go-mise-ci.yml@b173690fd11d4aca518041f6298c0f09b877b56a # v0.14.0
     with:
-      lint-command: mise run mcp:lint
-      test-command: mise run mcp:test
-      build-command: mise run mcp:build
+      lint-command: mise run go:lint
+      test-command: mise run go:test
+      build-command: mise run go:build
 
   lint:
     name: Lint

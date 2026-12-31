@@ -145,7 +145,7 @@ Use:
 When follow-up actions are needed, recommend the appropriate workflow skill for user approval:
 - **For continuing an incomplete WIP diff pattern**: Recommend `diff-continue`.
 - **For drafting commit messages or PR/MR descriptions when clean**: Recommend `change-message`.
-- **For planning fixes to unexpected test/lint failures**: Recommend `explore-plan-execute` or `refactor`.
+- **For planning fixes to unexpected test/lint failures**: Recommend `explore-plan-execute` or `code-refactor`.
 
 Verify: Every scope item from Step 1 has a corresponding entry in the report.
 

@@ -11,7 +11,7 @@ diff_output="$(gofmt -d -- "${target_dirs[@]}")" || status=$?
 
 if [ -n "${diff_output}" ]; then
   printf '%s\n' "${diff_output}" >&2
-  echo "Go files are not formatted. Run 'mise run mcp:fmt'." >&2
+  echo "Go files are not formatted. Run 'mise run go:fmt'." >&2
   exit 1
 fi
 

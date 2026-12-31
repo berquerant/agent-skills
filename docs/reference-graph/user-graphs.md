@@ -143,6 +143,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     subgraph TargetSkills ["Referenced Skills"]
+        S_code_refactor["code-refactor"]
         S_code_review["code-review"]
         S_command_snippet["command-snippet"]
         S_doc_refactor["doc-refactor"]
@@ -150,7 +151,6 @@ flowchart LR
         S_evidentiary_inquiry["evidentiary-inquiry"]
         S_explore_plan_execute["explore-plan-execute"]
         S_project_audit["project-audit"]
-        S_refactor["refactor"]
         S_review_remediation["review-remediation"]
         S_step_gate["step-gate"]
     end
@@ -161,6 +161,7 @@ flowchart LR
         T_snippet_check_inline(["snippet_check_inline"])
         T_snippet_list(["snippet_list"])
     end
+    S_doctor --> S_code_refactor
     S_doctor --> S_code_review
     S_doctor --> S_command_snippet
     S_doctor --> S_doc_refactor
@@ -168,7 +169,6 @@ flowchart LR
     S_doctor --> S_evidentiary_inquiry
     S_doctor --> S_explore_plan_execute
     S_doctor --> S_project_audit
-    S_doctor --> S_refactor
     S_doctor --> S_review_remediation
     S_doctor --> S_step_gate
     S_doctor -.-> T_snippet_check_inline
@@ -182,6 +182,7 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_code_review` | Skill `code-review` |
 | `S_command_snippet` | Skill `command-snippet` |
 | `S_doc_refactor` | Skill `doc-refactor` |
@@ -189,7 +190,6 @@ flowchart LR
 | `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
 | `S_explore_plan_execute` | Skill `explore-plan-execute` |
 | `S_project_audit` | Skill `project-audit` |
-| `S_refactor` | Skill `refactor` |
 | `S_review_remediation` | Skill `review-remediation` |
 | `S_step_gate` | Skill `step-gate` |
 | `S_doctor` | Skill `doctor` |
@@ -200,6 +200,7 @@ flowchart LR
 
 | Source | Destination | Description |
 | --- | --- | --- |
+| `S_doctor` | `S_code_refactor` | Hub `doctor` directly references `code-refactor` |
 | `S_doctor` | `S_code_review` | Hub `doctor` directly references `code-review` |
 | `S_doctor` | `S_command_snippet` | Hub `doctor` directly references `command-snippet` |
 | `S_doctor` | `S_doc_refactor` | Hub `doctor` directly references `doc-refactor` |
@@ -207,7 +208,6 @@ flowchart LR
 | `S_doctor` | `S_evidentiary_inquiry` | Hub `doctor` directly references `evidentiary-inquiry` |
 | `S_doctor` | `S_explore_plan_execute` | Hub `doctor` directly references `explore-plan-execute` |
 | `S_doctor` | `S_project_audit` | Hub `doctor` directly references `project-audit` |
-| `S_doctor` | `S_refactor` | Hub `doctor` directly references `refactor` |
 | `S_doctor` | `S_review_remediation` | Hub `doctor` directly references `review-remediation` |
 | `S_doctor` | `S_step_gate` | Hub `doctor` directly references `step-gate` |
 | `S_doctor` | `T_snippet_check_inline` | Hub `doctor` uses `snippet_check_inline` |
@@ -361,6 +361,7 @@ flowchart LR
 flowchart LR
     subgraph TargetSkills ["Referenced Skills"]
         S_checkpoint_log["checkpoint-log"]
+        S_code_refactor["code-refactor"]
         S_code_review["code-review"]
         S_command_snippet["command-snippet"]
         S_doc_refactor["doc-refactor"]
@@ -368,7 +369,6 @@ flowchart LR
         S_doctor["doctor"]
         S_explore_plan_execute["explore-plan-execute"]
         S_project_audit["project-audit"]
-        S_refactor["refactor"]
         S_review_remediation["review-remediation"]
         S_skill_review["skill-review"]
         S_step_gate["step-gate"]
@@ -381,6 +381,7 @@ flowchart LR
         T_snippet_list(["snippet_list"])
     end
     S_partitioned_review --> S_checkpoint_log
+    S_partitioned_review --> S_code_refactor
     S_partitioned_review --> S_code_review
     S_partitioned_review --> S_command_snippet
     S_partitioned_review --> S_doc_refactor
@@ -388,7 +389,6 @@ flowchart LR
     S_partitioned_review --> S_doctor
     S_partitioned_review --> S_explore_plan_execute
     S_partitioned_review --> S_project_audit
-    S_partitioned_review --> S_refactor
     S_partitioned_review --> S_review_remediation
     S_partitioned_review --> S_skill_review
     S_partitioned_review --> S_step_gate
@@ -404,6 +404,7 @@ flowchart LR
 | Node | Description |
 | --- | --- |
 | `S_checkpoint_log` | Skill `checkpoint-log` |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_code_review` | Skill `code-review` |
 | `S_command_snippet` | Skill `command-snippet` |
 | `S_doc_refactor` | Skill `doc-refactor` |
@@ -411,7 +412,6 @@ flowchart LR
 | `S_doctor` | Skill `doctor` |
 | `S_explore_plan_execute` | Skill `explore-plan-execute` |
 | `S_project_audit` | Skill `project-audit` |
-| `S_refactor` | Skill `refactor` |
 | `S_review_remediation` | Skill `review-remediation` |
 | `S_skill_review` | Skill `skill-review` |
 | `S_step_gate` | Skill `step-gate` |
@@ -424,6 +424,7 @@ flowchart LR
 | Source | Destination | Description |
 | --- | --- | --- |
 | `S_partitioned_review` | `S_checkpoint_log` | Hub `partitioned-review` directly references `checkpoint-log` |
+| `S_partitioned_review` | `S_code_refactor` | Hub `partitioned-review` directly references `code-refactor` |
 | `S_partitioned_review` | `S_code_review` | Hub `partitioned-review` directly references `code-review` |
 | `S_partitioned_review` | `S_command_snippet` | Hub `partitioned-review` directly references `command-snippet` |
 | `S_partitioned_review` | `S_doc_refactor` | Hub `partitioned-review` directly references `doc-refactor` |
@@ -431,7 +432,6 @@ flowchart LR
 | `S_partitioned_review` | `S_doctor` | Hub `partitioned-review` directly references `doctor` |
 | `S_partitioned_review` | `S_explore_plan_execute` | Hub `partitioned-review` directly references `explore-plan-execute` |
 | `S_partitioned_review` | `S_project_audit` | Hub `partitioned-review` directly references `project-audit` |
-| `S_partitioned_review` | `S_refactor` | Hub `partitioned-review` directly references `refactor` |
 | `S_partitioned_review` | `S_review_remediation` | Hub `partitioned-review` directly references `review-remediation` |
 | `S_partitioned_review` | `S_skill_review` | Hub `partitioned-review` directly references `skill-review` |
 | `S_partitioned_review` | `S_step_gate` | Hub `partitioned-review` directly references `step-gate` |
@@ -446,6 +446,7 @@ flowchart LR
 flowchart LR
     subgraph TargetSkills ["Referenced Skills"]
         S_change_message["change-message"]
+        S_code_refactor["code-refactor"]
         S_code_review["code-review"]
         S_command_cache["command-cache"]
         S_command_snippet["command-snippet"]
@@ -453,7 +454,6 @@ flowchart LR
         S_git_worktree["git-worktree"]
         S_multi_repo_change["multi-repo-change"]
         S_project_status["project-status"]
-        S_refactor["refactor"]
         S_step_gate["step-gate"]
         S_task_dependency_pipeline["task-dependency-pipeline"]
     end
@@ -466,6 +466,7 @@ flowchart LR
         T_cache_get(["cache_get"])
     end
     S_resolve_dependency_prs --> S_change_message
+    S_resolve_dependency_prs --> S_code_refactor
     S_resolve_dependency_prs --> S_code_review
     S_resolve_dependency_prs --> S_command_cache
     S_resolve_dependency_prs --> S_command_snippet
@@ -473,7 +474,6 @@ flowchart LR
     S_resolve_dependency_prs --> S_git_worktree
     S_resolve_dependency_prs --> S_multi_repo_change
     S_resolve_dependency_prs --> S_project_status
-    S_resolve_dependency_prs --> S_refactor
     S_resolve_dependency_prs --> S_step_gate
     S_resolve_dependency_prs --> S_task_dependency_pipeline
     S_resolve_dependency_prs -.-> T_cache_delete
@@ -489,6 +489,7 @@ flowchart LR
 | Node | Description |
 | --- | --- |
 | `S_change_message` | Skill `change-message` |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_code_review` | Skill `code-review` |
 | `S_command_cache` | Skill `command-cache` |
 | `S_command_snippet` | Skill `command-snippet` |
@@ -496,7 +497,6 @@ flowchart LR
 | `S_git_worktree` | Skill `git-worktree` |
 | `S_multi_repo_change` | Skill `multi-repo-change` |
 | `S_project_status` | Skill `project-status` |
-| `S_refactor` | Skill `refactor` |
 | `S_step_gate` | Skill `step-gate` |
 | `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
 | `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
@@ -509,6 +509,7 @@ flowchart LR
 | Source | Destination | Description |
 | --- | --- | --- |
 | `S_resolve_dependency_prs` | `S_change_message` | Hub `resolve-dependency-prs` directly references `change-message` |
+| `S_resolve_dependency_prs` | `S_code_refactor` | Hub `resolve-dependency-prs` directly references `code-refactor` |
 | `S_resolve_dependency_prs` | `S_code_review` | Hub `resolve-dependency-prs` directly references `code-review` |
 | `S_resolve_dependency_prs` | `S_command_cache` | Hub `resolve-dependency-prs` directly references `command-cache` |
 | `S_resolve_dependency_prs` | `S_command_snippet` | Hub `resolve-dependency-prs` directly references `command-snippet` |
@@ -516,7 +517,6 @@ flowchart LR
 | `S_resolve_dependency_prs` | `S_git_worktree` | Hub `resolve-dependency-prs` directly references `git-worktree` |
 | `S_resolve_dependency_prs` | `S_multi_repo_change` | Hub `resolve-dependency-prs` directly references `multi-repo-change` |
 | `S_resolve_dependency_prs` | `S_project_status` | Hub `resolve-dependency-prs` directly references `project-status` |
-| `S_resolve_dependency_prs` | `S_refactor` | Hub `resolve-dependency-prs` directly references `refactor` |
 | `S_resolve_dependency_prs` | `S_step_gate` | Hub `resolve-dependency-prs` directly references `step-gate` |
 | `S_resolve_dependency_prs` | `S_task_dependency_pipeline` | Hub `resolve-dependency-prs` directly references `task-dependency-pipeline` |
 | `S_resolve_dependency_prs` | `T_cache_delete` | Hub `resolve-dependency-prs` uses `cache_delete` |
@@ -656,13 +656,13 @@ flowchart LR
 ```mermaid
 flowchart LR
     subgraph TargetSkills ["Referenced Skills"]
+        S_code_refactor["code-refactor"]
         S_code_review["code-review"]
         S_command_cache["command-cache"]
         S_command_snippet["command-snippet"]
         S_cross_repo_worktree["cross-repo-worktree"]
         S_doc_refactor["doc-refactor"]
         S_git_worktree["git-worktree"]
-        S_refactor["refactor"]
         S_review_remediation["review-remediation"]
         S_skill_creator["skill-creator"]
         S_skill_router["skill-router"]
@@ -676,13 +676,13 @@ flowchart LR
         T_cache_get(["cache_get"])
         T_cache_set(["cache_set"])
     end
+    S_skill_review --> S_code_refactor
     S_skill_review --> S_code_review
     S_skill_review --> S_command_cache
     S_skill_review --> S_command_snippet
     S_skill_review --> S_cross_repo_worktree
     S_skill_review --> S_doc_refactor
     S_skill_review --> S_git_worktree
-    S_skill_review --> S_refactor
     S_skill_review --> S_review_remediation
     S_skill_review --> S_skill_creator
     S_skill_review --> S_skill_router
@@ -699,13 +699,13 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_code_review` | Skill `code-review` |
 | `S_command_cache` | Skill `command-cache` |
 | `S_command_snippet` | Skill `command-snippet` |
 | `S_cross_repo_worktree` | Skill `cross-repo-worktree` |
 | `S_doc_refactor` | Skill `doc-refactor` |
 | `S_git_worktree` | Skill `git-worktree` |
-| `S_refactor` | Skill `refactor` |
 | `S_review_remediation` | Skill `review-remediation` |
 | `S_skill_creator` | Skill `skill-creator` |
 | `S_skill_router` | Skill `skill-router` |
@@ -719,13 +719,13 @@ flowchart LR
 
 | Source | Destination | Description |
 | --- | --- | --- |
+| `S_skill_review` | `S_code_refactor` | Hub `skill-review` directly references `code-refactor` |
 | `S_skill_review` | `S_code_review` | Hub `skill-review` directly references `code-review` |
 | `S_skill_review` | `S_command_cache` | Hub `skill-review` directly references `command-cache` |
 | `S_skill_review` | `S_command_snippet` | Hub `skill-review` directly references `command-snippet` |
 | `S_skill_review` | `S_cross_repo_worktree` | Hub `skill-review` directly references `cross-repo-worktree` |
 | `S_skill_review` | `S_doc_refactor` | Hub `skill-review` directly references `doc-refactor` |
 | `S_skill_review` | `S_git_worktree` | Hub `skill-review` directly references `git-worktree` |
-| `S_skill_review` | `S_refactor` | Hub `skill-review` directly references `refactor` |
 | `S_skill_review` | `S_review_remediation` | Hub `skill-review` directly references `review-remediation` |
 | `S_skill_review` | `S_skill_creator` | Hub `skill-review` directly references `skill-creator` |
 | `S_skill_review` | `S_skill_router` | Hub `skill-review` directly references `skill-router` |
@@ -785,6 +785,7 @@ flowchart LR
         S_change_message["change-message"]
         S_checkpoint_log["checkpoint-log"]
         S_cli_command_splitter["cli-command-splitter"]
+        S_code_refactor["code-refactor"]
         S_code_review["code-review"]
         S_command_cache["command-cache"]
         S_command_snippet["command-snippet"]
@@ -793,7 +794,6 @@ flowchart LR
         S_doc_refactor["doc-refactor"]
         S_doc_review["doc-review"]
         S_doctor["doctor"]
-        S_edit_paced_execution["edit-paced-execution"]
     end
     subgraph Hub ["Hub Skill"]
         S_skill_router["skill-router"]
@@ -803,6 +803,7 @@ flowchart LR
     S_skill_router --> S_change_message
     S_skill_router --> S_checkpoint_log
     S_skill_router --> S_cli_command_splitter
+    S_skill_router --> S_code_refactor
     S_skill_router --> S_code_review
     S_skill_router --> S_command_cache
     S_skill_router --> S_command_snippet
@@ -811,7 +812,6 @@ flowchart LR
     S_skill_router --> S_doc_refactor
     S_skill_router --> S_doc_review
     S_skill_router --> S_doctor
-    S_skill_router --> S_edit_paced_execution
 ```
 
 <details>
@@ -826,6 +826,7 @@ flowchart LR
 | `S_change_message` | Skill `change-message` |
 | `S_checkpoint_log` | Skill `checkpoint-log` |
 | `S_cli_command_splitter` | Skill `cli-command-splitter` |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_code_review` | Skill `code-review` |
 | `S_command_cache` | Skill `command-cache` |
 | `S_command_snippet` | Skill `command-snippet` |
@@ -834,7 +835,6 @@ flowchart LR
 | `S_doc_refactor` | Skill `doc-refactor` |
 | `S_doc_review` | Skill `doc-review` |
 | `S_doctor` | Skill `doctor` |
-| `S_edit_paced_execution` | Skill `edit-paced-execution` |
 | `S_skill_router` | Skill `skill-router` |
 
 #### Edges
@@ -846,6 +846,7 @@ flowchart LR
 | `S_skill_router` | `S_change_message` | Hub `skill-router` directly references `change-message` |
 | `S_skill_router` | `S_checkpoint_log` | Hub `skill-router` directly references `checkpoint-log` |
 | `S_skill_router` | `S_cli_command_splitter` | Hub `skill-router` directly references `cli-command-splitter` |
+| `S_skill_router` | `S_code_refactor` | Hub `skill-router` directly references `code-refactor` |
 | `S_skill_router` | `S_code_review` | Hub `skill-router` directly references `code-review` |
 | `S_skill_router` | `S_command_cache` | Hub `skill-router` directly references `command-cache` |
 | `S_skill_router` | `S_command_snippet` | Hub `skill-router` directly references `command-snippet` |
@@ -854,7 +855,6 @@ flowchart LR
 | `S_skill_router` | `S_doc_refactor` | Hub `skill-router` directly references `doc-refactor` |
 | `S_skill_router` | `S_doc_review` | Hub `skill-router` directly references `doc-review` |
 | `S_skill_router` | `S_doctor` | Hub `skill-router` directly references `doctor` |
-| `S_skill_router` | `S_edit_paced_execution` | Hub `skill-router` directly references `edit-paced-execution` |
 
 </details>
 
@@ -863,6 +863,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     subgraph TargetSkills ["Referenced Skills"]
+        S_edit_paced_execution["edit-paced-execution"]
         S_evidentiary_inquiry["evidentiary-inquiry"]
         S_explore_plan_execute["explore-plan-execute"]
         S_git_worktree["git-worktree"]
@@ -872,7 +873,6 @@ flowchart LR
         S_partitioned_review["partitioned-review"]
         S_project_audit["project-audit"]
         S_project_status["project-status"]
-        S_refactor["refactor"]
         S_resolve_dependency_prs["resolve-dependency-prs"]
         S_resolve_recent_dependency_prs["resolve-recent-dependency-prs"]
         S_review_discussion["review-discussion"]
@@ -881,6 +881,7 @@ flowchart LR
     subgraph Hub ["Hub Skill"]
         S_skill_router["skill-router"]
     end
+    S_skill_router --> S_edit_paced_execution
     S_skill_router --> S_evidentiary_inquiry
     S_skill_router --> S_explore_plan_execute
     S_skill_router --> S_git_worktree
@@ -890,7 +891,6 @@ flowchart LR
     S_skill_router --> S_partitioned_review
     S_skill_router --> S_project_audit
     S_skill_router --> S_project_status
-    S_skill_router --> S_refactor
     S_skill_router --> S_resolve_dependency_prs
     S_skill_router --> S_resolve_recent_dependency_prs
     S_skill_router --> S_review_discussion
@@ -904,6 +904,7 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
+| `S_edit_paced_execution` | Skill `edit-paced-execution` |
 | `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
 | `S_explore_plan_execute` | Skill `explore-plan-execute` |
 | `S_git_worktree` | Skill `git-worktree` |
@@ -913,7 +914,6 @@ flowchart LR
 | `S_partitioned_review` | Skill `partitioned-review` |
 | `S_project_audit` | Skill `project-audit` |
 | `S_project_status` | Skill `project-status` |
-| `S_refactor` | Skill `refactor` |
 | `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
 | `S_resolve_recent_dependency_prs` | Skill `resolve-recent-dependency-prs` |
 | `S_review_discussion` | Skill `review-discussion` |
@@ -924,6 +924,7 @@ flowchart LR
 
 | Source | Destination | Description |
 | --- | --- | --- |
+| `S_skill_router` | `S_edit_paced_execution` | Hub `skill-router` directly references `edit-paced-execution` |
 | `S_skill_router` | `S_evidentiary_inquiry` | Hub `skill-router` directly references `evidentiary-inquiry` |
 | `S_skill_router` | `S_explore_plan_execute` | Hub `skill-router` directly references `explore-plan-execute` |
 | `S_skill_router` | `S_git_worktree` | Hub `skill-router` directly references `git-worktree` |
@@ -933,7 +934,6 @@ flowchart LR
 | `S_skill_router` | `S_partitioned_review` | Hub `skill-router` directly references `partitioned-review` |
 | `S_skill_router` | `S_project_audit` | Hub `skill-router` directly references `project-audit` |
 | `S_skill_router` | `S_project_status` | Hub `skill-router` directly references `project-status` |
-| `S_skill_router` | `S_refactor` | Hub `skill-router` directly references `refactor` |
 | `S_skill_router` | `S_resolve_dependency_prs` | Hub `skill-router` directly references `resolve-dependency-prs` |
 | `S_skill_router` | `S_resolve_recent_dependency_prs` | Hub `skill-router` directly references `resolve-recent-dependency-prs` |
 | `S_skill_router` | `S_review_discussion` | Hub `skill-router` directly references `review-discussion` |
@@ -1315,29 +1315,29 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    subgraph Domain ["Audit & Inquiry (Read-Only) (1/2)"]
-        S_code_review["code-review"]
-        S_doc_review["doc-review"]
-        S_evidentiary_inquiry["evidentiary-inquiry"]
-        S_oss_evaluation["oss-evaluation"]
-    end
     subgraph Referenced ["Referenced Skills (Other Categories)"]
+        S_code_refactor["code-refactor"]
         S_command_cache["command-cache"]
         S_command_snippet["command-snippet"]
         S_doc_refactor["doc-refactor"]
         S_explore_plan_execute["explore-plan-execute"]
-        S_refactor["refactor"]
         S_resolve_dependency_prs["resolve-dependency-prs"]
         S_review_discussion["review-discussion"]
         S_review_remediation["review-remediation"]
         S_step_gate["step-gate"]
         S_structured_writing["structured-writing"]
     end
+    subgraph Domain ["Audit & Inquiry (Read-Only) (1/2)"]
+        S_code_review["code-review"]
+        S_doc_review["doc-review"]
+        S_evidentiary_inquiry["evidentiary-inquiry"]
+        S_oss_evaluation["oss-evaluation"]
+    end
+    S_evidentiary_inquiry --> S_code_refactor
     S_evidentiary_inquiry --> S_command_cache
     S_evidentiary_inquiry --> S_command_snippet
     S_evidentiary_inquiry --> S_doc_refactor
     S_evidentiary_inquiry --> S_explore_plan_execute
-    S_evidentiary_inquiry --> S_refactor
     S_evidentiary_inquiry --> S_step_gate
     S_oss_evaluation --> S_code_review
     S_oss_evaluation --> S_command_cache
@@ -1346,11 +1346,11 @@ flowchart LR
     S_oss_evaluation --> S_explore_plan_execute
     S_oss_evaluation --> S_resolve_dependency_prs
     S_oss_evaluation --> S_structured_writing
+    S_code_review --> S_code_refactor
     S_code_review --> S_command_snippet
     S_code_review --> S_doc_refactor
     S_code_review --> S_doc_review
     S_code_review --> S_explore_plan_execute
-    S_code_review --> S_refactor
     S_code_review --> S_review_discussion
     S_code_review --> S_review_remediation
 ```
@@ -1362,30 +1362,30 @@ flowchart LR
 
 | Node | Description |
 | --- | --- |
-| `S_code_review` | Skill `code-review` |
-| `S_doc_review` | Skill `doc-review` |
-| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
-| `S_oss_evaluation` | Skill `oss-evaluation` |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_command_cache` | Skill `command-cache` |
 | `S_command_snippet` | Skill `command-snippet` |
 | `S_doc_refactor` | Skill `doc-refactor` |
 | `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_refactor` | Skill `refactor` |
 | `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
 | `S_review_discussion` | Skill `review-discussion` |
 | `S_review_remediation` | Skill `review-remediation` |
 | `S_step_gate` | Skill `step-gate` |
 | `S_structured_writing` | Skill `structured-writing` |
+| `S_code_review` | Skill `code-review` |
+| `S_doc_review` | Skill `doc-review` |
+| `S_evidentiary_inquiry` | Skill `evidentiary-inquiry` |
+| `S_oss_evaluation` | Skill `oss-evaluation` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
+| `S_evidentiary_inquiry` | `S_code_refactor` | `evidentiary-inquiry` directly references `code-refactor` |
 | `S_evidentiary_inquiry` | `S_command_cache` | `evidentiary-inquiry` directly references `command-cache` |
 | `S_evidentiary_inquiry` | `S_command_snippet` | `evidentiary-inquiry` directly references `command-snippet` |
 | `S_evidentiary_inquiry` | `S_doc_refactor` | `evidentiary-inquiry` directly references `doc-refactor` |
 | `S_evidentiary_inquiry` | `S_explore_plan_execute` | `evidentiary-inquiry` directly references `explore-plan-execute` |
-| `S_evidentiary_inquiry` | `S_refactor` | `evidentiary-inquiry` directly references `refactor` |
 | `S_evidentiary_inquiry` | `S_step_gate` | `evidentiary-inquiry` directly references `step-gate` |
 | `S_oss_evaluation` | `S_code_review` | `oss-evaluation` directly references `code-review` |
 | `S_oss_evaluation` | `S_command_cache` | `oss-evaluation` directly references `command-cache` |
@@ -1394,11 +1394,11 @@ flowchart LR
 | `S_oss_evaluation` | `S_explore_plan_execute` | `oss-evaluation` directly references `explore-plan-execute` |
 | `S_oss_evaluation` | `S_resolve_dependency_prs` | `oss-evaluation` directly references `resolve-dependency-prs` |
 | `S_oss_evaluation` | `S_structured_writing` | `oss-evaluation` directly references `structured-writing` |
+| `S_code_review` | `S_code_refactor` | `code-review` directly references `code-refactor` |
 | `S_code_review` | `S_command_snippet` | `code-review` directly references `command-snippet` |
 | `S_code_review` | `S_doc_refactor` | `code-review` directly references `doc-refactor` |
 | `S_code_review` | `S_doc_review` | `code-review` directly references `doc-review` |
 | `S_code_review` | `S_explore_plan_execute` | `code-review` directly references `explore-plan-execute` |
-| `S_code_review` | `S_refactor` | `code-review` directly references `refactor` |
 | `S_code_review` | `S_review_discussion` | `code-review` directly references `review-discussion` |
 | `S_code_review` | `S_review_remediation` | `code-review` directly references `review-remediation` |
 
@@ -1471,12 +1471,12 @@ flowchart LR
 flowchart LR
     subgraph Referenced ["Referenced Skills (Other Categories)"]
         S_change_message["change-message"]
+        S_code_refactor["code-refactor"]
         S_code_review["code-review"]
         S_command_snippet["command-snippet"]
         S_diff_continue["diff-continue"]
         S_doc_refactor["doc-refactor"]
         S_explore_plan_execute["explore-plan-execute"]
-        S_refactor["refactor"]
         S_review_remediation["review-remediation"]
         S_step_gate["step-gate"]
     end
@@ -1492,17 +1492,17 @@ flowchart LR
     S_sandbox_review --> S_explore_plan_execute
     S_sandbox_review --> S_review_remediation
     S_sandbox_review --> S_step_gate
+    S_project_audit --> S_code_refactor
     S_project_audit --> S_code_review
     S_project_audit --> S_command_snippet
     S_project_audit --> S_project_status
-    S_project_audit --> S_refactor
     S_project_audit --> S_review_remediation
     S_project_audit --> S_step_gate
     S_project_status --> S_change_message
+    S_project_status --> S_code_refactor
     S_project_status --> S_command_snippet
     S_project_status --> S_diff_continue
     S_project_status --> S_explore_plan_execute
-    S_project_status --> S_refactor
     S_snippet_review --> S_command_snippet
 ```
 
@@ -1514,12 +1514,12 @@ flowchart LR
 | Node | Description |
 | --- | --- |
 | `S_change_message` | Skill `change-message` |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_code_review` | Skill `code-review` |
 | `S_command_snippet` | Skill `command-snippet` |
 | `S_diff_continue` | Skill `diff-continue` |
 | `S_doc_refactor` | Skill `doc-refactor` |
 | `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_refactor` | Skill `refactor` |
 | `S_review_remediation` | Skill `review-remediation` |
 | `S_step_gate` | Skill `step-gate` |
 | `S_project_audit` | Skill `project-audit` |
@@ -1537,17 +1537,17 @@ flowchart LR
 | `S_sandbox_review` | `S_explore_plan_execute` | `sandbox-review` directly references `explore-plan-execute` |
 | `S_sandbox_review` | `S_review_remediation` | `sandbox-review` directly references `review-remediation` |
 | `S_sandbox_review` | `S_step_gate` | `sandbox-review` directly references `step-gate` |
+| `S_project_audit` | `S_code_refactor` | `project-audit` directly references `code-refactor` |
 | `S_project_audit` | `S_code_review` | `project-audit` directly references `code-review` |
 | `S_project_audit` | `S_command_snippet` | `project-audit` directly references `command-snippet` |
 | `S_project_audit` | `S_project_status` | `project-audit` directly references `project-status` |
-| `S_project_audit` | `S_refactor` | `project-audit` directly references `refactor` |
 | `S_project_audit` | `S_review_remediation` | `project-audit` directly references `review-remediation` |
 | `S_project_audit` | `S_step_gate` | `project-audit` directly references `step-gate` |
 | `S_project_status` | `S_change_message` | `project-status` directly references `change-message` |
+| `S_project_status` | `S_code_refactor` | `project-status` directly references `code-refactor` |
 | `S_project_status` | `S_command_snippet` | `project-status` directly references `command-snippet` |
 | `S_project_status` | `S_diff_continue` | `project-status` directly references `diff-continue` |
 | `S_project_status` | `S_explore_plan_execute` | `project-status` directly references `explore-plan-execute` |
-| `S_project_status` | `S_refactor` | `project-status` directly references `refactor` |
 | `S_snippet_review` | `S_command_snippet` | `snippet-review` directly references `command-snippet` |
 
 </details>
@@ -1564,18 +1564,18 @@ flowchart LR
         S_project_status["project-status"]
     end
     subgraph Domain ["Remediation & PR Lifecycle (1/2)"]
+        S_code_refactor["code-refactor"]
         S_diff_continue["diff-continue"]
         S_doc_refactor["doc-refactor"]
-        S_refactor["refactor"]
         S_structured_writing["structured-writing"]
     end
-    S_refactor --> S_change_message
-    S_refactor --> S_code_review
-    S_refactor --> S_doc_refactor
-    S_refactor --> S_project_status
+    S_code_refactor --> S_change_message
+    S_code_refactor --> S_code_review
+    S_code_refactor --> S_doc_refactor
+    S_code_refactor --> S_project_status
     S_doc_refactor --> S_change_message
+    S_doc_refactor --> S_code_refactor
     S_doc_refactor --> S_project_status
-    S_doc_refactor --> S_refactor
     S_structured_writing --> S_change_message
     S_structured_writing --> S_doc_refactor
     S_structured_writing --> S_doc_review
@@ -1596,22 +1596,22 @@ flowchart LR
 | `S_doc_review` | Skill `doc-review` |
 | `S_explore_plan_execute` | Skill `explore-plan-execute` |
 | `S_project_status` | Skill `project-status` |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_diff_continue` | Skill `diff-continue` |
 | `S_doc_refactor` | Skill `doc-refactor` |
-| `S_refactor` | Skill `refactor` |
 | `S_structured_writing` | Skill `structured-writing` |
 
 #### Edges
 
 | Source | Destination | Description |
 | --- | --- | --- |
-| `S_refactor` | `S_change_message` | `refactor` directly references `change-message` |
-| `S_refactor` | `S_code_review` | `refactor` directly references `code-review` |
-| `S_refactor` | `S_doc_refactor` | `refactor` directly references `doc-refactor` |
-| `S_refactor` | `S_project_status` | `refactor` directly references `project-status` |
+| `S_code_refactor` | `S_change_message` | `code-refactor` directly references `change-message` |
+| `S_code_refactor` | `S_code_review` | `code-refactor` directly references `code-review` |
+| `S_code_refactor` | `S_doc_refactor` | `code-refactor` directly references `doc-refactor` |
+| `S_code_refactor` | `S_project_status` | `code-refactor` directly references `project-status` |
 | `S_doc_refactor` | `S_change_message` | `doc-refactor` directly references `change-message` |
+| `S_doc_refactor` | `S_code_refactor` | `doc-refactor` directly references `code-refactor` |
 | `S_doc_refactor` | `S_project_status` | `doc-refactor` directly references `project-status` |
-| `S_doc_refactor` | `S_refactor` | `doc-refactor` directly references `refactor` |
 | `S_structured_writing` | `S_change_message` | `structured-writing` directly references `change-message` |
 | `S_structured_writing` | `S_doc_refactor` | `structured-writing` directly references `doc-refactor` |
 | `S_structured_writing` | `S_doc_review` | `structured-writing` directly references `doc-review` |
@@ -1632,11 +1632,11 @@ flowchart LR
         S_review_discussion["review-discussion"]
     end
     subgraph Referenced ["Referenced Skills (Other Categories)"]
+        S_code_refactor["code-refactor"]
         S_command_cache["command-cache"]
         S_command_snippet["command-snippet"]
         S_explore_plan_execute["explore-plan-execute"]
         S_git_worktree["git-worktree"]
-        S_refactor["refactor"]
         S_resolve_dependency_prs["resolve-dependency-prs"]
         S_task_dependency_pipeline["task-dependency-pipeline"]
     end
@@ -1651,10 +1651,9 @@ flowchart LR
     S_multi_repo_change --> S_git_worktree
     S_change_message --> S_explore_plan_execute
     S_change_message --> S_multi_repo_change
-    S_change_message --> S_refactor
     S_review_discussion --> S_change_message
+    S_review_discussion --> S_code_refactor
     S_review_discussion --> S_command_cache
-    S_review_discussion --> S_refactor
 ```
 
 <details>
@@ -1668,11 +1667,11 @@ flowchart LR
 | `S_multi_repo_change` | Skill `multi-repo-change` |
 | `S_resolve_recent_dependency_prs` | Skill `resolve-recent-dependency-prs` |
 | `S_review_discussion` | Skill `review-discussion` |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_command_cache` | Skill `command-cache` |
 | `S_command_snippet` | Skill `command-snippet` |
 | `S_explore_plan_execute` | Skill `explore-plan-execute` |
 | `S_git_worktree` | Skill `git-worktree` |
-| `S_refactor` | Skill `refactor` |
 | `S_resolve_dependency_prs` | Skill `resolve-dependency-prs` |
 | `S_task_dependency_pipeline` | Skill `task-dependency-pipeline` |
 
@@ -1691,10 +1690,9 @@ flowchart LR
 | `S_multi_repo_change` | `S_git_worktree` | `multi-repo-change` directly references `git-worktree` |
 | `S_change_message` | `S_explore_plan_execute` | `change-message` directly references `explore-plan-execute` |
 | `S_change_message` | `S_multi_repo_change` | `change-message` directly references `multi-repo-change` |
-| `S_change_message` | `S_refactor` | `change-message` directly references `refactor` |
 | `S_review_discussion` | `S_change_message` | `review-discussion` directly references `change-message` |
+| `S_review_discussion` | `S_code_refactor` | `review-discussion` directly references `code-refactor` |
 | `S_review_discussion` | `S_command_cache` | `review-discussion` directly references `command-cache` |
-| `S_review_discussion` | `S_refactor` | `review-discussion` directly references `refactor` |
 
 </details>
 
@@ -1708,26 +1706,33 @@ flowchart LR
         S_skill_creator["skill-creator"]
     end
     subgraph Referenced ["Referenced Skills (Other Categories)"]
+        S_code_refactor["code-refactor"]
         S_code_review["code-review"]
         S_command_cache["command-cache"]
         S_command_snippet["command-snippet"]
         S_doc_refactor["doc-refactor"]
+        S_doctor["doctor"]
         S_explore_plan_execute["explore-plan-execute"]
-        S_refactor["refactor"]
+        S_git_worktree["git-worktree"]
         S_sandbox_review["sandbox-review"]
         S_skill_review["skill-review"]
         S_skill_router["skill-router"]
     end
+    S_skill_creator --> S_code_refactor
+    S_skill_creator --> S_code_review
     S_skill_creator --> S_command_cache
     S_skill_creator --> S_command_snippet
+    S_skill_creator --> S_doc_refactor
+    S_skill_creator --> S_doctor
+    S_skill_creator --> S_git_worktree
     S_skill_creator --> S_skill_review
     S_skill_creator --> S_skill_router
     S_mcp_creator --> S_code_review
     S_mcp_creator --> S_explore_plan_execute
     S_mcp_creator --> S_sandbox_review
+    S_agent_retrospective --> S_code_refactor
     S_agent_retrospective --> S_command_snippet
     S_agent_retrospective --> S_doc_refactor
-    S_agent_retrospective --> S_refactor
     S_agent_retrospective --> S_sandbox_review
     S_agent_retrospective --> S_skill_creator
 ```
@@ -1742,12 +1747,14 @@ flowchart LR
 | `S_agent_retrospective` | Skill `agent-retrospective` |
 | `S_mcp_creator` | Skill `mcp-creator` |
 | `S_skill_creator` | Skill `skill-creator` |
+| `S_code_refactor` | Skill `code-refactor` |
 | `S_code_review` | Skill `code-review` |
 | `S_command_cache` | Skill `command-cache` |
 | `S_command_snippet` | Skill `command-snippet` |
 | `S_doc_refactor` | Skill `doc-refactor` |
+| `S_doctor` | Skill `doctor` |
 | `S_explore_plan_execute` | Skill `explore-plan-execute` |
-| `S_refactor` | Skill `refactor` |
+| `S_git_worktree` | Skill `git-worktree` |
 | `S_sandbox_review` | Skill `sandbox-review` |
 | `S_skill_review` | Skill `skill-review` |
 | `S_skill_router` | Skill `skill-router` |
@@ -1756,16 +1763,21 @@ flowchart LR
 
 | Source | Destination | Description |
 | --- | --- | --- |
+| `S_skill_creator` | `S_code_refactor` | `skill-creator` directly references `code-refactor` |
+| `S_skill_creator` | `S_code_review` | `skill-creator` directly references `code-review` |
 | `S_skill_creator` | `S_command_cache` | `skill-creator` directly references `command-cache` |
 | `S_skill_creator` | `S_command_snippet` | `skill-creator` directly references `command-snippet` |
+| `S_skill_creator` | `S_doc_refactor` | `skill-creator` directly references `doc-refactor` |
+| `S_skill_creator` | `S_doctor` | `skill-creator` directly references `doctor` |
+| `S_skill_creator` | `S_git_worktree` | `skill-creator` directly references `git-worktree` |
 | `S_skill_creator` | `S_skill_review` | `skill-creator` directly references `skill-review` |
 | `S_skill_creator` | `S_skill_router` | `skill-creator` directly references `skill-router` |
 | `S_mcp_creator` | `S_code_review` | `mcp-creator` directly references `code-review` |
 | `S_mcp_creator` | `S_explore_plan_execute` | `mcp-creator` directly references `explore-plan-execute` |
 | `S_mcp_creator` | `S_sandbox_review` | `mcp-creator` directly references `sandbox-review` |
+| `S_agent_retrospective` | `S_code_refactor` | `agent-retrospective` directly references `code-refactor` |
 | `S_agent_retrospective` | `S_command_snippet` | `agent-retrospective` directly references `command-snippet` |
 | `S_agent_retrospective` | `S_doc_refactor` | `agent-retrospective` directly references `doc-refactor` |
-| `S_agent_retrospective` | `S_refactor` | `agent-retrospective` directly references `refactor` |
 | `S_agent_retrospective` | `S_sandbox_review` | `agent-retrospective` directly references `sandbox-review` |
 | `S_agent_retrospective` | `S_skill_creator` | `agent-retrospective` directly references `skill-creator` |
 

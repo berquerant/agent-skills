@@ -54,7 +54,7 @@ flowchart TD
 | `PLAN` | Skills: explore-plan-execute, task-dependency-pipeline, git-worktree, cross-repo-worktree |
 | `EXEC` | Skills: agent-skills-setup, step-gate, edit-paced-execution, checkpoint-log, command-snippet, command-cache, cli-command-splitter, user-notification |
 | `AUD` | Skills: doctor, evidentiary-inquiry, oss-evaluation, code-review, doc-review, sandbox-review, project-audit, partitioned-review, project-status, snippet-review |
-| `REM` | Skills: refactor, doc-refactor, structured-writing, diff-continue, review-remediation, resolve-dependency-prs, resolve-recent-dependency-prs, multi-repo-change, change-message, review-discussion |
+| `REM` | Skills: code-refactor, doc-refactor, structured-writing, diff-continue, review-remediation, resolve-dependency-prs, resolve-recent-dependency-prs, multi-repo-change, change-message, review-discussion |
 | `META` | Skills: skill-creator, skill-review, skill-modernize, repo-health-audit, mcp-creator, agent-retrospective |
 
 #### Edges
@@ -226,7 +226,7 @@ flowchart LR
     end
     subgraph TargetsA ["Remediation & Planning Targets"]
         RR["review-remediation"]
-        RF["refactor"]
+        RF["code-refactor"]
         DR["doc-refactor"]
         SW["structured-writing"]
         RD["review-discussion"]
@@ -311,7 +311,7 @@ flowchart LR
     end
     subgraph TargetsB ["Remediation & Planning Targets"]
         RR["review-remediation"]
-        RF["refactor"]
+        RF["code-refactor"]
         DR["doc-refactor"]
         EPE["explore-plan-execute"]
         SG["step-gate"]
@@ -392,7 +392,7 @@ flowchart TD
     subgraph Actions ["PR Lifecycle & Actions"]
         CM["change-message"]
         CR["code-review"]
-        RF["refactor"]
+        RF["code-refactor"]
         PS["project-status"]
     end
     RRDP -->|"Delegates per repo"| RDP
@@ -429,7 +429,7 @@ flowchart TD
 | `RDP` | `TDP` | Interleaves independent tasks while waiting on CI checks. |
 | `RDP` | `CM` | Formats commit and PR metadata according to repository conventions. |
 | `RDP` | `CR` | Runs thorough security review for suspicious or major updates. |
-| `RDP` | `RF` | Hands off non-trivial breakage fixes to refactor. |
+| `RDP` | `RF` | Hands off non-trivial breakage fixes to code-refactor. |
 | `RDP` | `PS` | Verifies clean working tree and git state after merges. |
 
 </details>
@@ -455,7 +455,7 @@ flowchart LR
     subgraph TargetsA ["Remediation Hand-offs"]
         RR["review-remediation"]
         SG["step-gate"]
-        RF["refactor"]
+        RF["code-refactor"]
         DR["doc-refactor"]
         CS["command-snippet"]
     end
@@ -520,7 +520,7 @@ flowchart LR
         SC["skill-creator"]
         RR["review-remediation"]
         SG["step-gate"]
-        RF["refactor"]
+        RF["code-refactor"]
         DR["doc-refactor"]
     end
     SM -->|"Updates criteria"| SR
@@ -574,7 +574,7 @@ flowchart LR
 ## 6. Interoperability Principles
 
 1. **Intent-Driven Dispatch & Pipeline Routing**: `skill-router` acts as a read-only entrypoint dispatcher to analyze context, map user intent, and present an explicit sequential pipeline for user sign-off before executing any skill.
-2. **Read-Only vs. Mutation Separation**: Audit and investigation skills (`project-audit`, `partitioned-review`, `project-status`, `code-review`, `doc-review`, `sandbox-review`, `skill-review`, `repo-health-audit`, `evidentiary-inquiry`, `oss-evaluation`, `doctor`, `snippet-review`, `skill-router`, `agent-retrospective`) are strictly read-only and never mutate files. When changes are required, they suggest mutation skills (`review-remediation`, `refactor`, `doc-refactor`, `step-gate`, `diff-continue`).
+2. **Read-Only vs. Mutation Separation**: Audit and investigation skills (`project-audit`, `partitioned-review`, `project-status`, `code-review`, `doc-review`, `sandbox-review`, `skill-review`, `repo-health-audit`, `evidentiary-inquiry`, `oss-evaluation`, `doctor`, `snippet-review`, `skill-router`, `agent-retrospective`) are strictly read-only and never mutate files. When changes are required, they suggest mutation skills (`review-remediation`, `code-refactor`, `doc-refactor`, `step-gate`, `diff-continue`).
 3. **Sequential Hand-off (User-in-the-Loop)**: Rather than calling other skills directly in a deep nested chain, skills present findings and recommend the next skill for the user to approve.
 4. **Self-Contained References (No Cross-Skill File Links)**: Skills must never link to another skill's `references/`, `scripts/`, `examples/`, `resources/`, or internal files via relative paths (`../<sibling>/references/...`), because each skill must remain independently distributable and self-contained. When criteria overlap across skills, summarize the essential rules locally (or maintain a local `references/` file) and refer to sibling skills by name for sequential hand-off.
 5. **Gate Ownership**: When a skill's guidance or artifact is used inside another workflow, the calling workflow owns the approval gates; avoid introducing duplicate or redundant approval checkpoints.

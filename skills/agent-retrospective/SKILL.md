@@ -26,7 +26,7 @@ For reference details, see:
 - Familiarity with the companion skills for mutation hand-offs:
   - `command-snippet` for parameterizing repeated shell pipelines.
   - `skill-creator` for authoring new multi-step workflow skills.
-  - `doc-refactor` / `refactor` for modifying documentation, rules, or references.
+  - `doc-refactor` / `code-refactor` for modifying documentation, rules, or references.
 
 ---
 

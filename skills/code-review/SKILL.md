@@ -88,7 +88,7 @@ Present the structured report to the user.
 - When posting feedback as inline review comments or notes on a PR/MR, format and discuss them following `review-discussion`.
 - Provide an executive summary and recommend sequential hand-off options based on findings:
   - **For phased multi-finding remediation with per-phase convergence and holistic review**: Recommend `review-remediation`.
-  - **For behavior-preserving cleanup & refactoring**: Recommend `refactor`.
+  - **For behavior-preserving cleanup & refactoring**: Recommend `code-refactor`.
   - **For dedicated documentation, specification, or guide audit**: Recommend `doc-review`.
   - **For pure documentation & comment clarifications**: Recommend `doc-refactor`.
   - **For functional fixes, behavioral changes, or feature work**: Recommend `explore-plan-execute`.

@@ -90,7 +90,7 @@ Place the **Critical / Public Exposure Alert** banner immediately beneath the me
 
 No files were modified by this review. Approve one of the following hand-offs to address findings:
 - **Phased remediation across multiple findings (with per-phase convergence & holistic diff review)**: `review-remediation`
-- **Behavior-preserving structural refactoring**: `refactor`
+- **Behavior-preserving structural refactoring**: `code-refactor`
 - **Pure documentation & comment updates**: `doc-refactor`
 - **Behavioral bug fixes, security remediation, or high-risk cross-cluster changes**: `explore-plan-execute` or `step-gate`
 ```

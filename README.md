@@ -15,7 +15,7 @@ Distributable skills are maintained under `skills/`; repository-local skills liv
 | [`explore-plan-execute`](skills/explore-plan-execute/SKILL.md) | Enforces structured workflows on non-trivial tasks (`standard` and `scrutinize` modes). | Opaque UUIDv7 checkpoint ledger initialization, read before writing, optional obstacle scrutiny & archiving, snippet reuse, artifact-matched review criteria, user approval gate. |
 | [`checkpoint-log`](skills/checkpoint-log/SKILL.md) | Records progressive milestone logs and rationale in an opaque UUIDv7 ledger via `agent-skills-mcp`. | Explicit project/branch/context scoping, append-only step entries, full read & context recovery, decision tracking. |
 | [`code-review`](skills/code-review/SKILL.md) | Inspects code and documentation quality, security, and public release safety. | Default branch diff check, public exposure hazard alerts, severity categorization, read-only audit. |
-| [`refactor`](skills/refactor/SKILL.md) | Safely transforms code and docs without changing behavior. | Baseline tests, pragmatic DRY, code-review integration, mandatory lint/test passing, doc synchronization. |
+| [`code-refactor`](skills/code-refactor/SKILL.md) | Safely transforms code and docs without changing behavior. | Baseline tests, pragmatic DRY, code-review integration, mandatory lint/test passing, doc synchronization. |
 | [`doc-refactor`](skills/doc-refactor/SKILL.md) | Refines documentation and code comments with zero code mutation. | Information preservation, clarity & logical depth, zero code diff verification, Why-first explanations. |
 | [`doc-review`](skills/doc-review/SKILL.md) | Audits documentation and specifications against code reality, clarity, and safety. | Code-truth alignment, structural clarity, asset hygiene, public exposure safety, read-only audit. |
 | [`sandbox-review`](skills/sandbox-review/SKILL.md) | Audits AI agent sandbox configurations, execution harness policies, and violation logs. | Four control domains, least-privilege offline baseline profiles, persistence/escape vector catalog, violation triage, read-only audit. |
@@ -65,31 +65,31 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 | Task DAG execution with idle wait interleaving | [`task-dependency-pipeline`](skills/task-dependency-pipeline/SKILL.md) | `step-gate` → `change-message` |
 | Persistent milestone ledger & context recovery | [`checkpoint-log`](skills/checkpoint-log/SKILL.md) | — |
 | Edit-paced execution & stall monitoring | [`edit-paced-execution`](skills/edit-paced-execution/SKILL.md) | `checkpoint-log` / `user-notification` |
-| One-shot whole-project health check & plan | [`doctor`](skills/doctor/SKILL.md) | `review-remediation` / `refactor` / `doc-refactor` / `step-gate` |
-| PR / commit code & security review | [`code-review`](skills/code-review/SKILL.md) | `review-remediation` / `review-discussion` / `refactor` / `doc-refactor` / `explore-plan-execute` |
-| Macro repository health & maintainability audit | [`project-audit`](skills/project-audit/SKILL.md) | `review-remediation` / `refactor` / `step-gate` |
-| Exhaustive multi-domain repository or large diff review | [`partitioned-review`](skills/partitioned-review/SKILL.md) | `review-remediation` / `refactor` / `doc-refactor` / `explore-plan-execute` / `step-gate` |
-| Working-tree status & diff drift check | [`project-status`](skills/project-status/SKILL.md) | `refactor` / `change-message` |
-| Behavior-preserving code cleanup / DRY | [`refactor`](skills/refactor/SKILL.md) | `project-status` → `change-message` |
+| One-shot whole-project health check & plan | [`doctor`](skills/doctor/SKILL.md) | `review-remediation` / `code-refactor` / `doc-refactor` / `step-gate` |
+| PR / commit code & security review | [`code-review`](skills/code-review/SKILL.md) | `review-remediation` / `review-discussion` / `code-refactor` / `doc-refactor` / `explore-plan-execute` |
+| Macro repository health & maintainability audit | [`project-audit`](skills/project-audit/SKILL.md) | `review-remediation` / `code-refactor` / `step-gate` |
+| Exhaustive multi-domain repository or large diff review | [`partitioned-review`](skills/partitioned-review/SKILL.md) | `review-remediation` / `code-refactor` / `doc-refactor` / `explore-plan-execute` / `step-gate` |
+| Working-tree status & diff drift check | [`project-status`](skills/project-status/SKILL.md) | `code-refactor` / `change-message` |
+| Behavior-preserving code cleanup / DRY | [`code-refactor`](skills/code-refactor/SKILL.md) | `project-status` → `change-message` |
 | Pure documentation & comment refinement | [`doc-refactor`](skills/doc-refactor/SKILL.md) | `project-status` → `change-message` |
 | Technical documentation & specification review | [`doc-review`](skills/doc-review/SKILL.md) | `review-remediation` / `doc-refactor` / `review-discussion` / `change-message` |
 | Sandbox / harness policy audit & violation triage | [`sandbox-review`](skills/sandbox-review/SKILL.md) | `review-remediation` / `explore-plan-execute` / `step-gate` / `doc-refactor` / `code-review` |
 | Drafting new docs, RFCs, ADRs, or structured proposals | [`structured-writing`](skills/structured-writing/SKILL.md) | `doc-review` / `doc-refactor` / `change-message` |
-| Apply in-progress diff pattern to other files | [`diff-continue`](skills/diff-continue/SKILL.md) | `refactor` → `change-message` |
+| Apply in-progress diff pattern to other files | [`diff-continue`](skills/diff-continue/SKILL.md) | `code-refactor` → `change-message` |
 | Parallel branch work in isolated worktree | [`git-worktree`](skills/git-worktree/SKILL.md) | `explore-plan-execute` / `multi-repo-change` |
 | Cross-repo investigation/edits in anchor workspace | [`cross-repo-worktree`](skills/cross-repo-worktree/SKILL.md) | `explore-plan-execute` / `evidentiary-inquiry` / `multi-repo-change` |
 | Multi-repository synchronized changes | [`multi-repo-change`](skills/multi-repo-change/SKILL.md) | `git-worktree` → `change-message` |
 | Dependency / security PR triage & merge | [`resolve-dependency-prs`](skills/resolve-dependency-prs/SKILL.md) | `project-status` → `change-message` |
 | Cross-repo dependency PR discovery | [`resolve-recent-dependency-prs`](skills/resolve-recent-dependency-prs/SKILL.md) | `resolve-dependency-prs` |
 | Commit message or PR description drafting | [`change-message`](skills/change-message/SKILL.md) | — |
-| Interactive PR review comment resolution | [`review-discussion`](skills/review-discussion/SKILL.md) | `refactor` / `change-message` |
+| Interactive PR review comment resolution | [`review-discussion`](skills/review-discussion/SKILL.md) | `code-refactor` / `change-message` |
 | Phased remediation of review findings | [`review-remediation`](skills/review-remediation/SKILL.md) | `project-status` / `change-message` / `review-discussion` |
-| Fact-checking, version & source scoping investigation | [`evidentiary-inquiry`](skills/evidentiary-inquiry/SKILL.md) | `explore-plan-execute` / `refactor` |
+| Fact-checking, version & source scoping investigation | [`evidentiary-inquiry`](skills/evidentiary-inquiry/SKILL.md) | `explore-plan-execute` / `code-refactor` |
 | External tool / OSS adoption or upgrade evaluation | [`oss-evaluation`](skills/oss-evaluation/SKILL.md) | `explore-plan-execute` / `structured-writing` / `code-review` |
 | Scaffold new agent skill | [`skill-creator`](skills/skill-creator/SKILL.md) | `skill-review` |
-| Audit existing agent skills against spec | [`skill-review`](skills/skill-review/SKILL.md) | `review-remediation` / `step-gate` / `refactor` |
-| Evolve skills & criteria for new models, harnesses, or SDKs (repo-local) | [`skill-modernize`](.agent/skills/skill-modernize/SKILL.md) | `skill-review` → `step-gate` → `refactor` → `doc-refactor` |
-| Cross-cutting audit of this repo's skills, MCP, lint & guidelines (repo-local) | [`repo-health-audit`](.agent/skills/repo-health-audit/SKILL.md) | `review-remediation` / `step-gate` / `refactor` / `doc-refactor` / `skill-modernize` |
+| Audit existing agent skills against spec | [`skill-review`](skills/skill-review/SKILL.md) | `review-remediation` / `step-gate` / `code-refactor` |
+| Evolve skills & criteria for new models, harnesses, or SDKs (repo-local) | [`skill-modernize`](.agent/skills/skill-modernize/SKILL.md) | `skill-review` → `step-gate` → `code-refactor` → `doc-refactor` |
+| Cross-cutting audit of this repo's skills, MCP, lint & guidelines (repo-local) | [`repo-health-audit`](.agent/skills/repo-health-audit/SKILL.md) | `review-remediation` / `step-gate` / `code-refactor` / `doc-refactor` / `skill-modernize` |
 | Scaffold new Model Context Protocol server | [`mcp-creator`](skills/mcp-creator/SKILL.md) | `explore-plan-execute` |
 | Convert long or complex command to snippet | [`command-snippet`](skills/command-snippet/SKILL.md) | `snippet-review` → `step-gate` / `explore-plan-execute` |
 | Cache high-cost or remote read-only fetches with TTL | [`command-cache`](skills/command-cache/SKILL.md) | `explore-plan-execute` / `evidentiary-inquiry` / `oss-evaluation` |
@@ -135,7 +135,7 @@ When deciding which skill to activate, consult this goal-oriented matrix:
 ├── .goreleaser.yml               # GoReleaser configuration for MCP server and linter binaries
 ├── .mise.toml                    # Tool configuration and mise tasks
 ├── LICENSE                       # MIT License
-├── NOTICE                        # Third-party licenses report for Go binaries (generated via mcp:notice)
+├── NOTICE                        # Third-party licenses report for Go binaries (generated via go:notice)
 ├── renovate.json                 # Renovate configuration
 └── README.md
 ```
@@ -312,10 +312,10 @@ mise run check-skills
 # Validate skills for publishing via gh skill
 mise run check-skill-publish
 
-# Build, test, and lint the Go MCP module
-mise run mcp:build
-mise run mcp:test
-mise run mcp:lint
+# Build, test, and lint the Go binaries and MCP schemas
+mise run go:build
+mise run go:test
+mise run go:lint
 
 # Regenerate docs/reference-graph/ and sync generated diagram blocks in docs/
 mise run docs:gen
@@ -324,7 +324,7 @@ mise run docs:gen
 mise run mcp:readme-gen
 
 # Regenerate NOTICE third-party licenses report
-mise run mcp:notice
+mise run go:notice
 
 # Run all checks (lint + check-skills + check-skill-publish + check-guidelines + docs:diff + mcp)
 mise run check

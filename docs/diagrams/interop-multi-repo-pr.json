@@ -37,7 +37,7 @@
     },
     {
       "id": "RF",
-      "label": "refactor",
+      "label": "code-refactor",
       "description": "Handles complex fixes required by breaking dependency updates."
     },
     {
@@ -103,7 +103,7 @@
       "to": "RF",
       "style": "dotted",
       "label": "Broken updates",
-      "description": "Hands off non-trivial breakage fixes to refactor."
+      "description": "Hands off non-trivial breakage fixes to code-refactor."
     },
     {
       "from": "RDP",

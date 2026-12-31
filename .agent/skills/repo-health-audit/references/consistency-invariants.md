@@ -28,4 +28,4 @@ These twelve repository-specific invariants form the core of `repo-health-audit`
 Tag every finding in the audit report with `mechanizable: yes` or `mechanizable: no`:
 
 - **`mechanizable: yes`**: The condition can be verified deterministically from repository files without subjective judgment (e.g., set equality of tool names, Go version string parity, missing index rows, missing package links in `architecture.md`, unguarded tool registration). Route these candidates to `skill-modernize` so they can be promoted into `agent-skills-lint` or `bin/` checks.
-- **`mechanizable: no`**: The condition requires semantic, architectural, or prose judgment (e.g., trigger overlap nuance, test boundary adequacy, clarity of architectural rationale). Route directly to the appropriate remediation skill (`review-remediation`, `refactor`, `doc-refactor`, or `step-gate`).
+- **`mechanizable: no`**: The condition requires semantic, architectural, or prose judgment (e.g., trigger overlap nuance, test boundary adequacy, clarity of architectural rationale). Route directly to the appropriate remediation skill (`review-remediation`, `code-refactor`, `doc-refactor`, or `step-gate`).

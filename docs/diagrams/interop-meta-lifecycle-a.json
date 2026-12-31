@@ -37,7 +37,7 @@
     },
     {
       "id": "RF",
-      "label": "refactor",
+      "label": "code-refactor",
       "description": "Structural behavior-preserving refactoring."
     },
     {

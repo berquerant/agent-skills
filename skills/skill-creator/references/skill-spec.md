@@ -35,6 +35,11 @@ description: >-
 | `name` | string | ✅ | 1–64 characters. Lowercase letters, numbers, and single hyphens only. Must not start or end with a hyphen, and consecutive hyphens (`--`) are forbidden. **Must match the parent directory name exactly.** Recommended 3–30 characters. |
 | `description` | string | ✅ | 1–1024 characters. Non-empty. Explains when the agent should activate the skill and what it does. Uses third-person conventions (recommended roughly 100–350 characters). |
 
+### Semantic Naming Guidance
+
+- Prefer `<domain>-<role/action>` (e.g., `code-review`, `code-refactor`, `doc-refactor`, `skill-creator`, `git-worktree`) to align with existing skill families (`*-review`, `*-audit`, `*-creator`, `*-refactor`, `*-worktree`, `skill-*`).
+- Avoid verb-first or single-word names unless a concise standalone noun/workflow clearly improves discoverability (e.g., `doctor`).
+
 ---
 
 ## Discovery and Placement Locations

@@ -109,7 +109,7 @@ Verify: All items in the information conservation checklist pass, and the report
 
 ## Guidelines
 
-- **Guarantee zero executable code mutation**: Restrict edits strictly to Markdown files, docstrings, and comment blocks so runtime logic, signatures, and AST tokens remain untouched (hand off to `refactor` if code changes are needed).
+- **Guarantee zero executable code mutation**: Restrict edits strictly to Markdown files, docstrings, and comment blocks so runtime logic, signatures, and AST tokens remain untouched (hand off to `code-refactor` if code changes are needed).
 - **Conserve 100% of existing context and rationale**: Preserve every constraint, edge case, and historical workaround cataloged in Step 1 so hard-won institutional knowledge is never lost during rewriting.
 - **Prioritize clarity and depth over arbitrary compression**: Include concrete examples, invariants, and caveats whenever they improve reader comprehension.
 - **Lead with the "Why"**: Explain why a design, algorithm, or constraint exists rather than restating what the syntax already makes obvious.
