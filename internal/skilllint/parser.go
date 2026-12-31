@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/berquerant/agent-skills/internal/set"
 	"github.com/goccy/go-yaml"
 	"github.com/goccy/go-yaml/lexer"
 	"github.com/goccy/go-yaml/token"
@@ -19,14 +20,14 @@ var (
 	mdLinkRegex     = regexp.MustCompile(`\]\(([^)]*)\)`)
 )
 
-var allowedFrontmatterKeys = map[string]struct{}{
-	"name":          {},
-	"description":   {},
-	"license":       {},
-	"compatibility": {},
-	"metadata":      {},
-	"allowed-tools": {},
-}
+var allowedFrontmatterKeys = set.New(
+	"name",
+	"description",
+	"license",
+	"compatibility",
+	"metadata",
+	"allowed-tools",
+)
 
 type frontmatterData struct {
 	Name          string
@@ -129,7 +130,7 @@ func decodeFrontmatterMap(rawMap map[string]any) frontmatterData {
 	slices.Sort(keys)
 
 	for _, k := range keys {
-		if _, ok := allowedFrontmatterKeys[k]; !ok {
+		if !allowedFrontmatterKeys.Has(k) {
 			data.UnknownKeys = append(data.UnknownKeys, k)
 			continue
 		}
