@@ -78,8 +78,8 @@ func (r *docRenderer) buildHubFlowcharts() []titledFlowchart {
 			nodeMeta[tn.ID] = tn
 			groupOf[tn.ID] = mermaidSubgraph{ID: "TargetSkills", Title: "Referenced Skills"}
 			edges = append(edges, mermaidEdge{
-				From: hn.ID,
-				To:   tn.ID,
+				From:        hn.ID,
+				To:          tn.ID,
 				Description: fmt.Sprintf("Hub `%s` directly references `%s`", h, tgt),
 			})
 		}
@@ -88,9 +88,9 @@ func (r *docRenderer) buildHubFlowcharts() []titledFlowchart {
 			nodeMeta[tn.ID] = tn
 			groupOf[tn.ID] = mermaidSubgraph{ID: "TargetTools", Title: "Referenced MCP Tools / CLI"}
 			edges = append(edges, mermaidEdge{
-				From:   hn.ID,
-				To:     tn.ID,
-				Dashed: true,
+				From:        hn.ID,
+				To:          tn.ID,
+				Dashed:      true,
 				Description: fmt.Sprintf("Hub `%s` uses `%s`", h, tool),
 			})
 		}
@@ -123,8 +123,8 @@ func (r *docRenderer) buildCategoryFlowcharts(chunk DomainChunk) []titledFlowcha
 				}
 			}
 			edges = append(edges, mermaidEdge{
-				From: sn.ID,
-				To:   dn.ID,
+				From:        sn.ID,
+				To:          dn.ID,
 				Description: fmt.Sprintf("`%s` directly references `%s`", src, dst),
 			})
 		}

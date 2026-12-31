@@ -84,8 +84,8 @@ func (r *docRenderer) buildRepoLocalFlowcharts() []titledFlowchart {
 				}
 			}
 			edges = append(edges, mermaidEdge{
-				From: sn.ID,
-				To:   tn.ID,
+				From:        sn.ID,
+				To:          tn.ID,
 				Description: fmt.Sprintf("Repo-local skill `%s` references `%s`", s, tgt),
 			})
 		}
@@ -94,9 +94,9 @@ func (r *docRenderer) buildRepoLocalFlowcharts() []titledFlowchart {
 			nodeMeta[tn.ID] = tn
 			groupOf[tn.ID] = toolSG
 			edges = append(edges, mermaidEdge{
-				From:   sn.ID,
-				To:     tn.ID,
-				Dashed: true,
+				From:        sn.ID,
+				To:          tn.ID,
+				Dashed:      true,
 				Description: fmt.Sprintf("Repo-local skill `%s` uses `%s`", s, tool),
 			})
 		}

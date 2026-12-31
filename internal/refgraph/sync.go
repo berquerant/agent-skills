@@ -34,9 +34,9 @@ func RenderFeatureClassDiagram(features []FeatureSpec) string {
 			Members:     members,
 		})
 		edges = append(edges, diagram.Edge{
-			From:  "Feature",
-			To:    cls,
-			Style: "realize",
+			From:        "Feature",
+			To:          cls,
+			Style:       "realize",
 			Description: fmt.Sprintf("Implemented by `%s`", feat.Name),
 		})
 	}
@@ -87,10 +87,10 @@ var categoryVisuals = map[string]categoryVisual{
 }
 
 var categoryHandoffs = []struct {
-	From  string
-	Label string
+	From        string
+	Label       string
 	Description string
-	To    string
+	To          string
 }{
 	{"Dispatch", "Complex intent", "Routes multi-step or isolated workflows to planning skills.", "Planning"},
 	{"Dispatch", "Audit/review intent", "Routes read-only diagnostics, inquiries, and reviews to audit skills.", "Audit"},
@@ -146,9 +146,9 @@ func RenderCategoryOverview(categories []CategoryGroup) string {
 			continue
 		}
 		edges = append(edges, diagram.Edge{
-			From:  h.From,
-			To:    h.To,
-			Label: h.Label,
+			From:        h.From,
+			To:          h.To,
+			Label:       h.Label,
 			Description: h.Description,
 		})
 	}

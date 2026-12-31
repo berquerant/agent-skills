@@ -31,9 +31,9 @@ type mermaidSubgraph struct {
 }
 
 type mermaidEdge struct {
-	From   string
-	To     string
-	Dashed bool
+	From        string
+	To          string
+	Dashed      bool
 	Description string
 }
 

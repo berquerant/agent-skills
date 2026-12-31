@@ -104,14 +104,14 @@ func (r *docRenderer) buildMCPFlowcharts(spec mcpGraphSpec) []titledFlowchart {
 			groupOf[sn.ID] = skillSG
 			if spec.Reverse {
 				edges = append(edges, mermaidEdge{
-					From: nodeID("T", tool),
-					To:   nodeID("S", skill),
+					From:        nodeID("T", tool),
+					To:          nodeID("S", skill),
 					Description: fmt.Sprintf("Changing `%s` impacts skill `%s`", tool, skill),
 				})
 			} else {
 				edges = append(edges, mermaidEdge{
-					From: nodeID("S", skill),
-					To:   nodeID("T", tool),
+					From:        nodeID("S", skill),
+					To:          nodeID("T", tool),
 					Description: fmt.Sprintf("Skill `%s` uses `%s`", skill, tool),
 				})
 			}
