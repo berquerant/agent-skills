@@ -1,0 +1,101 @@
+{
+  "id": "mcp-module-scope",
+  "kind": "flowchart",
+  "direction": "TD",
+  "target": "docs/mcp-guidelines.md",
+  "marker": "diagram:mcp-module-scope",
+  "nodes": [
+    {
+      "id": "Agent",
+      "label": "AI Agent / LLM Client",
+      "description": "Host client sending JSON-RPC requests over stdio or Streamable HTTP."
+    },
+    {
+      "id": "Stdio",
+      "label": "Stdio Transport",
+      "description": "Reserves stdout for JSON-RPC frames and writes diagnostics to stderr."
+    },
+    {
+      "id": "Core",
+      "label": "Server Core & Registry",
+      "description": "internal/server and internal/feature managing server setup and tool registration."
+    },
+    {
+      "id": "Safe",
+      "label": "SafeTool Wrapper",
+      "description": "Panic recovery, logging, and max output size enforcement."
+    },
+    {
+      "id": "Modules",
+      "label": "Feature Modules",
+      "description": "cache, task-dag, snippet-analyzer, snippet-manager, checkpoint, pace-guard, and worktree."
+    },
+    {
+      "id": "Guard",
+      "label": "Guardrails & Store",
+      "description": "internal/guard, internal/store, internal/pathutil, internal/set, and os.OpenRoot."
+    },
+    {
+      "id": "FS",
+      "label": "Local Storage",
+      "description": "Caches, checkpoints, and state under XDG directories or container /data."
+    }
+  ],
+  "subgroups": [
+    {
+      "id": "Host",
+      "title": "Host AI Agent",
+      "nodes": ["Agent"]
+    },
+    {
+      "id": "Server",
+      "title": "agent-skills-mcp (cmd/agent-skills-mcp)",
+      "direction": "TB",
+      "nodes": ["Stdio", "Core", "Safe", "Modules", "Guard"]
+    },
+    {
+      "id": "Storage",
+      "title": "Local Storage (XDG / Container /data)",
+      "nodes": ["FS"]
+    }
+  ],
+  "edges": [
+    {
+      "from": "Agent",
+      "to": "Stdio",
+      "label": "JSON-RPC Request",
+      "description": "Host agent sends MCP tool call request over stdio."
+    },
+    {
+      "from": "Stdio",
+      "to": "Core",
+      "description": "Forwards decoded request to the server core and registry."
+    },
+    {
+      "from": "Core",
+      "to": "Safe",
+      "description": "Invokes the registered handler via SafeTool."
+    },
+    {
+      "from": "Safe",
+      "to": "Modules",
+      "description": "Executes the target feature module logic."
+    },
+    {
+      "from": "Modules",
+      "to": "Guard",
+      "description": "Validates boundaries and invokes atomic storage helpers."
+    },
+    {
+      "from": "Guard",
+      "to": "FS",
+      "description": "Reads and writes state strictly inside os.OpenRoot."
+    },
+    {
+      "from": "Stdio",
+      "to": "Agent",
+      "label": "JSON-RPC Response",
+      "description": "Returns the formatted MCP JSON-RPC response."
+    }
+  ]
+}

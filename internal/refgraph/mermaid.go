@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"github.com/berquerant/agent-skills/internal/diagram"
 )
 
 type nodeShape int
@@ -19,6 +21,7 @@ type mermaidNode struct {
 	ID    string
 	Label string
 	Shape nodeShape
+	Desc  string
 }
 
 type mermaidSubgraph struct {
@@ -28,86 +31,106 @@ type mermaidSubgraph struct {
 }
 
 type mermaidEdge struct {
-	From   string
-	To     string
-	Dashed bool
+	From        string
+	To          string
+	Dashed      bool
+	Description string
 }
 
 // flowchart is a declarative Mermaid flowchart LR model decoupled from Markdown formatting.
 type flowchart struct {
+	ID         string
 	Subgraphs  []mermaidSubgraph
 	Standalone []mermaidNode
 	Edges      []mermaidEdge
 }
 
 func skillNode(name string) mermaidNode {
-	return mermaidNode{ID: nodeID("S", name), Label: name, Shape: shapeRect}
+	return mermaidNode{ID: nodeID("S", name), Label: name, Shape: shapeRect, Desc: fmt.Sprintf("Skill `%s`", name)}
 }
 
 func toolNode(name string) mermaidNode {
-	return mermaidNode{ID: nodeID("T", name), Label: name, Shape: shapeStadium}
-}
-
-func skillNodes(names []string) []mermaidNode {
-	nodes := make([]mermaidNode, len(names))
-	for i, name := range names {
-		nodes[i] = skillNode(name)
-	}
-	return nodes
-}
-
-func toolNodes(names []string) []mermaidNode {
-	nodes := make([]mermaidNode, len(names))
-	for i, name := range names {
-		nodes[i] = toolNode(name)
-	}
-	return nodes
+	return mermaidNode{ID: nodeID("T", name), Label: name, Shape: shapeStadium, Desc: fmt.Sprintf("MCP tool / CLI `%s`", name)}
 }
 
 func nodeID(prefix, name string) string {
 	return prefix + "_" + nonAlnumRE.ReplaceAllString(name, "_")
 }
 
-func (f flowchart) Render(b *strings.Builder) {
-	b.WriteString("```mermaid\nflowchart LR\n")
+func (f flowchart) toDiagramSpec() *diagram.Spec {
+	id := f.ID
+	if id == "" {
+		id = "refgraph"
+	}
+	spec := &diagram.Spec{
+		ID:        id,
+		Kind:      diagram.KindFlowchart,
+		Direction: "LR",
+	}
+	nodeDesc := func(n mermaidNode) string {
+		if n.Desc != "" {
+			return n.Desc
+		}
+		return n.Label
+	}
+	nodeShapeName := func(sh nodeShape) string {
+		if sh == shapeStadium {
+			return "stadium"
+		}
+		return "rect"
+	}
 	for _, sg := range f.Subgraphs {
-		renderSubgraph(b, sg)
+		members := make([]string, 0, len(sg.Nodes))
+		for _, n := range sg.Nodes {
+			members = append(members, n.ID)
+			spec.Nodes = append(spec.Nodes, diagram.Node{
+				ID:          n.ID,
+				Label:       n.Label,
+				Description: nodeDesc(n),
+				Shape:       nodeShapeName(n.Shape),
+			})
+		}
+		spec.Subgroups = append(spec.Subgroups, diagram.Subgroup{
+			ID:    sg.ID,
+			Title: sg.Title,
+			Nodes: members,
+		})
 	}
 	for _, n := range f.Standalone {
-		renderNode(b, "    ", n)
+		spec.Nodes = append(spec.Nodes, diagram.Node{
+			ID:          n.ID,
+			Label:       n.Label,
+			Description: nodeDesc(n),
+			Shape:       nodeShapeName(n.Shape),
+		})
 	}
 	for _, e := range f.Edges {
-		renderEdge(b, e)
+		style := "solid"
+		desc := e.Description
+		if e.Dashed {
+			style = "dotted"
+			if desc == "" {
+				desc = "Uses MCP tool / CLI"
+			}
+		} else if desc == "" {
+			desc = "Direct skill reference"
+		}
+		spec.Edges = append(spec.Edges, diagram.Edge{
+			From:        e.From,
+			To:          e.To,
+			Style:       style,
+			Description: desc,
+		})
 	}
-	b.WriteString("```\n")
+	return spec
 }
 
-func escapeMermaidLabel(s string) string {
-	r := strings.NewReplacer(`"`, `&quot;`, "\r\n", "<br/>", "\n", "<br/>", "\r", "<br/>")
-	return r.Replace(s)
-}
-
-func renderSubgraph(b *strings.Builder, sg mermaidSubgraph) {
-	fmt.Fprintf(b, "    subgraph %s [\"%s\"]\n", sg.ID, escapeMermaidLabel(sg.Title))
-	for _, n := range sg.Nodes {
-		renderNode(b, "        ", n)
+func (f flowchart) Render(b *strings.Builder) {
+	out, err := diagram.Render(f.toDiagramSpec())
+	if err != nil {
+		// Panic on invariant violation in generated refgraph diagrams so CI/tests catch regressions immediately.
+		panic(fmt.Sprintf("refgraph flowchart %q failed diagram validation: %v", f.ID, err))
 	}
-	b.WriteString("    end\n")
-}
-
-func renderNode(b *strings.Builder, indent string, n mermaidNode) {
-	switch n.Shape {
-	case shapeStadium:
-		fmt.Fprintf(b, "%s%s([\"%s\"])\n", indent, n.ID, escapeMermaidLabel(n.Label))
-	default:
-		fmt.Fprintf(b, "%s%s[\"%s\"]\n", indent, n.ID, escapeMermaidLabel(n.Label))
-	}
-}
-
-func renderEdge(b *strings.Builder, e mermaidEdge) {
-	arrow := "-->"
-	if e.Dashed {
-		arrow = "-.->"
-	}
-	fmt.Fprintf(b, "    %s %s %s\n", e.From, arrow, e.To)
+	b.WriteString(out)
+	b.WriteByte('\n')
 }

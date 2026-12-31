@@ -1,0 +1,116 @@
+{
+  "id": "interop-multi-repo-pr",
+  "kind": "flowchart",
+  "direction": "TD",
+  "target": "docs/skill-interoperability.md",
+  "marker": "diagram:interop-multi-repo-pr",
+  "nodes": [
+    {
+      "id": "RRDP",
+      "label": "resolve-recent-dependency-prs",
+      "description": "Discovers active repositories with open dependency or security PRs."
+    },
+    {
+      "id": "RDP",
+      "label": "resolve-dependency-prs",
+      "description": "Audits, builds, tests, and merges dependency PRs in one repository."
+    },
+    {
+      "id": "GW",
+      "label": "git-worktree",
+      "description": "Isolates each PR branch in its own git worktree."
+    },
+    {
+      "id": "TDP",
+      "label": "task-dependency-pipeline",
+      "description": "Enables cooperative idle-wait interleaving during CI runs."
+    },
+    {
+      "id": "CM",
+      "label": "change-message",
+      "description": "Formats Conventional Commit messages and PR descriptions."
+    },
+    {
+      "id": "CR",
+      "label": "code-review",
+      "description": "Performs thorough-mode security audits on risky updates."
+    },
+    {
+      "id": "RF",
+      "label": "refactor",
+      "description": "Handles complex fixes required by breaking dependency updates."
+    },
+    {
+      "id": "PS",
+      "label": "project-status",
+      "description": "Checks working-tree state and drift after merging PRs."
+    }
+  ],
+  "subgroups": [
+    {
+      "id": "Discovery",
+      "title": "Repository Discovery",
+      "nodes": ["RRDP"]
+    },
+    {
+      "id": "Triage",
+      "title": "PR Triage & Verification",
+      "nodes": ["RDP", "GW", "TDP"]
+    },
+    {
+      "id": "Actions",
+      "title": "PR Lifecycle & Actions",
+      "nodes": ["CM", "CR", "RF", "PS"]
+    }
+  ],
+  "edges": [
+    {
+      "from": "RRDP",
+      "to": "RDP",
+      "label": "Delegates per repo",
+      "description": "Sequentially delegates each discovered repository to resolve-dependency-prs."
+    },
+    {
+      "from": "GW",
+      "to": "RDP",
+      "style": "dotted",
+      "label": "Isolates PR branch",
+      "description": "Creates an isolated worktree for each dependency PR."
+    },
+    {
+      "from": "RDP",
+      "to": "TDP",
+      "style": "dotted",
+      "label": "Parallel CI waits",
+      "description": "Interleaves independent tasks while waiting on CI checks."
+    },
+    {
+      "from": "RDP",
+      "to": "CM",
+      "style": "dotted",
+      "label": "Commit/PR metadata",
+      "description": "Formats commit and PR metadata according to repository conventions."
+    },
+    {
+      "from": "RDP",
+      "to": "CR",
+      "style": "dotted",
+      "label": "Security audit",
+      "description": "Runs thorough security review for suspicious or major updates."
+    },
+    {
+      "from": "RDP",
+      "to": "RF",
+      "style": "dotted",
+      "label": "Broken updates",
+      "description": "Hands off non-trivial breakage fixes to refactor."
+    },
+    {
+      "from": "RDP",
+      "to": "PS",
+      "style": "dotted",
+      "label": "Post-merge check",
+      "description": "Verifies clean working tree and git state after merges."
+    }
+  ]
+}

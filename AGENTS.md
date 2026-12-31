@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Operational guidelines for AI agents in `agent-skills` (Go `1.27.5`). For catalog/usage see [README.md](README.md); for Go/MCP rules see [docs/mcp-guidelines.md](docs/mcp-guidelines.md); for security catalogs see [docs/security-rules.md](docs/security-rules.md); for architecture see [docs/architecture.md](docs/architecture.md).
+Operational guidelines for AI agents in `agent-skills` (Go `1.27.5`). For catalog/usage see [README.md](README.md); for Go/MCP rules see [docs/mcp-guidelines.md](docs/mcp-guidelines.md); for diagrams see [docs/diagram-guidelines.md](docs/diagram-guidelines.md); for security catalogs see [docs/security-rules.md](docs/security-rules.md); for architecture see [docs/architecture.md](docs/architecture.md).
 
 ## Skill Conventions
 - Distributable skills live in `skills/<name>/`; repo-local skills live in `.agent/skills/<name>/`.

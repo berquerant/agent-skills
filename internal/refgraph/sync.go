@@ -3,37 +3,54 @@ package refgraph
 import (
 	"fmt"
 	"strings"
+
+	"github.com/berquerant/agent-skills/internal/diagram"
 )
 
-// RenderFeatureClassDiagram renders the Mermaid classDiagram for docs/architecture.md
-// from the registered MCP features in canonical order.
+// RenderFeatureClassDiagram renders the Mermaid classDiagram and collapsible legend
+// for docs/architecture.md from the registered MCP features in canonical order.
 func RenderFeatureClassDiagram(features []FeatureSpec) string {
-	var b strings.Builder
-	b.WriteString("```mermaid\nclassDiagram\n")
-	b.WriteString("    class Feature {\n")
-	b.WriteString("        <<interface>>\n")
-	b.WriteString("        +Name() string\n")
-	b.WriteString("        +Tools() []string\n")
-	b.WriteString("        +Register(s *mcp.Server, env Env) error\n")
-	b.WriteString("        +Close() error\n")
-	b.WriteString("    }\n")
-
-	classNames := make([]string, 0, len(features))
+	nodes := []diagram.Node{{
+		ID:          "Feature",
+		Stereotype:  "interface",
+		Description: "Common interface implemented by all MCP feature modules.",
+		Members: []string{
+			"+Name() string",
+			"+Tools() []string",
+			"+Register(s *mcp.Server, env Env) error",
+			"+Close() error",
+		},
+	}}
+	edges := make([]diagram.Edge, 0, len(features))
 	for _, feat := range features {
 		cls := featureClassName(feat.Name)
-		classNames = append(classNames, cls)
-		fmt.Fprintf(&b, "\n    class %s {\n", cls)
+		members := make([]string, 0, len(feat.Tools))
 		for _, tool := range feat.Tools {
-			fmt.Fprintf(&b, "        +%s\n", tool)
+			members = append(members, "+"+tool)
 		}
-		b.WriteString("    }\n")
+		nodes = append(nodes, diagram.Node{
+			ID:          cls,
+			Description: fmt.Sprintf("MCP feature module `%s` (%d tools).", feat.Name, len(feat.Tools)),
+			Members:     members,
+		})
+		edges = append(edges, diagram.Edge{
+			From:        "Feature",
+			To:          cls,
+			Style:       "realize",
+			Description: fmt.Sprintf("Implemented by `%s`", feat.Name),
+		})
 	}
-	b.WriteByte('\n')
-	for _, cls := range classNames {
-		fmt.Fprintf(&b, "    Feature <|.. %s\n", cls)
+	spec := &diagram.Spec{
+		ID:    "feature-class-diagram",
+		Kind:  diagram.KindClass,
+		Nodes: nodes,
+		Edges: edges,
 	}
-	b.WriteString("```")
-	return b.String()
+	out, err := diagram.Render(spec)
+	if err != nil {
+		panic(fmt.Sprintf("RenderFeatureClassDiagram failed diagram validation: %v", err))
+	}
+	return out
 }
 
 func featureClassName(name string) string {
@@ -70,26 +87,27 @@ var categoryVisuals = map[string]categoryVisual{
 }
 
 var categoryHandoffs = []struct {
-	From  string
-	Label string
-	To    string
+	From        string
+	Label       string
+	Description string
+	To          string
 }{
-	{"Dispatch", "Routes complex intent", "Planning"},
-	{"Dispatch", "Routes audit/review intent", "Audit"},
-	{"Dispatch", "Routes PR/dep triage", "Remediation"},
-	{"Audit", "Diagnoses suggest planned fix", "Planning"},
-	{"Audit", "Targeted cleanups", "Remediation"},
-	{"Planning", "Approved step-by-step plan", "Execution"},
-	{"Execution", "Executes code mutations", "Remediation"},
-	{"Remediation", "Verifies post-change state", "Audit"},
-	{"Meta", "Evaluates and updates skills", "Execution"},
+	{"Dispatch", "Complex intent", "Routes multi-step or isolated workflows to planning skills.", "Planning"},
+	{"Dispatch", "Audit/review intent", "Routes read-only diagnostics, inquiries, and reviews to audit skills.", "Audit"},
+	{"Dispatch", "PR/dep triage", "Routes dependency updates and PR workflows to remediation skills.", "Remediation"},
+	{"Audit", "Planned fix", "Diagnoses feed into approved step-by-step plans before mutations.", "Planning"},
+	{"Audit", "Targeted cleanups", "Findings hand off to targeted refactoring or doc authoring skills.", "Remediation"},
+	{"Planning", "Approved plan", "Approved step-by-step plan transfers to execution and pacing gates.", "Execution"},
+	{"Execution", "Code mutations", "Executes code, documentation, or PR changes under pacing and snippet gates.", "Remediation"},
+	{"Remediation", "Verifies changes", "Post-change verification loops back through read-only audit skills.", "Audit"},
+	{"Meta", "Updates skills", "Evaluates, audits, and modernizes skills and execution protocols.", "Execution"},
 }
 
 // RenderCategoryOverview renders the High-Level Category Architecture Mermaid block
-// for docs/skill-interoperability.md using the live category skill lists from AGENTS.md.
+// and collapsible legend for docs/skill-interoperability.md using AGENTS.md categories.
 func RenderCategoryOverview(categories []CategoryGroup) string {
-	var b strings.Builder
-	b.WriteString("```mermaid\nflowchart TD\n")
+	nodes := make([]diagram.Node, 0, len(categories))
+	subgroups := make([]diagram.Subgroup, 0, len(categories))
 	for i, cat := range categories {
 		vis, ok := categoryVisuals[cat.Name]
 		if !ok {
@@ -100,50 +118,57 @@ func RenderCategoryOverview(categories []CategoryGroup) string {
 				NodeTitle:  cat.Name,
 			}
 		}
-		fmt.Fprintf(&b, "    subgraph %s [\"%s\"]\n", vis.SubgraphID, vis.Title)
+		desc := fmt.Sprintf("Skills: %s", strings.Join(cat.Skills, ", "))
 		if cat.Name == "Dispatch & Routing" {
-			fmt.Fprintf(&b, "        %s[\"%s<br/>(Analyze intent & propose pipeline)\"]\n", vis.NodeID, strings.Join(cat.Skills, ", "))
-		} else {
-			fmt.Fprintf(&b, "        %s[\"%s<br/>(%s)\"]\n", vis.NodeID, vis.NodeTitle, strings.Join(cat.Skills, ", "))
+			desc = fmt.Sprintf("Analyze intent & propose pipeline (%s)", strings.Join(cat.Skills, ", "))
 		}
-		b.WriteString("    end\n\n")
+		nodes = append(nodes, diagram.Node{
+			ID:          vis.NodeID,
+			Label:       vis.NodeTitle,
+			Description: desc,
+		})
+		subgroups = append(subgroups, diagram.Subgroup{
+			ID:    vis.SubgraphID,
+			Title: vis.Title,
+			Nodes: []string{vis.NodeID},
+		})
 	}
-	b.WriteString("    %% High-level hand-offs\n")
+	present := make(map[string]struct{}, len(subgroups))
+	for _, sg := range subgroups {
+		present[sg.ID] = struct{}{}
+	}
+	edges := make([]diagram.Edge, 0, len(categoryHandoffs))
 	for _, h := range categoryHandoffs {
-		fmt.Fprintf(&b, "    %s -->|\"%s\"| %s\n", h.From, h.Label, h.To)
+		if _, okFrom := present[h.From]; !okFrom {
+			continue
+		}
+		if _, okTo := present[h.To]; !okTo {
+			continue
+		}
+		edges = append(edges, diagram.Edge{
+			From:        h.From,
+			To:          h.To,
+			Label:       h.Label,
+			Description: h.Description,
+		})
 	}
-	b.WriteString("```")
-	return b.String()
+	spec := &diagram.Spec{
+		ID:        "category-overview",
+		Kind:      diagram.KindFlowchart,
+		Direction: "TD",
+		Nodes:     nodes,
+		Subgroups: subgroups,
+		Edges:     edges,
+	}
+	out, err := diagram.Render(spec)
+	if err != nil {
+		panic(fmt.Sprintf("RenderCategoryOverview failed diagram validation: %v", err))
+	}
+	return out
 }
 
 // ReplaceGeneratedBlock replaces the text between HTML marker comments
 // <!-- BEGIN GENERATED: name --> and <!-- END GENERATED: name -->.
 func ReplaceGeneratedBlock(content, markerName, replacement string) (string, error) {
-	begin := fmt.Sprintf("<!-- BEGIN GENERATED: %s -->", markerName)
-	end := fmt.Sprintf("<!-- END GENERATED: %s -->", markerName)
-
-	startIdx := strings.Index(content, begin)
-	if startIdx < 0 {
-		return "", fmt.Errorf("missing marker %q", begin)
-	}
-	afterBegin := startIdx + len(begin)
-	if strings.Contains(content[afterBegin:], begin) {
-		return "", fmt.Errorf("duplicate marker %q", begin)
-	}
-	endRel := strings.Index(content[afterBegin:], end)
-	if endRel < 0 {
-		return "", fmt.Errorf("missing marker %q", end)
-	}
-	endIdx := afterBegin + endRel
-	if strings.Contains(content[endIdx+len(end):], end) {
-		return "", fmt.Errorf("duplicate marker %q", end)
-	}
-
-	var b strings.Builder
-	b.WriteString(content[:afterBegin])
-	b.WriteByte('\n')
-	b.WriteString(strings.TrimRight(replacement, "\n"))
-	b.WriteByte('\n')
-	b.WriteString(content[endIdx:])
-	return b.String(), nil
+	return diagram.ReplaceGeneratedBlock(content, markerName, replacement)
 }

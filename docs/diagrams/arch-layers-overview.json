@@ -1,0 +1,103 @@
+{
+  "id": "arch-layers-overview",
+  "kind": "flowchart",
+  "direction": "TD",
+  "target": "docs/architecture.md",
+  "marker": "diagram:arch-layers-overview",
+  "nodes": [
+    {
+      "id": "CLI",
+      "label": "CLI Command Parser",
+      "description": "Parses flags and subcommands (serve, version, help) across cmd/agent-skills, cmd/agent-skills-mcp, and cmd/agent-skills-lint."
+    },
+    {
+      "id": "Signals",
+      "label": "Signal Handler",
+      "description": "Handles SIGINT and SIGTERM for graceful server shutdown."
+    },
+    {
+      "id": "Transport",
+      "label": "Stdio / HTTP Transport",
+      "description": "Keeps stdout reserved for JSON-RPC protocol frames and routes diagnostics to stderr."
+    },
+    {
+      "id": "Config",
+      "label": "Config Resolver",
+      "description": "Resolves configuration with precedence: CLI flags > AGENT_SKILLS_MCP_* env > defaults."
+    },
+    {
+      "id": "Registry",
+      "label": "Feature Registry",
+      "description": "Preserves deterministic registration order and detects tool-name collisions."
+    },
+    {
+      "id": "SafeTool",
+      "label": "SafeTool Wrapper",
+      "description": "Catches panics, caps response size (max_output_size), and logs invocations."
+    },
+    {
+      "id": "L3",
+      "label": "Feature Domain",
+      "description": "Layer 3 modular MCP features (internal/cache, taskdag, snippet, snippetmgr, checkpoint, pace, worktree)."
+    },
+    {
+      "id": "L4",
+      "label": "Guardrails & Store",
+      "description": "Layer 4 shared security guards, atomic persistence, path utilities, sets, and os.OpenRoot containment."
+    },
+    {
+      "id": "L5",
+      "label": "OS & XDG Storage",
+      "description": "Layer 5 local storage under XDG_CACHE_HOME and XDG_STATE_HOME (or container /data)."
+    }
+  ],
+  "subgroups": [
+    {
+      "id": "Layer1",
+      "title": "1. Transport & CLI Entrypoints",
+      "nodes": ["CLI", "Signals", "Transport"]
+    },
+    {
+      "id": "Layer2",
+      "title": "2. Server Core & Lifecycle",
+      "nodes": ["Config", "Registry", "SafeTool"]
+    }
+  ],
+  "edges": [
+    {
+      "from": "CLI",
+      "to": "Config",
+      "description": "Passes parsed CLI flags into configuration resolution."
+    },
+    {
+      "from": "Signals",
+      "to": "Transport",
+      "description": "Coordinates graceful shutdown of active transport listeners."
+    },
+    {
+      "from": "Config",
+      "to": "Registry",
+      "description": "Enables or disables feature modules based on resolved config."
+    },
+    {
+      "from": "Registry",
+      "to": "SafeTool",
+      "description": "Registers each feature tool through the SafeTool wrapper."
+    },
+    {
+      "from": "SafeTool",
+      "to": "L3",
+      "description": "Dispatches validated calls to Layer 3 feature handlers."
+    },
+    {
+      "from": "L3",
+      "to": "L4",
+      "description": "Calls shared guardrails, atomic storage, and containment helpers."
+    },
+    {
+      "from": "L4",
+      "to": "L5",
+      "description": "Persists caches, checkpoints, and snippets under XDG/container directories."
+    }
+  ]
+}

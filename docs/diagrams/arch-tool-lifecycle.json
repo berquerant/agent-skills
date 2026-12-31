@@ -1,0 +1,187 @@
+{
+  "id": "arch-tool-lifecycle",
+  "kind": "sequenceDiagram",
+  "autonumber": true,
+  "target": "docs/architecture.md",
+  "marker": "diagram:arch-tool-lifecycle",
+  "nodes": [
+    {
+      "id": "Agent",
+      "label": "Host AI Agent",
+      "kind": "actor",
+      "description": "Host LLM client issuing MCP tool calls."
+    },
+    {
+      "id": "Stdio",
+      "label": "Stdio Transport",
+      "description": "JSON-RPC transport over stdin/stdout (diagnostics on stderr)."
+    },
+    {
+      "id": "Safe",
+      "label": "SafeTool Wrapper",
+      "description": "Wraps handlers with panic recovery, logging, and output size capping."
+    },
+    {
+      "id": "Guard",
+      "label": "Guardrails (internal/guard)",
+      "description": "Validates allowed paths and blocks sensitive credential patterns."
+    },
+    {
+      "id": "Feature",
+      "label": "Feature Domain Handler",
+      "description": "Implements the specific MCP tool business logic."
+    },
+    {
+      "id": "Store",
+      "label": "Atomic Store (internal/store)",
+      "description": "Writes state atomically under os.OpenRoot with file locking."
+    }
+  ],
+  "steps": [
+    {
+      "type": "message",
+      "from": "Agent",
+      "to": "Stdio",
+      "arrow": "->>",
+      "label": "JSON-RPC tools/call request",
+      "description": "Client sends an MCP tool invocation request."
+    },
+    {
+      "type": "message",
+      "from": "Stdio",
+      "to": "Safe",
+      "arrow": "->>",
+      "label": "Dispatch with context",
+      "description": "Transport forwards the request context to SafeTool.",
+      "activate": true
+    },
+    {
+      "type": "message",
+      "from": "Safe",
+      "to": "Feature",
+      "arrow": "->>",
+      "label": "Execute tool logic (with panic recovery)",
+      "description": "SafeTool invokes the feature handler inside a panic-recovering wrapper.",
+      "activate": true
+    },
+    {
+      "type": "message",
+      "from": "Feature",
+      "to": "Guard",
+      "arrow": "->>",
+      "label": "Validate target path & secret boundaries",
+      "description": "Handler validates paths and text payloads against security guardrails."
+    },
+    {
+      "type": "alt",
+      "branches": [
+        {
+          "label": "Boundary Violation",
+          "steps": [
+            {
+              "type": "message",
+              "from": "Guard",
+              "to": "Feature",
+              "arrow": "-->>",
+              "label": "Error: forbidden path / sensitive credential detected",
+              "description": "Guard rejects forbidden path or secret pattern."
+            },
+            {
+              "type": "message",
+              "from": "Feature",
+              "to": "Safe",
+              "arrow": "-->>",
+              "label": "Boundary error",
+              "description": "Handler returns the boundary error."
+            },
+            {
+              "type": "message",
+              "from": "Safe",
+              "to": "Stdio",
+              "arrow": "-->>",
+              "label": "Structured error response",
+              "description": "SafeTool encodes a structured MCP error result."
+            },
+            {
+              "type": "message",
+              "from": "Stdio",
+              "to": "Agent",
+              "arrow": "-->>",
+              "label": "JSON-RPC error payload",
+              "description": "Transport returns the error payload to the client."
+            }
+          ]
+        },
+        {
+          "label": "Validation Passed",
+          "steps": [
+            {
+              "type": "message",
+              "from": "Guard",
+              "to": "Feature",
+              "arrow": "-->>",
+              "label": "OK",
+              "description": "Guard approves the validated input."
+            },
+            {
+              "type": "opt",
+              "condition": "State Mutation / Persistence",
+              "steps": [
+                {
+                  "type": "message",
+                  "from": "Feature",
+                  "to": "Store",
+                  "arrow": "->>",
+                  "label": "WriteAtomic / FileLock with os.OpenRoot",
+                  "description": "Handler persists state atomically within os.OpenRoot."
+                },
+                {
+                  "type": "message",
+                  "from": "Store",
+                  "to": "Feature",
+                  "arrow": "-->>",
+                  "label": "Written successfully",
+                  "description": "Store confirms atomic persistence succeeded."
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "from": "Feature",
+              "to": "Safe",
+              "arrow": "-->>",
+              "label": "Raw Tool Response Struct",
+              "description": "Handler returns its typed output struct.",
+              "deactivate": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "from": "Safe",
+      "to": "Safe",
+      "arrow": "->>",
+      "label": "Truncate response if exceeding max_output_size (default: 32 KiB)",
+      "description": "Enforces the output size cap before serialization."
+    },
+    {
+      "type": "message",
+      "from": "Safe",
+      "to": "Stdio",
+      "arrow": "->>",
+      "label": "Formatted MCP CallToolResult",
+      "description": "Returns the formatted MCP tool result to transport.",
+      "deactivate": true
+    },
+    {
+      "type": "message",
+      "from": "Stdio",
+      "to": "Agent",
+      "arrow": "-->>",
+      "label": "JSON-RPC response",
+      "description": "Delivers the final JSON-RPC response to the host agent."
+    }
+  ]
+}

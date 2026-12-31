@@ -130,6 +130,14 @@ description = "Build distroless container images and run container E2E tests"
 depends = ["docker:build"]
 run = "go test -tags=e2e -v -count=1 ./e2e/..."
 
+[tasks."diagrams:gen"]
+description = "Generate Mermaid diagrams and collapsible legends from docs/diagrams/*.json"
+run = "go run ./cmd/gen-diagrams"
+
+[tasks."diagrams:diff"]
+description = "Verify generated diagrams match disk and no raw Mermaid blocks exist"
+run = "go run ./cmd/gen-diagrams --check"
+
 [tasks."docs:gen"]
 description = "Generate docs/reference-graph/ and sync generated diagram blocks in docs/"
 depends = ["mcp:readme-gen"]
@@ -142,8 +150,8 @@ run = "go run ./cmd/gen-docs --check"
 
 [tasks."check:offline"]
 description = "Run all offline-safe checks (excludes network-dependent publish and license report checks)"
-depends = ["lint", "check-skills", "check-guidelines", "docs:diff", "mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "mcp:inspector-lint", "lizard", "mcp:test", "mcp:build"]
+depends = ["lint", "check-skills", "check-guidelines", "diagrams:diff", "docs:diff", "mcp:fmt-check", "mcp:fix", "mcp:vet", "mcp:golangci-lint", "mcp:readme-diff", "mcp:file-lines", "mcp:package-docs", "mcp:inspector-lint", "lizard", "mcp:test", "mcp:build"]
 
 [tasks.check]
 description = "Run all checks"
-depends = ["lint", "check-skills", "check-skill-publish", "check-guidelines", "docs:diff", "mcp:lint", "mcp:test", "mcp:build"]
+depends = ["lint", "check-skills", "check-skill-publish", "check-guidelines", "diagrams:diff", "docs:diff", "mcp:lint", "mcp:test", "mcp:build"]

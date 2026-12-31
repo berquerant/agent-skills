@@ -67,7 +67,7 @@ for name in sorted(check_tasks):
         failed = True
 
 # Non-mutating check/diff tasks must not depend on generator tasks that overwrite tracked files.
-mutating_names = {"docs:gen", "mcp:readme-gen", "mcp:notice", "fmt", "mcp:fmt"}
+mutating_names = {"diagrams:gen", "docs:gen", "mcp:readme-gen", "mcp:notice", "fmt", "mcp:fmt"}
 for name, cfg in sorted(tasks.items()):
     if "diff" in name or "check" in name:
         deps = expand_deps(name, set()) - {name}

@@ -25,6 +25,7 @@ Implements the `snippet-manager` MCP feature managing the end-to-end lifecycle o
 
 ## Architecture & Storage
 
+<!-- BEGIN GENERATED: diagram:snippetmgr-state -->
 ```mermaid
 stateDiagram-v2
     [*] --> active : snippet_create (mode 0400)
@@ -32,6 +33,29 @@ stateDiagram-v2
     deprecated --> cleaned : snippet_cleanup (file removed, metadata kept)
     active --> cleaned : snippet_cleanup (one-off scope)
 ```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### States
+
+| State | Description |
+| --- | --- |
+| `active` | Immutable read-only snippet script (mode 0400) eligible for verified retrieval. |
+| `deprecated` | Superseded or explicitly deprecated snippet retained in metadata history. |
+| `cleaned` | Script file removed from disk while preserving the metadata ledger. |
+
+#### Transitions
+
+| From | To | Trigger & Description |
+| --- | --- | --- |
+| `[*]` | `active` | Writes a new immutable snippet version with mode 0400. |
+| `active` | `deprecated` | Marks the active version deprecated when superseded or retired. |
+| `deprecated` | `cleaned` | Deletes the script file while retaining historical metadata. |
+| `active` | `cleaned` | Optionally removes active one-off scripts during cleanup. |
+
+</details>
+<!-- END GENERATED: diagram:snippetmgr-state -->
 
 ## Invariants & Security Boundaries
 

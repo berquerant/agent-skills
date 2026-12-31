@@ -8,38 +8,67 @@ This document details the architectural design, component layers, interaction pr
 
 The repository integrates agent skills, deterministic Go MCP tools, and domain reference specifications under an explicit **Required MCP (Fail-Fast) vs. Optional Standard-CLI** contract.
 
+<!-- BEGIN GENERATED: diagram:arch-system-overview -->
 ```mermaid
 flowchart TD
     subgraph Host ["Host Environment & AI Agent"]
-        Agent["AI Agent / LLM Client<br/>(Antigravity, Claude Code, Cursor, Codex)"]
+        Agent["AI Agent / LLM Client"]
     end
-
     subgraph Skills ["Agent Skills Layer (skills/)"]
-        SK_REQ["Required MCP Skills<br/>(command-snippet, command-cache, cli-command-splitter, snippet-review,<br/>checkpoint-log, task-dependency-pipeline, edit-paced-execution)"]
-        SK_WT["Optional CLI Wrapper Skills<br/>(git-worktree, cross-repo-worktree)"]
+        SK_REQ["Required MCP Skills"]
+        SK_WT["Optional CLI Skills"]
     end
-
     subgraph MCPServer ["Companion MCP Server (agent-skills-mcp)"]
         direction TB
-        Stdio["Stdio / Streamable HTTP Transport<br/>(stdio: stdout JSON-RPC | http: /mcp, /healthz)"]
-        Dispatcher["Safe Tool Dispatcher<br/>(Panic recovery, Output truncation)"]
-        Features["Pluggable Feature Modules<br/>(Independently toggleable via CLI/Env)"]
-        Stdio --> Dispatcher --> Features
+        Stdio["Stdio / HTTP Transport"]
+        Dispatcher["Safe Tool Dispatcher"]
+        Features["Feature Modules"]
     end
-
     subgraph References ["Domain References & Standard CLI"]
-        REF_DOMAIN["Domain Policies, Rubrics & Templates<br/>(approvable-patterns, intelligibility-rubric,<br/>command-cache-protocol, dag-scheduling-guide,<br/>pace-monitoring-guide, path-conventions, log-format)"]
-        CLI_WT["Standard git CLI Fallback<br/>(git-worktree-commands.md, staging-modes.md)"]
+        REF_DOMAIN["Domain References"]
+        CLI_WT["git CLI Fallback"]
     end
-
-    %% Interactions
-    Agent -->|"1. Executes skill instructions"| Skills
-    SK_REQ -->|"2a. Deterministic MCP call (required; fail-fast if unavailable)"| MCPServer
-    SK_REQ -.->|"Consults policies, rubrics & templates"| REF_DOMAIN
-    SK_WT -->|"2b. Preferred worktree_* planning"| MCPServer
-    SK_WT -.->|"2c. Standard git CLI fallback"| CLI_WT
+    Stdio --> Dispatcher
+    Dispatcher --> Features
+    Agent -->|"1. Executes skills"| Skills
+    SK_REQ -->|"2a. MCP (fail-fast)"| MCPServer
+    SK_REQ -.->|"Consults policies"| REF_DOMAIN
+    SK_WT -->|"2b. worktree_*"| MCPServer
+    SK_WT -.->|"2c. git fallback"| CLI_WT
     MCPServer -->|"Tool response"| Agent
 ```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `Agent` | Host environment client (Antigravity, Claude Code, Cursor, Codex). |
+| `SK_REQ` | Skills requiring agent-skills-mcp fail-fast (command-snippet, command-cache, cli-command-splitter, snippet-review, checkpoint-log, task-dependency-pipeline, edit-paced-execution). |
+| `SK_WT` | Thin git CLI wrappers preferring worktree_* MCP tools (git-worktree, cross-repo-worktree). |
+| `Stdio` | stdio uses stdout JSON-RPC only; HTTP serves /mcp and /healthz. |
+| `Dispatcher` | Panic recovery, logging, and max output size truncation. |
+| `Features` | Pluggable MCP feature modules toggleable via CLI flags or environment variables. |
+| `REF_DOMAIN` | Policies, rubrics, and templates (approvable-patterns, intelligibility-rubric, command-cache-protocol, dag-scheduling-guide, pace-monitoring-guide, path-conventions, log-format). |
+| `CLI_WT` | Concise standard git CLI fallback docs (git-worktree-commands.md, staging-modes.md). |
+
+#### Edges
+
+| Source | Destination | Description |
+| --- | --- | --- |
+| `Stdio` | `Dispatcher` | Routes parsed JSON-RPC tool calls through SafeTool. |
+| `Dispatcher` | `Features` | Dispatches guarded calls to the registered feature handler. |
+| `Agent` | `Skills` | Executes skill instructions loaded into the agent context. |
+| `SK_REQ` | `MCPServer` | Deterministic MCP tool call; fails fast when the server is unavailable. |
+| `SK_REQ` | `REF_DOMAIN` | Consults domain policies, rubrics, and templates under references/. |
+| `SK_WT` | `MCPServer` | Preferred worktree path resolution and command planning via MCP. |
+| `SK_WT` | `CLI_WT` | Falls back to standard git CLI commands when MCP is unavailable. |
+| `MCPServer` | `Agent` | Returns structured JSON-RPC tool response to the host agent. |
+
+</details>
+<!-- END GENERATED: diagram:arch-system-overview -->
 
 ### Operational Principles
 1. **Required MCP (Fail-Fast)**: Stateful, atomic, and deterministic skills (`cache`, `task-dag`, `snippet-analyzer`, `snippet-manager`, `checkpoint`, `pace-guard`) call `agent-skills-mcp` directly and do not maintain parallel manual fallback procedures. Static skill linting (`skill-review`) is separated into the standalone `agent-skills-lint` CLI binary so `agent-skills-mcp` requires zero workspace access and zero external binaries.
@@ -52,48 +81,26 @@ flowchart TD
 
 `agent-skills-mcp` is structured into five distinct, decoupled layers to guarantee transport integrity, crash resilience, and strict containment.
 
+### Layer Flow Overview
+
+<!-- BEGIN GENERATED: diagram:arch-layers-overview -->
 ```mermaid
 flowchart TD
-    subgraph L1 ["1. Transport & CLI Entrypoints (cmd/agent-skills, cmd/agent-skills-mcp, cmd/agent-skills-lint)"]
-        CLI["CLI Command Parser<br/>(serve, version, help)"]
-        Signals["Signal Handler<br/>(SIGINT / SIGTERM graceful shutdown)"]
-        StdioTransport["Stdio / Streamable HTTP Transport<br/>(stdout = protocol only, stderr = diagnostics)"]
+    subgraph Layer1 ["1. Transport & CLI Entrypoints"]
+        CLI["CLI Command Parser"]
+        Signals["Signal Handler"]
+        Transport["Stdio / HTTP Transport"]
     end
-
-    subgraph L2 ["2. Server Core & Lifecycle (internal/server, internal/feature)"]
-        Config["Configuration Resolver<br/>(Flags > AGENT_SKILLS_MCP_* Env > Defaults)"]
-        Registry["Feature Registry<br/>(Order preservation, collision detection)"]
-        SafeTool["SafeTool Wrapper<br/>(Panic catch, max_output_size cap, execution logs)"]
+    subgraph Layer2 ["2. Server Core & Lifecycle"]
+        Config["Config Resolver"]
+        Registry["Feature Registry"]
+        SafeTool["SafeTool Wrapper"]
     end
-
-    subgraph L3 ["3. Modular Feature Domain (internal/*)"]
-        F_Cache["cache<br/>(cache_*)"]
-        F_TaskDAG["task-dag<br/>(dag_*)"]
-        F_Snippet["snippet-analyzer<br/>(snippet_audit)"]
-        F_SnippetMgr["snippet-manager<br/>(snippet_check_inline, snippet_create, ...)"]
-        F_Checkpoint["checkpoint<br/>(checkpoint_*)"]
-        F_Pace["pace-guard<br/>(pace_*)"]
-        F_Worktree["worktree<br/>(worktree_*)"]
-    end
-
-    subgraph L4 ["4. Shared Infrastructure & Guardrails (internal/guard, internal/store, internal/pathutil, internal/set, internal/syntaxtree)"]
-        Guard["Security Guard<br/>(CheckPathAllowed, CheckNoSecrets)"]
-        Store["Atomic Storage<br/>(WriteAtomic, FileLock, LockPool)"]
-        PathUtil["Path Utilities<br/>(SanitizeSlug, ResolveProjectBranch)"]
-        SetUtil["Generic Set<br/>(Set[T], Sorted)"]
-        Containment["Directory Containment<br/>(os.OpenRoot boundary enforcement)"]
-    end
-
-    subgraph L5 ["5. Operating System & Local Storage"]
-        CacheStorage["$XDG_CACHE_HOME/agent-skills-mcp/cache"]
-        CheckpointStorage["$XDG_CACHE_HOME/agent-skills-mcp/checkpoints"]
-        SnippetStorage["$XDG_STATE_HOME/agent-skills-mcp/snippets"]
-        StateStorage["$XDG_STATE_HOME/agent-skills-mcp"]
-    end
-
-    %% Data Flow
+    L3["Feature Domain"]
+    L4["Guardrails & Store"]
+    L5["OS & XDG Storage"]
     CLI --> Config
-    Signals --> StdioTransport
+    Signals --> Transport
     Config --> Registry
     Registry --> SafeTool
     SafeTool --> L3
@@ -101,13 +108,106 @@ flowchart TD
     L4 --> L5
 ```
 
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `CLI` | Parses flags and subcommands (serve, version, help) across cmd/agent-skills, cmd/agent-skills-mcp, and cmd/agent-skills-lint. |
+| `Signals` | Handles SIGINT and SIGTERM for graceful server shutdown. |
+| `Transport` | Keeps stdout reserved for JSON-RPC protocol frames and routes diagnostics to stderr. |
+| `Config` | Resolves configuration with precedence: CLI flags > AGENT_SKILLS_MCP_* env > defaults. |
+| `Registry` | Preserves deterministic registration order and detects tool-name collisions. |
+| `SafeTool` | Catches panics, caps response size (max_output_size), and logs invocations. |
+| `L3` | Layer 3 modular MCP features (internal/cache, taskdag, snippet, snippetmgr, checkpoint, pace, worktree). |
+| `L4` | Layer 4 shared security guards, atomic persistence, path utilities, sets, and os.OpenRoot containment. |
+| `L5` | Layer 5 local storage under XDG_CACHE_HOME and XDG_STATE_HOME (or container /data). |
+
+#### Edges
+
+| Source | Destination | Description |
+| --- | --- | --- |
+| `CLI` | `Config` | Passes parsed CLI flags into configuration resolution. |
+| `Signals` | `Transport` | Coordinates graceful shutdown of active transport listeners. |
+| `Config` | `Registry` | Enables or disables feature modules based on resolved config. |
+| `Registry` | `SafeTool` | Registers each feature tool through the SafeTool wrapper. |
+| `SafeTool` | `L3` | Dispatches validated calls to Layer 3 feature handlers. |
+| `L3` | `L4` | Calls shared guardrails, atomic storage, and containment helpers. |
+| `L4` | `L5` | Persists caches, checkpoints, and snippets under XDG/container directories. |
+
+</details>
+<!-- END GENERATED: diagram:arch-layers-overview -->
+
+### Feature Modules & Shared Guardrails
+
+<!-- BEGIN GENERATED: diagram:arch-features-guardrails -->
+```mermaid
+flowchart LR
+    subgraph Features ["3. Modular Feature Domain"]
+        F_Cache["cache"]
+        F_TaskDAG["task-dag"]
+        F_Snippet["snippet-analyzer"]
+        F_SnippetMgr["snippet-manager"]
+        F_Checkpoint["checkpoint"]
+        F_Pace["pace-guard"]
+        F_Worktree["worktree"]
+    end
+    subgraph Infra ["4. Shared Guardrails & Utilities"]
+        Guard["Security Guard"]
+        Store["Atomic Storage"]
+        PathUtil["Path Utilities"]
+        SetUtil["Generic Set"]
+        Containment["os.OpenRoot"]
+    end
+    Features --> Guard
+    Features --> Store
+    Features --> PathUtil
+    Features --> SetUtil
+    Store --> Containment
+```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Nodes
+
+| Node | Description |
+| --- | --- |
+| `F_Cache` | TTL-scoped read-only fetch cache (cache_*). |
+| `F_TaskDAG` | DAG task lifecycle and scheduling (dag_*). |
+| `F_Snippet` | Static AST/CST snippet audit (snippet_audit). |
+| `F_SnippetMgr` | Managed snippet storage and inline checks (snippet_check_inline, snippet_create, ...). |
+| `F_Checkpoint` | UUIDv7 append-only milestone ledger (checkpoint_*). |
+| `F_Pace` | Execution pacing and liveness guard (pace_*). |
+| `F_Worktree` | Deterministic git worktree path/command planner (worktree_*). |
+| `Guard` | CheckPathAllowed and CheckNoSecrets backed by internal/guard/rules.json. |
+| `Store` | WriteAtomic, FileLock, and LockPool in internal/store. |
+| `PathUtil` | SanitizeSlug and ResolveProjectBranch in internal/pathutil. |
+| `SetUtil` | Deterministic Set[T] and Sorted helpers in internal/set. |
+| `Containment` | OS-enforced directory containment preventing traversal and symlink escapes. |
+
+#### Edges
+
+| Source | Destination | Description |
+| --- | --- | --- |
+| `Features` | `Guard` | Screens paths, commands, and payloads before reading or persisting. |
+| `Features` | `Store` | Persists state atomically with cross-process and in-process locks. |
+| `Features` | `PathUtil` | Normalizes project/branch slugs and storage keys deterministically. |
+| `Features` | `SetUtil` | Maintains deterministic sorted sets across domain logic. |
+| `Store` | `Containment` | Performs every filesystem read/write inside an os.OpenRoot boundary. |
+
+</details>
+<!-- END GENERATED: diagram:arch-features-guardrails -->
+
 ### Layer Responsibilities
 
 | Layer | Go Packages | Primary Responsibilities |
 |---|---|---|
-| **1. Transport & CLI** | [`cmd/agent-skills`](../cmd/agent-skills/README.md), [`cmd/agent-skills-mcp`](../cmd/agent-skills-mcp/README.md), [`cmd/agent-skills-lint`](../cmd/agent-skills-lint/README.md), [`cmd/gen-docs`](../cmd/gen-docs/README.md), [`internal/mcpcli`](../internal/mcpcli/README.md), [`internal/lintcli`](../internal/lintcli/README.md), [`internal/skillinstall`](../internal/skillinstall/README.md), [`internal/buildinfo`](../internal/buildinfo/README.md) | Parses CLI flags/subcommands, shares reusable MCP/lint runners across standalone and unified binaries, extracts embedded distributable skills offline (`skills_embed.go`), resolves build version metadata without coupling CLIs to the server, isolates `stdout` for JSON-RPC, routes logs to `stderr`, coordinates graceful shutdown, provides standalone skill linting CLI, and generates synchronized repository reference graphs and doc diagrams. |
+| **1. Transport & CLI** | [`cmd/agent-skills`](../cmd/agent-skills/README.md), [`cmd/agent-skills-mcp`](../cmd/agent-skills-mcp/README.md), [`cmd/agent-skills-lint`](../cmd/agent-skills-lint/README.md), [`cmd/gen-diagrams`](../cmd/gen-diagrams/README.md), [`cmd/gen-docs`](../cmd/gen-docs/README.md), [`internal/mcpcli`](../internal/mcpcli/README.md), [`internal/lintcli`](../internal/lintcli/README.md), [`internal/skillinstall`](../internal/skillinstall/README.md), [`internal/buildinfo`](../internal/buildinfo/README.md) | Parses CLI flags/subcommands, shares reusable MCP/lint runners across standalone and unified binaries, extracts embedded distributable skills offline (`skills_embed.go`), resolves build version metadata without coupling CLIs to the server, isolates `stdout` for JSON-RPC, routes logs to `stderr`, coordinates graceful shutdown, provides standalone skill linting CLI, generates JSON-driven Mermaid diagrams and legends, and generates synchronized repository reference graphs and doc diagrams. |
 | **2. Server Core** | [`internal/server`](../internal/server/README.md), [`internal/feature`](../internal/feature/README.md) | Instantiates MCP server instance, validates storage directories, registers enabled capabilities, and wraps tool handlers in safety guards. |
-| **3. Feature Domain** | [`internal/cache`](../internal/cache/README.md), [`internal/taskdag`](../internal/taskdag/README.md), [`internal/snippet`](../internal/snippet/README.md), [`internal/snippetmgr`](../internal/snippetmgr/README.md), [`internal/checkpoint`](../internal/checkpoint/README.md), [`internal/pace`](../internal/pace/README.md), [`internal/worktree`](../internal/worktree/README.md) | Implements discrete domain logic with zero network calls and zero `os/exec` subprocesses. Each module exposes tools conforming to the `feature.Feature` interface. ([`internal/skilllint`](../internal/skilllint/README.md) backs `cmd/agent-skills-lint`; [`internal/refgraph`](../internal/refgraph/README.md) backs `cmd/gen-docs`.) |
+| **3. Feature Domain** | [`internal/cache`](../internal/cache/README.md), [`internal/taskdag`](../internal/taskdag/README.md), [`internal/snippet`](../internal/snippet/README.md), [`internal/snippetmgr`](../internal/snippetmgr/README.md), [`internal/checkpoint`](../internal/checkpoint/README.md), [`internal/pace`](../internal/pace/README.md), [`internal/worktree`](../internal/worktree/README.md) | Implements discrete domain logic with zero network calls and zero `os/exec` subprocesses. Each module exposes tools conforming to the `feature.Feature` interface. ([`internal/skilllint`](../internal/skilllint/README.md) backs `cmd/agent-skills-lint`; [`internal/diagram`](../internal/diagram/README.md) backs `cmd/gen-diagrams` and `internal/refgraph`; [`internal/refgraph`](../internal/refgraph/README.md) backs `cmd/gen-docs`.) |
 | **4. Guardrails, Syntax Trees & Store** | [`internal/guard`](../internal/guard/README.md), [`internal/syntaxtree`](../internal/syntaxtree/README.md) ([`parsers`](../internal/syntaxtree/parsers/README.md), [`shsyntax`](../internal/syntaxtree/shsyntax/README.md), [`gosyntax`](../internal/syntaxtree/gosyntax/README.md), [`pysyntax`](../internal/syntaxtree/pysyntax/README.md)), [`internal/store`](../internal/store/README.md), [`internal/pathutil`](../internal/pathutil/README.md), [`internal/set`](../internal/set/README.md) | Blocks access to forbidden system paths, prevents credential leaks, decouples snippet analysis from concrete AST/CST parser libraries (`mvdan.cc/sh/v3`, stdlib `go/ast`, `gotreesitter`), sanitizes slugs, provides deterministic generic sets, manages atomic file swaps, cross-process and in-process file locks, and directory root containment (`os.OpenRoot`). |
 | **5. Storage & Test Helpers** | Standard Library (`os`, `io`), [`internal/testutil`](../internal/testutil/README.md), [`e2e`](../e2e/README.md) | Local non-volatile state and caches adhering to XDG base directory specifications, shared in-memory transport and clock test doubles, and rootless distroless Docker container E2E tests. |
 
@@ -117,6 +217,7 @@ flowchart TD
 
 Every MCP tool invocation traverses a protected execution pipeline that intercepts panics, enforces memory/output limits, and guards against unauthorized system access.
 
+<!-- BEGIN GENERATED: diagram:arch-tool-lifecycle -->
 ```mermaid
 sequenceDiagram
     autonumber
@@ -126,14 +227,11 @@ sequenceDiagram
     participant Guard as Guardrails (internal/guard)
     participant Feature as Feature Domain Handler
     participant Store as Atomic Store (internal/store)
-
     Agent->>Stdio: JSON-RPC tools/call request
     Stdio->>Safe: Dispatch with context
     activate Safe
-
     Safe->>Feature: Execute tool logic (with panic recovery)
     activate Feature
-
     Feature->>Guard: Validate target path & secret boundaries
     alt Boundary Violation
         Guard-->>Feature: Error: forbidden path / sensitive credential detected
@@ -142,22 +240,55 @@ sequenceDiagram
         Stdio-->>Agent: JSON-RPC error payload
     else Validation Passed
         Guard-->>Feature: OK
-
         opt State Mutation / Persistence
             Feature->>Store: WriteAtomic / FileLock with os.OpenRoot
             Store-->>Feature: Written successfully
         end
-
         Feature-->>Safe: Raw Tool Response Struct
+        deactivate Feature
     end
-    deactivate Feature
-
     Safe->>Safe: Truncate response if exceeding max_output_size (default: 32 KiB)
     Safe->>Stdio: Formatted MCP CallToolResult
     deactivate Safe
-
     Stdio-->>Agent: JSON-RPC response
 ```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Participants
+
+| Participant | Description |
+| --- | --- |
+| `Agent` | Host LLM client issuing MCP tool calls. |
+| `Stdio` | JSON-RPC transport over stdin/stdout (diagnostics on stderr). |
+| `Safe` | Wraps handlers with panic recovery, logging, and output size capping. |
+| `Guard` | Validates allowed paths and blocks sensitive credential patterns. |
+| `Feature` | Implements the specific MCP tool business logic. |
+| `Store` | Writes state atomically under os.OpenRoot with file locking. |
+
+#### Messages
+
+| # | From | To | Description |
+| --- | --- | --- | --- |
+| 1 | `Agent` | `Stdio` | Client sends an MCP tool invocation request. |
+| 2 | `Stdio` | `Safe` | Transport forwards the request context to SafeTool. |
+| 3 | `Safe` | `Feature` | SafeTool invokes the feature handler inside a panic-recovering wrapper. |
+| 4 | `Feature` | `Guard` | Handler validates paths and text payloads against security guardrails. |
+| 5 | `Guard` | `Feature` | Guard rejects forbidden path or secret pattern. |
+| 6 | `Feature` | `Safe` | Handler returns the boundary error. |
+| 7 | `Safe` | `Stdio` | SafeTool encodes a structured MCP error result. |
+| 8 | `Stdio` | `Agent` | Transport returns the error payload to the client. |
+| 9 | `Guard` | `Feature` | Guard approves the validated input. |
+| 10 | `Feature` | `Store` | Handler persists state atomically within os.OpenRoot. |
+| 11 | `Store` | `Feature` | Store confirms atomic persistence succeeded. |
+| 12 | `Feature` | `Safe` | Handler returns its typed output struct. |
+| 13 | `Safe` | `Safe` | Enforces the output size cap before serialization. |
+| 14 | `Safe` | `Stdio` | Returns the formatted MCP tool result to transport. |
+| 15 | `Stdio` | `Agent` | Delivers the final JSON-RPC response to the host agent. |
+
+</details>
+<!-- END GENERATED: diagram:arch-tool-lifecycle -->
 
 ---
 
@@ -175,7 +306,6 @@ classDiagram
         +Register(s *mcp.Server, env Env) error
         +Close() error
     }
-
     class CacheFeature {
         +cache_get
         +cache_search
@@ -185,7 +315,6 @@ classDiagram
         +cache_version
         +cache_purge
     }
-
     class TaskDAGFeature {
         +dag_create
         +dag_next
@@ -195,11 +324,9 @@ classDiagram
         +dag_list
         +dag_delete
     }
-
     class SnippetAnalyzerFeature {
         +snippet_audit
     }
-
     class SnippetManagerFeature {
         +snippet_check_inline
         +snippet_create
@@ -209,7 +336,6 @@ classDiagram
         +snippet_deprecate
         +snippet_cleanup
     }
-
     class CheckpointFeature {
         +checkpoint_init
         +checkpoint_append
@@ -218,7 +344,6 @@ classDiagram
         +checkpoint_set_status
         +checkpoint_list
     }
-
     class PaceGuardFeature {
         +pace_start
         +pace_tick
@@ -227,13 +352,11 @@ classDiagram
         +pace_watch
         +pace_liveness
     }
-
     class WorktreeFeature {
         +worktree_resolve_path
         +worktree_plan_commands
         +worktree_parse_list
     }
-
     Feature <|.. CacheFeature
     Feature <|.. TaskDAGFeature
     Feature <|.. SnippetAnalyzerFeature
@@ -242,6 +365,36 @@ classDiagram
     Feature <|.. PaceGuardFeature
     Feature <|.. WorktreeFeature
 ```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### Classes
+
+| Class | Description |
+| --- | --- |
+| `Feature` | Common interface implemented by all MCP feature modules. |
+| `CacheFeature` | MCP feature module `cache` (7 tools). |
+| `TaskDAGFeature` | MCP feature module `task-dag` (7 tools). |
+| `SnippetAnalyzerFeature` | MCP feature module `snippet-analyzer` (1 tools). |
+| `SnippetManagerFeature` | MCP feature module `snippet-manager` (7 tools). |
+| `CheckpointFeature` | MCP feature module `checkpoint` (6 tools). |
+| `PaceGuardFeature` | MCP feature module `pace-guard` (6 tools). |
+| `WorktreeFeature` | MCP feature module `worktree` (3 tools). |
+
+#### Relations
+
+| Source | Destination | Relation & Description |
+| --- | --- | --- |
+| `Feature` | `CacheFeature` | Implemented by `cache` |
+| `Feature` | `TaskDAGFeature` | Implemented by `task-dag` |
+| `Feature` | `SnippetAnalyzerFeature` | Implemented by `snippet-analyzer` |
+| `Feature` | `SnippetManagerFeature` | Implemented by `snippet-manager` |
+| `Feature` | `CheckpointFeature` | Implemented by `checkpoint` |
+| `Feature` | `PaceGuardFeature` | Implemented by `pace-guard` |
+| `Feature` | `WorktreeFeature` | Implemented by `worktree` |
+
+</details>
 <!-- END GENERATED: feature-class-diagram -->
 
 ### Module Summary

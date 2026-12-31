@@ -1,0 +1,73 @@
+{
+  "id": "interop-meta-lifecycle-b",
+  "kind": "flowchart",
+  "direction": "LR",
+  "target": "docs/skill-interoperability.md",
+  "marker": "diagram:interop-meta-lifecycle-b",
+  "nodes": [
+    {
+      "id": "SM",
+      "label": "skill-modernize",
+      "description": "Evolves skills and review criteria for frontier model and harness updates."
+    },
+    {
+      "id": "RHA",
+      "label": "repo-health-audit",
+      "description": "Repo-local read-only cross-artifact consistency audit."
+    },
+    {
+      "id": "SR",
+      "label": "skill-review",
+      "description": "Read-only skill audit covering checks A–L."
+    },
+    {
+      "id": "SC",
+      "label": "skill-creator",
+      "description": "Scaffolds new agent skills adhering to the repository spec."
+    },
+    {
+      "id": "RR",
+      "label": "review-remediation",
+      "description": "Phased fixes for multi-finding review results."
+    },
+    {
+      "id": "SG",
+      "label": "step-gate",
+      "description": "Step-by-step approval-gated execution."
+    },
+    {
+      "id": "RF",
+      "label": "refactor",
+      "description": "Structural behavior-preserving refactoring."
+    },
+    {
+      "id": "DR",
+      "label": "doc-refactor",
+      "description": "Skill documentation and rubric polish."
+    }
+  ],
+  "subgroups": [
+    {
+      "id": "MetaB",
+      "title": "Modernization & Repo Audit (2/2)",
+      "nodes": ["SM", "RHA"]
+    },
+    {
+      "id": "TargetsB",
+      "title": "Criteria & Remediation Targets",
+      "nodes": ["SR", "SC", "RR", "SG", "RF", "DR"]
+    }
+  ],
+  "edges": [
+    { "from": "SM", "to": "SR", "label": "Updates criteria", "description": "Updates review criteria and automated check thresholds." },
+    { "from": "SM", "to": "SC", "style": "dotted", "label": "Syncs rules", "description": "Synchronizes authoring conventions into skill-creator templates." },
+    { "from": "SM", "to": "SG", "description": "Orchestrates phased modernization steps." },
+    { "from": "SM", "to": "RF", "description": "Orchestrates structural skill fixes." },
+    { "from": "SM", "to": "DR", "description": "Orchestrates documentation updates." },
+    { "from": "RHA", "to": "RR", "description": "Phased functional or drift fixes." },
+    { "from": "RHA", "to": "SG", "description": "Step-gated cross-artifact fixes." },
+    { "from": "RHA", "to": "RF", "description": "Structural refactoring fixes." },
+    { "from": "RHA", "to": "DR", "description": "Guideline and documentation polish." },
+    { "from": "RHA", "to": "SM", "label": "Ruler gaps", "description": "Escalates mechanizable check gaps to skill-modernize." }
+  ]
+}

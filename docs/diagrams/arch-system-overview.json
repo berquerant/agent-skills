@@ -1,0 +1,122 @@
+{
+  "id": "arch-system-overview",
+  "kind": "flowchart",
+  "direction": "TD",
+  "target": "docs/architecture.md",
+  "marker": "diagram:arch-system-overview",
+  "nodes": [
+    {
+      "id": "Agent",
+      "label": "AI Agent / LLM Client",
+      "description": "Host environment client (Antigravity, Claude Code, Cursor, Codex)."
+    },
+    {
+      "id": "SK_REQ",
+      "label": "Required MCP Skills",
+      "description": "Skills requiring agent-skills-mcp fail-fast (command-snippet, command-cache, cli-command-splitter, snippet-review, checkpoint-log, task-dependency-pipeline, edit-paced-execution)."
+    },
+    {
+      "id": "SK_WT",
+      "label": "Optional CLI Skills",
+      "description": "Thin git CLI wrappers preferring worktree_* MCP tools (git-worktree, cross-repo-worktree)."
+    },
+    {
+      "id": "Stdio",
+      "label": "Stdio / HTTP Transport",
+      "description": "stdio uses stdout JSON-RPC only; HTTP serves /mcp and /healthz."
+    },
+    {
+      "id": "Dispatcher",
+      "label": "Safe Tool Dispatcher",
+      "description": "Panic recovery, logging, and max output size truncation."
+    },
+    {
+      "id": "Features",
+      "label": "Feature Modules",
+      "description": "Pluggable MCP feature modules toggleable via CLI flags or environment variables."
+    },
+    {
+      "id": "REF_DOMAIN",
+      "label": "Domain References",
+      "description": "Policies, rubrics, and templates (approvable-patterns, intelligibility-rubric, command-cache-protocol, dag-scheduling-guide, pace-monitoring-guide, path-conventions, log-format)."
+    },
+    {
+      "id": "CLI_WT",
+      "label": "git CLI Fallback",
+      "description": "Concise standard git CLI fallback docs (git-worktree-commands.md, staging-modes.md)."
+    }
+  ],
+  "subgroups": [
+    {
+      "id": "Host",
+      "title": "Host Environment & AI Agent",
+      "nodes": ["Agent"]
+    },
+    {
+      "id": "Skills",
+      "title": "Agent Skills Layer (skills/)",
+      "nodes": ["SK_REQ", "SK_WT"]
+    },
+    {
+      "id": "MCPServer",
+      "title": "Companion MCP Server (agent-skills-mcp)",
+      "direction": "TB",
+      "nodes": ["Stdio", "Dispatcher", "Features"]
+    },
+    {
+      "id": "References",
+      "title": "Domain References & Standard CLI",
+      "nodes": ["REF_DOMAIN", "CLI_WT"]
+    }
+  ],
+  "edges": [
+    {
+      "from": "Stdio",
+      "to": "Dispatcher",
+      "description": "Routes parsed JSON-RPC tool calls through SafeTool."
+    },
+    {
+      "from": "Dispatcher",
+      "to": "Features",
+      "description": "Dispatches guarded calls to the registered feature handler."
+    },
+    {
+      "from": "Agent",
+      "to": "Skills",
+      "label": "1. Executes skills",
+      "description": "Executes skill instructions loaded into the agent context."
+    },
+    {
+      "from": "SK_REQ",
+      "to": "MCPServer",
+      "label": "2a. MCP (fail-fast)",
+      "description": "Deterministic MCP tool call; fails fast when the server is unavailable."
+    },
+    {
+      "from": "SK_REQ",
+      "to": "REF_DOMAIN",
+      "style": "dotted",
+      "label": "Consults policies",
+      "description": "Consults domain policies, rubrics, and templates under references/."
+    },
+    {
+      "from": "SK_WT",
+      "to": "MCPServer",
+      "label": "2b. worktree_*",
+      "description": "Preferred worktree path resolution and command planning via MCP."
+    },
+    {
+      "from": "SK_WT",
+      "to": "CLI_WT",
+      "style": "dotted",
+      "label": "2c. git fallback",
+      "description": "Falls back to standard git CLI commands when MCP is unavailable."
+    },
+    {
+      "from": "MCPServer",
+      "to": "Agent",
+      "label": "Tool response",
+      "description": "Returns structured JSON-RPC tool response to the host agent."
+    }
+  ]
+}

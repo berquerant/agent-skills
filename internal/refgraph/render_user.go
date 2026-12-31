@@ -5,6 +5,7 @@ import (
 	"path"
 	"strings"
 
+	"github.com/berquerant/agent-skills/internal/diagram"
 	"github.com/berquerant/agent-skills/internal/set"
 )
 
@@ -14,27 +15,36 @@ func (r *docRenderer) renderUserGraphs() string {
 	doc.Heading(1, "User View: Reference Graphs")
 	doc.Paragraph(
 		"Shows direct references for distributable skills (`skills/*`). Repository-internal assets (`.agent/skills/*` and repo maintenance docs) are excluded.",
+		fmt.Sprintf("Every diagram is automatically partitioned within the repository budget (≤ %d nodes, ≤ %d edges) and paired with a collapsible legend.", diagram.MaxNodesCount, diagram.MaxEdgesCount),
 		"See [README.md](README.md) for overview and [user-usage.md](user-usage.md) for the full direct/indirect usage table.",
 	)
 
-	doc.Heading(2, "1. Hub / Entry Skills Reference Graph")
-	doc.Paragraph("High-fan-out entrypoint/router skills are separated here to keep category graphs readable.")
-	doc.Flowchart(r.buildHubFlowchart())
+	doc.Heading(2, "1. Hub / Entry Skills Reference Graphs")
+	doc.Paragraph("High-fan-out entrypoint/router skills are split into per-hub diagrams within node/edge budgets.")
+	for _, tf := range r.buildHubFlowcharts() {
+		doc.Heading(3, tf.Title)
+		doc.Flowchart(tf.Chart)
+	}
 
 	doc.Heading(2, "2. Distributable Skill → Skill Reference Graphs (by Category)")
-	doc.Paragraph(fmt.Sprintf("Categories are parsed from `AGENTS.md` and automatically split when a category exceeds %d skills. Each diagram shows direct outgoing references (`Source --> Referenced`).", maxSkillsPerGraph))
+	doc.Paragraph("Categories are parsed from `AGENTS.md` and automatically partitioned within node/edge budgets. Each diagram shows direct outgoing references.")
 	for _, chunk := range r.analysis.domainChunks() {
-		doc.Heading(3, chunk.Title)
-		doc.Flowchart(r.buildCategoryFlowchart(chunk))
+		for _, tf := range r.buildCategoryFlowcharts(chunk) {
+			doc.Heading(3, tf.Title)
+			doc.Flowchart(tf.Chart)
+		}
 	}
 
 	doc.Heading(2, "3. Skill → MCP Tool & CLI Usage Graphs")
 	for _, grp := range r.analysis.featureGroups(r.analysis.distSkills) {
-		doc.Heading(3, grp.Title)
-		doc.Flowchart(r.buildMCPFlowchart(mcpGraphSpec{
+		for _, tf := range r.buildMCPFlowcharts(mcpGraphSpec{
+			Title:    grp.Title,
 			Skills:   r.analysis.distSkills,
 			Features: grp.Features,
-		}))
+		}) {
+			doc.Heading(3, tf.Title)
+			doc.Flowchart(tf.Chart)
+		}
 	}
 	return doc.String()
 }
@@ -51,77 +61,75 @@ func (r *docRenderer) renderUserUsage() string {
 	return doc.String()
 }
 
-func (r *docRenderer) buildHubFlowchart() flowchart {
+func (r *docRenderer) buildHubFlowcharts() []titledFlowchart {
 	g := r.analysis.graph
-	hubList := set.Sorted(r.analysis.hubs)
-	fc := flowchart{
-		Subgraphs: []mermaidSubgraph{{
-			ID:    "Hubs",
-			Title: "Hub / Entry Skills",
-			Nodes: skillNodes(hubList),
-		}},
-	}
+	var out []titledFlowchart
+	for _, h := range set.Sorted(r.analysis.hubs) {
+		nodeMeta := make(map[string]mermaidNode)
+		groupOf := make(map[string]mermaidSubgraph)
+		hn := skillNode(h)
+		nodeMeta[hn.ID] = hn
+		groupOf[hn.ID] = mermaidSubgraph{ID: "Hub", Title: "Hub Skill"}
 
-	seenSkills := set.New[string]()
-	seenTools := set.New[string]()
-	for _, h := range hubList {
+		var edges []mermaidEdge
 		targets := set.Sorted(g.SkillToSkills[h].Intersect(r.analysis.distSkills))
-		if len(targets) > hubAggregateThreshold {
-			aggID := nodeID("AGG", h)
-			fc.Standalone = append(fc.Standalone, mermaidNode{
-				ID:    aggID,
-				Label: fmt.Sprintf("All distributable skills (%d skills)", len(targets)),
-				Shape: shapeRect,
+		for _, tgt := range targets {
+			tn := skillNode(tgt)
+			nodeMeta[tn.ID] = tn
+			groupOf[tn.ID] = mermaidSubgraph{ID: "TargetSkills", Title: "Referenced Skills"}
+			edges = append(edges, mermaidEdge{
+				From:        hn.ID,
+				To:          tn.ID,
+				Description: fmt.Sprintf("Hub `%s` directly references `%s`", h, tgt),
 			})
-			fc.Edges = append(fc.Edges, mermaidEdge{From: nodeID("S", h), To: aggID})
-		} else {
-			for _, tgt := range targets {
-				if !seenSkills.Has(tgt) {
-					fc.Standalone = append(fc.Standalone, skillNode(tgt))
-					seenSkills.Add(tgt)
-				}
-				fc.Edges = append(fc.Edges, mermaidEdge{From: nodeID("S", h), To: nodeID("S", tgt)})
-			}
 		}
 		for _, tool := range set.Sorted(g.SkillToTools[h]) {
-			if !seenTools.Has(tool) {
-				fc.Standalone = append(fc.Standalone, toolNode(tool))
-				seenTools.Add(tool)
-			}
-			fc.Edges = append(fc.Edges, mermaidEdge{From: nodeID("S", h), To: nodeID("T", tool), Dashed: true})
+			tn := toolNode(tool)
+			nodeMeta[tn.ID] = tn
+			groupOf[tn.ID] = mermaidSubgraph{ID: "TargetTools", Title: "Referenced MCP Tools / CLI"}
+			edges = append(edges, mermaidEdge{
+				From:        hn.ID,
+				To:          tn.ID,
+				Dashed:      true,
+				Description: fmt.Sprintf("Hub `%s` uses `%s`", h, tool),
+			})
 		}
+		out = append(out, partitionEdgesByBudget(fmt.Sprintf("`%s`", h), edges, nodeMeta, groupOf)...)
 	}
-	return fc
+	return out
 }
 
-func (r *docRenderer) buildCategoryFlowchart(chunk DomainChunk) flowchart {
+func (r *docRenderer) buildCategoryFlowcharts(chunk DomainChunk) []titledFlowchart {
 	g := r.analysis.graph
 	memberSet := set.New(chunk.Members...)
-	external := set.New[string]()
+	nodeMeta := make(map[string]mermaidNode)
+	groupOf := make(map[string]mermaidSubgraph)
 	var edges []mermaidEdge
 
+	domainSG := mermaidSubgraph{ID: "Domain", Title: chunk.Title}
+	extSG := mermaidSubgraph{ID: "Referenced", Title: "Referenced Skills (Other Categories)"}
 	for _, src := range chunk.Members {
+		sn := skillNode(src)
+		nodeMeta[sn.ID] = sn
+		groupOf[sn.ID] = domainSG
 		for _, dst := range set.Sorted(g.SkillToSkills[src].Intersect(r.analysis.distSkills)) {
-			edges = append(edges, mermaidEdge{From: nodeID("S", src), To: nodeID("S", dst)})
-			if !memberSet.Has(dst) {
-				external.Add(dst)
+			dn := skillNode(dst)
+			nodeMeta[dn.ID] = dn
+			if _, ok := groupOf[dn.ID]; !ok {
+				if memberSet.Has(dst) {
+					groupOf[dn.ID] = domainSG
+				} else {
+					groupOf[dn.ID] = extSG
+				}
 			}
+			edges = append(edges, mermaidEdge{
+				From:        sn.ID,
+				To:          dn.ID,
+				Description: fmt.Sprintf("`%s` directly references `%s`", src, dst),
+			})
 		}
 	}
-
-	subgraphs := []mermaidSubgraph{{
-		ID:    "Domain",
-		Title: chunk.Title,
-		Nodes: skillNodes(chunk.Members),
-	}}
-	if external.Len() > 0 {
-		subgraphs = append(subgraphs, mermaidSubgraph{
-			ID:    "Referenced",
-			Title: "Referenced Skills (Other Categories)",
-			Nodes: skillNodes(set.Sorted(external)),
-		})
-	}
-	return flowchart{Subgraphs: subgraphs, Edges: edges}
+	return partitionEdgesByBudget(chunk.Title, edges, nodeMeta, groupOf)
 }
 
 func (r *docRenderer) buildUserUsageTable() mdTable {

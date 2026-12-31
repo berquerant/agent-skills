@@ -24,6 +24,7 @@ Implements the `task-dag` MCP feature providing persistent Directed Acyclic Grap
 
 ## Architecture & Storage
 
+<!-- BEGIN GENERATED: diagram:taskdag-state -->
 ```mermaid
 stateDiagram-v2
     [*] --> BLOCKED : upstream pending
@@ -39,6 +40,40 @@ stateDiagram-v2
     RUNNING --> HALTED : error / blocker
     WAITING --> HALTED : external failure
 ```
+
+<details>
+<summary>Diagram Legend (Nodes & Edges)</summary>
+
+#### States
+
+| State | Description |
+| --- | --- |
+| `BLOCKED` | Waiting on one or more incomplete upstream dependency tasks. |
+| `READY` | All upstream tasks completed; eligible for execution. |
+| `RUNNING` | Currently executing (holds exclusive lock on its resource key, if any). |
+| `WAITING` | Paused on an external asynchronous condition (e.g., CI/build) with next_poll_at. |
+| `COMPLETED` | Successfully finished; unblocks downstream dependents. |
+| `HALTED` | Stopped due to an error, blocker, or external failure. |
+
+#### Transitions
+
+| From | To | Trigger & Description |
+| --- | --- | --- |
+| `[*]` | `BLOCKED` | Initial state when a task has incomplete upstream dependencies. |
+| `[*]` | `READY` | Initial state when a task has no pending upstream dependencies. |
+| `BLOCKED` | `READY` | Promotes task once every upstream dependency completes. |
+| `READY` | `RUNNING` | Starts executing the task and acquires any declared resource lock. |
+| `RUNNING` | `WAITING` | Transitions to non-blocking wait while external work runs. |
+| `WAITING` | `READY` | Returns task to READY queue for retry or re-scheduling. |
+| `WAITING` | `RUNNING` | Resumes polling or execution after wait condition. |
+| `WAITING` | `COMPLETED` | Marks task completed directly when the external check succeeds. |
+| `RUNNING` | `COMPLETED` | Completes task after finishing execution. |
+| `READY` | `HALTED` | Halts task due to a precondition blocker or error. |
+| `RUNNING` | `HALTED` | Halts task due to an execution error or blocker. |
+| `WAITING` | `HALTED` | Halts task when an external async check fails. |
+
+</details>
+<!-- END GENERATED: diagram:taskdag-state -->
 
 ## Invariants & Security Boundaries
 

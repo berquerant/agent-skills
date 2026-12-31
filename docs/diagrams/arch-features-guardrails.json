@@ -1,0 +1,108 @@
+{
+  "id": "arch-features-guardrails",
+  "kind": "flowchart",
+  "direction": "LR",
+  "target": "docs/architecture.md",
+  "marker": "diagram:arch-features-guardrails",
+  "nodes": [
+    {
+      "id": "F_Cache",
+      "label": "cache",
+      "description": "TTL-scoped read-only fetch cache (cache_*)."
+    },
+    {
+      "id": "F_TaskDAG",
+      "label": "task-dag",
+      "description": "DAG task lifecycle and scheduling (dag_*)."
+    },
+    {
+      "id": "F_Snippet",
+      "label": "snippet-analyzer",
+      "description": "Static AST/CST snippet audit (snippet_audit)."
+    },
+    {
+      "id": "F_SnippetMgr",
+      "label": "snippet-manager",
+      "description": "Managed snippet storage and inline checks (snippet_check_inline, snippet_create, ...)."
+    },
+    {
+      "id": "F_Checkpoint",
+      "label": "checkpoint",
+      "description": "UUIDv7 append-only milestone ledger (checkpoint_*)."
+    },
+    {
+      "id": "F_Pace",
+      "label": "pace-guard",
+      "description": "Execution pacing and liveness guard (pace_*)."
+    },
+    {
+      "id": "F_Worktree",
+      "label": "worktree",
+      "description": "Deterministic git worktree path/command planner (worktree_*)."
+    },
+    {
+      "id": "Guard",
+      "label": "Security Guard",
+      "description": "CheckPathAllowed and CheckNoSecrets backed by internal/guard/rules.json."
+    },
+    {
+      "id": "Store",
+      "label": "Atomic Storage",
+      "description": "WriteAtomic, FileLock, and LockPool in internal/store."
+    },
+    {
+      "id": "PathUtil",
+      "label": "Path Utilities",
+      "description": "SanitizeSlug and ResolveProjectBranch in internal/pathutil."
+    },
+    {
+      "id": "SetUtil",
+      "label": "Generic Set",
+      "description": "Deterministic Set[T] and Sorted helpers in internal/set."
+    },
+    {
+      "id": "Containment",
+      "label": "os.OpenRoot",
+      "description": "OS-enforced directory containment preventing traversal and symlink escapes."
+    }
+  ],
+  "subgroups": [
+    {
+      "id": "Features",
+      "title": "3. Modular Feature Domain",
+      "nodes": ["F_Cache", "F_TaskDAG", "F_Snippet", "F_SnippetMgr", "F_Checkpoint", "F_Pace", "F_Worktree"]
+    },
+    {
+      "id": "Infra",
+      "title": "4. Shared Guardrails & Utilities",
+      "nodes": ["Guard", "Store", "PathUtil", "SetUtil", "Containment"]
+    }
+  ],
+  "edges": [
+    {
+      "from": "Features",
+      "to": "Guard",
+      "description": "Screens paths, commands, and payloads before reading or persisting."
+    },
+    {
+      "from": "Features",
+      "to": "Store",
+      "description": "Persists state atomically with cross-process and in-process locks."
+    },
+    {
+      "from": "Features",
+      "to": "PathUtil",
+      "description": "Normalizes project/branch slugs and storage keys deterministically."
+    },
+    {
+      "from": "Features",
+      "to": "SetUtil",
+      "description": "Maintains deterministic sorted sets across domain logic."
+    },
+    {
+      "from": "Store",
+      "to": "Containment",
+      "description": "Performs every filesystem read/write inside an os.OpenRoot boundary."
+    }
+  ]
+}

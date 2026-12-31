@@ -1,0 +1,46 @@
+{
+  "id": "snippetmgr-state",
+  "kind": "stateDiagram-v2",
+  "target": "internal/snippetmgr/README.md",
+  "marker": "diagram:snippetmgr-state",
+  "nodes": [
+    {
+      "id": "active",
+      "description": "Immutable read-only snippet script (mode 0400) eligible for verified retrieval."
+    },
+    {
+      "id": "deprecated",
+      "description": "Superseded or explicitly deprecated snippet retained in metadata history."
+    },
+    {
+      "id": "cleaned",
+      "description": "Script file removed from disk while preserving the metadata ledger."
+    }
+  ],
+  "edges": [
+    {
+      "from": "[*]",
+      "to": "active",
+      "label": "snippet_create (mode 0400)",
+      "description": "Writes a new immutable snippet version with mode 0400."
+    },
+    {
+      "from": "active",
+      "to": "deprecated",
+      "label": "snippet_deprecate or newer version",
+      "description": "Marks the active version deprecated when superseded or retired."
+    },
+    {
+      "from": "deprecated",
+      "to": "cleaned",
+      "label": "snippet_cleanup (file removed, metadata kept)",
+      "description": "Deletes the script file while retaining historical metadata."
+    },
+    {
+      "from": "active",
+      "to": "cleaned",
+      "label": "snippet_cleanup (one-off scope)",
+      "description": "Optionally removes active one-off scripts during cleanup."
+    }
+  ]
+}

@@ -17,18 +17,24 @@ func (r *docRenderer) renderDeveloperGraphs() string {
 		"See [developer-impact.md](developer-impact.md) for complete reverse impact tables and [README.md](README.md) for overview.",
 	)
 
-	doc.Heading(2, "1. Repo-Local Skills Reference Graph")
-	doc.Flowchart(r.buildRepoLocalFlowchart())
+	doc.Heading(2, "1. Repo-Local Skills Reference Graphs")
+	for _, tf := range r.buildRepoLocalFlowcharts() {
+		doc.Heading(3, tf.Title)
+		doc.Flowchart(tf.Chart)
+	}
 
 	doc.Heading(2, "2. MCP Tool & CLI Impact Graphs (Reverse)")
 	doc.Paragraph("Edges point from the modified tool to every skill (including `.agent/skills/*`) that directly references it.")
 	for _, grp := range r.analysis.featureGroups(r.analysis.allSkills) {
-		doc.Heading(3, grp.Title+" Impact")
-		doc.Flowchart(r.buildMCPFlowchart(mcpGraphSpec{
+		for _, tf := range r.buildMCPFlowcharts(mcpGraphSpec{
+			Title:    grp.Title + " Impact",
 			Skills:   r.analysis.allSkills,
 			Features: grp.Features,
 			Reverse:  true,
-		}))
+		}) {
+			doc.Heading(3, tf.Title)
+			doc.Flowchart(tf.Chart)
+		}
 	}
 	return doc.String()
 }
@@ -53,46 +59,49 @@ func (r *docRenderer) renderDeveloperImpact() string {
 	return doc.String()
 }
 
-func (r *docRenderer) buildRepoLocalFlowchart() flowchart {
+func (r *docRenderer) buildRepoLocalFlowcharts() []titledFlowchart {
 	g := r.analysis.graph
-	repoList := set.Sorted(r.analysis.repoSkills)
-	targetSkills := set.New[string]()
-	targetTools := set.New[string]()
+	nodeMeta := make(map[string]mermaidNode)
+	groupOf := make(map[string]mermaidSubgraph)
 	var edges []mermaidEdge
 
-	for _, s := range repoList {
+	repoSG := mermaidSubgraph{ID: "RepoSkills", Title: ".agent/skills/ (Repo-Local)"}
+	refSG := mermaidSubgraph{ID: "RefSkills", Title: "Referenced Skills"}
+	toolSG := mermaidSubgraph{ID: "RefTools", Title: "Referenced MCP Tools / CLI"}
+
+	for _, s := range set.Sorted(r.analysis.repoSkills) {
+		sn := skillNode(s)
+		nodeMeta[sn.ID] = sn
+		groupOf[sn.ID] = repoSG
 		for _, tgt := range set.Sorted(g.SkillToSkills[s]) {
-			if !r.analysis.repoSkills.Has(tgt) {
-				targetSkills.Add(tgt)
+			tn := skillNode(tgt)
+			nodeMeta[tn.ID] = tn
+			if _, ok := groupOf[tn.ID]; !ok {
+				if r.analysis.repoSkills.Has(tgt) {
+					groupOf[tn.ID] = repoSG
+				} else {
+					groupOf[tn.ID] = refSG
+				}
 			}
-			edges = append(edges, mermaidEdge{From: nodeID("S", s), To: nodeID("S", tgt)})
+			edges = append(edges, mermaidEdge{
+				From:        sn.ID,
+				To:          tn.ID,
+				Description: fmt.Sprintf("Repo-local skill `%s` references `%s`", s, tgt),
+			})
 		}
 		for _, tool := range set.Sorted(g.SkillToTools[s]) {
-			targetTools.Add(tool)
-			edges = append(edges, mermaidEdge{From: nodeID("S", s), To: nodeID("T", tool), Dashed: true})
+			tn := toolNode(tool)
+			nodeMeta[tn.ID] = tn
+			groupOf[tn.ID] = toolSG
+			edges = append(edges, mermaidEdge{
+				From:        sn.ID,
+				To:          tn.ID,
+				Dashed:      true,
+				Description: fmt.Sprintf("Repo-local skill `%s` uses `%s`", s, tool),
+			})
 		}
 	}
-
-	subgraphs := []mermaidSubgraph{{
-		ID:    "RepoSkills",
-		Title: ".agent/skills/ (Repo-Local)",
-		Nodes: skillNodes(repoList),
-	}}
-	if targetSkills.Len() > 0 {
-		subgraphs = append(subgraphs, mermaidSubgraph{
-			ID:    "RefSkills",
-			Title: "Referenced Skills",
-			Nodes: skillNodes(set.Sorted(targetSkills)),
-		})
-	}
-	if targetTools.Len() > 0 {
-		subgraphs = append(subgraphs, mermaidSubgraph{
-			ID:    "RefTools",
-			Title: "Referenced MCP Tools / CLI",
-			Nodes: toolNodes(set.Sorted(targetTools)),
-		})
-	}
-	return flowchart{Subgraphs: subgraphs, Edges: edges}
+	return partitionEdgesByBudget("Repo-Local Skills", edges, nodeMeta, groupOf)
 }
 
 func formatCompactCodeList(items []string) string {
