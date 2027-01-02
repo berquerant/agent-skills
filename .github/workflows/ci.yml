@@ -19,7 +19,7 @@ jobs:
     name: Go CI
     permissions:
       contents: read
-    uses: berquerant/reusable-workflows/.github/workflows/go-mise-ci.yml@f338497081de0e43ac3a494946df7668c12d0960 # v0.15.0
+    uses: berquerant/reusable-workflows/.github/workflows/go-mise-ci.yml@215b85677a70fbbdd66c9fc3bfaa12b6c0feb878 # v0.17.0
     with:
       lint-command: mise run go:lint
       test-command: mise run go:test
@@ -70,7 +70,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup buildx
-        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.15.0
+        uses: berquerant/reusable-workflows/actions/setup-buildx@v0.17.0
 
       - name: Setup mise
         uses: jdx/mise-action@v5.8.0
@@ -82,4 +82,4 @@ jobs:
     name: Verify actions.lock
     permissions:
       contents: read
-    uses: berquerant/reusable-workflows/.github/workflows/actions-lock-verify.yml@f338497081de0e43ac3a494946df7668c12d0960 # v0.15.0
+    uses: berquerant/reusable-workflows/.github/workflows/actions-lock-verify.yml@215b85677a70fbbdd66c9fc3bfaa12b6c0feb878 # v0.17.0
